@@ -35,7 +35,7 @@ Environment Setup
 
 ### Download FlagOS Image
 ```bash
-docker pull harbor.baai.ac.cn/flagrelease-public/qwen3.8-flash-ppu001-gems0.0-tree0.6.1-cxnone-plugin0.2.0-vllm0.24.0-cp312-pt210-x64-none:202608271317
+docker pull harbor.baai.ac.cn/flagrelease-public/qwen3.8-flash-ppu001-gems0.0-tree0.6.1-cxnone-plugin0.2.0-vllm0.24.0-cp312-pt210-x64-none:20261211
 ```
 
 ### Download Open-source Model Weights
@@ -62,6 +62,7 @@ docker exec -it flagos /bin/bash
 ```
 ### Start the Server
 ```bash
+pip install modelscope
 export VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=6000
 vllm serve /data/Qwen3.8-Flash-Next/ \
   --port 8000 \
