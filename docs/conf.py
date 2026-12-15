@@ -407,6 +407,20 @@ multiproject_projects = {
             "html_title": "FlagPrism 文档中心",
         },
     },
+    "flagmega_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagMega Documentation",
+            "html_title": "FlagMega Documentation",
+        },
+    },
+    "flagmega_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagMega 文档中心",
+            "html_title": "FlagMega 文档中心",
+        },
+    },
     "lightx2v_plugin_fl_en": {
         "use_config_file": False,
         "config": {
