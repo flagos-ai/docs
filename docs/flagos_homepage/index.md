@@ -86,6 +86,17 @@ An open-source, unified compiler for multiple AI chips, advancing and expanding 
 [View Documentation →](https://docs.flagos.io/projects/FlagTree/en/latest/){ .card-link-sd }
 ```
 
+```{grid-item-card} Compiler · Megakernel
+:class-card: flagos-card-sd
+
+**FlagMega**
+
+A staged, agent-driven AI compiler that turns a model checkpoint into optimized megakernels — with an IR you can stop, edit, and resume at every stage boundary.
+
++++
+[View Documentation →](https://docs.flagos.io/projects/FlagMega/en/latest/){ .card-link-sd }
+```
+
 ```{grid-item-card} Training & Inference Framework
 :class-card: flagos-card-sd
 
