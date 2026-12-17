@@ -298,6 +298,10 @@ def main(argv):
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(out_dir, "atlas"), dirs_exist_ok=True)
             print("landing: copied atlas -> %s/atlas" % out_dir)
+        src_en = os.path.join(os.getcwd(), "docs", "atlas_en")
+        if os.path.isdir(src_en):
+            shutil.copytree(src_en, os.path.join(out_dir, "atlas_en"), dirs_exist_ok=True)
+            print("landing: copied atlas_en -> %s/atlas_en" % out_dir)
     print("landing: %d document sets / %d builds / %d failed -> %s/index.html"
           % (n_comp, n_proj, n_fail, out_dir))
     return 0
