@@ -8,7 +8,7 @@ FlagOS 2.2 upgrades the multi-chip software stack across model training, inferen
 - **Training stack:** Updates to Megatron-LM-FL, TransformerEngine-FL, and FlagScale for model training and lifecycle management.
 - **Operator and compiler tooling:** Expanded operator coverage, new SGLang-specific operators, compiler and auto-tuning improvements, and additional routing options.
 - **ARM CPU inference:** First release of FlagTree-CPU as an independent compilation component for low-bit ARM64 workloads.
-- **Model conversion:** First release of FlagOS-Compressor for weight conversion and W4A16, W8A16, and dynamic W8A8 workflows.
+- **Model conversion:** FlagOS-Compressor reaches v0.2.0 with calibrated per-module INT4/INT8 quantization and mixed bit width, MXFP8 and NVFP4 checkpoint conversion, and INT8 export paths for DeepSeek V4.1 and MiMo.
 - **Kernel development:** First release of FlagPrism for cross-backend Triton debugging and profiling.
 - **Model delivery:** Additional Day 0 model adaptations, deployment configurations, and model images through FlagRelease.
 
@@ -98,9 +98,20 @@ The inference stack adds weight pre-packing, operator fusion, compiled-kernel re
 
 ### FlagOS-Compressor
 
-FlagOS-Compressor is introduced as a cross-backend weight conversion and quantization tool. It reads Hugging Face `safetensors` checkpoints and provides a workflow for selecting modules, converting weights, exporting deployment artifacts, and validating the resulting tensors and configuration.
+FlagOS-Compressor reaches v0.2.0 as a cross-backend weight conversion and quantization tool. It reads Hugging Face `safetensors` checkpoints and provides a workflow for selecting modules, converting weights, exporting deployment artifacts, and validating the resulting tensors and configuration.
 
-The release describes the following quantization schemes:
+The v0.2.0 update adds:
+
+- **Calibrated per-module INT4/INT8 quantization:** Bit width is selected per module instead of one width for the whole model, using selector-local mixed bit-width planning.
+- **Selector-local mixed quantization settings:** A single run can combine differently quantized module groups.
+- **Calibrated GPTQ, AWQ, and native AutoRound quantizers** in addition to the existing MSE-based quantization paths.
+- **Multi-device MSE quantization and BF16 conversion.**
+- **MXFP8 and NVFP4 checkpoint conversion.**
+- **INT8 export with BF16 exclusion and FP32 preservation:** BF16 modules are excluded from INT8 conversion, and FP32 tensors are kept at full precision.
+- **Linear-only INT8 export** for DeepSeek V4.1 and MiMo models.
+- **Dynamic-token W8A8 MoE export** for mixture-of-experts checkpoints.
+
+The existing schemes remain available:
 
 - **W4A16:** INT4 weights with 16-bit activations.
 - **W8A16:** INT8 weights with 16-bit activations.
