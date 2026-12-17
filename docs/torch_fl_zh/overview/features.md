@@ -63,7 +63,9 @@ Torch-FL 实现四类算子执行策略，同一平台可以组合多种。这�
 - `convert`、`FormatSpec`、`LowPrecisionFormat`、`get_format_spec`、`normalize_format`、`supported_formats`
 - `SoftLowpLinear` — 在矩阵乘之前解码低精度权重的线性层
 
-在 DCU 与 MetaX 共用的 CUDA boxing 路径上，软件低精度矩阵路径（`soft_lowp`）为 `mm`、`bmm`、`addmm` 提供标量 FP8 格式（`float8_e4m3fn`、`float8_e5m2`、`float8_e4m3fnuz`、`float8_e5m2fnuz`、`float8_e8m0fnu`）与 packed FP4（`float4_e2m1fn_x2`）支持。数值以 BF16 解码并累加：未指定输出 dtype 时默认 BF16，显式指定时遵循指定值。块缩放元数据格式（MXFP4、NVFP4、block FP4）与 `_scaled_mm` 系列不在该路径范围内。
+在 DCU 与 MetaX 共用的 CUDA boxing 路径上，软件低精度矩阵路径（`soft_lowp`）为 `mm`、`bmm`、`addmm` 提供标量 FP8 格式（`float8_e4m3fn`、`float8_e5m2`、`float8_e4m3fnuz`、`float8_e5m2fnuz`、`float8_e8m0fnu`）与 packed FP4（`float4_e2m1fn_x2`）支持。数值以 BF16 解码并累加：未指定输出 dtype 时默认 BF16，显式指定时遵循指定值。块缩放元数据格式（MXFP4、NVFP4、block FP4）不在该路径范围内。
+
+海光与 MetaX 的 FlagGems 构建另外提供软件实现的 `torch._scaled_mm` 及其 `out=` 变体：两个 `float8_e4m3fn` 输入、每个输入一个设备端 FP32 scale，经由 FlagTree 提供的 Triton TLE 内核写出 FP8、FP16、BF16 或 FP32 输出。这是软件路径，并非硬件原生 FP8 GEMM，详见 {doc}`数据类型支持 <../reference/dtype-support>`。
 
 ## 框架与生态兼容
 

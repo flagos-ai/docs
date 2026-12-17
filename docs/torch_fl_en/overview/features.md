@@ -63,7 +63,9 @@ Device memory uses the rental/caching allocator by default (`FLAGOS_USE_CACHING_
 - `convert`, `FormatSpec`, `LowPrecisionFormat`, `get_format_spec`, `normalize_format`, `supported_formats`
 - `SoftLowpLinear` — a linear layer that decodes low-precision weights before the matrix multiply
 
-On CUDA-boxing vendors shared by DCU and MetaX, the software low-precision matrix path (`soft_lowp`) serves `mm`, `bmm` and `addmm` for scalar FP8 formats (`float8_e4m3fn`, `float8_e5m2`, `float8_e4m3fnuz`, `float8_e5m2fnuz`, `float8_e8m0fnu`) and packed FP4 (`float4_e2m1fn_x2`). Values are decoded and accumulated in BF16: an unspecified output dtype defaults to BF16, an explicit one is honored. Block-scaled metadata formats (MXFP4, NVFP4, block FP4) and `_scaled_mm` families are outside that path.
+On CUDA-boxing vendors shared by DCU and MetaX, the software low-precision matrix path (`soft_lowp`) serves `mm`, `bmm` and `addmm` for scalar FP8 formats (`float8_e4m3fn`, `float8_e5m2`, `float8_e4m3fnuz`, `float8_e5m2fnuz`, `float8_e8m0fnu`) and packed FP4 (`float4_e2m1fn_x2`). Values are decoded and accumulated in BF16: an unspecified output dtype defaults to BF16, an explicit one is honored. Block-scaled metadata formats (MXFP4, NVFP4, block FP4) are outside that path.
+
+The Hygon and MetaX FlagGems builds additionally expose a software `torch._scaled_mm` and its `out=` variant for two `float8_e4m3fn` inputs with one device FP32 scale per input, writing FP8, FP16, BF16 or FP32 output through Triton TLE kernels supplied by FlagTree. It is a software path, not hardware-native FP8 GEMM; see {doc}`Dtype support <../reference/dtype-support>`.
 
 ## Framework and ecosystem compatibility
 
