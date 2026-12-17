@@ -13,5 +13,10 @@ The complete registry, including stages, tests and benchmark entry points, is ma
 | Chunk Gated Delta Rule | `flag_attn.chunk_gated_delta_rule` | Chunked delta-rule recurrence; head-first or sequence-first | Forward | Alpha |
 | GDN2 | `flag_attn.chunk_gdn2` | Chunked GDN2 prefill with native Triton/TLE and vendor paths | Forward / inference | Alpha |
 | Kimi Delta Attention | `flag_attn.chunk_kda` | Specialized chunked KDA inference; constraints depend on the active backend | Inference | Alpha |
-| SageAttention | `flag_attn.sage_attention.forward`, `per_block_int8` | Per-block INT8 Q/K quantization and attention; HND or NHD layout | Forward | Alpha |
-| Parallel NSA | `flag_attn.parallel_nsa.parallel_nsa`, `parallel_nsa_compression` | Native sparse attention and compression; fixed or packed variable lengths | Forward + backward | Alpha |
+| SageAttention | `flag_attn.sage_attention`, `from flag_attn.sageattention import per_block_int8` | Per-block INT8 Q/K quantization and attention; HND or NHD layout | Forward | Alpha |
+| Parallel NSA | `flag_attn.parallel_nsa`, `parallel_nsa_compression` | Native sparse attention and compression; fixed or packed variable lengths | Forward + backward | Alpha |
+| Hy3 attention | `flag_attn.hy3_attention` | FP8 paged block-sparse prefill and six BF16/FP8 decode variants; prepare inputs through `flag_attn.hy3_attention_prepare()` using the `Hy3*Inputs` contracts | Inference | Alpha |
+| Inkling FA4 relative attention | `flag_attn.inkling_fa4_rel_attention` | Paged varlen attention with relative-position logits; Triton and Hopper TLE backends | Inference | Alpha |
+| DiffKV attention | `flag_attn.diffkv_attention` | Paged decode with asymmetric K/V head dimensions; Triton and TLE paths | Inference | Alpha |
+| Forgetting Attention | `flag_attn.parallel_forgetting_attn` | Attention with per-token log forget gates; Ascend, Hopper TLE, or portable Triton | Forward | Alpha |
+| Fused AttnRes | `flag_attn.fused_attnres` | Softmax mixing of RMS-normalized residual sources, with optional fused output RMSNorm | Inference | Alpha |
