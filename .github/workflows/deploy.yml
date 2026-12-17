@@ -228,28 +228,12 @@ jobs:
 
           for f in root.rglob("*.html"):
               rel = f.relative_to(root)
-              html = f.read_text(encoding="utf-8", errors="ignore")
-
-              # 组件架构图是独立主题（深色）：不注入 PREVIEW 横幅，只注入 atlas <-> atlas_en
-              # 互指的语言切换按钮（同相对路径；对方没有该页时回落到对方首页）。
+              # 组件架构图是独立主题（深色），既不加 PREVIEW 横幅，也不加语言切换按钮：
+              # 语言切换由文档页面右下角的按钮完成，英文文档集的 Overview 内嵌 atlas_en，
+              # 图随页面语言自动切换。
               if rel.parts and rel.parts[0] in ("atlas", "atlas_en"):
-                  if "<!--langswitch-css-->" not in html:
-                      other_root = "atlas_en" if rel.parts[0] == "atlas" else "atlas"
-                      label = "English" if other_root == "atlas_en" else "中文"
-                      tail = pathlib.Path(*rel.parts[1:])
-                      cand = root / other_root / tail
-                      target = cand if cand.exists() else root / other_root / "index.html"
-                      if target.exists():
-                          import os
-                          href = os.path.relpath(target, f.parent).replace(os.sep, "/")
-                          anchor = ('<a class="langswitch" href="%s">%s</a>' % (href, label))
-                          if "</body>" in html:
-                              html = html.replace(
-                                  "</body>", switch_css + anchor + "</body>", 1)
-                          else:
-                              html = switch_css + anchor + html
-                          f.write_text(html, encoding="utf-8")
                   continue
+              html = f.read_text(encoding="utf-8", errors="ignore")
 
               changed = False
 
