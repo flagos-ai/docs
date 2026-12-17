@@ -2,9 +2,9 @@
 
 This section includes the vllm-plugin-FL release information.
 
-## v0.5.0
+## v0.5.0 (unreleased; `0.5.0-dev` branch, vLLM 0.32.0)
 
-vllm-plugin-FL v0.5.0 requires [vllm v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) and is the main release of FlagOS 2.3. It is delivered on the [`0.5.0-dev`](https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev) branch; `main` continues to target vLLM 0.24.0. v0.5.0 follows `0.4.0-dev`, which targets vLLM 0.28.0 and is not covered by this documentation set.
+vllm-plugin-FL v0.5.0 targets [vllm v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) and is the planned main release of FlagOS 2.3. It is developed on the [`0.5.0-dev`](https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev) branch and has **not yet been tagged as a release**; `main` continues to target vLLM 0.24.0 (v0.3.0). v0.5.0 follows `0.4.0-dev`, which targets vLLM 0.28.0 and is also an unreleased development branch not covered by this documentation set.
 
 - **Added Features**
 
