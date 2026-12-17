@@ -18,7 +18,7 @@ These three compiler languages provide different levels of performance optimizat
 
 Hints, TLE-Lite and TLE-Struct will eventually lower to LLVM (Low Level Virtual Machine) IR (Intermediate Representation) through FLIR (that is, FlagTree IR), while TLE-Raw will lower to LLVM IR through the corresponding compilation pipeline of the language, such as the vendor's private compiler. Finally, they will be linked together to jointly generate a complete kernel for the runtime to load and execute.
 
-Low-level inter-GPU and inter-node communication is also split by level: the distributed primitives of TLE-Lite and TLE-Struct perform cross-device communication through FlagCX, while TLE-Raw is lower level, sitting at the same level as Raw, and provides device-side communication interfaces directly through NVSHMEM, which is used only for NVIDIA GPUs.
+Low-level inter-GPU and inter-node communication is also split by level: the distributed primitives of TLE-Lite and TLE-Struct perform cross-device communication through FlagCX, while TLE-Raw is lower level, sitting at the same level as Raw, and provides device-side communication interfaces directly through NVSHMEM, which is used only for NVIDIA GPUs. On the HCU backend, FlagCX/RDMA transfers additionally depend on the SHCA interfaces selected by each rank being mutually reachable; see [Use TLE-Lite](/user_guide/use-tle-lite.md) for the interface-selection guidance.
 
 The following diagram illustrates the TLE-Raw's compatibility with existing DSLs (TileLang and cuTile) as well as essential libraries and tools (PyCUDA and MLIR Pybind), and also the location in the AI ecosystem.
 
