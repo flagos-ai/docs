@@ -419,6 +419,15 @@ Targets point-to-point transfers across nodes, with the data plane based on Flag
 
 **HCU backend: communication interface selection and environment connectivity.** When using FlagCX/RDMA on the HCU backend, ensure that the SHCA interfaces selected by each rank provide the network connectivity required by the workload. In deployments with isolated network planes, selecting communication interfaces solely by proximity to each GPU may select SHCAs that cannot reach each other, causing communication failures. If this happens, verify connectivity between the interfaces actually selected, then adjust interface selection or check the network configuration. Interface numbering and grouping must be determined from the actual environment; the grouping is deployment-specific and not a universal limitation of the HCU backend.
 
+For example, in a local test environment with network isolation configured, `{shca_0, shca_3}` and `{shca_1, shca_2}` each have connectivity within the group but not between groups. Rows are senders and columns are receivers (`PASS`: reachable; `FAIL`: unreachable).
+
+| Sender / Receiver | `shca_0` | `shca_1` | `shca_2` | `shca_3` |
+| --- | --- | --- | --- | --- |
+| `shca_0` | PASS | FAIL | FAIL | PASS |
+| `shca_1` | FAIL | PASS | PASS | FAIL |
+| `shca_2` | FAIL | PASS | PASS | FAIL |
+| `shca_3` | PASS | FAIL | FAIL | PASS |
+
 The current version supports contiguous data transfers only; note the following before use:
 
 - The host side must first register the communication buffer into the FlagCX symmetric-memory window with `tle.create_dist_tensor(comm_buf)`, and pass the returned `DistributedRtContext` into the kernel as a kernel argument; inter-device scatter and inter-node P2P can share the same registered window. The buffer used on the local side must be the same buffer registered by that context, passed to the kernel directly as a global pointer argument.
