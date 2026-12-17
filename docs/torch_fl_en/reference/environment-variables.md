@@ -21,6 +21,7 @@ Inputs to `setup.py` and the CMake build; nothing at runtime reads them. The whe
 | `FLAGOS_BUILD_VENDOR` | `ON`, `OFF` on `metax` | Compile the vendor's native kernels (no-op where the vendor ships none) |
 | `FLAGOS_BUILD_FLAGGEMS` | `ON`, `OFF` on `bpu` | Compile the FlagGems Python kernel wrappers |
 | `FLAGOS_BUILD_NATIVE_HOST` | `OFF` | Generate and compile FlagGems host source into the NVIDIA (or experimental MetaX/Ascend) CPU-Torch wheel. Requires published FlagGems/FlagTree wheels, Cython and the platform SDK at build time, with FlagGems C++ and TileOps disabled |
+| `FLAGOS_BUILD_NATIVE_HOST_STRICT_ROUTES` | `ON` for Native Host builds | Reject numerical CPU fallback at import. Set `0` to keep the default platform fallback for uncovered operations while using the packaged hosts on accelerated routes. `FLAGOS_DISABLE_CPU_FALLBACK=1` still enforces a strict run |
 | `FLAGOS_BUILD_FLAGGEMS_CPP` | `ON` on `cuda`, `tsingmicro` | Compile the FlagGems C++ wrapper (`liboperators.so`) |
 | `FLAGOS_BUILD_BOXING` | `OFF` | Retired: enabling this setting raises a build error. Use the platform's ordinary wheel |
 | `FLAGOS_BUILD_TILEOPS` | `ON` on `cuda` | Compile the TileOps kernel wrappers (TileLang, SM90 NVIDIA) |

@@ -4,17 +4,20 @@ What each `FLAGOS_ACCELERATOR` value actually provides: which operator path its 
 
 ## Operator path
 
-| Platform | `FLAGOS_ACCELERATOR` | Operator path | Device runtime sources | Native vendor kernel tree | Status |
-|---|---|---|---|---|---|
-| NVIDIA CUDA | `cuda` (default) | Native CUDA, FlagGems, generated CUDA boxing | `cuda` | — (uses CUDA/FlagGems paths) | Stable |
-| PPU | `ppu` | CUDA-ABI boxing against the bundled PPU libtorch | `cuda` + bundled `lib_ppu/` | — (boxing only) | Experimental |
-| MetaX | `metax` | CUDA-ABI boxing against the bundled MACA libtorch | `metax` | — (handwritten MetaX kernels retired) | Stable |
-| Hygon DCU | `dcu` | CUDA-ABI boxing over the hipified DTK torch | `cuda` + DCU DTK-core ABI shim | — (boxing only) | Beta |
-| Ascend | `ascend` | Vendor-native (ACLNN) with FlagGems via FlagTree | `ascend` | `ascend` | Beta |
-| Enflame GCU | `gcu` | Vendor-native (topsaten) | `gcu` | `gcu` | Beta |
-| Moore Threads MUSA | `musa` | Vendor-native (mudnn) | `musa` | `musa` | Experimental |
-| TsingMicro | `tsingmicro` | CUDA-ABI boxing (Kuiper SDK) | `tsingmicro` | — | Runtime only |
-| D-Robotics BPU | `bpu` | No per-operator kernels; whole-graph compilation | `bpu` | — | Runtime only |
+| Platform | `FLAGOS_ACCELERATOR` | Operator path | Device runtime sources | Native vendor kernel tree | conf routes | Status |
+|---|---|---|---|---|---|---|
+| NVIDIA CUDA | `cuda` (default) | Native CUDA, FlagGems, generated CUDA boxing | `cuda` | — (uses CUDA/FlagGems paths) | 2035 | Stable |
+| PPU | `ppu` | CUDA-ABI boxing against the bundled PPU libtorch | `cuda` + bundled `lib_ppu/` | — (boxing only) | 2045 | Experimental |
+| MetaX | `metax` | CUDA-ABI boxing against the bundled MACA libtorch | `metax` | — (handwritten MetaX kernels retired) | 2045 | Stable |
+| Hygon DCU | `dcu` | CUDA-ABI boxing over the hipified DTK torch | `cuda` + DCU DTK-core ABI shim | — (boxing only) | 2045 | Beta |
+| Ascend | `ascend` | Vendor-native (ACLNN) with FlagGems via FlagTree | `ascend` | `ascend` | 2045 | Beta |
+| Enflame GCU | `gcu` | Vendor-native (topsaten) | `gcu` | `gcu` | 2045 | Beta |
+| Moore Threads MUSA | `musa` | Vendor-native (mudnn) | `musa` | `musa` | 2045 | Experimental |
+| TsingMicro | `tsingmicro` | CUDA-ABI boxing (Kuiper SDK) | `tsingmicro` | — | 81 | Runtime only |
+| D-Robotics BPU | `bpu` | No per-operator kernels; whole-graph compilation | `bpu` | — | 2045 | Runtime only |
+
+The `conf routes` column is the upstream Torch-FL `conf` route count for the matching lane: `cuda`→`nvidia`, `ppu`→`thead`, `metax`→`metax`, `dcu`→`hygon`, `ascend`→`ascend`, `gcu`→`enflame`, `musa`→`mthreads`, `tsingmicro`→`tsingmicro`, `bpu`→`drobotics`.
+
 
 ## Kernel sets
 
