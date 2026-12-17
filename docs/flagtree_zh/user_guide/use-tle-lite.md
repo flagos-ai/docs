@@ -364,7 +364,7 @@ x_full = tle.reshard(x, spec=tle.sharding(mesh, split=[], partial=[]))
 
 ```{code-block} python
 def remote(tensor, shard_id, scope=None, space="cluster", dtype=None,
-           offset=None, coopkind=None, netidx=0):
+           offset=None, coopkind=None, context_id=0, mode=None):
     ...
 ```
 
@@ -374,7 +374,9 @@ def remote(tensor, shard_id, scope=None, space="cluster", dtype=None,
 - `space`：`"cluster"`（缺省）、`"device"` 或 `"node"`。
 - `dtype`：cluster 路径可选，省略时从输入推导；device / node 路径必填。
 - `offset`：device 路径必填；cluster / node 路径不支持。
-- `coopkind` / `netidx`：仅 node 路径可用。
+- `coopkind`：FlagCX put/get 可选，node 路径可用，device 路径在选用 copy 模式时也可用；取值为 `"thread"` / `"warp"` / `"block"` 或 `GroupKind`，缺省为 `GroupKind.BLOCK`。
+- `context_id`：FlagCX put/get 可选；选择预创建的 FlagCX 网络 context，必须是 `[0, INT32_MAX]` 范围内的编译期整数，缺省为 `0`。
+- `mode`：`"copy"` 为 device 路径显式选择 FlagCX put/get。
 
 #### Cluster 路径（Cluster 内通信，DSMEM）
 
@@ -383,7 +385,7 @@ def remote(tensor, shard_id, scope=None, space="cluster", dtype=None,
 - shared-memory 指针（标量或 tensor）：直接返回 cluster 地址空间的远端指针，可参与 `tl.load` / `tl.store`，输入为 block tensor 时保留 shape；
 - tle buffered_tensor：返回 remote-marked buffer，再用 `tle.gpu.local_ptr(...)` 物化远端指针视图。
 
-`shard_id` 是 cluster 内目标 Block 的 id；传 `scope` 时由 mesh 线性化坐标，并会按 mesh 推断 launch cluster 维度（要求 `num_ctas=1`，一个 program 映射一个 Block）。对已是 cluster-shared 空间的指针，`shard_id=0` 时直接返回本地访问。cluster / device 路径不支持 node 专用参数 `coopkind` / `netidx`。
+`shard_id` 是 cluster 内目标 Block 的 id；传 `scope` 时由 mesh 线性化坐标，并会按 mesh 推断 launch cluster 维度（要求 `num_ctas=1`，一个 program 映射一个 Block）。对已是 cluster-shared 空间的指针，`shard_id=0` 时直接返回本地访问。
 
 ```{code-block} python
 # 此处 smem 是 buffered_tensor，例如由 tle.gpu.alloc 返回
@@ -408,9 +410,17 @@ scatter_ptrs = (remote_base +
 tl.store(scatter_ptrs, values, mask=scatter_row_mask & col_mask)
 ```
 
+在 NVIDIA 后端，设置 `FLAGCX_LOAD=ON` 或显式传入 `mode="copy"`，可将 `space="device"` 上配对的 `tl.load` / `tl.store` 编译为节点内 FlagCX put/get。此时 `shard_id` 使用节点内 rank，元素偏移加在返回的指针上；该拷贝遵循下文 node 路径的连续区间和 load/store 配对约束。
+
+两条 device 路径中，整数 `shard_id` 都表示节点内 rank，元组则是 `scope` 中的坐标。例如 host 侧创建 `scope=tle.device_mesh({"device": 4})[2:4]` 时，`shard_id=(0,)` 选中本地 rank 2，而 `shard_id=0` 仍选中本地 rank 0。
+
 #### Node 路径（节点间通信，FlagCX/RDMA）
 
-面向跨节点点对点传输，数据面基于 FlagCX 注册内存（对称窗口）。当前版本仅支持连续数据传输，使用前请注意：
+面向跨节点点对点传输，数据面基于 FlagCX 注册内存（对称窗口）。
+
+**HCU 后端：通信接口选择与环境连通性。** 在 HCU 后端使用 FlagCX/RDMA 通信时，应确保各 rank 所选的 SHCA 接口之间具备任务所需的网络连通性。在采用网络平面隔离的部署环境中，仅按 GPU 就近选择通信接口，可能选到无法互通的 SHCA，从而导致通信失败。遇到此类问题时，应先核实实际所选接口之间的连通性，再调整接口选择或检查网络配置；接口编号与分组必须以实际环境为准，这种分组是特定部署的行为，并非 HCU 后端的通用限制。
+
+当前版本仅支持连续数据传输，使用前请注意：
 
 - Host 侧必须先用 `tle.create_dist_tensor(comm_buf)` 把通信 buffer 注册到 FlagCX 对称内存窗口，返回的 `DistributedRtContext` 作为 kernel 参数传入；device 间 scatter 与 node 间 P2P 可共用同一注册窗口。本地侧使用的 buffer 必须是该 context 所注册的同一个 buffer，并作为全局指针参数直接传给 kernel。
 - `dtype` 必填；不支持 `offset` 参数——偏移要加在返回的指针上。
@@ -418,7 +428,7 @@ tl.store(scatter_ptrs, values, mask=scatter_row_mask & col_mask)
 - 单次传输的数据量受编译器 tensor 大小限制：一次传输的元素个数 N 必须是 2 的幂且不超过 `33554432`（2^25），超出会在编译期直接报错。要传输更多数据，需要把数据拆成多块，用循环多次调用 load/store，每次传输一块。
 - load 的结果必须直接且仅供配对的 store 使用；二者必须位于同一 basic block，load 在前、store 在后，期间不能插入访存、原子操作、barrier 或其他通信操作；并且恰好一侧使用 node remote pointer。
 - 不支持稀疏访问、多维 tiled load/store、strided 访问、非零起点区间、两侧范围不一致——编译期直接拒绝，动态违规则触发 device assert。
-- `coopkind` 支持 `thread` / `warp` / `block`，默认 `block`（整个 CTA 收敛地发出一次传输）；`netidx` 为已有网络 context 的索引，必须是 `[0, INT32_MAX]` 范围内的编译期整数。
+- `coopkind` 支持 `thread` / `warp` / `block`，默认 `block`（整个 CTA 收敛地发出一次传输）；`context_id` 选择预创建的 FlagCX 网络 context，其用户层含义与 `tle.distributed_barrier` 中的 `context_id` 相同：它既不是 peer rank，也不是传输/barrier 序号，而是以 `i32` 操作属性而非运行时操作数发出；编译器校验它是 `[0, INT32_MAX]` 范围内的编译期整数，所选 context 还必须存在于运行时通信组中，且对应 peer 必须使用兼容的 context 分配，缺省为 context `0`。
 - device 侧没有 `rank()` / `num_ranks()`，拓扑由 host 以 constexpr 传入 kernel；`shard_id` 推荐直接传 host 预计算的 world rank int，也可以传 mesh 坐标 tuple + `scope`（经 `physical_ids` 解析为 world rank）。node 路径下 `scope` 不影响 launch 配置。
 
 使用方式：先用 `tle.remote` 拿到指向对端节点的远端指针，再用一对 load/store 完成传输，传输方向由 load/store 的位置决定：
@@ -429,7 +439,7 @@ tl.store(scatter_ptrs, values, mask=scatter_row_mask & col_mask)
 ```{code-block} python
 # PUT：本地 load + 远端 store
 remote_dst = tle.remote(ctx, space="node", dtype=DTYPE,
-                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK)
+                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK, context_id=0)
 offsets = tl.arange(0, BLOCK_SIZE)
 mask = offsets < nelems
 vals = tl.load(comm_buf + src_offset + offsets, mask=mask)
@@ -437,7 +447,7 @@ tl.store(remote_dst + dst_offset + offsets, vals, mask=mask)
 
 # GET：远端 load + 本地 store
 remote_src = tle.remote(ctx, space="node", dtype=DTYPE,
-                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK)
+                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK, context_id=0)
 vals = tl.load(remote_src + src_offset + offsets, mask=mask)
 tl.store(comm_buf + dst_offset + offsets, vals, mask=mask)
 ```
