@@ -22,6 +22,7 @@ evidence. A stable public API does not promote an experimental backend.
 | Capability | Maturity | Boundary in short |
 | --- | --- | --- |
 | Unified circuit API and FlagQuantum IR | Release certified | IR v1; incompatible schema changes require an explicit migration |
+| Program optimization and target-aware compilation | Production supported | In-process transformation of one FlagQuantum IR program on CPU: canonical optimization, logical layer scheduling and lowering onto a caller-supplied coupling topology; the compiler never executes a program or certifies hardware behavior |
 | Local statevector simulation and training | Production supported | Capacity bounded by one device |
 | Sharded statevector training | Production supported | Multi-node release certification depends on promoted audited hardware evidence |
 | Differentiable and sharded MPS training | Development evidence | Single-node and dual-node evidence; layer-parallel contraction and capacity soak remain incomplete |
