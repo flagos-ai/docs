@@ -13,17 +13,39 @@ The following table summarizes the required software and the version supported b
 | FlagCX | v0.13.0 | v0.13.0 | v0.13.0 | Optional, for multi-chip communication |
 | FlagTree | 0.4.0 | 0.4.0 | 0.7.0 | Built from the `0.7.0` release branch with the matching vendor backend (see the [installation](install.md) step) |
 
+### Branch-to-vLLM mapping
+
+The plugin repository uses long-lived branches that each track one community
+vLLM version. Released versions are tagged on the corresponding branch; `main`
+continues to target vLLM 0.24.0 (v0.3.0). The `*-dev` branches below are
+**unreleased development branches** and are not published as tagged releases.
+
+| Plugin branch | Community vLLM | Status |
+|---------------|----------------|--------|
+| `release/0.2` | v0.20.2 | Released (v0.2.x) |
+| `main` | v0.24.0 | Released (v0.3.0) |
+| `0.4.0-dev` | v0.28.0 | Development branch, unreleased |
+| `0.5.0-dev` | v0.32.0 | Development branch, unreleased; FlagOS 2.3 primary target |
+
+### vLLM 0.28.0 development line (`0.4.0-dev`)
+
+The `0.4.0-dev` branch targets vLLM 0.28.0. It is an unreleased development
+branch that sits between v0.3.0 (vLLM 0.24.0) and v0.5.0 (vLLM 0.32.0).
+This documentation set does not provide a separate installation guide or
+platform matrix for it; use the branch README when working from `0.4.0-dev`.
+
 ### vLLM 0.32.0 release line
 
 vLLM 0.32.0 is the primary release target of FlagOS 2.3 and is delivered on the
-`0.5.0-dev` branch of the plugin repository. Component versions are pinned per
+`0.5.0-dev` branch of the plugin repository (**unreleased development branch**;
+not yet tagged as v0.5.0). Component versions are pinned per
 platform rather than across the whole line, because each platform image bundles
 its own PyTorch and Triton provider. The table below summarizes the values
 shared by the documented platform stacks; the
 [platform deployment guide](platform-deployment-vllm-0.32.md) for your chip is
 authoritative.
 
-| Requirement | v0.5.0 (vLLM 0.32.0) | Notes |
+| Requirement | `0.5.0-dev` (vLLM 0.32.0, unreleased) | Notes |
 |-------------|----------------------|-------|
 | Python | 3.10 - 3.13 | Supplied by the platform image, for example 3.10 on Kunlunxin P800 and 3.11 on Ascend 910C |
 | PyTorch | >= 2.9.0 | Supplied by the platform image, for example `2.9.0+cu129` on Kunlunxin P800 and `2.10.0+cpu` with torch-npu `2.10.0` on Ascend 910C |

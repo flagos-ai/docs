@@ -13,5 +13,10 @@
 | Chunk Gated Delta Rule | `flag_attn.chunk_gated_delta_rule` | 分块 delta-rule 递归；支持 head-first/sequence-first | 前向 | Alpha |
 | GDN2 | `flag_attn.chunk_gdn2` | 原生 Triton/TLE 及厂商路径的分块 GDN2 prefill | 前向/推理 | Alpha |
 | Kimi Delta Attention | `flag_attn.chunk_kda` | 特化的分块 KDA 推理；约束随当前后端变化 | 推理 | Alpha |
-| SageAttention | `flag_attn.sage_attention.forward`、`per_block_int8` | Q/K 分块 INT8 量化及 attention；支持 HND/NHD | 前向 | Alpha |
-| Parallel NSA | `flag_attn.parallel_nsa.parallel_nsa`、`parallel_nsa_compression` | Native Sparse Attention 及压缩；支持定长和 packed varlen | 前向 + 反向 | Alpha |
+| SageAttention | `flag_attn.sage_attention`、`from flag_attn.sageattention import per_block_int8` | Q/K 分块 INT8 量化及 attention；支持 HND/NHD | 前向 | Alpha |
+| Parallel NSA | `flag_attn.parallel_nsa`、`parallel_nsa_compression` | Native Sparse Attention 及压缩；支持定长和 packed varlen | 前向 + 反向 | Alpha |
+| Hy3 attention | `flag_attn.hy3_attention` | FP8 paged block-sparse prefill 与六种 BF16/FP8 decode 变体；通过 `flag_attn.hy3_attention_prepare()` 使用 `Hy3*Inputs` 契约准备输入 | 推理 | Alpha |
+| Inkling FA4 relative attention | `flag_attn.inkling_fa4_rel_attention` | 带相对位置 logit 的 paged varlen attention；Triton 与 Hopper TLE 后端 | 推理 | Alpha |
+| DiffKV attention | `flag_attn.diffkv_attention` | K/V 头维不对称的 paged decode；Triton 与 TLE 路径 | 推理 | Alpha |
+| Forgetting Attention | `flag_attn.parallel_forgetting_attn` | 带逐 token log forget gate 的注意力；Ascend、Hopper TLE 或便携 Triton | 前向 | Alpha |
+| Fused AttnRes | `flag_attn.fused_attnres` | 对 RMS 归一化后的残差源做 softmax 混合，可选融合输出 RMSNorm | 推理 | Alpha |
