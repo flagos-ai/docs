@@ -2,7 +2,7 @@
 
 
 ```{raw} html
-<iframe class="flagos-arch" src="../../atlas/embed/sglang-plugin-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+<iframe class="flagos-arch" src="../../atlas_en/embed/sglang-plugin-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
 ```
 
 
