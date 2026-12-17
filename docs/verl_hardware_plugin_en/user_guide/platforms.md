@@ -6,13 +6,22 @@ This page summarizes the hardware platforms verl-hardware-plugin ships implement
 
 | Platform | Device type | Vendor | Communication | Visibility env var | Detection | Ray resource | IPC | Repository guide |
 |----------|-------------|--------|---------------|---------------------|-----------|--------------|-----|------------------|
-| NVIDIA (FlagOS) | `cuda` | `flagos` | NCCL / FlagCX | `CUDA_VISIBLE_DEVICES` | `nvidia-smi` | `GPU` | Yes | [user_guide_flagos/nvidia](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_flagos/nvidia) |
-| MetaX | `cuda` | `metax` | NCCL API / MCCL | `CUDA_VISIBLE_DEVICES` | `mx-smi` | `GPU` | Yes | [user_guide_metax](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_metax) |
-| Iluvatar | `cuda` | `iluvatar` | NCCL API / IXCCL | `CUDA_VISIBLE_DEVICES` | `ixsmi` | `GPU` | Yes | [user_guide_iluvatar](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_iluvatar) |
-| Cambricon MLU | `mlu` | `cambricon` | CNCL | `MLU_VISIBLE_DEVICES` | `torch.mlu` | `MLU` | No | [user_guide_mlu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_mlu) |
-| Enflame GCU | `enflame` | `enflame` | ECCL / FlagCX | - | - | - | - | [user_guide_enflame](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_enflame) |
-| Intel XPU | `xpu` | `intel` | xccl (oneCCL) | `ZE_AFFINITY_MASK` | - | - | No | [user_guide_xpu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_xpu) |
+| NVIDIA (FlagOS) | `cuda` | `flagos` | NCCL / FlagCX | `CUDA_VISIBLE_DEVICES` | `nvidia-smi` | `GPU` | Yes | [integrations/flagos/nvidia](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/integrations/flagos/nvidia) |
+| MetaX | `cuda` | `metax` | NCCL API / MCCL | `CUDA_VISIBLE_DEVICES` | `mx-smi` | `GPU` | Yes | [accelerators/metax](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/metax) |
+| Iluvatar | `cuda` | `iluvatar` | NCCL API / IXCCL | `CUDA_VISIBLE_DEVICES` | `ixsmi` | `GPU` | Yes | [accelerators/iluvatar](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/iluvatar) |
+| Cambricon MLU | `mlu` | `cambricon` | CNCL | `MLU_VISIBLE_DEVICES` | `torch.mlu` | `MLU` | No | [accelerators/mlu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/mlu) |
+| Enflame GCU | `gcu` | `enflame` | ECCL / FlagCX | - | - | - | - | [accelerators/enflame](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/enflame) |
+| Moore Threads MUSA | `musa` | `moore_threads` | MCCL | - | - | - | - | [accelerators/musa](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/musa) |
+| Intel XPU | `xpu` | `intel` | xccl (oneCCL) | `ZE_AFFINITY_MASK` | - | - | No | [accelerators/xpu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/xpu) |
+| Google TPU | `tpu` | `google` | tpu_dist | - | - | - | - | [accelerators/tpu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/tpu) |
+| AWS Trainium | `neuron` | `aws` | Neuron collectives / NIXL | - | - | - | - | [accelerators/neuron](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/neuron) |
+| Biren SUPA | `supa` | `biren` | BCCL | - | - | - | - | [accelerators/supa](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/supa) |
+| AMD ROCm | - | - | RCCL; MoRI-IO weight sync | - | - | - | - | [accelerators/rocm](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/rocm) |
 | Huawei Ascend | `npu` | (built-in) | HCCL | - | - | - | - | [verl ascend_tutorial](https://github.com/verl-project/verl/tree/main/docs/ascend_tutorial) |
+
+The upstream repository keeps every platform guide under `docs/accelerators/<backend>/`, with the FlagOS engine under `docs/integrations/flagos/`. Per-platform device-visibility variables, detection commands, Ray resources and IPC support are stated in each guide; the rows above leave a cell empty where the upstream summary table does not state one.
+
+The implementations in the repository are **reference implementations**: they are templates for vendors to adapt, and full production support and maintenance require collaboration with the respective hardware vendors.
 
 For CUDA-compatible devices (MetaX, Iluvatar, NVIDIA), `torch.cuda.is_available()` returns True on all of them. The platform layer uses `vendor_name` and SMI-based detection (`mx-smi` for MetaX, `nvidia-smi` for NVIDIA) at first auto-detection to select the correct engine.
 
@@ -42,7 +51,7 @@ Requires `/dev/dri` and `/dev/mxcd` device mounts and `mx-smi` inside the contai
 
 ### Iluvatar (BI-V150)
 
-Uses the CoreX base image `iluvatarcorex-4.4.0-ubuntu24-py312-base`. Requires verl > 0.8.0 with the plugin registry from [verl#6086](https://github.com/verl-project/verl/pull/6086).
+Uses the CoreX base image `iluvatarcorex-4.4.0-ubuntu24-py312-base`. Requires the plugin registry from [verl#6086](https://github.com/verl-project/verl/pull/6086); the package minimum is verl >= 0.9.0.
 
 ### Cambricon MLU
 
@@ -71,14 +80,14 @@ source /opt/intel/oneapi/setvars.sh
 
 ### Enflame GCU
 
-Provided as a reference example; full production support requires collaboration with the vendor.
+Supported as a platform in the upstream platform table, with its own guide under `docs/accelerators/enflame/`. As with every backend in this repository, the implementation is a reference implementation: production support and maintenance require collaboration with the vendor.
 
 ## Adding a New Platform
 
 Vendors can add a new hardware platform by:
 
-1. Creating a platform class under `verl_hardware_plugin/platforms/` decorated with `@PlatformRegistry.register(platform="vendor_name")`.
-2. Creating FSDP and/or Megatron engines under `verl_hardware_plugin/engines/` decorated with `@EngineRegistry.register(device=..., vendor=...)`.
-3. Adding the device/engine checks to the plugin's `__init__.py` registration.
+1. Creating a platform class under `verl_hardware_plugin/accelerators/<backend>/` decorated with `@PlatformRegistry.register(platform="vendor_name")`.
+2. Creating FSDP and/or Megatron engines under that backend's `engines/` directory, decorated with `@EngineRegistry.register(device=..., vendor=...)`.
+3. Adding the backend package to `BACKEND_MODULES` in the plugin's root `__init__.py`; `load_backends()` imports those packages to register their platforms, then imports each package's `registration.py` for its engines and optional profiler/rollout hooks.
 
 See the [Development Guide](https://github.com/verl-project/verl-hardware-plugin/blob/main/docs/development.md) in the repository for a fully annotated platform template.

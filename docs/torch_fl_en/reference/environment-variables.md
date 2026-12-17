@@ -20,8 +20,9 @@ Inputs to `setup.py` and the CMake build; nothing at runtime reads them. The whe
 | `FLAGOS_ACCELERATOR` | `cuda` | Platform the wheel is built for: `cuda`, `ppu`, `metax`, `ascend`, `tsingmicro`, `dcu`, `gcu`, `musa`, `bpu` |
 | `FLAGOS_BUILD_VENDOR` | `ON`, `OFF` on `metax` | Compile the vendor's native kernels (no-op where the vendor ships none) |
 | `FLAGOS_BUILD_FLAGGEMS` | `ON`, `OFF` on `bpu` | Compile the FlagGems Python kernel wrappers |
+| `FLAGOS_BUILD_NATIVE_HOST` | `OFF` | Generate and compile FlagGems host source into the NVIDIA (or experimental MetaX/Ascend) CPU-Torch wheel. Requires published FlagGems/FlagTree wheels, Cython and the platform SDK at build time, with FlagGems C++ and TileOps disabled |
 | `FLAGOS_BUILD_FLAGGEMS_CPP` | `ON` on `cuda`, `tsingmicro` | Compile the FlagGems C++ wrapper (`liboperators.so`) |
-| `FLAGOS_BUILD_BOXING` | `ON`, `OFF` on `ascend`, `gcu`, `musa` | Compile the generated CUDA-boxing kernels |
+| `FLAGOS_BUILD_BOXING` | `OFF` | Retired: enabling this setting raises a build error. Use the platform's ordinary wheel |
 | `FLAGOS_BUILD_TILEOPS` | `ON` on `cuda` | Compile the TileOps kernel wrappers (TileLang, SM90 NVIDIA) |
 | `FLAGOS_BUILD_JOBS` | CPU count | Parallel jobs for the CMake build; `MAX_JOBS` and `CMAKE_BUILD_PARALLEL_LEVEL` are honoured as lower-priority fallbacks |
 | `FLAGOS_WHEEL_LOCAL` | SDK-derived | Local version label, e.g. `maca3.8.1.3` |

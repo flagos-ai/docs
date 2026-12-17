@@ -20,8 +20,9 @@ Torch-FL 有自己的一套命名空间 `FLAGOS_*`，另外还会读取属于其
 | `FLAGOS_ACCELERATOR` | `cuda` | wheel 面向的平台：`cuda`、`ppu`、`metax`、`ascend`、`tsingmicro`、`dcu`、`gcu`、`musa`、`bpu` |
 | `FLAGOS_BUILD_VENDOR` | `ON`，`metax` 上为 `OFF` | 编译厂商原生内核（厂商未提供时为空操作） |
 | `FLAGOS_BUILD_FLAGGEMS` | `ON`，`bpu` 上为 `OFF` | 编译 FlagGems Python 内核包装 |
+| `FLAGOS_BUILD_NATIVE_HOST` | `OFF` | 把 FlagGems host 源码生成并编译进 NVIDIA（或实验性的 MetaX/Ascend）CPU-Torch wheel；构建时需要已发布的 FlagGems/FlagTree wheel、Cython 与平台 SDK，且须关闭 FlagGems C++ 与 TileOps |
 | `FLAGOS_BUILD_FLAGGEMS_CPP` | `cuda`、`tsingmicro` 上为 `ON` | 编译 FlagGems C++ 包装（`liboperators.so`） |
-| `FLAGOS_BUILD_BOXING` | `ON`，`ascend`、`gcu`、`musa` 上为 `OFF` | 编译生成的 CUDA boxing 内核 |
+| `FLAGOS_BUILD_BOXING` | `OFF` | 已退役：启用该开关会直接报构建错误，请使用该平台的常规 wheel |
 | `FLAGOS_BUILD_TILEOPS` | `cuda` 上为 `ON` | 编译 TileOps 内核包装（TileLang，NVIDIA SM90） |
 | `FLAGOS_BUILD_JOBS` | CPU 核数 | CMake 构建并行任务数；`MAX_JOBS` 与 `CMAKE_BUILD_PARALLEL_LEVEL` 作为低优先级回退 |
 | `FLAGOS_WHEEL_LOCAL` | 由 SDK 推导 | 本地版本标记，例如 `maca3.8.1.3` |

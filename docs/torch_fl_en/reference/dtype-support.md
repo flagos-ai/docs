@@ -33,7 +33,19 @@ Where a vendor operator does not accept a dtype, the operator is served by the c
 - **Ascend** — `aclnnMatmul`, `aclnnMm` and `aclnnBatchMatMul` reject float64 and integer inputs; those go through the fallback. `aclnnNeg` rejects int16, uint8 and bool. float64 storage, device copies, casts and elementwise operations stay float64 end to end. Complex and quantized dtypes are outside the supported contract.
 - **Enflame GCU** — topsaten has no float64 and no int64 kernels, so both are stored natively but computed on the CPU. `topsatenNeg` additionally rejects uint8 and bool. Convolution follows the native topsaten path forward and the CPU fallback backward.
 - **Moore Threads MUSA** — `GradScaler`'s unscale operation uses the correctness-oriented fallback (list and scalar operands are moved to CPU, the reference kernel runs, and the mutated values plus `found_inf` are copied back) rather than a native foreach kernel.
-- **MetaX** — the low-precision matrix path is software emulation of *scalar* FP8 (`float8_e4m3fn`, `float8_e5m2`, `float8_e4m3fnuz`, `float8_e5m2fnuz`, `float8_e8m0fnu`) and packed FP4 (`float4_e2m1fn_x2`) for `mm`, `bmm` and `addmm`, including the `dtype`/`out` variants. Values decode and accumulate in BF16, so an unspecified output dtype defaults to BF16 and an explicit one is honored. Block-scaled metadata formats (MXFP4, NVFP4, block FP4) and the `_scaled_mm` families are **not** included.
+- **MetaX** — the low-precision matrix path is software emulation of *scalar* FP8 (`float8_e4m3fn`, `float8_e5m2`, `float8_e4m3fnuz`, `float8_e5m2fnuz`, `float8_e8m0fnu`) and packed FP4 (`float4_e2m1fn_x2`) for `mm`, `bmm` and `addmm`, including the `dtype`/`out` variants. Values decode and accumulate in BF16, so an unspecified output dtype defaults to BF16 and an explicit one is honored. Block-scaled metadata formats (MXFP4, NVFP4, block FP4) are **not** included; the `_scaled_mm` families are served by the software low-precision GEMM path described below.
+
+## Software Low-Precision GEMM
+
+The Hygon and MetaX FlagGems builds expose software `torch._scaled_mm` and its `out=` variant for two `torch.float8_e4m3fn` inputs and one device FP32 scale per input. The installed FlagTree distribution supplies the Triton TLE compiler.
+
+- For fewer than 16 rows, each program reuses an input row across columns and uses TLE tile extraction for the FP32 reduction; larger matrices use a two-dimensional Triton tile with FP16 operands and FP32 dot accumulation.
+- On MetaX, the kernel corrects matrix-unit rounding against the power-of-two spacing of the FP8 products before applying the tensor scales. Operand decoding and output conversion stay on chip.
+- Both paths write directly to the requested FP8, FP16, BF16 or FP32 output. FP8 output rounds to nearest with ties to even and saturates at the finite range, matching NVIDIA's native scaled GEMM.
+- Omitting `out_dtype` uses the input dtype, or the dtype of the supplied output tensor for the `out=` variant. A length-N bias is supported for FP16 and BF16 output, with the same dtype as that output.
+- Other formats and scaling recipes, `scale_result` and fast accumulation raise an error on this path. Availability on a build is exposed by the internal `torch.ops.flagos._has_software_scaled_mm` capability.
+
+This is a software path on those two platforms: it is not a claim of hardware-native FP8 GEMM support.
 
 ## What a passing test means
 
