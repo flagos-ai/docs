@@ -15,46 +15,58 @@ Each backend is based on different versions of Triton, and therefore resides in 
 
 |Branch|Vendor|Backend|Triton version|
 |:-----|:-----|:------|:----------------|
-|[main](https://github.com/flagos-ai/flagtree/tree/main)|NVIDIA<br>AMD<br>x86_64 cpu<br>ILUVATAR<br>Moore Threads<br>KLX<br>MetaX<br>HYGON<br>EVAS Intelligence|[nvidia](/third_party/nvidia/)<br>[amd](/third_party/amd/)<br>[triton-shared](https://github.com/microsoft/triton-shared)<br>[iluvatar](/third_party/iluvatar/)<br>[mthreads](/third_party/mthreads/)<br>[xpu](/third_party/xpu/)<br>[metax](/third_party/metax/)<br>[hcu](/third_party/hcu/)<br>[evas](https://github.com/flagos-ai/FlagTree/tree/main/third_party/evas/)|3.1<br>3.1<br>3.1<br>3.1<br>3.1<br>3.0<br>3.0<br>3.1<br>3.6|
-|[triton_v3.2.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.2.x)|NVIDIA<br>AMD<br>Huawei Ascend<br>Moore Threads<br>Cambricon|[nvidia](https://github.com/flagos-ai/FlagTree/tree/triton_v3.2.x/third_party/nvidia/)<br>[amd](https://github.com/flagos-ai/FlagTree/tree/triton_v3.2.x/third_party/amd/)<br>[ascend](https://github.com/flagos-ai/FlagTree/blob/triton_v3.2.x/third_party/ascend/)<br>[mthreads](https://github.com/flagos-ai/FlagTree/tree/triton_v3.2.x/third_party/mthreads/)<br>[cambricon](https://github.com/flagos-ai/FlagTree/tree/triton_v3.2.x/third_party/cambricon/)|3.2|
-|[triton_v3.3.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.3.x)|NVIDIA<br>AMD<br>x86_64 cpu<br>ARM China<br>Tsingmicro<br>Enflame<br>ARM64 cpu|[nvidia](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/nvidia/)<br>[amd](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/amd/)<br>[triton-shared](https://github.com/microsoft/triton-shared)<br>[aipu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/aipu/)<br>[tsingmicro](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/tsingmicro/)<br>[enflame](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/enflame/)<br>[cpu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/cpu/)|3.3|
-|[triton_v3.4.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.4.x)|NVIDIA<br>AMD<br>Sunrise|[nvidia](https://github.com/flagos-ai/FlagTree/tree/triton_v3.4.x/third_party/nvidia/)<br>[amd](https://github.com/flagos-ai/FlagTree/tree/triton_v3.4.x/third_party/amd/)<br>[sunrise](https://github.com/flagos-ai/FlagTree/tree/triton_v3.4.x/third_party/sunrise/)|3.4|
-|[triton_v3.5.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.5.x)|NVIDIA<br>AMD<br>Enflame|[nvidia](https://github.com/flagos-ai/FlagTree/tree/triton_v3.5.x/third_party/nvidia/)<br>[amd](https://github.com/flagos-ai/FlagTree/tree/triton_v3.5.x/third_party/amd/)<br>[enflame](https://github.com/flagos-ai/FlagTree/tree/triton_v3.5.x/third_party/enflame/)|3.5|
-|[triton_v3.6.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.6.x)|NVIDIA<br>AMD<br>Enflame<br>HYGON<br>Moore Threads<br>Thrive|[nvidia](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/nvidia/)<br>[amd](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/amd/)<br>[enflame](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/enflame/)<br>[hcu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/hcu/)<br>[mthreads](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/mthreads/)<br>[damoacademy](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/thrive/)|3.6|
-|[triton_v3.7.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.7.x)|ARM64 cpu|[cpu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.7.x/third_party/cpu/)|3.7|
-|[triton_v3.8.x](https://github.com/flagos-ai/FlagTree/tree/triton_v3.8.x)|Intellifusion|[intellifusion](https://github.com/flagos-ai/FlagTree/tree/triton_v3.8.x/third_party/intellifusion/)|3.8|
+|[main](https://github.com/flagos-ai/flagtree/tree/main)|NVIDIA<br>NVIDIA TileIR<br>AMD<br>Enflame（燧原）<br>ILUVATAR（天数智芯）<br>HYGON（海光信息）<br>Moore Threads（摩尔线程）<br>DAMO ACADEMY（阿里达摩院）<br>Huawei Ascend（华为昇腾）<br>Huixi（辉羲智能）<br>MetaX（沐曦股份）<br>Sunrise（曦望芯科）<br>KLX<br>T-Head（平头哥）<br>SpacemiT（进迭时空）<br>Tsingmicro（清微智能）<br>EVAS Intelligence（奕行智能）|[nvidia](/third_party/nvidia/)<br>[tileir](/third_party/tileir/)<br>[amd](/third_party/amd/)<br>[enflame](/third_party/enflame/)<br>[iluvatar](/third_party/iluvatar/)<br>[hcu](/third_party/hcu/)<br>[mthreads](/third_party/mthreads/)<br>[damoacademy](/third_party/thrive/)<br>[ascend](/third_party/ascend/)<br>[rpu](/third_party/rpu/)<br>[metax](/third_party/metax/)<br>[sunrise](/third_party/sunrise/)<br>[xpu](/third_party/xpu/)<br>[ppu](/third_party/ppu/)<br>[spacemit](/third_party/spacemit/)<br>[tsingmicro](/third_party/tsingmicro/)<br>[evas](/third_party/evas/)|3.6|
+|[triton_v3.8.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.8.x)|Intellifusion（云天励飞）|[intellifusion](https://github.com/flagos-ai/FlagTree/blob/triton_v3.8.x/third_party/intellifusion/)|3.8|
+|[triton_v3.7.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.7.x)|Tsingmicro（清微智能）|[tsingmicro](https://github.com/flagos-ai/FlagTree/blob/triton_v3.7.x/third_party/tsingmicro/)|3.7|
+|[triton_v3.5.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.5.x)|Huawei Ascend（华为昇腾）|[ascend](https://github.com/flagos-ai/FlagTree/blob/triton_v3.5.x/third_party/ascend/)|3.5|
+|[triton_v3.3.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.3.x)|ARM China（安谋科技）<br>ARM64 cpu<br>x86_64 cpu|[aipu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/aipu/)<br>[cpu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/cpu/)<br>[triton-shared](https://github.com/microsoft/triton-shared)|3.3|
+|[triton_v3.2.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.2.x)|Cambricon（寒武纪）|[cambricon](https://github.com/flagos-ai/FlagTree/tree/triton_v3.2.x/third_party/cambricon/)|3.2|
 
-The Triton 3.6 branches remain the default branches for the production backends. FlagTree 2.3 also provides the Triton 3.7 interfaces required by the next plugin-fl release next to them, so a backend can move to Triton 3.7 without breaking kernels and operator libraries written against 3.6.
+The `main` branch (Triton 3.6) remains the default line for the production backends. FlagTree 2.3 also provides the Triton 3.7 interfaces required by the next plugin-fl release next to them, so a backend can move to Triton 3.7 without breaking kernels and operator libraries written against 3.6.
 
-## Features on different branches
+## Extension components by backend
 
 FlagTree's extension components are currently available on some backends:
 
-|Branch|Backend|Triton version|Extension components|
-|:-----|:------|:-------------|:-------------------|
-|[triton_v3.6.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.6.x)|[nvidia](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/nvidia/)<br>[enflame](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/enflame/)|3.6|TLE-Lite<br>TLE-Struct GPU<br>TLE-Raw<br>HINTS|
-|[triton_v3.6.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.6.x)|[mthreads](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/mthreads/)|3.6|TLE-Lite<br>TLE-Struct GPU|
-|[triton_v3.2.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.2.x)|[ascend](https://github.com/flagos-ai/FlagTree/blob/triton_v3.2.x/third_party/ascend/)|3.2|TLE-Struct DSA<br>FLIR<br>HINTS|
-|[triton_v3.3.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.3.x)|[tsingmicro](https://github.com/flagos-ai/FlagTree/blob/triton_v3.3.x/third_party/tsingmicro/)|3.3|TLE-Lite<br>TLE-Struct DSA<br>FLIR|
-|[main](https://github.com/flagos-ai/flagtree/tree/main)|[iluvatar](/third_party/iluvatar/)<br>[hcu](/third_party/hcu/)<br>[ppu](/third_party/ppu/)<br>[xpu](/third_party/xpu/)|3.6|TLE-Lite<br>TLE-Struct GPU<br>TLE-Raw|
-|[triton_v3.3.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.3.x)|[aipu](https://github.com/flagos-ai/FlagTree/blob/triton_v3.3.x/third_party/aipu/)|3.3|FLIR<br>HINTS|
+|Backend|Triton version|TLE Lite|TLE Struct|TLE Raw|CommonIR|
+|:-----|:-------------|:-------|:---------|:------|:--------|
+|[nvidia](/third_party/nvidia/)|3.6|✅|✅|✅|✅|
+|[amd](/third_party/amd/)|3.6|✅|✅|||
+|[enflame](/third_party/enflame/)|3.6|✅|✅|✅|✅|
+|[iluvatar](/third_party/iluvatar/)|3.6|✅|✅|✅|✅|
+|[hcu](/third_party/hcu/)|3.6|✅|✅|✅|✅|
+|[mthreads](/third_party/mthreads/)|3.6|✅|✅||✅|
+|[thrive](/third_party/thrive/)|3.6|✅|✅|||
+|[metax](/third_party/metax/)|3.6|✅|✅||✅|
+|[sunrise](/third_party/sunrise/)|3.6|✅|✅|||
+|[xpu](/third_party/xpu/)|3.6||✅|✅||
+|[ppu](/third_party/ppu/)|3.6|✅|✅|✅||
+|[spacemit](/third_party/spacemit/)|3.6|✅||||
+|[tsingmicro](/third_party/tsingmicro/)|3.7|✅|✅|||
+|[ascend](/third_party/ascend/)|3.5||✅|✅|✅|
 
 ## Backend integrations
 
 The following backends have been integrated into FlagTree. For new vendors, you can refer to the following code links for your integrations:
 
-- [ARM64 cpu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/cpu/)
+- [nvidia](https://github.com/flagos-ai/FlagTree/tree/main/third_party/nvidia/)
+- [tileir](https://github.com/flagos-ai/FlagTree/tree/main/third_party/tileir/)
+- [amd](https://github.com/flagos-ai/FlagTree/tree/main/third_party/amd/)
 - [iluvatar](https://github.com/flagos-ai/FlagTree/tree/main/third_party/iluvatar/)
 - [mthreads](https://github.com/flagos-ai/FlagTree/tree/main/third_party/mthreads/)
 - [xpu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/xpu/)
-- [aipu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/aipu/)
 - [metax](https://github.com/flagos-ai/FlagTree/tree/main/third_party/metax/)
-- [ascend](https://github.com/flagos-ai/FlagTree/tree/triton_v3.2.x/third_party/ascend/)
-- [tsingmicro](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/tsingmicro/)
 - [hcu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/hcu/)
-- [enflame](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/enflame/) ([3.3](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/enflame/) / [3.5](https://github.com/flagos-ai/FlagTree/tree/triton_v3.5.x/third_party/enflame/) / [3.6](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/enflame/))
-- [sunrise](https://github.com/flagos-ai/FlagTree/tree/triton_v3.4.x/third_party/sunrise/)
+- [enflame](https://github.com/flagos-ai/FlagTree/tree/main/third_party/enflame/)
+- [sunrise](https://github.com/flagos-ai/FlagTree/tree/main/third_party/sunrise/)
+- [ppu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/ppu/)
+- [spacemit](https://github.com/flagos-ai/FlagTree/tree/main/third_party/spacemit/)
+- [rpu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/rpu/)
+- [evas](https://github.com/flagos-ai/FlagTree/tree/main/third_party/evas/)
+- [damoacademy](https://github.com/flagos-ai/FlagTree/tree/main/third_party/thrive/)
+- [intellifusion](https://github.com/flagos-ai/FlagTree/tree/triton_v3.8.x/third_party/intellifusion/)
+- [tsingmicro](https://github.com/flagos-ai/FlagTree/tree/triton_v3.7.x/third_party/tsingmicro/)
+- [ascend](https://github.com/flagos-ai/FlagTree/tree/triton_v3.5.x/third_party/ascend/)
+- [aipu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/aipu/)
+- [ARM64 cpu](https://github.com/flagos-ai/FlagTree/tree/triton_v3.3.x/third_party/cpu/)
 - [cambricon](https://github.com/flagos-ai/FlagTree/tree/triton_v3.2.x/third_party/cambricon/)
-- [damoacademy](https://github.com/flagos-ai/FlagTree/tree/triton_v3.6.x/third_party/thrive/)
-- [nvidia](https://github.com/flagos-ai/FlagTree/tree/main/third_party/nvidia)
-- [amd](https://github.com/flagos-ai/FlagTree/tree/main/third_party/amd)
