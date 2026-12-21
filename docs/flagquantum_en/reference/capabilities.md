@@ -4,6 +4,15 @@ FlagQuantum publishes the maturity of every capability instead of implying it
 from an example. This page is a summary; the repository's machine-validated
 capability matrix is authoritative.
 
+## Find a capability by goal
+
+The repository indexes every capability by the goal it serves. The generated
+matrix [`docs/generated/CAPABILITIES.md`](https://github.com/flagos-ai/FlagQuantum/blob/main/docs/generated/CAPABILITIES.md),
+built from `config/capability-maturity.toml`, lists each goal with the
+capability that answers it, that capability's maturity and a starting example.
+It is the authoritative index; this page groups the same capabilities into three
+summaries and does not restate the goal index.
+
 ## How to read maturity
 
 | Level | Meaning |
@@ -69,3 +78,22 @@ Where FlagQuantum publishes a measured performance claim, it names the raw
 artifact, its digest, the recorded environment and the exact scope, and it
 inherits the maturity of the capability it belongs to. Claims without an
 audited artifact are not made here.
+
+## Upstream names for the merged rows
+
+Twenty-one rows above use the upstream capability name verbatim. The remaining
+rows merge several upstream capabilities, or carry a name the generated matrix
+does not use; their upstream counterparts are:
+
+| Summary row | Upstream capability names |
+| --- | --- |
+| Continuous-time Lindblad evolution | Continuous-time Lindblad density-matrix evolution |
+| Split real/imag FP32 statevector (P0–P5) | Split real/imag FP32 local statevector P0; Split real/imag FP32 observable and parameter-shift P1; Selective Double-Single split statevector precision P2; Full Double-Single split statevector P3; Device-generated Double-Single split statevector P4; CPU PyTorch autograd bridge over Double-Single P5 |
+| Oracle building blocks and truth-table synthesis | Oracle building blocks; Truth-table oracle synthesis |
+| Grover search, amplitude estimation | Grover search; Quantum amplitude estimation; Frequent-item fractions by amplitude estimation |
+| Quantum PCA, k-medians, kernel estimation | Quantum principal component analysis; Quantum k-medians; Quantum kernel estimation and kernel ridge classification |
+| Feature selection and QUBO-to-Ising mapping | Feature selection as a QUBO; QUBO to Ising mapping |
+| QUBO to Ising and singular values by phase estimation | QUBO to Ising mapping; Singular values by phase estimation over the Hermitian embedding |
+| Qiskit, PennyLane, Cirq and CUDA-Q interoperability | Qiskit IR interoperability; PennyLane QuantumScript interoperability; Cirq circuit interoperability; CUDA-Q kernel export |
+| PennyLane Lightning, Cirq Simulator and Qiskit Aer bridges | PennyLane Lightning execution bridge; Cirq Simulator execution bridge; Qiskit Aer execution bridge |
+| Domestic single-card certification harness | No counterpart in the generated matrix; this row describes our own single-card certification flow |
