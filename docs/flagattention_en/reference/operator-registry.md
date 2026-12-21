@@ -30,3 +30,22 @@ The complete registry, including stages, tests and benchmark entry points, is ma
 | Fused AttnRes | `flag_attn.fused_attnres` | Softmax mixing of RMS-normalized residual sources, with optional fused output RMSNorm | Inference | Alpha |
 
 **Inkling FA4 backend selection.** `backend=` accepts `"auto"` (default), `"triton"` or `"tle"`; `INKLING_FA4_BACKEND` sets the same choice. Auto prefers TLE and falls back to Triton when TLE is unavailable or the layout is unsupported.
+
+## Vendor backend overrides
+
+Backend routing is operator-specific and name-based. Each vendor package declares an `_OPERATOR_EXPORTS` table; a public API resolves to the vendor implementation when that table names it, and otherwise keeps the generic Triton implementation. A declared override that fails to import or run is an error rather than a silent fallback. The generic implementations target NVIDIA, so `_nvidia` declares no overrides and supplies only tuning configuration.
+
+The two `stable` dense families (FlashAttention and Piecewise Attention) have no vendor overrides and run their generic Triton kernels on every backend.
+
+| Backend package | Device | Operator families with vendor implementations |
+| --- | --- | --- |
+| `_nvidia` | `cuda` | None; generic Triton paths plus `tune_configs.yaml` |
+| `_metax` | `cuda` | MiniMax M3, SageAttention, NSA, GLA, KDA, GDN2, AttnRes |
+| `_hygon` | `cuda` | MiniMax M3, SageAttention, NSA, GLA, KDA, AttnRes, and a private `mla` family |
+| `_mthreads` | `musa` | MiniMax M3, SageAttention, NSA, GLA, KDA, GDN2, MoBA |
+| `_enflame` | `gcu` | MiniMax M3, SageAttention, NSA, GLA, KDA, GDN2, AttnRes, Parallax |
+| `_ascend` | `npu` | Gated Delta Rule, Parallax, GDN2, SageAttention, Log-Linear Attention, Forgetting Attention, InfLLM-V2 |
+| `_thead` | `cuda` | MiniMax M3, Wall Attention |
+| `_iluvatar` | `cuda` | None declared yet |
+
+Vendor-specific development interfaces under `flag_attn.runtime.backend._*` are not treated as stable public APIs.
