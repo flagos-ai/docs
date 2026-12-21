@@ -44,7 +44,7 @@
 | `_hygon` | `cuda` | MiniMax M3、SageAttention、NSA、GLA、KDA、AttnRes，以及一个私有 `mla` 算子族 |
 | `_mthreads` | `musa` | MiniMax M3、SageAttention、NSA、GLA、KDA、GDN2、MoBA |
 | `_enflame` | `gcu` | MiniMax M3、SageAttention、NSA、GLA、KDA、GDN2、AttnRes、Parallax |
-| `_ascend` | `npu` | Gated Delta Rule、Parallax、GDN2、SageAttention |
+| `_ascend` | `npu` | Gated Delta Rule、Parallax、GDN2、SageAttention、Log-Linear Attention、Forgetting Attention、InfLLM-V2 |
 | `_thead` | `cuda` | MiniMax M3、Wall Attention |
 | `_iluvatar` | `cuda` | 暂未声明 |
 
