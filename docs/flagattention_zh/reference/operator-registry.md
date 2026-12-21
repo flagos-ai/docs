@@ -30,3 +30,22 @@
 | Fused AttnRes | `flag_attn.fused_attnres` | 对 RMS 归一化后的残差源做 softmax 混合，可选融合输出 RMSNorm | 推理 | Alpha |
 
 **Inkling FA4 后端选择。** `backend=` 接受 `"auto"`（默认）、`"triton"` 或 `"tle"`，`INKLING_FA4_BACKEND` 环境变量作用相同；`auto` 优先使用 TLE，当 TLE 不可用或布局不受支持时回退到 Triton。
+
+## 厂商后端覆盖
+
+后端路由是算子级、按名称匹配的。每个厂商包声明一张 `_OPERATOR_EXPORTS` 表；公开 API 在该表列出该算子时解析为厂商实现，否则使用通用 Triton 实现。已声明的覆盖若导入或运行失败，会直接报错而非静默回退。通用实现面向 NVIDIA 编写，因此 `_nvidia` 不声明任何覆盖，只提供调优配置。
+
+两个 `stable` 稠密算子族（FlashAttention 与 Piecewise Attention）没有厂商覆盖，在所有后端上均运行通用 Triton kernel。
+
+| 后端包 | 设备 | 有厂商实现的算子族 |
+| --- | --- | --- |
+| `_nvidia` | `cuda` | 无；通用 Triton 路径加 `tune_configs.yaml` |
+| `_metax` | `cuda` | MiniMax M3、SageAttention、NSA、GLA、KDA、GDN2、AttnRes |
+| `_hygon` | `cuda` | MiniMax M3、SageAttention、NSA、GLA、KDA、AttnRes，以及一个私有 `mla` 算子族 |
+| `_mthreads` | `musa` | MiniMax M3、SageAttention、NSA、GLA、KDA、GDN2、MoBA |
+| `_enflame` | `gcu` | MiniMax M3、SageAttention、NSA、GLA、KDA、GDN2、AttnRes、Parallax |
+| `_ascend` | `npu` | Gated Delta Rule、Parallax、GDN2、SageAttention |
+| `_thead` | `cuda` | MiniMax M3、Wall Attention |
+| `_iluvatar` | `cuda` | 暂未声明 |
+
+`flag_attn.runtime.backend._*` 下的厂商开发接口不视为稳定公开 API。
