@@ -107,7 +107,7 @@ The v0.2.0 pre-release adds:
 - **Calibrated GPTQ, AWQ, and native AutoRound quantizers** in addition to the existing MSE-based quantization paths.
 - **Multi-device MSE quantization and BF16 conversion.**
 - **MXFP8 and NVFP4 checkpoint conversion.**
-- **INT8 export with BF16 exclusion and FP32 preservation:** BF16 modules are excluded from INT8 conversion, and FP32 tensors are kept at full precision.
+- **INT8 export with an unselected-weight policy:** weights outside the selected set follow `unselected: convert:bf16` (the default) or `unselected: preserve`, which keeps their source format; any other combination is rejected. Modules classified as non-selectable by name, for example the DeepSeek-V4 attention indexer and compressor, are never quantized.
 - **Linear-only INT8 export** for DeepSeek V4.1 and MiMo models.
 - **Dynamic-token W8A8 MoE export** for mixture-of-experts checkpoints.
 
