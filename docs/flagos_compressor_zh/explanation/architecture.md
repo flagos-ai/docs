@@ -30,16 +30,16 @@ source checkpoint directory
 ## 命令职责
 
 `inspect`
-: Reports supported source formats and selectable weight groups.
+: 报告受支持的源格式与可选择的权重组。
 
 `convert`
-: Converts recognized FP4 or FP8 checkpoint weights to BF16.
+: 将已识别的 FP4 或 FP8 检查点权重转换为 BF16。
 
 `quantize`
-: Quantizes selected weights and exports the requested ABI.
+: 量化所选权重并导出请求的 ABI。
 
 `validate`
-: Validates a converted or quantized output directory.
+: 验证转换或量化后的输出目录。
 
 ## 与运行时框架的边界
 
