@@ -71,10 +71,7 @@ Per-选择器 mode is an 替代 选择 形式。 It 使用 子句 such as：
 
 Each clause starts with `SELECTOR=WEIGHT_FORMAT`， where the 权重 format is `int4` or `int8`。 选择器-本地 选项 reuse CLI 名称 without `--`： `activation-bits`， `strategy`， `group-size`， `scale-dtype`， and `chunk-size`。 本地 `activation-bits` and `strategy` are 必需。 Built-in and name rules are ordered， with the last 匹配的 rule winning； global 排除项 are 应用 afterward。 Do not mix 选择器-本地 子句 with the 旧版 homogeneous 选择 形式。
 
-GPTQ, AWQ, and AutoRound accept selector-local groupwise W4A16/W8A16
-clauses and export GPTQ-compatible tensors with calibration provenance.
-See [per-selector quantization](../how-to/per-selector-quantization.md#calibrate-mixed-int4-and-int8-weights)
-for mixed calibration examples.
+GPTQ、AWQ 和 AutoRound 接受选择器局部分组式 W4A16/W8A16 子句，并导出带有校准溯源的 GPTQ 兼容张量。混合校准示例请参见[按选择器量化](../how-to/per-selector-quantization.md#calibrate-mixed-int4-and-int8-weights)。
 
 ### 量化选项
 
@@ -99,7 +96,7 @@ for mixed calibration examples.
 | `awq` | `awq` |
 | `autoround` | `gptq` |
 
-`--activation-bits 8` 需要配合 `--bits 8 --strategy channel` 使用。Channel 策略当前仅支持 INT8，且必须省略 `--group-size`。W8A16 通道策略适用于普通 Linear、注意力和共享专家权重，但路由专家权重需要 W8A16 分组策略或完整 W8A8 策略。GPTQ、AWQ 和 AutoRound 当前仅支持权重-only A16，且需要分组策略。原生 AutoAWQ GEMM 当前仅支持 4 位权重，且需要 zero points。
+`--activation-bits 8` 需要 `--bits 8 --strategy channel`。 Channel 策略 当前 支持 INT8 仅， and `--group-size` 必须 be omitted。 W8A16 通道 is valid for 普通 Linear， 注意力， and shared-expert 权重， but routed-expert 权重 require W8A16 分组 or the 完整 W8A8 策略。 GPTQ， AWQ， and AutoRound 当前 support 权重-仅 A16 and require 分组 策略。 原生 AutoAWQ GEMM 当前 支持 仅 4-位 权重 and 需要 zero points。
 
 ### 校准选项
 
@@ -111,7 +108,7 @@ for mixed calibration examples.
 | `--calibration-seed` | 整数 | `42` | 采样种子 |
 | `--calibration-split` | 字符串 | `train` | 数据集划分 |
 | `--calibration-text-column` | 字符串 | `text` | 文本字段或数据集列 |
-| `--calibration-unobserved-policy` | `error` or `rtn` | `error` | Fail on uncovered routed experts, or explicitly record RTN fallback weights |
+| `--calibration-unobserved-policy` | `error` or `rtn` | `error` | 在未覆盖的路由专家上失败，或显式记录 RTN 回退权重 |
 | `--trust-remote-code` / `--no-trust-remote-code` | 标志 | false | 允许 远程 Transformers model or tokenizer 代码 when 必需； this is not passed to 数据集 加载 |
 
 The `datasets` 可选 依赖项 is 需要 for Hugging Face 数据集 名称。 本地 files do not require it。 See [calibrate models](../how-to/calibrate-models.md)。
@@ -138,10 +135,7 @@ The `datasets` 可选 依赖项 is 需要 for Hugging Face 数据集 名称。 �
 | `--awq-n-grid` | 正整数 | `20` | 缩放搜索网格大小 |
 | `--awq-max-chunk-memory` | 正整数 | `1073741824` | AWQ 分块最大内存（字节） |
 
-AWQ requires group strategy and A16 activations. Legacy GEMM exports require
-4-bit weights and zero points. Selector-local GPTQ-compatible exports support
-W4/W8; W8 is symmetric. Set `--no-awq-zero-point` when the target loader also
-requires symmetric W4. Check support for per-module overrides in that runtime.
+AWQ 需要分组策略和 A16 激活。传统 GEMM 导出需要 4-bit 权重和零点。选择器局部 GPTQ 兼容导出支持 W4/W8；W8 是对称的。当目标加载器也要求对称 W4 时设置 `--no-awq-zero-point`。请在该运行时中检查对逐模块覆盖的支持。
 
 ### AutoRound 选项
 

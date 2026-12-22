@@ -113,11 +113,7 @@ The 输入 and 输出 维度 必须 满足 the corresponding pack-因子 divisib
 
 原生 GPTQ and AutoRound 移除 the 原始 `.weight` tensor and 导出 the 原生 tensors。 AutoRound 使用 this GPTQ ABI and retains `algorithm： autoround` 来源 in 元数据。 It does not define a 单独 AutoRound 存储 ABI。
 
-Selector-local AWQ also uses this GPTQ-compatible ABI for W4/W8 mixtures,
-with `algorithm: awq` provenance and per-module `bits`, `group_size`, and
-`sym` settings in `flagos_module_quantization`. Calibration still uses AWQ's
-scale and clipping searches. AWQ W8 is symmetric; use
-`--no-awq-zero-point` when the target runtime also requires symmetric W4.
+选择器局部 AWQ 也对 W4/W8 混合使用此 GPTQ 兼容 ABI，在 `flagos_module_quantization` 中带有 `algorithm: awq` 溯源和逐模块的 `bits`、`group_size` 和 `sym` 设置。校准仍使用 AWQ 的缩放和裁剪搜索。AWQ W8 是对称的；当目标运行时也要求对称 W4 时使用 `--no-awq-zero-point`。
 
 ## 原生 AWQ GEMM 存储
 
@@ -135,7 +131,7 @@ The 选中的 layer's `in_features` 必须 be divisible by the 分组 大小， 
 0, 2, 4, 6, 1, 3, 5, 7
 ```
 
-This is not simple consecutive nibble order. AWQ GEMM exports use `quant_config.json`. GPTQ-compatible exports, including mixed AWQ and AutoRound, use `quantize_config.json`.
+这不是简单的连续半字节顺序。AWQ GEMM 导出使用 `quant_config.json`。GPTQ 兼容导出（包括混合 AWQ 和 AutoRound）使用 `quantize_config.json`。
 
 ## 融合专家命名
 

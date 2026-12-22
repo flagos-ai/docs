@@ -33,14 +33,10 @@ Fused Qwen3.5-style expert banks use the 逻辑 形状 `[num_experts， out_feat
 | W8A16 通道 | Channel 策略 is INT8 仅； 普通 Linear， 注意力， and shared experts are supported， routed experts require 分组 策略 | Channel-wise INT8 权重 support |
 | W8A8 | `bits=8`， `activation_bits=8`， `strategy=channel`， no 分组 大小 | 动态 per-token INT8 激活 and 权重 support |
 | GPTQ | Calibrated A16 分组 量化 and GPTQ ABI | GPTQ loader and 匹配的 打包 kernels |
-| AWQ | Calibrated groupwise W4A16/W8A16; legacy AWQ GEMM requires W4 and zero points | AWQ GEMM for legacy exports; mixed exports require GPTQ-compatible loading with per-module overrides and matching symmetry support |
+| AWQ | 经校准的分组式 W4A16/W8A16；传统 AWQ GEMM 需要 W4 和零点 | 传统导出使用 AWQ GEMM；混合导出需要支持逐模块覆盖和匹配对称的 GPTQ 兼容加载 |
 | AutoRound | Calibrated A16 分组 量化 with 对称 权重 and GPTQ ABI | GPTQ-兼容 loader plus AutoRound 来源 handling |
 
-MSE uses `compressed-tensors`; GPTQ and AutoRound use the GPTQ ABI with their
-algorithm provenance. AWQ uses native `awq` for legacy homogeneous
-quantization and the GPTQ ABI for selector-local W4/W8 calibration. See
-[per-selector quantization](../how-to/per-selector-quantization.md) for
-calibrated mixed commands and fusion constraints.
+MSE 使用 `compressed-tensors`；GPTQ 和 AutoRound 使用带有算法溯源的 GPTQ ABI。AWQ 对传统同质量化使用原生 `awq`，对选择器局部 W4/W8 校准使用 GPTQ ABI。经校准的混合命令和融合约束请参见[按选择器量化](../how-to/per-selector-quantization.md)。
 
 ## 后端兼容性
 
