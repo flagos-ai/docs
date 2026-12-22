@@ -414,6 +414,20 @@ multiproject_projects = {
             "html_title": "FlagMega Documentation",
         },
     },
+    "flagos_compressor_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagOS-Compressor Documentation",
+            "html_title": "FlagOS-Compressor Documentation",
+        },
+    },
+    "flagos_compressor_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagOS-Compressor 文档中心",
+            "html_title": "FlagOS-Compressor 文档中心",
+        },
+    },
     "flagmega_zh": {
         "use_config_file": False,
         "config": {

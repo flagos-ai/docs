@@ -8,7 +8,7 @@ FlagOS 2.2 upgrades the multi-chip software stack across model training, inferen
 - **Training stack:** Updates to Megatron-LM-FL, TransformerEngine-FL, and FlagScale for model training and lifecycle management.
 - **Operator and compiler tooling:** Expanded operator coverage, new SGLang-specific operators, compiler and auto-tuning improvements, and additional routing options.
 - **ARM CPU inference:** First release of FlagTree-CPU as an independent compilation component for low-bit ARM64 workloads.
-- **Model conversion:** FlagOS-Compressor reaches v0.2.0 with calibrated per-module INT4/INT8 quantization and mixed bit width, MXFP8 and NVFP4 checkpoint conversion, and INT8 export paths for DeepSeek V4.1 and MiMo.
+- **Model conversion:** FlagOS-Compressor v0.2.0 (pre-release; not yet officially released upstream) adds calibrated per-module INT4/INT8 quantization and mixed bit width, MXFP8 and NVFP4 checkpoint conversion, and INT8 export paths for DeepSeek V4.1 and MiMo.
 - **Kernel development:** First release of FlagPrism for cross-backend Triton debugging and profiling.
 - **Model delivery:** Additional Day 0 model adaptations, deployment configurations, and model images through FlagRelease.
 
@@ -98,9 +98,9 @@ The inference stack adds weight pre-packing, operator fusion, compiled-kernel re
 
 ### FlagOS-Compressor
 
-FlagOS-Compressor reaches v0.2.0 as a cross-backend weight conversion and quantization tool. It reads Hugging Face `safetensors` checkpoints and provides a workflow for selecting modules, converting weights, exporting deployment artifacts, and validating the resulting tensors and configuration.
+FlagOS-Compressor v0.2.0 (pre-release; not yet officially released upstream) is a cross-backend weight conversion and quantization tool. It reads Hugging Face `safetensors` checkpoints and provides a workflow for selecting modules, converting weights, exporting deployment artifacts, and validating the resulting tensors and configuration.
 
-The v0.2.0 update adds:
+The v0.2.0 pre-release adds:
 
 - **Calibrated per-module INT4/INT8 quantization:** Bit width is selected per module instead of one width for the whole model, using selector-local mixed bit-width planning.
 - **Selector-local mixed quantization settings:** A single run can combine differently quantized module groups.
