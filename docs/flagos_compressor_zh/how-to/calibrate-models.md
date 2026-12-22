@@ -16,7 +16,7 @@
 
 `--trust-remote-code` 标志适用于模型和 tokenizer 加载。它不会向 Hugging Face 数据集加载传递信任设置。
 
-The optional `datasets` dependency is loaded only for Hugging Face dataset names. Local files do not require that extra. Local text files contain one non-empty sample per line. JSONL accepts a string per line or an object with a text field. JSON accepts a top-level list, `{"data": [...]}`, or `{"text": [...]}` (and an object whose selected text column contains the records). A list or tuple of text strings is also accepted by the policy interface. Empty and over-length examples are skipped.
+可选的 `datasets` 依赖仅在使用 Hugging Face 数据集名称时加载。本地文件不需要该额外依赖。本地文本文件每行包含一个非空样本。JSONL 接受每行一个字符串，或带有 text 字段的对象。JSON 接受顶层列表、`{"data": [...]}` 或 `{"text": [...]}`（以及所选文本列包含记录的对象）。策略接口也接受文本字符串的列表或元组。空样本和超长样本将被跳过。
 
 现成的校准 recipes 位于 `examples/recipes/` 下。请将它们作为起点，然后针对目标 checkpoint 检查模型选择器、后端和校准输入。
 
@@ -107,9 +107,7 @@ flagos-compressor quantize \
 
 在 Transformers 加载校准模型之前，源 FP4 或 FP8 权重会暂存为 BF16。在 Transformers-v5 场景中，融合专家可能会临时暴露为按专家划分的 `nn.Linear` 模块以便校准。
 
-GPTQ, AWQ, and AutoRound can also calibrate groupwise W4A16/W8A16 in one
-checkpoint. See [per-selector quantization](per-selector-quantization.md#calibrate-mixed-int4-and-int8-weights)
-for shared CLI settings, export formats, and AWQ symmetry constraints.
+GPTQ、AWQ 和 AutoRound 也可以在同一个检查点中校准分组式 W4A16/W8A16。共享的 CLI 设置、导出格式和 AWQ 对称约束请参见[按选择器量化](per-selector-quantization.md#calibrate-mixed-int4-and-int8-weights)。
 
 ## 控制采样
 

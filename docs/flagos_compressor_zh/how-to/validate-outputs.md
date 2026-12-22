@@ -190,22 +190,22 @@ D04 策略对普通注意力权重使用 W8A16 channel，并省略 `--group-size
 
 对于发布给用户的每个候选方案：
 
-- [ ] Save source model name, revision, and directory integrity information.
-- [ ] Save the actual `git rev-parse HEAD` output.
-- [ ] Save `inspect --json` output.
-- [ ] Save the complete command line or recipe.
-- [ ] Confirm `unmatched quantized: 0` in dry-run output.
-- [ ] Explain any CPU fallback in the generation report.
-- [ ] Confirm `validate` returns `Valid`.
-- [ ] Preserve the manifest and report when the compressed-tensors path emits them.
-- [ ] Complete BF16 or floating-point A/B accuracy testing in the same runtime stack.
-- [ ] Complete actual loading tests on each target platform, including NVIDIA GPU, PPU, and Haiguang DCU when those targets are claimed.
-- [ ] Record inference framework, PyTorch, driver, and device runtime versions.
-- [ ] Record the selected kernels and any fallback path.
-- [ ] Complete memory, TTFT, TPOT, throughput, and stability tests.
-- [ ] Complete expert and multi-device communication tests for Qwen3.5 MoE.
-- [ ] Confirm actual MLA and expert selection counts for DeepSeek-class models.
-- [ ] Keep the original source and previous stable artifact for rollback.
+- [ ] 保存源模型名称、修订版本和目录完整性信息。
+- [ ] 保存实际的 `git rev-parse HEAD` 输出。
+- [ ] 保存 `inspect --json` 输出。
+- [ ] 保存完整命令行或 recipe。
+- [ ] 确认空运行输出中 `unmatched quantized: 0`。
+- [ ] 在生成报告中说明任何 CPU 回退。
+- [ ] 确认 `validate` 返回 `Valid`。
+- [ ] 当 compressed-tensors 路径生成清单和报告时，请予以保留。
+- [ ] 在同一运行时栈中完成 BF16 或浮点 A/B 准确性测试。
+- [ ] 在每个目标平台上完成实际加载测试；声明支持 NVIDIA GPU、PPU 和海光 DCU 时也包括这些平台。
+- [ ] 记录推理框架、PyTorch、驱动和设备运行时版本。
+- [ ] 记录选中的内核和任何回退路径。
+- [ ] 完成内存、TTFT、TPOT、吞吐量和稳定性测试。
+- [ ] 完成 Qwen3.5 MoE 的专家和多设备通信测试。
+- [ ] 确认 DeepSeek 类模型的实际 MLA 和专家选择数量。
+- [ ] 保留原始源和上一个稳定工件以便回滚。
 
 ## 编写可复现的支持结论
 

@@ -62,14 +62,13 @@ flagos-compressor quantize \
 
 不要在同一条命令中混用选择器局部子句和传统同质选择器。这可以防止选择器无意中继承错误的格式。
 
-Per-selector mode supports MSE W4A16, W8A16, and W8A8. GPTQ, AWQ, and AutoRound support calibrated groupwise W4A16 and W8A16. Do not combine selector-local settings with global `--bits`, `--activation-bits`, `--strategy`, `--group-size`, `--scale-dtype`, or `--chunk-size` settings for the same command. Global `--n-candidates`, `--exclude`, `--exclude-name`, the unselected-weight policy, and backend/device options remain available.
+按选择器模式支持 MSE W4A16、W8A16 和 W8A8。GPTQ、AWQ 和 AutoRound 支持经校准的分组式 W4A16 和 W8A16。不要在同一命令中将选择器局部设置与全局 `--bits`、`--activation-bits`、`--strategy`、`--group-size`、`--scale-dtype` 或 `--chunk-size` 设置组合使用。全局 `--n-candidates`、`--exclude`、`--exclude-name`、未选权重策略以及后端/设备选项仍然可用。
 
 该映射是产物契约，而非运行时兼容性保证。例如，匹配 `attention=int8` 的 DSV4 源 FP8 注意力权重会导出为 INT8 W8A8 存储，包括 `attn.wo_a`；不会为了 DeepGEMM 实现而静默保留为 FP8。
 
-## Calibrate mixed INT4 and INT8 weights
+## 校准混合 INT4 和 INT8 权重
 
-Use the same selectors for all three calibration methods. For example, this
-command assigns attention W8A16 and MoE W4A16:
+三种校准方法使用相同的选择器。例如，以下命令为注意力分配 W8A16、为 MoE 分配 W4A16：
 
 ```bash
 flagos-compressor quantize \
@@ -85,61 +84,25 @@ flagos-compressor quantize \
   --backend cuda --device cuda:0
 ```
 
-Replace `--method awq` with `gptq` or `autoround` to use that method for both
-bit widths. Append `--select moe.shared=int8 activation-bits=16 strategy=group
-group-size=128` to make shared experts W8A16 while routed experts remain W4A16.
-Later rules override earlier ones.
+将 `--method awq` 替换为 `gptq` 或 `autoround` 以对两种位宽使用该方法。追加 `--select moe.shared=int8 activation-bits=16 strategy=group group-size=128` 可使共享专家为 W8A16，而路由专家保持 W4A16。后写的规则覆盖先写的规则。
 
-The same configurations are available as
-[`calibrated-mixed-attention8-moe4.yaml`](../../../examples/recipes/calibrated-mixed-attention8-moe4.yaml)
-and [`calibrated-mixed-attention8-routed4-shared8.yaml`](../../../examples/recipes/calibrated-mixed-attention8-routed4-shared8.yaml).
-Set `--method gptq`, `--method awq`, or `--method autoround` when using either
-recipe, and replace its calibration-data path with your prepared corpus.
+相同的配置在 [`calibrated-mixed-attention8-moe4.yaml`](../../../examples/recipes/calibrated-mixed-attention8-moe4.yaml) 和 [`calibrated-mixed-attention8-routed4-shared8.yaml`](../../../examples/recipes/calibrated-mixed-attention8-routed4-shared8.yaml) 中提供。使用任一配方时设置 `--method gptq`、`--method awq` 或 `--method autoround`，并将其校准数据路径替换为你准备的语料。
 
-GPTQ uses the resolved bit width for each matrix's Hessian-based quantization.
-AWQ scale and clipping searches use each participating matrix's resolved
-scheme, including mixed W4/W8 matrices in one scaling relationship. AutoRound
-optimizes the decoder output with independently configured W4/W8 wrappers.
+GPTQ 使用每个矩阵解析后的位宽进行基于 Hessian 的量化。AWQ 缩放和裁剪搜索使用每个参与矩阵解析后的方案，包括处于同一缩放关系中的混合 W4/W8 矩阵。AutoRound 通过独立配置的 W4/W8 包装器优化解码器输出。
 
-These calibrated mixed checkpoints use GPTQ-compatible packed tensors and
-`quant_method: gptq` for loading. The `algorithm` field records the calibration
-method for AWQ and AutoRound; GPTQ uses its canonical `quant_method`. AWQ does
-not run GPTQ calibration. Legacy homogeneous AWQ retains its AutoAWQ GEMM
-format. In AWQ's GPTQ-compatible mixed format, W8 is symmetric;
-W4 uses the requested AWQ zero-point setting
-(asymmetric by default). Per-module `sym` metadata records this distinction.
-`--symmetric` configures GPTQ and AutoRound; it does not override AWQ's
-`--awq-zero-point` setting.
+这些经校准的混合检查点使用 GPTQ 兼容的打包张量和 `quant_method: gptq` 进行加载。`algorithm` 字段记录 AWQ 和 AutoRound 的校准方法；GPTQ 使用其规范的 `quant_method`。AWQ 不运行 GPTQ 校准。传统同质 AWQ 保留其 AutoAWQ GEMM 格式。在 AWQ 的 GPTQ 兼容混合格式中，W8 是对称的；W4 使用请求的 AWQ 零点设置（默认为非对称）。逐模块的 `sym` 元数据记录这一区别。`--symmetric` 配置 GPTQ 和 AutoRound；它不覆盖 AWQ 的 `--awq-zero-point` 设置。
 
-Use `--no-awq-zero-point`, as in the command above, when the target loader
-requires symmetric W4 as well as W8. The runtime must support the exported
-per-module overrides, fused module names, and packed kernels. Successful
-calibration and structural validation do not establish runtime compatibility.
+当目标加载器要求 W4 和 W8 均为对称时，请如上例所示使用 `--no-awq-zero-point`。运行时必须支持导出的逐模块覆盖、融合模块名称和打包内核。校准成功和结构验证通过并不代表运行时兼容性。
 
-All members of a fused attention projection and all projections in a routed
-expert bank must agree on bit width and group size. This includes sibling
-`q_proj`, `k_proj`, and `v_proj` weights loaded into one fused QKV runtime
-parameter: quantize all three with the same scheme or leave all three floating
-point. Unsupported combinations fail before calibration and are checked again
-during GPTQ-compatible export. Shared experts may use a different scheme from the
-routed bank. Calibrated workflows materialize source FP4/FP8 as BF16;
-unselected modules remain floating point, and `unselected: preserve` is not
-supported for these methods.
+融合注意力投影的所有成员以及路由专家组中的所有投影必须在位宽和组大小上保持一致。这包括加载到同一个融合 QKV 运行时参数中的兄弟 `q_proj`、`k_proj` 和 `v_proj` 权重：三者必须使用相同方案量化，或全部保持浮点。不支持的组合会在校准前失败，并在 GPTQ 兼容导出时再次检查。共享专家可以使用与路由组不同的方案。经校准的工作流会将源 FP4/FP8 物化为 BF16；未选模块保持浮点，这些方法不支持 `unselected: preserve`。
 
-Use `--calibration-unobserved-policy error` to require activation coverage.
-With `rtn`, unobserved experts use RTN at their requested bit width; the
-calibration report and checkpoint configuration record each fallback, and
-`algorithm` gains a `+rtn` suffix.
+使用 `--calibration-unobserved-policy error` 要求激活覆盖。使用 `rtn` 时，未观测到的专家按其请求的位宽使用 RTN；校准报告和检查点配置会记录每一次回退，`algorithm` 会加上 `+rtn` 后缀。
 
-Mixed calibration writes `calibration_plan.json` with resolved per-module
-schemes and retained modules. `calibration_report.json` records activation
-coverage and explicit fallbacks, including failures. AWQ also retains its
-separate `awq_scaling_report.json` for checking floating-point scaling before
-rounding.
+混合校准会写入 `calibration_plan.json`，其中包含解析后的逐模块方案和保留的模块。`calibration_report.json` 记录激活覆盖和显式回退（包括失败）。AWQ 还会保留单独的 `awq_scaling_report.json`，用于在舍入前检查浮点缩放。
 
 ## 理解输出
 
-MSE writes one compressed-tensors checkpoint with a configuration group for every requested scheme. A mixed W4A16/W8A8 result uses the `mixed-precision` top-level format and declares `pack-quantized` or `int-quantized` on each group. Calibrated methods write native GPTQ-compatible tensors, dynamic bit-width overrides, and the exact `flagos_module_quantization` mapping.
+MSE 写入一个 compressed-tensors 检查点，为每个请求的方案包含一个配置组。混合 W4A16/W8A8 结果使用 `mixed-precision` 顶层格式，并在每个组上声明 `pack-quantized` 或 `int-quantized`。经校准的方法写入原生 GPTQ 兼容张量、动态位宽覆盖和精确的 `flagos_module_quantization` 映射。
 
 生成的映射包含 DSV4 融合注意力和共享专家运行时别名。未匹配任何规则的源量化权重遵循现有的 `unselected` 策略，默认转换为 BF16。
 

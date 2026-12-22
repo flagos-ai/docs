@@ -103,7 +103,7 @@ explanation/validation-boundaries
 :maxdepth: 2
 :hidden:
 
-Overview <how-to/index>
+概览 <how-to/index>
 how-to/install
 how-to/convert-fp4-fp8-to-bf16
 how-to/quantize-weights
@@ -121,7 +121,7 @@ how-to/troubleshoot
 :maxdepth: 2
 :hidden:
 
-Overview <reference/index>
+概览 <reference/index>
 reference/cli
 reference/formats
 reference/selectors

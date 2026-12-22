@@ -373,22 +373,22 @@ BF16 转换输出是普通的 Hugging Face safetensors 目录。量化输出要�
 
 ## 发布验收
 
-- [ ] Source model name, revision, and directory integrity recorded.
-- [ ] Actual `git rev-parse HEAD` recorded.
-- [ ] `inspect --json` saved.
-- [ ] Complete command or recipe saved.
-- [ ] Dry-run reports `unmatched quantized: 0`.
-- [ ] CPU fallback is explained in the report.
-- [ ] `validate` returns `Valid`.
-- [ ] Manifest and report are preserved when emitted.
-- [ ] BF16 or float reference A/B accuracy test completed.
-- [ ] Loading tested on every claimed target platform.
-- [ ] Inference framework, PyTorch, driver, and device runtime versions recorded.
-- [ ] Kernel and fallback path recorded.
-- [ ] Memory, TTFT, TPOT, throughput, and stability measured.
-- [ ] Qwen3.5-MoE expert and multi-device communication tests completed.
-- [ ] DeepSeek MLA and expert selection counts confirmed.
-- [ ] Original source and previous stable artifact retained for rollback.
+- [ ] - [ ] 已记录源模型名称、修订版本和目录完整性。
+- [ ] - [ ] 已记录实际的 `git rev-parse HEAD`。
+- [ ] - [ ] 已保存 `inspect --json`。
+- [ ] - [ ] 已保存完整命令或配方。
+- [ ] - [ ] 试运行报告 `unmatched quantized: 0`。
+- [ ] - [ ] 报告中说明了 CPU 回退情况。
+- [ ] - [ ] `validate` 返回 `Valid`。
+- [ ] - [ ] 已保留生成的清单和报告。
+- [ ] - [ ] 已完成 BF16 或浮点参考 A/B 精度测试。
+- [ ] - [ ] 已在所有声明的目标平台上测试加载。
+- [ ] - [ ] 已记录推理框架、PyTorch、驱动和设备运行时版本。
+- [ ] - [ ] 已记录内核和回退路径。
+- [ ] - [ ] 已测量内存、TTFT、TPOT、吞吐量和稳定性。
+- [ ] - [ ] 已完成 Qwen3.5-MoE 专家和多设备通信测试。
+- [ ] - [ ] 已确认 DeepSeek MLA 和专家选择数量。
+- [ ] - [ ] 已保留原始源和先前稳定产物用于回滚。
 
 ## 可复现的支持结论
 
