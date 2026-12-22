@@ -66,6 +66,7 @@ flagos-compressor quantize \
 
 该映射是产物契约，而非运行时兼容性保证。例如，匹配 `attention=int8` 的 DSV4 源 FP8 注意力权重会导出为 INT8 W8A8 存储，包括 `attn.wo_a`；不会为了 DeepGEMM 实现而静默保留为 FP8。
 
+(calibrate-mixed-int4-and-int8-weights)=
 ## 校准混合 INT4 和 INT8 权重
 
 三种校准方法使用相同的选择器。例如，以下命令为注意力分配 W8A16、为 MoE 分配 W4A16：
@@ -86,7 +87,7 @@ flagos-compressor quantize \
 
 将 `--method awq` 替换为 `gptq` 或 `autoround` 以对两种位宽使用该方法。追加 `--select moe.shared=int8 activation-bits=16 strategy=group group-size=128` 可使共享专家为 W8A16，而路由专家保持 W4A16。后写的规则覆盖先写的规则。
 
-相同的配置在 [`calibrated-mixed-attention8-moe4.yaml`](../../../examples/recipes/calibrated-mixed-attention8-moe4.yaml) 和 [`calibrated-mixed-attention8-routed4-shared8.yaml`](../../../examples/recipes/calibrated-mixed-attention8-routed4-shared8.yaml) 中提供。使用任一配方时设置 `--method gptq`、`--method awq` 或 `--method autoround`，并将其校准数据路径替换为你准备的语料。
+相同的配置在 [`calibrated-mixed-attention8-moe4.yaml`](https://github.com/flagos-ai/FlagOS-Compressor/blob/main/examples/recipes/calibrated-mixed-attention8-moe4.yaml) 和 [`calibrated-mixed-attention8-routed4-shared8.yaml`](https://github.com/flagos-ai/FlagOS-Compressor/blob/main/examples/recipes/calibrated-mixed-attention8-routed4-shared8.yaml) 中提供。使用任一配方时设置 `--method gptq`、`--method awq` 或 `--method autoround`，并将其校准数据路径替换为你准备的语料。
 
 GPTQ 使用每个矩阵解析后的位宽进行基于 Hessian 的量化。AWQ 缩放和裁剪搜索使用每个参与矩阵解析后的方案，包括处于同一缩放关系中的混合 W4/W8 矩阵。AutoRound 通过独立配置的 W4/W8 包装器优化解码器输出。
 
