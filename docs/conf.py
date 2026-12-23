@@ -435,6 +435,20 @@ multiproject_projects = {
             "html_title": "FlagMega 文档中心",
         },
     },
+    "ggml_flagos_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "ggml-flagos Documentation",
+            "html_title": "ggml-flagos Documentation",
+        },
+    },
+    "ggml_flagos_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "ggml-flagos 文档中心",
+            "html_title": "ggml-flagos 文档中心",
+        },
+    },
     "lightx2v_plugin_fl_en": {
         "use_config_file": False,
         "config": {

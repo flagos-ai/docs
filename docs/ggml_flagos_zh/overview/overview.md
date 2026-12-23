@@ -26,4 +26,4 @@
 | `libggml-flagos.so` | FlagOS 注册表、共享 L0 后端/计划缓存/诊断/加载层及轻量级厂商适配层。 |
 | `libflagos-provider-<vendor>.{so,dylib}` | 纯 C11 `dlopen` 插件 ABI 之后的厂商运行时、驱动与 AOT 算子包（`libspert`、CoreX `libcuda`、FlagGems `.cubin` 算子包）。 |
 
-关于 L0 核心的工程不变量（设备内存零主机解引用、内存能力标志、张量视图寻址、同步语义与析构顺序），请参阅上游 [`ggml-flagos/core/README.md`](https://github.com/flagos-ai/ggml-flagos/blob/HEAD/ggml-flagos/core/README.md)。
+关于 L0 核心的工程不变量（设备内存零主机解引用、内存能力标志、张量视图寻址、同步语义与析构顺序），请参阅上游 [`ggml-flagos/core/README.md`](https://github.com/flagos-ai/ggml-flagos/blob/main/ggml-flagos/core/README.md)。

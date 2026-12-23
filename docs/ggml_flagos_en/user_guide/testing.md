@@ -30,7 +30,7 @@ Check each exit code: a nonzero exit means failure. For independent cloud K3 tes
 
 ## Acceptance criteria
 
-Numerical accuracy compares the accelerator against the stock CPU backend using the same GGUF and corpus. All `ACCEPTANCE` checks must pass with exit code 0.
+Numerical accuracy compares the accelerator against the stock CPU backend using the same GGUF and corpus. All `ACCEPTANCE` checks must pass with exit code 0. For default placement, check `model-enabled.err` for all layers and the KV cache on K3 with one graph split per token; disabling an operator deliberately splits the graph. The 4B run also checks context shifts, four-slot consistency and the `Q8_0` KV cache, where attention can run on CPU. Cache and server checks were skipped for both 35B variants.
 
 | Check | Acceptance criteria |
 | --- | --- |

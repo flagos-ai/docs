@@ -24,6 +24,8 @@ Measured at FlagOS 2.3 (2026-12-22) with SPERT 0.7.2 and `llama.cpp b13186`. The
 | Q4_0 | +113.78% | +123.48% | +438.45% | +693.87% |
 | Q4_K_M | +115.89% | +116.63% | +411.46% | +749.61% |
 
+**4B `Q4_K_M` quality.** In the four-chunk acceptance run, forced and automatic Flash Attention each triggered a PPL warning (+2.82% vs CPU). Mean batch KLD was 0.040083. Both metrics met the +5% and 0.05 limits. Fast mode skipped single-token KLD.
+
 **Single-slot HTTP serving, absolute results.** Both 4B variants completed the full prompt grid. The first two metrics use 512 fresh tokens, with server prompt time for throughput and client time to first data for TTFT. Decode adds four fresh tokens to each cached depth and generates 128 tokens. Each cell reports the median of three runs.
 
 | 4B quantization | Server PP512 (tokens/s) | Client TTFT (ms) | Client decode d0 / d1024 / d4096 (tokens/s) |
@@ -36,6 +38,8 @@ With 4096 cached tokens and 110 new tokens, both variants exceeded the tool's 1 
 ## Iluvatar BI-V150 serving
 
 Historical `llama-server` measurements (2026-12) on BI-V150 hardware at `FlagOS:Iluvatar:0` with 2,812 AOT kernels. The host mock checks integration only. These measurements used BI-V150 hardware (`ivcore11`, CoreX 4.5.0, `llama.cpp` `b13186`, `flag_gems==5.3.5`, zero `libcublas`, `-ngl 999 -fa on -ub 1024 --cache-ram 0 --no-cache-prompt --override-kv qwen3.context_length=int:40960`, `g = 1024`, `24/24` cold-start runs PASS, `37/37` layers offloaded, `graph splits = [2]`).
+
+Three earlier model acceptance runs on BI-V150 hardware passed 96/96 checks across seven configurations. The cold-start serving runs below were counted separately.
 
 ![Iluvatar BI-V150 End-to-End llama-server Prefill and Decode Throughput](../assets/iluvatar-biv150-perf-light.svg)
 

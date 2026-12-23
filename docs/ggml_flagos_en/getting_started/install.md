@@ -19,6 +19,12 @@ cmake --build build-host -j --target \
 
 On macOS, add `-DGGML_METAL=OFF -DGGML_BLAS=OFF` to test the simulated FlagOS devices in isolation. To reuse an existing local `llama.cpp` checkout at `b13186` instead of the submodule, pass `-DFLAGOS_LLAMA_CPP_DIR=/path/to/llama.cpp`.
 
+Run the core, provider and SpacemiT executor tests (host and mock SPERT) through CTest:
+
+```bash
+(cd build-host && ctest -L flagos --no-tests=error --output-on-failure)
+```
+
 ## SpacemiT K3
 
 Configure with the SpacemiT provider enabled and the Iluvatar provider disabled, pointing `FLAGOS_SPACEMIT_SPERT_DIR` at the extracted spine-runtime 0.7.2 SDK, then build the backend, the provider plugin, the checks and the stock `llama.cpp` tools:
