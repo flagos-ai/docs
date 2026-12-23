@@ -1,5 +1,16 @@
 # Release Notes
 
+- **[TODO: confirm date]** Released [v0.15.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.15.0):
+
+  - Extends Device API to PPU, MUSA (5.2), MetaX, Ascend, Enflame, and KunlunXin platforms, including Default backend and device bitcode support on each.
+  - Adds XPU NetIO GDA inter-node Device API (`USE_XPUNETIO=1`) with MLX5 provider support; replaces `FLAGCX_DEVNET_ENABLE` with `FLAGCX_GDA_ENABLE` (breaking rename — no alias) and removes `FLAGCX_DEVNET_TYPE`.
+  - Replaces UniRunner algorithm flags (`FLAGCX_UNIRUNNER_USE_LOCRED/RINGAG/SLICEDAR`, `NTHREADS`, `NBLOCKS`) with the numeric `FLAGCX_UNIRUNNER_ALGO` selector (0–12) and DAG-based execution controls.
+  - Adds `FLAGCX_VMM_MULTI_SEGMENT_ENABLE` for multi-segment VMM allocations on CUDA, MetaX, and PPU.
+  - Adds `FLAGCX_IB_RD_ATOMIC_DEPTH`, `FLAGCX_GDR_READ_REQUIRES_FLUSH`, and `FLAGCX_GDR_WRITE_REQUIRES_FLUSH` for per-QP RDMA depth and GDR flush policy overrides.
+  - Expands HCCL hetero operation support: `send`, `recv`, `broadcast`, `gather`, `allgather`, `alltoall`, and `group ops` now supported in Hetero mode.
+  - Expands hardware CI matrix to nine platforms (adds KunlunXin, Mthreads/MUSA, PPU, Ascend, Enflame).
+  - Adds `FLAGCX_ADAPTOR=<adaptor>` bitcode build control; removes `FLAGCX_BITCODE_ADAPTOR_FLAGS`.
+
 - **[2026/09]** Released [v.0.14.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.14.0):
 
   - Adds SHMEM Device API support with `USE_SHMEM` and `SHMEM_HOME` build controls.
