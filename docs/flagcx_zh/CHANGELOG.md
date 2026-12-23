@@ -1,5 +1,16 @@
 # 发布说明
 
+- **[TODO: 确认日期]** 发布 [v0.15.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.15.0):
+
+  - 将 Device API 扩展至 PPU、MUSA（5.2）、MetaX、Ascend、Enflame 和 KunlunXin 平台，各平台均包含 Default 后端和设备 bitcode 支持。
+  - 添加基于 XPU NetIO GDA 的节点间 Device API（`USE_XPUNETIO=1`），支持 MLX5 提供者；将 `FLAGCX_DEVNET_ENABLE` 重命名为 `FLAGCX_GDA_ENABLE`（破坏性重命名，无兼容别名），并删除 `FLAGCX_DEVNET_TYPE`。
+  - 将 UniRunner 算法标志（`FLAGCX_UNIRUNNER_USE_LOCRED/RINGAG/SLICEDAR`、`NTHREADS`、`NBLOCKS`）替换为数字选择器 `FLAGCX_UNIRUNNER_ALGO`（0–12）和基于 DAG 的执行控制项。
+  - 添加 `FLAGCX_VMM_MULTI_SEGMENT_ENABLE`，支持 CUDA、MetaX 和 PPU 上的多段 VMM 分配。
+  - 添加 `FLAGCX_IB_RD_ATOMIC_DEPTH`、`FLAGCX_GDR_READ_REQUIRES_FLUSH` 和 `FLAGCX_GDR_WRITE_REQUIRES_FLUSH`，用于 QP 级 RDMA 深度和 GDR flush 策略覆盖。
+  - 扩展 HCCL 异构操作支持：`send`、`recv`、`broadcast`、`gather`、`allgather`、`alltoall` 和 `group ops` 现已支持 Hetero 模式。
+  - 将硬件 CI 矩阵扩展至九个平台（新增 KunlunXin、Mthreads/MUSA、PPU、Ascend、Enflame）。
+  - 添加 `FLAGCX_ADAPTOR=<adaptor>` bitcode 构建控制项；删除 `FLAGCX_BITCODE_ADAPTOR_FLAGS`。
+
 - **[2026/09]** 发布 [v.0.14.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.14.0):
 
   - 添加 SHMEM Device API 支持，并提供 `USE_SHMEM` 和 `SHMEM_HOME` 构建控制项。

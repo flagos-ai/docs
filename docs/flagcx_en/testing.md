@@ -67,6 +67,7 @@ Device API tests are organized in two directories:
 | `test_device_ir_inter` | Inter-node Scalar IR correctness |
 | `test_device_ir_unified_intra` | Intra-node Unified IR correctness |
 | `test_device_ir_unified_inter` | Inter-node Unified IR correctness |
+| `test_device_api_gda` | GDA inter-node AlltoAll correctness via XPU NetIO; requires `USE_XPUNETIO=1` build and `FLAGCX_GDA_ENABLE=1` |
 
 Build:
 
@@ -97,6 +98,14 @@ mpirun --allow-run-as-root -np 8 -x FLAGCX_USE_HETERO_COMM=1 -x FLAGCX_MEM_ENABL
 ```
 
 Arguments are the same as Performance Test (`-b`, `-e`, `-f`, `-w`, `-n`, `-R`, `-p`, `-s`).
+
+Window mode selection for Device API benchmarks (`FLAGCX_TEST_WIN_MODE`):
+
+- `asymmetric` (default): ordinary IPC-exportable allocation; the launcher defaults `FLAGCX_VMM_ENABLE` to 0 if unset.
+- `symmetric`: supported symmetric/VMM allocation, normally with `FLAGCX_VMM_ENABLE=1`.
+- Homo NCCL or NVSHMEM backends use `symmetric` (explicit) with `FLAGCX_VMM_ENABLE=1`.
+
+Default backend runs require `FLAGCX_USE_HETERO_COMM=1`, including on machines with identical devices. A requested mode is never silently replaced by the other mode.
 
 Registration modes (`-R`):
 
