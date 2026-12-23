@@ -25,7 +25,7 @@
 :link: getting_started/getting-started
 :link-type: doc
 
-概述 vllm-plugin-FL 的安装要求，并提供从运行推理任务的逐步说明。
+概述 vllm-plugin-FL 的安装要求，并提供从运行推理任务的逐步说明，包含 vLLM 0.32 主发布版本的分平台部署指南与算子 profiling 工作流。
 
 +++
 [了解更多 »](getting_started/getting-started.md)

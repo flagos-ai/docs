@@ -1,0 +1,904 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Upstream entry-point hook (design note)" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="development/upstream-entrypoint-hook.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Target: ModelTC/LightX2V Scope: roughly ten lines in lightx2v_platform/set_ai_device.py, plus documentation Goal: let a third-party pip package register a new PLATFORM backend (device plus operators) without editing any LightX2V source file — the same out-of-tree plugin model vLLM uses for hardwa..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Target: ModelTC/LightX2V Scope: roughly ten lines in lightx2v_platform/set_ai_device.py, plus documentation Goal: let a third-party pip package register a new PLATFORM backend (device plus operators) without editing any LightX2V source file — the same out-of-tree plugin model vLLM uses for hardwa..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Upstream entry-point hook (design note) &#8212; LightX2V-Plugin-FL Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/development/upstream-entrypoint-hook.38b05c2d-a88d-49ec-84fc-d1badbb85278.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'development/upstream-entrypoint-hook';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/development/upstream-entrypoint-hook.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="Operators" href="../user_guide/operators.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="LightX2V-Plugin-FL Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="LightX2V-Plugin-FL Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    lightx2v-plugin-FL Documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 Release Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">Release Notes</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../overview/overview.html">lightx2v-plugin-FL Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/how-plugin-works.html">How the plugin works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/project-structure.html">Project structure</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/quick-start.html">Quick start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/operators.html">Operators</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 Development</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Upstream entry-point hook (design note)</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/development/upstream-entrypoint-hook.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Upstream entry-point hook (design note)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#motivation">Motivation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-timing-constraint">The timing constraint</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#proposed-change">Proposed change</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-side-no-further-upstream-change">Plugin side, no further upstream change</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-shipped-upstream">What shipped upstream</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-this-is-safe">Why this is safe</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-follow-up">Optional follow-up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#test-plan">Test plan</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#appendix-diff-against-the-current-file">Appendix — diff against the current file</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#related-pages">Related pages</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="upstream-entry-point-hook-design-note">
+<h1>Upstream entry-point hook (design note)<a class="headerlink" href="#upstream-entry-point-hook-design-note" title="Link to this heading">#</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This page reproduces the design proposal carried in the plugin repository as <code class="docutils literal notranslate"><span class="pre">docs/upstream-entrypoint-hook.md</span></code>, and records what upstream actually adopted. <code class="docutils literal notranslate"><span class="pre">ModelTC/LightX2V</span></code> now scans the <code class="docutils literal notranslate"><span class="pre">lightx2v.platform_plugins</span></code> group in <code class="docutils literal notranslate"><span class="pre">lightx2v_platform/set_ai_device.py</span></code>, so the seam proposed here exists and the plugin’s entry-point activation path works without source edits. See <a class="reference internal" href="#what-shipped-upstream"><span class="xref myst">What shipped upstream</span></a> for the landed code and the differences from this text.</p>
+</div>
+<p><strong>Target:</strong> <code class="docutils literal notranslate"><span class="pre">ModelTC/LightX2V</span></code>
+<strong>Scope:</strong> roughly ten lines in <code class="docutils literal notranslate"><span class="pre">lightx2v_platform/set_ai_device.py</span></code>, plus documentation
+<strong>Goal:</strong> let a third-party pip package register a new <code class="docutils literal notranslate"><span class="pre">PLATFORM</span></code> backend (device plus operators) without editing any LightX2V source file — the same out-of-tree plugin model vLLM uses for hardware backends.</p>
+<section id="motivation">
+<h2>Motivation<a class="headerlink" href="#motivation" title="Link to this heading">#</a></h2>
+<p>Adding a chip backend to <code class="docutils literal notranslate"><span class="pre">lightx2v_platform</span></code> today means editing in-tree files:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">lightx2v_platform/base/__init__.py</span></code> — import the new device class;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lightx2v_platform/ops/__init__.py</span></code> — add an <code class="docutils literal notranslate"><span class="pre">elif</span> <span class="pre">PLATFORM</span> <span class="pre">==</span> <span class="pre">&quot;&lt;chip&gt;&quot;:</span></code> branch that imports the chip’s op modules.</p></li>
+</ul>
+<p>Every backend must therefore be upstreamed, or the user must patch the repository, before it can be used. For an ecosystem partner shipping a backend as an installable package — such as a FlagOS backend that covers many chips at once through FlagGems and FlagCX — there is no clean seam.</p>
+<p>vLLM solved the identical problem with entry-point plugins (<code class="docutils literal notranslate"><span class="pre">vllm.platform_plugins</span></code>); this proposal adds the equivalent seam to LightX2V.</p>
+</section>
+<section id="the-timing-constraint">
+<h2>The timing constraint<a class="headerlink" href="#the-timing-constraint" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">lightx2v/utils/registry_factory.py</span></code> builds the framework-facing registries by <strong>copying</strong> the platform staging registries at import time:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># lightx2v/utils/registry_factory.py  (current)</span>
+<span class="n">ATTN_WEIGHT_REGISTER</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">PLATFORM_ATTN_WEIGHT_REGISTER</span><span class="p">)</span>
+<span class="n">MM_WEIGHT_REGISTER</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">PLATFORM_MM_WEIGHT_REGISTER</span><span class="p">)</span>
+<span class="n">RMS_WEIGHT_REGISTER</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">PLATFORM_RMS_WEIGHT_REGISTER</span><span class="p">)</span>
+<span class="n">LN_WEIGHT_REGISTER</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">PLATFORM_LAYERNORM_WEIGHT_REGISTER</span><span class="p">)</span>
+<span class="n">ROPE_REGISTER</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">PLATFORM_ROPE_REGISTER</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">merge()</span></code> is a one-shot snapshot, not a live view, so a plugin’s registrations are only picked up if they run <strong>before</strong> this module is imported. The load order is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>import lightx2v
+ └─ lightx2v/__init__.py:  import lightx2v_platform.set_ai_device
+      ├─ from lightx2v_platform import *          # devices register
+      ├─ set_ai_device()                          # init device for PLATFORM
+      └─ from lightx2v_platform.ops import *       # in-tree op branches register
+ └─ ... later: registry_factory imported -&gt; merge() snapshots PLATFORM_* tables
+</pre></div>
+</div>
+<p>The right seam is therefore <strong>inside <code class="docutils literal notranslate"><span class="pre">set_ai_device()</span></code></strong>, after the in-tree op import and before any <code class="docutils literal notranslate"><span class="pre">registry_factory</span></code> import — exactly where in-tree branches already populate <code class="docutils literal notranslate"><span class="pre">PLATFORM_*</span></code>.</p>
+</section>
+<section id="proposed-change">
+<h2>Proposed change<a class="headerlink" href="#proposed-change" title="Link to this heading">#</a></h2>
+<p>Add an entry-point scan to <code class="docutils literal notranslate"><span class="pre">lightx2v_platform/set_ai_device.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># lightx2v_platform/set_ai_device.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">loguru</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">lightx2v_platform</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_platform_plugins</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Discover out-of-tree platform backends via entry points.</span>
+
+<span class="sd">    Third-party packages register under the 'lightx2v.platform_plugins' group.</span>
+<span class="sd">    Each entry point is a zero-arg callable that registers its Device class into</span>
+<span class="sd">    PLATFORM_DEVICE_REGISTER and its ops into the PLATFORM_* op registries.</span>
+
+<span class="sd">    Runs here -- after in-tree ops import, before registry_factory's merge() -- so</span>
+<span class="sd">    plugin registrations are included in the framework registries.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">entry_points</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+        <span class="k">return</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">eps</span> <span class="o">=</span> <span class="n">entry_points</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="s2">"lightx2v.platform_plugins"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+        <span class="c1"># importlib.metadata &lt; 3.10 returns a dict-like object.</span>
+        <span class="n">eps</span> <span class="o">=</span> <span class="n">entry_points</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lightx2v.platform_plugins"</span><span class="p">,</span> <span class="p">[])</span>
+
+    <span class="k">for</span> <span class="n">ep</span> <span class="ow">in</span> <span class="n">eps</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">ep</span><span class="o">.</span><span class="n">load</span><span class="p">()()</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loaded LightX2V platform plugin: </span><span class="si">{</span><span class="n">ep</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to load platform plugin '</span><span class="si">{</span><span class="n">ep</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">': </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">set_ai_device</span><span class="p">():</span>
+    <span class="n">platform</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"PLATFORM"</span><span class="p">,</span> <span class="s2">"cuda"</span><span class="p">)</span>
+    <span class="n">_load_platform_plugins</span><span class="p">()</span>        <span class="c1"># &lt;-- NEW: before device lookup / ops import</span>
+    <span class="n">init_ai_device</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
+    <span class="n">check_ai_device</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
+
+
+<span class="n">set_ai_device</span><span class="p">()</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lightx2v_platform.ops</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>  <span class="c1"># noqa: E402</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">_load_platform_plugins()</span></code> is called <strong>before</strong> <code class="docutils literal notranslate"><span class="pre">init_ai_device(platform)</span></code>, so a plugin-provided device (for example <code class="docutils literal notranslate"><span class="pre">flagos</span></code>) is already present in <code class="docutils literal notranslate"><span class="pre">PLATFORM_DEVICE_REGISTER</span></code> when the lookup happens.</p>
+<section id="plugin-side-no-further-upstream-change">
+<h3>Plugin side, no further upstream change<a class="headerlink" href="#plugin-side-no-further-upstream-change" title="Link to this heading">#</a></h3>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># a third-party package's pyproject.toml</span>
+<span class="k">[project.entry-points.</span><span class="s2">"lightx2v.platform_plugins"</span><span class="k">]</span>
+<span class="n">flagos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"lightx2v_fl:register"</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># lightx2v_fl/__init__.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">():</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">device</span>     <span class="c1"># @PLATFORM_DEVICE_REGISTER("flagos")</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.ops</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_ops</span>
+    <span class="n">register_ops</span><span class="p">()</span>           <span class="c1"># registers into PLATFORM_* op tables</span>
+</pre></div>
+</div>
+<p>Then installing the package is the whole activation story:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>lightx2v-plugin-fl
+<span class="nv">PLATFORM</span><span class="o">=</span>flagos<span class="w"> </span>python<span class="w"> </span>lightx2v/infer.py<span class="w"> </span>...
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The snippet above is the proposal’s illustrative form, in which operators land in the <code class="docutils literal notranslate"><span class="pre">PLATFORM_*</span></code> staging tables — correct <em>because</em> the hook runs before the merge. The shipped 0.1.0 code registers operators into the final <code class="docutils literal notranslate"><span class="pre">lightx2v.utils.registry_factory</span></code> tables instead, so it stays correct even when the hook is absent. Once the hook lands, either placement works; the final-table placement needs no change.</p>
+</div>
+</section>
+</section>
+<section id="what-shipped-upstream">
+<h2>What shipped upstream<a class="headerlink" href="#what-shipped-upstream" title="Link to this heading">#</a></h2>
+<p>The seam below was adopted. In <code class="docutils literal notranslate"><span class="pre">lightx2v_platform/set_ai_device.py</span></code> upstream now scans the group, calls every entry point, and keeps the return value as an optional ops loader for the selected platform:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">set_ai_device</span><span class="p">():</span>
+    <span class="n">platform</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"PLATFORM"</span><span class="p">,</span> <span class="s2">"cuda"</span><span class="p">)</span>
+    <span class="n">plugin_loaders</span> <span class="o">=</span> <span class="n">_load_platform_plugins</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
+    <span class="o">...</span>
+    <span class="n">init_ai_device</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
+    <span class="n">check_ai_device</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
+    <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"lightx2v_platform.ops"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">entry_point</span><span class="p">,</span> <span class="n">load_ops</span> <span class="ow">in</span> <span class="n">plugin_loaders</span><span class="p">:</span>
+        <span class="n">load_ops</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">_load_platform_plugins(platform)</span></code> itself does the part this proposal described — <code class="docutils literal notranslate"><span class="pre">entry_points(group=&quot;lightx2v.platform_plugins&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">ep.load()()</span></code>, log per plugin — plus three additions:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Aspect</p></th>
+<th class="head"><p>This proposal</p></th>
+<th class="head"><p>Landed upstream</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Selection</p></td>
+<td><p>Load every plugin, ignore the result</p></td>
+<td><p>Passes <code class="docutils literal notranslate"><span class="pre">platform</span></code> in, calls every entry point, but keeps the returned callable only when <code class="docutils literal notranslate"><span class="pre">ep.name</span> <span class="pre">==</span> <span class="pre">platform</span></code> and it is callable</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ops stage</p></td>
+<td><p>Plugins register ops inside their own <code class="docutils literal notranslate"><span class="pre">register()</span></code></p></td>
+<td><p>Same call still happens; the returned callable is invoked <em>after</em> <code class="docutils literal notranslate"><span class="pre">init_ai_device()</span></code> / <code class="docutils literal notranslate"><span class="pre">check_ai_device()</span></code> and after the in-tree <code class="docutils literal notranslate"><span class="pre">lightx2v_platform.ops</span></code> import</p></td>
+</tr>
+<tr class="row-even"><td><p>Failure policy</p></td>
+<td><p>Warn and skip, always</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> for the selected platform’s plugin, warning for unrelated ones</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Two revisions bound the behaviour: <code class="docutils literal notranslate"><span class="pre">00c9da5ee7b2bfd7b13e79a367f2a23eaba04c8a</span></code> carries the earlier no-argument <code class="docutils literal notranslate"><span class="pre">_load_platform_plugins()</span></code> form (which is what the diff below shows), and <code class="docutils literal notranslate"><span class="pre">main</span></code> (<code class="docutils literal notranslate"><span class="pre">dae480c3</span></code>) carries the version with the platform argument and the ops-loader stage.</p>
+<p>For this plugin the return-value stage is not used: <code class="docutils literal notranslate"><span class="pre">lightx2v_fl.register()</span></code> registers the device and all operators during the call and returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, so <code class="docutils literal notranslate"><span class="pre">load_ops</span></code> is never collected. That keeps the plugin compatible with both revisions — and it is why <a class="reference internal" href="../overview/how-plugin-works.html"><span class="std std-doc">How the plugin works</span></a> can describe the entry point as the normal activation path, with the import-order route as a fallback for source-tree runs.</p>
+</section>
+<section id="why-this-is-safe">
+<h2>Why this is safe<a class="headerlink" href="#why-this-is-safe" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>No behaviour change when no plugins are installed.</strong> <code class="docutils literal notranslate"><span class="pre">entry_points(group=…)</span></code> returns empty and the loop is a no-op; in-tree platforms are untouched.</p></li>
+<li><p><strong>Failures are isolated.</strong> A broken plugin logs a warning and is skipped; it cannot crash <code class="docutils literal notranslate"><span class="pre">set_ai_device()</span></code>.</p></li>
+<li><p><strong>No new dependency.</strong> <code class="docutils literal notranslate"><span class="pre">importlib.metadata</span></code> is stdlib on 3.8+.</p></li>
+<li><p><strong>Mirrors a proven design.</strong> It is the same mechanism vLLM uses for out-of-tree hardware backends, so the pattern is already familiar to the ecosystem.</p></li>
+</ul>
+</section>
+<section id="optional-follow-up">
+<h2>Optional follow-up<a class="headerlink" href="#optional-follow-up" title="Link to this heading">#</a></h2>
+<p>Make the op registries live instead of snapshotted, removing the ordering constraint entirely: have <code class="docutils literal notranslate"><span class="pre">registry_factory</span></code> reference the <code class="docutils literal notranslate"><span class="pre">PLATFORM_*</span></code> tables through a chained lookup rather than copying them with <code class="docutils literal notranslate"><span class="pre">merge()</span></code> at import. That is a larger change and is <strong>not</strong> required for the plugin model — the hook above is sufficient — but it would let plugins register at any time, including after <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">lightx2v</span></code>.</p>
+</section>
+<section id="test-plan">
+<h2>Test plan<a class="headerlink" href="#test-plan" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>No-plugin regression.</strong> Existing platforms (<code class="docutils literal notranslate"><span class="pre">cuda</span></code>, <code class="docutils literal notranslate"><span class="pre">ascend_npu</span></code>, …) behave identically; assert <code class="docutils literal notranslate"><span class="pre">set_ai_device()</span></code> output is unchanged.</p></li>
+<li><p><strong>Plugin discovery.</strong> Install a stub package exposing a dummy <code class="docutils literal notranslate"><span class="pre">lightx2v.platform_plugins</span></code> entry point; assert its device key appears in <code class="docutils literal notranslate"><span class="pre">PLATFORM_DEVICE_REGISTER</span></code> and its op keys reach <code class="docutils literal notranslate"><span class="pre">lightx2v.utils.registry_factory</span></code> after <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">lightx2v</span></code>.</p></li>
+<li><p><strong>Failure isolation.</strong> A plugin whose <code class="docutils literal notranslate"><span class="pre">register()</span></code> raises only logs a warning; <code class="docutils literal notranslate"><span class="pre">set_ai_device()</span></code> still completes for the configured <code class="docutils literal notranslate"><span class="pre">PLATFORM</span></code>.</p></li>
+</ol>
+</section>
+<section id="appendix-diff-against-the-current-file">
+<h2>Appendix — diff against the current file<a class="headerlink" href="#appendix-diff-against-the-current-file" title="Link to this heading">#</a></h2>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="w"> </span>import os
+
+<span class="gi">+from loguru import logger</span>
+<span class="gi">+</span>
+<span class="w"> </span>from lightx2v_platform import *
+
+
+<span class="gi">+def _load_platform_plugins():</span>
+<span class="gi">+    try:</span>
+<span class="gi">+        from importlib.metadata import entry_points</span>
+<span class="gi">+    except Exception:</span>
+<span class="gi">+        return</span>
+<span class="gi">+    try:</span>
+<span class="gi">+        eps = entry_points(group="lightx2v.platform_plugins")</span>
+<span class="gi">+    except TypeError:</span>
+<span class="gi">+        eps = entry_points().get("lightx2v.platform_plugins", [])</span>
+<span class="gi">+    for ep in eps:</span>
+<span class="gi">+        try:</span>
+<span class="gi">+            ep.load()()</span>
+<span class="gi">+            logger.info(f"Loaded LightX2V platform plugin: {ep.name}")</span>
+<span class="gi">+        except Exception as e:</span>
+<span class="gi">+            logger.warning(f"Failed to load platform plugin '{ep.name}': {e}")</span>
+<span class="gi">+</span>
+<span class="gi">+</span>
+<span class="w"> </span>def set_ai_device():
+<span class="w"> </span>    platform = os.getenv("PLATFORM", "cuda")
+<span class="gi">+    _load_platform_plugins()</span>
+<span class="w"> </span>    init_ai_device(platform)
+<span class="w"> </span>    check_ai_device(platform)
+
+
+<span class="w"> </span>set_ai_device()
+<span class="w"> </span>from lightx2v_platform.ops import *  # noqa: E402
+</pre></div>
+</div>
+</section>
+<section id="related-pages">
+<h2>Related pages<a class="headerlink" href="#related-pages" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The two activation paths as they exist today: <a class="reference internal" href="../overview/how-plugin-works.html"><span class="std std-doc">How the plugin works</span></a></p></li>
+<li><p>The entry point the package already declares: <a class="reference internal" href="../getting_started/install.html"><span class="std std-doc">Install</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../user_guide/operators.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Operators</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#motivation">Motivation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-timing-constraint">The timing constraint</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#proposed-change">Proposed change</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-side-no-further-upstream-change">Plugin side, no further upstream change</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-shipped-upstream">What shipped upstream</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-this-is-safe">Why this is safe</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-follow-up">Optional follow-up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#test-plan">Test plan</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#appendix-diff-against-the-current-file">Appendix — diff against the current file</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#related-pages">Related pages</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../lightx2v_plugin_fl_zh/development/upstream-entrypoint-hook.html">中文</a></body>
+</html>

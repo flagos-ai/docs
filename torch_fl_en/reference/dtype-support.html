@@ -17,7 +17,7 @@
 <meta name="description" content="Torch-FL preserves the requested dtype for tensor storage and follows PyTorch’s promotion rules for tensor-tensor operations. Compute coverage is bounded by the vendor library each backend uses, and AMP target support is a separate question from eager dtype support: a dtype the storage layer acce..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>Dtype support &#8212; torch-FL Documentation</title>
+    <title>Dtype support &#8212; Torch-FL Documentation</title>
   
   
   
@@ -43,7 +43,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
     <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
@@ -64,13 +64,13 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
     <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/reference/dtype-support.762f16e9-33e2-4c39-a14f-d732b3922c12.js"></script>
+    <script defer="defer" src="../_static/tippy/reference/dtype-support.353d02e6-072b-4547-a0e6-6d70c0f737e5.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reference/dtype-support';</script>
@@ -84,7 +84,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 03, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -352,8 +352,8 @@
     
     
     
-    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="torch-FL Documentation - Home"/>
-    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="torch-FL Documentation - Home"/>
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="Torch-FL Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="Torch-FL Documentation - Home"/>
   
   
 </a></div>
@@ -551,6 +551,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#storage-and-compute">Storage and compute</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amp-targets">AMP targets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#boundaries">Boundaries</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#software-low-precision-gemm">Software Low-Precision GEMM</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-passing-test-means">What a passing test means</a></li>
 </ul>
             </nav>
@@ -657,8 +658,20 @@
 <li><p><strong>Ascend</strong> — <code class="docutils literal notranslate"><span class="pre">aclnnMatmul</span></code>, <code class="docutils literal notranslate"><span class="pre">aclnnMm</span></code> and <code class="docutils literal notranslate"><span class="pre">aclnnBatchMatMul</span></code> reject float64 and integer inputs; those go through the fallback. <code class="docutils literal notranslate"><span class="pre">aclnnNeg</span></code> rejects int16, uint8 and bool. float64 storage, device copies, casts and elementwise operations stay float64 end to end. Complex and quantized dtypes are outside the supported contract.</p></li>
 <li><p><strong>Enflame GCU</strong> — topsaten has no float64 and no int64 kernels, so both are stored natively but computed on the CPU. <code class="docutils literal notranslate"><span class="pre">topsatenNeg</span></code> additionally rejects uint8 and bool. Convolution follows the native topsaten path forward and the CPU fallback backward.</p></li>
 <li><p><strong>Moore Threads MUSA</strong> — <code class="docutils literal notranslate"><span class="pre">GradScaler</span></code>’s unscale operation uses the correctness-oriented fallback (list and scalar operands are moved to CPU, the reference kernel runs, and the mutated values plus <code class="docutils literal notranslate"><span class="pre">found_inf</span></code> are copied back) rather than a native foreach kernel.</p></li>
-<li><p><strong>MetaX</strong> — the low-precision matrix path is software emulation of <em>scalar</em> FP8 (<code class="docutils literal notranslate"><span class="pre">float8_e4m3fn</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e5m2</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e4m3fnuz</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e5m2fnuz</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e8m0fnu</span></code>) and packed FP4 (<code class="docutils literal notranslate"><span class="pre">float4_e2m1fn_x2</span></code>) for <code class="docutils literal notranslate"><span class="pre">mm</span></code>, <code class="docutils literal notranslate"><span class="pre">bmm</span></code> and <code class="docutils literal notranslate"><span class="pre">addmm</span></code>, including the <code class="docutils literal notranslate"><span class="pre">dtype</span></code>/<code class="docutils literal notranslate"><span class="pre">out</span></code> variants. Values decode and accumulate in BF16, so an unspecified output dtype defaults to BF16 and an explicit one is honored. Block-scaled metadata formats (MXFP4, NVFP4, block FP4) and the <code class="docutils literal notranslate"><span class="pre">_scaled_mm</span></code> families are <strong>not</strong> included.</p></li>
+<li><p><strong>MetaX</strong> — the low-precision matrix path is software emulation of <em>scalar</em> FP8 (<code class="docutils literal notranslate"><span class="pre">float8_e4m3fn</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e5m2</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e4m3fnuz</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e5m2fnuz</span></code>, <code class="docutils literal notranslate"><span class="pre">float8_e8m0fnu</span></code>) and packed FP4 (<code class="docutils literal notranslate"><span class="pre">float4_e2m1fn_x2</span></code>) for <code class="docutils literal notranslate"><span class="pre">mm</span></code>, <code class="docutils literal notranslate"><span class="pre">bmm</span></code> and <code class="docutils literal notranslate"><span class="pre">addmm</span></code>, including the <code class="docutils literal notranslate"><span class="pre">dtype</span></code>/<code class="docutils literal notranslate"><span class="pre">out</span></code> variants. Values decode and accumulate in BF16, so an unspecified output dtype defaults to BF16 and an explicit one is honored. Block-scaled metadata formats (MXFP4, NVFP4, block FP4) are <strong>not</strong> included; the <code class="docutils literal notranslate"><span class="pre">_scaled_mm</span></code> families are served by the software low-precision GEMM path described below.</p></li>
 </ul>
+</section>
+<section id="software-low-precision-gemm">
+<h2>Software Low-Precision GEMM<a class="headerlink" href="#software-low-precision-gemm" title="Link to this heading">#</a></h2>
+<p>The Hygon and MetaX FlagGems builds expose software <code class="docutils literal notranslate"><span class="pre">torch._scaled_mm</span></code> and its <code class="docutils literal notranslate"><span class="pre">out=</span></code> variant for two <code class="docutils literal notranslate"><span class="pre">torch.float8_e4m3fn</span></code> inputs and one device FP32 scale per input. The installed FlagTree distribution supplies the Triton TLE compiler.</p>
+<ul class="simple">
+<li><p>For fewer than 16 rows, each program reuses an input row across columns and uses TLE tile extraction for the FP32 reduction; larger matrices use a two-dimensional Triton tile with FP16 operands and FP32 dot accumulation.</p></li>
+<li><p>On MetaX, the kernel corrects matrix-unit rounding against the power-of-two spacing of the FP8 products before applying the tensor scales. Operand decoding and output conversion stay on chip.</p></li>
+<li><p>Both paths write directly to the requested FP8, FP16, BF16 or FP32 output. FP8 output rounds to nearest with ties to even and saturates at the finite range, matching NVIDIA’s native scaled GEMM.</p></li>
+<li><p>Omitting <code class="docutils literal notranslate"><span class="pre">out_dtype</span></code> uses the input dtype, or the dtype of the supplied output tensor for the <code class="docutils literal notranslate"><span class="pre">out=</span></code> variant. A length-N bias is supported for FP16 and BF16 output, with the same dtype as that output.</p></li>
+<li><p>Other formats and scaling recipes, <code class="docutils literal notranslate"><span class="pre">scale_result</span></code> and fast accumulation raise an error on this path. Availability on a build is exposed by the internal <code class="docutils literal notranslate"><span class="pre">torch.ops.flagos._has_software_scaled_mm</span></code> capability.</p></li>
+</ul>
+<p>This is a software path on those two platforms: it is not a claim of hardware-native FP8 GEMM support.</p>
 </section>
 <section id="what-a-passing-test-means">
 <h2>What a passing test means<a class="headerlink" href="#what-a-passing-test-means" title="Link to this heading">#</a></h2>
@@ -716,6 +729,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#storage-and-compute">Storage and compute</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amp-targets">AMP targets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#boundaries">Boundaries</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#software-low-precision-gemm">Software Low-Precision GEMM</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-passing-test-means">What a passing test means</a></li>
 </ul>
   </nav></div>
@@ -750,7 +764,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Oct 03, 2026.
+  Last updated on Dec 23, 2026.
   <br/>
 </p>
   </div>

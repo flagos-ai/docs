@@ -17,6 +17,16 @@ Pick the branch that matches your vLLM version; the branch and the vLLM version 
 |-----------------------|------------------------|
 | `release/0.2` | [v0.20.2](https://github.com/vllm-project/vllm/tree/v0.20.2) |
 | `main` | [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) |
+| `0.4.0-dev` | [v0.28.0](https://github.com/vllm-project/vllm/tree/v0.28.0) |
+| `0.5.0-dev` | [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) |
+
+vLLM 0.32.0 is the primary release target of FlagOS 2.3 and is delivered on
+`0.5.0-dev`; `main` continues to target vLLM 0.24.0. For vLLM 0.32.0, start from
+the guide for your platform in
+[Platform deployment guides for vLLM 0.32](platform-deployment-vllm-0.32.md)
+instead of the generic commands below: each platform pins its own image,
+PyTorch, FlagTree, FlagGems, FlagCX and vLLM package, and those pins take
+precedence over the steps in this page.
 
 2.1 Install vLLM
 

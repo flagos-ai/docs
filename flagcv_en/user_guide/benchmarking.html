@@ -1,0 +1,810 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Performance Benchmarking" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="user_guide/benchmarking.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Python Benchmarks: Set up the SDK, FlagTree and visible device using the Testing Guide. From the checkout, run an operator benchmark with the built-in implementation. It uses the production registry, provider, compiler signature and launch plan. Cases pass correctness checks before timing, and th..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Python Benchmarks: Set up the SDK, FlagTree and visible device using the Testing Guide. From the checkout, run an operator benchmark with the built-in implementation. It uses the production registry, provider, compiler signature and launch plan. Cases pass correctness checks before timing, and th..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Performance Benchmarking &#8212; FlagCV Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/benchmarking.264756f1-6d51-426f-a5b6-67f29f063467.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/benchmarking';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/user_guide/benchmarking.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Operator Development Guide" href="../development/operator-development.html" />
+    <link rel="prev" title="Testing Guide" href="testing.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagCV Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagCV Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagCV Documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 Release Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">Release Notes</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../overview/overview.html">FlagCV Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/architecture.html">Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/operators.html">Supported Operators and Hardware</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">Install FlagCV</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-operators.html">C++ Operator Interfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing Guide</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Performance Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/operator-development.html">Operator Development Guide</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 References</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment-variables.html">Environment Variables</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/user_guide/benchmarking.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Performance Benchmarking</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python-benchmarks">Python Benchmarks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#c-benchmarks">C++ Benchmarks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#baselines">Baselines</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#native-baselines">Native baselines</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#external-baselines">External baselines</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#device-kernel-transfer-estimates">Device kernel transfer estimates</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#opencv-cuda-bridge">OpenCV CUDA bridge</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-baseline-collection-with-optest">NVIDIA baseline collection with Optest</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-methodology">Measurement Methodology</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="performance-benchmarking">
+<h1>Performance Benchmarking<a class="headerlink" href="#performance-benchmarking" title="Link to this heading">#</a></h1>
+<section id="python-benchmarks">
+<h2>Python Benchmarks<a class="headerlink" href="#python-benchmarks" title="Link to this heading">#</a></h2>
+<p>Set up the SDK, FlagTree and visible device using the <a class="reference internal" href="testing.html#device-tests"><span class="std std-ref">Testing Guide</span></a>. From the checkout, run an operator benchmark with the built-in implementation. It uses the production registry, provider, compiler signature and launch plan. Cases pass correctness checks before timing, and the output buffers are preallocated. The Core workloads are shared by Python benchmarks and Optest recipes. The <a class="reference internal" href="../overview/operators.html"><span class="std std-doc">operator table</span></a> describes the public C++ API.</p>
+<p>For native OpenCV CUDA comparisons, build the <a class="reference internal" href="#opencv-cuda-bridge"><span class="xref myst">OpenCV CUDA bridge</span></a> first.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>benchmark<span class="w"> </span>-m<span class="w"> </span>add<span class="w"> </span>--builtin<span class="w"> </span>--device<span class="w"> </span>cuda:0<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline<span class="w"> </span>auto<span class="w"> </span>--record<span class="w"> </span>json<span class="w"> </span>--output<span class="w"> </span>/tmp/flagcv-add.json
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--builtin</span></code></p></td>
+<td><p>Use the built-in kernel.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--device</span></code></p></td>
+<td><p>Select a visible device.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--list-cases</span></code> or <code class="docutils literal notranslate"><span class="pre">--case-id</span></code></p></td>
+<td><p>List cases or select a case by ID. Earlier Python case IDs also work.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--baseline</span></code></p></td>
+<td><p>Choose the native comparator. Use <code class="docutils literal notranslate"><span class="pre">auto</span></code> for automatic selection or <code class="docutils literal notranslate"><span class="pre">none</span></code> to disable native comparisons.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--base-data</span> <span class="pre">PATH</span></code></p></td>
+<td><p>Load an Optest NVIDIA baseline.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--target-profile</span> <span class="pre">PATH</span></code></p></td>
+<td><p>Load optional target resource measurements for the matched cases.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--benchmark-profile</span></code></p></td>
+<td><p>Select <code class="docutils literal notranslate"><span class="pre">default</span></code> or <code class="docutils literal notranslate"><span class="pre">long</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--benchmark-samples</span></code></p></td>
+<td><p>Override the number of paired rounds.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--record</span> <span class="pre">json</span></code> and <code class="docutils literal notranslate"><span class="pre">--output</span> <span class="pre">PATH</span></code></p></td>
+<td><p>Save results as JSON.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Implementation overrides and profiling examples are in the <a class="reference internal" href="../development/operator-development.html#python-evaluation"><span class="std std-ref">Operator Development Guide</span></a>.</p>
+</section>
+<section id="c-benchmarks">
+<h2>C++ Benchmarks<a class="headerlink" href="#c-benchmarks" title="Link to this heading">#</a></h2>
+<p>Use the <a class="reference internal" href="testing.html#device-tests"><span class="std std-ref">device build</span></a> with <code class="docutils literal notranslate"><span class="pre">-DFLAGCV_BUILD_BENCHMARKS=ON</span></code>. The executable uses the backend name in both its directory and its target. This example uses the default <code class="docutils literal notranslate"><span class="pre">BUILD_DIR</span></code> from the Testing Guide.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">BIN</span><span class="o">=</span><span class="s2">"</span><span class="nv">$BUILD_DIR</span><span class="s2">/backends/</span><span class="nv">$BACKEND</span><span class="s2">/validation/flagcv_benchmark_</span><span class="nv">$BACKEND</span><span class="s2">"</span>
+<span class="s2">"</span><span class="nv">$BIN</span><span class="s2">"</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/tmp/flagcv-cpp.csv
+<span class="s2">"</span><span class="nv">$BIN</span><span class="s2">"</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/tmp/flagcv-cpp-diag.csv<span class="w"> </span><span class="m">21</span><span class="w"> </span>--diagnostics
+</pre></div>
+</div>
+<p>C++ benchmarks compile, warm up and validate each case against OpenCV CPU before sampling on one stream with preallocated buffers. <strong>Device Latency</strong> measures the operation with device Events. <strong>API Latency</strong> starts before the public call and ends when the work on that stream completes, with the stream drained before sampling. <code class="docutils literal notranslate"><span class="pre">--diagnostics</span></code> adds host submission and batch measurements. Representative add, bitwise_not and flip cases also compare explicit <code class="docutils literal notranslate"><span class="pre">Handle</span></code> and convenience calls. Compare C++ results on the same device, with the same case, input range and timing protocol.</p>
+</section>
+<section id="baselines">
+<h2>Baselines<a class="headerlink" href="#baselines" title="Link to this heading">#</a></h2>
+<section id="native-baselines">
+<h3>Native baselines<a class="headerlink" href="#native-baselines" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Backend</p></th>
+<th class="head"><p>Comparator</p></th>
+<th class="head"><p>Supported cases</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA (H100, H20)</p></td>
+<td><p>OpenCV CUDA</p></td>
+<td><p>Cases with equivalent OpenCV CUDA semantics.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hygon BW1000</p></td>
+<td><p>ATen <code class="docutils literal notranslate"><span class="pre">out=</span></code></p></td>
+<td><p>Packed single-channel unmasked FP32 add, subtract, unit-scale multiply, and UINT8 AND and NOT.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Native comparators use equivalent semantics, the same device and stream, and preallocated output buffers. BW1000 layout and alignment requirements are defined by the <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/adapters/aten_hip.py">ATen adapter</a>. UINT16 multiply performance comparisons use inputs in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">32767]</span></code> and report the domain as <code class="docutils literal notranslate"><span class="pre">input_domain=u16_product_in_i32</span></code>. See <a class="reference internal" href="testing.html#uint16-multiplication"><span class="std std-ref">Numerical Accuracy</span></a> for the correctness reference. Native speedup is the native median latency divided by the FlagCV median latency. A failed native comparison leaves the formal speedup empty and records the reason.</p>
+</section>
+<section id="external-baselines">
+<h3>External baselines<a class="headerlink" href="#external-baselines" title="Link to this heading">#</a></h3>
+<p>Load the <a class="reference external" href="https://github.com/qcxl99/optest/blob/ec1eb1330661ca856032717e5afb77ef936655f7/data/op_flagcv_perf_baseline.json">published Optest baseline</a> with <code class="docutils literal notranslate"><span class="pre">--base-data</span></code>. Each match uses the full case configuration, dtype and timing protocol. The raw ratio is NVIDIA baseline latency divided by FlagCV latency. For eligible cases, divide that ratio by a measured resource factor, calculated as target hardware throughput divided by throughput on the actual NVIDIA reference device.</p>
+<p>Use comparable DRAM traffic or verified scalar FP32 compute measurements for the same resource on both devices. Keep the measured latency and raw ratio when a factor or the evidence for applying it is missing. <code class="docutils literal notranslate"><span class="pre">--target-profile</span></code> can supply optional measurements for the target device. See the <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/helpers/baseline.py">comparison implementation</a> for matching rules. Optest’s optional baseline configuration allows the run to continue when the external file is absent. The resource factor for Python comparisons does not apply to the C++ API benchmark. The 0.90x native and 0.80x equivalent targets are reference values.</p>
+</section>
+<section id="device-kernel-transfer-estimates">
+<h3>Device kernel transfer estimates<a class="headerlink" href="#device-kernel-transfer-estimates" title="Link to this heading">#</a></h3>
+<p>An Optest NCU record can expose <code class="docutils literal notranslate"><span class="pre">base_kernel_duration_us</span></code> separately from its Event latency. To compare it with a device trace, supply <code class="docutils literal notranslate"><span class="pre">--target-profile</span></code> with the case configuration, runtime device UUID and production kernel dispatch. The <code class="docutils literal notranslate"><span class="pre">kernel_trace</span></code> object provides the profiler source, <code class="docutils literal notranslate"><span class="pre">duration_us</span></code> and the <code class="docutils literal notranslate"><span class="pre">single-kernel-after-256mib-eviction-copy/1</span></code> protocol. The reference uses an NCU cache flush, while the target uses a separate eviction copy before its timed kernel. Both conditions and the device identities are recorded.</p>
+<p>For a DRAM-dominant reference whose working set exceeds the largest documented cache on each GPU, <code class="docutils literal notranslate"><span class="pre">equivalent_kernel_us</span></code> divides the NCU duration by the target-to-reference streaming-copy bandwidth ratio. <code class="docutils literal notranslate"><span class="pre">normalized_kernel_speedup</span></code> divides this estimate by the measured target kernel duration. The baseline file can supply measured rates, largest cache sizes in bytes and evidence links in <code class="docutils literal notranslate"><span class="pre">_kernel_dram_calibration</span></code> using the <code class="docutils literal notranslate"><span class="pre">uint4-copy-512mib-16384x256-median/1</span></code> protocol. These fields are diagnostic. Native comparisons and Optest Event speedups retain their timing protocols.</p>
+</section>
+<section id="opencv-cuda-bridge">
+<h3>OpenCV CUDA bridge<a class="headerlink" href="#opencv-cuda-bridge" title="Link to this heading">#</a></h3>
+<p>Build OpenCV 5 with <code class="docutils literal notranslate"><span class="pre">core</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaarithm</span></code> for the target GPU. Set <code class="docutils literal notranslate"><span class="pre">OpenCV_DIR</span></code> to that build’s CMake package directory, then build the bridge from the FlagCV checkout. The bridge uses the caller’s stream and preallocated output.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>cmake<span class="w"> </span>-S<span class="w"> </span>adapters/opencv_cuda<span class="w"> </span>-B<span class="w"> </span>build-opencv-cuda<span class="w"> </span>-DOpenCV_DIR<span class="o">=</span><span class="s2">"</span><span class="nv">$OpenCV_DIR</span><span class="s2">"</span>
+cmake<span class="w"> </span>--build<span class="w"> </span>build-opencv-cuda<span class="w"> </span>--parallel
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGCV_OPENCV_LIBRARY</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/build-opencv-cuda/libflagcv_opencv_cuda.so"</span>
+</pre></div>
+</div>
+<p>With the bridge loaded, run the Python benchmark with <code class="docutils literal notranslate"><span class="pre">--baseline</span> <span class="pre">auto</span></code>. Add <code class="docutils literal notranslate"><span class="pre">--base-data</span> <span class="pre">/path/to/optest/data/op_flagcv_perf_baseline.json</span></code> to load the published reference alongside it.</p>
+</section>
+<section id="nvidia-baseline-collection-with-optest">
+<h3>NVIDIA baseline collection with Optest<a class="headerlink" href="#nvidia-baseline-collection-with-optest" title="Link to this heading">#</a></h3>
+<p>Use an Optest checkout containing the FlagCV registration, such as the revision linked above. Select the GPU with <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code>. Set <code class="docutils literal notranslate"><span class="pre">REFERENCE_CHIP</span></code> to the device name without the <code class="docutils literal notranslate"><span class="pre">NVIDIA</span> </code> prefix and <code class="docutils literal notranslate"><span class="pre">OP</span></code> to an ID from <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/conf/operators.yaml">conf/operators.yaml</a>. Collection requires Nsight Compute (<code class="docutils literal notranslate"><span class="pre">ncu</span></code>) with access to hardware counters. In a container, use <code class="docutils literal notranslate"><span class="pre">libcuda.so.1</span></code> and a PTX JIT library compatible with the host driver.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">COLLECT</span><span class="o">=</span>/path/to/optest/src/nv_baseline/collect_registered.py
+<span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="s2">"</span><span class="nv">$GPU_UUID</span><span class="s2">"</span><span class="w"> </span>python<span class="w"> </span><span class="s2">"</span><span class="nv">$COLLECT</span><span class="s2">"</span><span class="w"> </span>FlagCV<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--reference-chip<span class="w"> </span><span class="s2">"</span><span class="nv">$REFERENCE_CHIP</span><span class="s2">"</span><span class="w"> </span>--ops<span class="w"> </span><span class="s2">"</span><span class="nv">$OP</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/tmp/flagcv-native-baseline.json<span class="w"> </span>--report-dir<span class="w"> </span>/tmp/flagcv-native-ncu
+</pre></div>
+</div>
+<p>Use a new output file and report directory for each collection. <code class="docutils literal notranslate"><span class="pre">--plan</span></code> prints the resolved command on a Host; <code class="docutils literal notranslate"><span class="pre">--check</span></code> performs a device preflight and checks one case. Omit <code class="docutils literal notranslate"><span class="pre">--ops</span></code> to collect all registered cases. Optest owns the collector and baseline files. Keep measurements and validation reports with the PR, CI artifacts or the experiment archive.</p>
+</section>
+</section>
+<section id="measurement-methodology">
+<h2>Measurement Methodology<a class="headerlink" href="#measurement-methodology" title="Link to this heading">#</a></h2>
+<p>The default Python timing uses Triton <code class="docutils literal notranslate"><span class="pre">do_bench</span></code> with non-Graph device Events, 25 ms warmup, a 100 ms measurement budget and median latency. A same-device native comparison alternates three rounds and retains their individual times. The <code class="docutils literal notranslate"><span class="pre">long</span></code> profile uses 1000 ms warmup and three paired rounds. <code class="docutils literal notranslate"><span class="pre">--warmup</span></code> and <code class="docutils literal notranslate"><span class="pre">--iter</span></code> override the non-Graph budgets. For in-place inputs, the benchmark uses five warmups and 25 device Event samples, restoring inputs outside the timed region.</p>
+<p>Python benchmarks use device Event timing for consistency with Optest. For short operators, host-side submission and wrapper overhead may affect the measured latency. Cross-platform resource scaling is approximate, particularly for short or cache-resident workloads. C++ Event and API latencies are reported separately.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="testing.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Testing Guide</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../development/operator-development.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Operator Development Guide</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python-benchmarks">Python Benchmarks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#c-benchmarks">C++ Benchmarks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#baselines">Baselines</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#native-baselines">Native baselines</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#external-baselines">External baselines</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#device-kernel-transfer-estimates">Device kernel transfer estimates</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#opencv-cuda-bridge">OpenCV CUDA bridge</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-baseline-collection-with-optest">NVIDIA baseline collection with Optest</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-methodology">Measurement Methodology</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagcv_zh/user_guide/benchmarking.html">中文</a></body>
+</html>

@@ -43,7 +43,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
     <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
@@ -64,13 +64,13 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
     <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/getting_started/adaptation-gate.cb55a6cc-a3e4-4785-9b47-3396ec1ceb9c.js"></script>
+    <script defer="defer" src="../_static/tippy/getting_started/adaptation-gate.96e740bd-e584-451d-b7c8-998f0e373d5b.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'getting_started/adaptation-gate';</script>
@@ -79,12 +79,12 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="ARM CPU + empty vllm0.24.0+vllm-plugin-FL" href="arm-cpu-inference.html" />
+    <link rel="next" title="算子 profiling" href="operator-profiling.html" />
     <link rel="prev" title="运行推理任务" href="run-inference-task.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Sep 30, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -388,8 +388,10 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="getting-started.html">快速入门</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="requirements.html">要求</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install.html">安装运行推理任务所需的软件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="platform-deployment-vllm-0.32.html">vLLM 0.32 各平台部署指南</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-inference-task.html">运行推理任务</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">适配门禁测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operator-profiling.html">算子 profiling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arm-cpu-inference.html">ARM CPU + empty vllm0.24.0+vllm-plugin-FL</a></li>
 </ul>
 </details></li>
@@ -557,7 +559,8 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">测试矩阵</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">运行门禁测试</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">结果与质量检查</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">自动化覆盖</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">结果与质量检查</a></li>
 </ul>
             </nav>
         </div>
@@ -700,7 +703,18 @@ pytest<span class="w"> </span>-sv<span class="w"> </span>test_mix_text_image.py
 </div>
 </section>
 <section id="id4">
-<h2>结果与质量检查<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<h2>自动化覆盖<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>在 vLLM 0.32.0 版本线上，共享的 serving E2E runner 从
+<code class="docutils literal notranslate"><span class="pre">tests/platforms/iluvatar.yaml</span></code> 中选择四个用例——<code class="docutils literal notranslate"><span class="pre">27b_tp4_eager</span></code>、
+<code class="docutils literal notranslate"><span class="pre">35b_a3b_tp4_eager</span></code>、<code class="docutils literal notranslate"><span class="pre">27b_tp4_graph</span></code> 与 <code class="docutils literal notranslate"><span class="pre">35b_a3b_tp4_graph</span></code>——并为每个用例运行
+上述完整的五个场景，共 104 次 adaptation-gate 请求。两种模式均使用 TP4、4096
+token 的模型上限以及显式的 CUDA Graph 捕获尺寸 <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">2,</span> <span class="pre">4,</span> <span class="pre">8,</span> <span class="pre">16,</span> <span class="pre">32]</span></code>，因此该
+矩阵并不构成对默认捕获尺寸的覆盖。该分支上的 <code class="docutils literal notranslate"><span class="pre">run_serve.sh</span></code> 是
+<code class="docutils literal notranslate"><span class="pre">run_serve_graph.sh</span></code> 的兼容别名。请求报告按模型与执行模式分别保存在
+<code class="docutils literal notranslate"><span class="pre">ci-results/adaptation-gates/qwen3_6/CASE</span></code> 下。</p>
+</section>
+<section id="id5">
+<h2>结果与质量检查<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>每个 pytest 用例会在 <code class="docutils literal notranslate"><span class="pre">results/MODEL/port-PORT/SCENARIO.json</span></code> 下写入一个 JSON 文件。若需同时保留 eager 与 graph 的结果，请为两种服务使用不同端口；复用端口会覆盖该模型该端口上一次的结果。两模型、两端口的矩阵共产生 20 个 JSON 文件。每个文件都包含精确输入、API 输出、耗时、逐响应检查以及通过/失败汇总。失败时还会在终端打印简要的请求级错误汇总。</p>
 <p>响应必须包含预期的语义答案，且不得包含空输出、<code class="docutils literal notranslate"><span class="pre">!!!</span></code>、乱码、控制字符、可疑字符连串或重复的词语或短语。详细的大模型介绍还必须不少于 256 个字符。数字词与阿拉伯数字视为等价。</p>
 <p>重新生成图像素材：</p>
@@ -731,11 +745,11 @@ pytest<span class="w"> </span>-sv<span class="w"> </span>test_mix_text_image.py
       </div>
     </a>
     <a class="right-next"
-       href="arm-cpu-inference.html"
+       href="operator-profiling.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">ARM CPU + empty vllm0.24.0+vllm-plugin-FL</p>
+        <p class="prev-next-title">算子 profiling</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -759,7 +773,8 @@ pytest<span class="w"> </span>-sv<span class="w"> </span>test_mix_text_image.py
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">测试矩阵</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">运行门禁测试</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">结果与质量检查</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">自动化覆盖</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">结果与质量检查</a></li>
 </ul>
   </nav></div>
 
@@ -793,7 +808,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Sep 30, 2026.
+  Last updated on Dec 23, 2026.
   <br/>
 </p>
   </div>

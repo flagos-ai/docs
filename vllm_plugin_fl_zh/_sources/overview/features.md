@@ -16,6 +16,14 @@
 
 支持内置厂商后端、通过 setuptools 入口点的外部插件包，以及基于环境变量的插件模块。
 
+- **两条 vLLM 版本线**
+
+`main` 对应 vLLM 0.24.0，`0.5.0-dev` 对应 vLLM 0.32.0——后者是 FlagOS 2.3 的主发布目标。每个平台都有一份部署指南，固定该芯片上验证过的镜像与依赖组合。参见 [vLLM 0.32 各平台部署指南](../getting_started/platform-deployment-vllm-0.32.md)。
+
+- **算子 profiling**
+
+导出模型服务实际执行的算子与 kernel 清单——input shape 与 dtype、调用次数和 kernel 耗时——并将插件部署与原生 vLLM 基线对比。参见[算子 profiling](../getting_started/operator-profiling.md)。
+
 - **可选的原生扩展**
 
 使用 `VLLM_VENDOR=cuda` 构建时会安装 `vllm_fl._C` C++ 扩展，部分 graph 与自定义算子路径需要它，包括使用 PyTorch CUDA dispatch key 的 CUDA 类设备（CUDA 与 HIP/ROCm）。不设置时插件以纯 Python 形式安装。

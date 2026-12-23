@@ -1,0 +1,803 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="使用按选择器量化" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="how-to/per-selector-quantization.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="按选择器模式为同一检查点的每个选定部分分配完整的权重和激活方案。例如，当 DSV4 注意力在同一次执行中应使用 W8A8，而 MoE 权重应使用 W4A16 时，这种模式非常有用。 运行混合量化命令: 每个选择器局部子句都以 SELECTOR=WEIGHT_FORMAT 开头。支持的权重格式为 int4 和 int8 ； fp4 和 fp8 是预留的扩展点。 选择器局部设置复用现有 CLI 选项名称，但不带前导-- ： activation-bits, strategy, group-size, scale-dtype, chunk-size. 每个局部子句都必须包含 activatio..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="按选择器模式为同一检查点的每个选定部分分配完整的权重和激活方案。例如，当 DSV4 注意力在同一次执行中应使用 W8A8，而 MoE 权重应使用 W4A16 时，这种模式非常有用。 运行混合量化命令: 每个选择器局部子句都以 SELECTOR=WEIGHT_FORMAT 开头。支持的权重格式为 int4 和 int8 ； fp4 和 fp8 是预留的扩展点。 选择器局部设置复用现有 CLI 选项名称，但不带前导-- ： activation-bits, strategy, group-size, scale-dtype, chunk-size. 每个局部子句都必须包含 activatio..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>使用按选择器量化 &#8212; FlagOS-Compressor 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/how-to/per-selector-quantization.06384e75-757c-4d2e-9084-fd9eedbd041a.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/per-selector-quantization';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/how-to/per-selector-quantization.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="选择层" href="select-layers.html" />
+    <link rel="prev" title="量化权重" href="quantize-weights.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagOS-Compressor 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagOS-Compressor 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagOS-Compressor 文档
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">教程</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">完成第一次量化运行</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../explanation/index.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/what-is-flagos-compressor.html">什么是 FlagOS-Compressor？</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">架构</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/processing-pipeline.html">处理流水线</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/quantization-families.html">量化类别</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/selection-semantics.html">选择语义</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/validation-boundaries.html">验证边界</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">操作指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">安装 FlagOS-Compressor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="convert-fp4-fp8-to-bf16.html">将 FP4 和 FP8 检查点转换为 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantize-weights.html">量化权重</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">使用按选择器量化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="select-layers.html">选择层</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibrate-models.html">校准模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="handle-model-families.html">处理模型家族</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recommended-test-matrix.html">运行推荐测试矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validate-outputs.html">验证输出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshoot.html">排查常见故障</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/formats.html">格式参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/selectors.html">选择器参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/recipes.html">配方参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/output-files.html">输出文件</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/compatibility.html">兼容性参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/how-to/per-selector-quantization.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>使用按选择器量化</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">运行混合量化命令</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">选择选择器</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">遵守模式边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibrate-mixed-int4-and-int8-weights">校准混合 INT4 和 INT8 权重</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">理解输出</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moe">融合 MoE 布局推断</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">验证结果</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>使用按选择器量化<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>按选择器模式为同一检查点的每个选定部分分配完整的权重和激活方案。例如，当 DSV4 注意力在同一次执行中应使用 W8A8，而 MoE 权重应使用 W4A16 时，这种模式非常有用。</p>
+<section id="id2">
+<h2>运行混合量化命令<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>/path/to/DSV4-Flash<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/path/to/DSV4-Flash-per-selector<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span><span class="nv">moe</span><span class="o">=</span>int4<span class="w"> </span>activation-bits<span class="o">=</span><span class="m">16</span><span class="w"> </span><span class="nv">strategy</span><span class="o">=</span>group<span class="w"> </span>group-size<span class="o">=</span><span class="m">32</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span><span class="nv">attention</span><span class="o">=</span>int8<span class="w"> </span>activation-bits<span class="o">=</span><span class="m">8</span><span class="w"> </span><span class="nv">strategy</span><span class="o">=</span>channel<span class="w"> </span>scale-dtype<span class="o">=</span>fp32<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda
+</pre></div>
+</div>
+<p>每个选择器局部子句都以 <code class="docutils literal notranslate"><span class="pre">SELECTOR=WEIGHT_FORMAT</span></code> 开头。支持的权重格式为 <code class="docutils literal notranslate"><span class="pre">int4</span></code> 和 <code class="docutils literal notranslate"><span class="pre">int8</span></code>；<code class="docutils literal notranslate"><span class="pre">fp4</span></code> 和 <code class="docutils literal notranslate"><span class="pre">fp8</span></code> 是预留的扩展点。</p>
+<p>选择器局部设置复用现有 CLI 选项名称，但不带前导 <code class="docutils literal notranslate"><span class="pre">--</span></code>：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">activation-bits</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">strategy</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">group-size</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scale-dtype</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chunk-size</span></code></p></li>
+</ul>
+<p>每个局部子句都必须包含 <code class="docutils literal notranslate"><span class="pre">activation-bits</span></code> 和 <code class="docutils literal notranslate"><span class="pre">strategy</span></code>。如果省略 <code class="docutils literal notranslate"><span class="pre">group-size</span></code>，分组式 INT4 和 INT8 的默认组大小分别为 32 和 128。通道策略不接受 <code class="docutils literal notranslate"><span class="pre">group-size</span></code>。</p>
+</section>
+<section id="id3">
+<h2>选择选择器<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>选择器可以是内置组：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">attention</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">moe</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">moe.shared</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mlp</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></li>
+</ul>
+<p>名称规则仍使用 <code class="docutils literal notranslate"><span class="pre">--select-name</span></code>：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>/path/to/model<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/path/to/output<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select-name<span class="w"> </span><span class="s1">'model\.layers\.0\..*=int8'</span><span class="w"> </span>activation-bits<span class="o">=</span><span class="m">16</span><span class="w"> </span><span class="nv">strategy</span><span class="o">=</span>group<span class="w"> </span>group-size<span class="o">=</span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda
+</pre></div>
+</div>
+<p>名称规则会在内置目标规则之后应用。最后一个匹配规则生效。全局 <code class="docutils literal notranslate"><span class="pre">--exclude</span></code> 和 <code class="docutils literal notranslate"><span class="pre">--exclude-name</span></code> 规则会在局部选择器规则之后应用。</p>
+</section>
+<section id="id4">
+<h2>遵守模式边界<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>传统的同质形式仍然有效：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>/path/to/model<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/path/to/model-int4<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">4</span>
+</pre></div>
+</div>
+<p>不要在同一条命令中混用选择器局部子句和传统同质选择器。这可以防止选择器无意中继承错误的格式。</p>
+<p>按选择器模式支持 MSE W4A16、W8A16 和 W8A8。GPTQ、AWQ 和 AutoRound 支持经校准的分组式 W4A16 和 W8A16。不要在同一命令中将选择器局部设置与全局 <code class="docutils literal notranslate"><span class="pre">--bits</span></code>、<code class="docutils literal notranslate"><span class="pre">--activation-bits</span></code>、<code class="docutils literal notranslate"><span class="pre">--strategy</span></code>、<code class="docutils literal notranslate"><span class="pre">--group-size</span></code>、<code class="docutils literal notranslate"><span class="pre">--scale-dtype</span></code> 或 <code class="docutils literal notranslate"><span class="pre">--chunk-size</span></code> 设置组合使用。全局 <code class="docutils literal notranslate"><span class="pre">--n-candidates</span></code>、<code class="docutils literal notranslate"><span class="pre">--exclude</span></code>、<code class="docutils literal notranslate"><span class="pre">--exclude-name</span></code>、未选权重策略以及后端/设备选项仍然可用。</p>
+<p>该映射是产物契约，而非运行时兼容性保证。例如，匹配 <code class="docutils literal notranslate"><span class="pre">attention=int8</span></code> 的 DSV4 源 FP8 注意力权重会导出为 INT8 W8A8 存储，包括 <code class="docutils literal notranslate"><span class="pre">attn.wo_a</span></code>；不会为了 DeepGEMM 实现而静默保留为 FP8。</p>
+</section>
+<section id="calibrate-mixed-int4-and-int8-weights">
+<span id="int4-int8"></span><h2>校准混合 INT4 和 INT8 权重<a class="headerlink" href="#calibrate-mixed-int4-and-int8-weights" title="Link to this heading">#</a></h2>
+<p>三种校准方法使用相同的选择器。例如，以下命令为注意力分配 W8A16、为 MoE 分配 W4A16：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>/path/to/DeepSeek-V4-Flash<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/path/to/DeepSeek-V4-Flash-awq-mixed<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--method<span class="w"> </span>awq<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span><span class="nv">attention</span><span class="o">=</span>int8<span class="w"> </span>activation-bits<span class="o">=</span><span class="m">16</span><span class="w"> </span><span class="nv">strategy</span><span class="o">=</span>group<span class="w"> </span>group-size<span class="o">=</span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span><span class="nv">moe</span><span class="o">=</span>int4<span class="w"> </span>activation-bits<span class="o">=</span><span class="m">16</span><span class="w"> </span><span class="nv">strategy</span><span class="o">=</span>group<span class="w"> </span>group-size<span class="o">=</span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--calibration-data<span class="w"> </span>/data/calibration/prompts.jsonl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--calibration-samples<span class="w"> </span><span class="m">256</span><span class="w"> </span>--calibration-seq-length<span class="w"> </span><span class="m">2048</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--calibration-seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>--calibration-unobserved-policy<span class="w"> </span>error<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-desc-act<span class="w"> </span>--symmetric<span class="w"> </span>--no-awq-zero-point<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span>--device<span class="w"> </span>cuda:0
+</pre></div>
+</div>
+<p>将 <code class="docutils literal notranslate"><span class="pre">--method</span> <span class="pre">awq</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">gptq</span></code> 或 <code class="docutils literal notranslate"><span class="pre">autoround</span></code> 以对两种位宽使用该方法。追加 <code class="docutils literal notranslate"><span class="pre">--select</span> <span class="pre">moe.shared=int8</span> <span class="pre">activation-bits=16</span> <span class="pre">strategy=group</span> <span class="pre">group-size=128</span></code> 可使共享专家为 W8A16，而路由专家保持 W4A16。后写的规则覆盖先写的规则。</p>
+<p>相同的配置在 <a class="reference external" href="https://github.com/flagos-ai/FlagOS-Compressor/blob/main/examples/recipes/calibrated-mixed-attention8-moe4.yaml"><code class="docutils literal notranslate"><span class="pre">calibrated-mixed-attention8-moe4.yaml</span></code></a> 和 <a class="reference external" href="https://github.com/flagos-ai/FlagOS-Compressor/blob/main/examples/recipes/calibrated-mixed-attention8-routed4-shared8.yaml"><code class="docutils literal notranslate"><span class="pre">calibrated-mixed-attention8-routed4-shared8.yaml</span></code></a> 中提供。使用任一配方时设置 <code class="docutils literal notranslate"><span class="pre">--method</span> <span class="pre">gptq</span></code>、<code class="docutils literal notranslate"><span class="pre">--method</span> <span class="pre">awq</span></code> 或 <code class="docutils literal notranslate"><span class="pre">--method</span> <span class="pre">autoround</span></code>，并将其校准数据路径替换为你准备的语料。</p>
+<p>GPTQ 使用每个矩阵解析后的位宽进行基于 Hessian 的量化。AWQ 缩放和裁剪搜索使用每个参与矩阵解析后的方案，包括处于同一缩放关系中的混合 W4/W8 矩阵。AutoRound 通过独立配置的 W4/W8 包装器优化解码器输出。</p>
+<p>这些经校准的混合检查点使用 GPTQ 兼容的打包张量和 <code class="docutils literal notranslate"><span class="pre">quant_method:</span> <span class="pre">gptq</span></code> 进行加载。<code class="docutils literal notranslate"><span class="pre">algorithm</span></code> 字段记录 AWQ 和 AutoRound 的校准方法；GPTQ 使用其规范的 <code class="docutils literal notranslate"><span class="pre">quant_method</span></code>。AWQ 不运行 GPTQ 校准。传统同质 AWQ 保留其 AutoAWQ GEMM 格式。在 AWQ 的 GPTQ 兼容混合格式中，W8 是对称的；W4 使用请求的 AWQ 零点设置（默认为非对称）。逐模块的 <code class="docutils literal notranslate"><span class="pre">sym</span></code> 元数据记录这一区别。<code class="docutils literal notranslate"><span class="pre">--symmetric</span></code> 配置 GPTQ 和 AutoRound；它不覆盖 AWQ 的 <code class="docutils literal notranslate"><span class="pre">--awq-zero-point</span></code> 设置。</p>
+<p>当目标加载器要求 W4 和 W8 均为对称时，请如上例所示使用 <code class="docutils literal notranslate"><span class="pre">--no-awq-zero-point</span></code>。运行时必须支持导出的逐模块覆盖、融合模块名称和打包内核。校准成功和结构验证通过并不代表运行时兼容性。</p>
+<p>融合注意力投影的所有成员以及路由专家组中的所有投影必须在位宽和组大小上保持一致。这包括加载到同一个融合 QKV 运行时参数中的兄弟 <code class="docutils literal notranslate"><span class="pre">q_proj</span></code>、<code class="docutils literal notranslate"><span class="pre">k_proj</span></code> 和 <code class="docutils literal notranslate"><span class="pre">v_proj</span></code> 权重：三者必须使用相同方案量化，或全部保持浮点。不支持的组合会在校准前失败，并在 GPTQ 兼容导出时再次检查。共享专家可以使用与路由组不同的方案。经校准的工作流会将源 FP4/FP8 物化为 BF16；未选模块保持浮点，这些方法不支持 <code class="docutils literal notranslate"><span class="pre">unselected:</span> <span class="pre">preserve</span></code>。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--calibration-unobserved-policy</span> <span class="pre">error</span></code> 要求激活覆盖。使用 <code class="docutils literal notranslate"><span class="pre">rtn</span></code> 时，未观测到的专家按其请求的位宽使用 RTN；校准报告和检查点配置会记录每一次回退，<code class="docutils literal notranslate"><span class="pre">algorithm</span></code> 会加上 <code class="docutils literal notranslate"><span class="pre">+rtn</span></code> 后缀。</p>
+<p>混合校准会写入 <code class="docutils literal notranslate"><span class="pre">calibration_plan.json</span></code>，其中包含解析后的逐模块方案和保留的模块。<code class="docutils literal notranslate"><span class="pre">calibration_report.json</span></code> 记录激活覆盖和显式回退（包括失败）。AWQ 还会保留单独的 <code class="docutils literal notranslate"><span class="pre">awq_scaling_report.json</span></code>，用于在舍入前检查浮点缩放。</p>
+</section>
+<section id="id5">
+<h2>理解输出<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>MSE 写入一个 compressed-tensors 检查点，为每个请求的方案包含一个配置组。混合 W4A16/W8A8 结果使用 <code class="docutils literal notranslate"><span class="pre">mixed-precision</span></code> 顶层格式，并在每个组上声明 <code class="docutils literal notranslate"><span class="pre">pack-quantized</span></code> 或 <code class="docutils literal notranslate"><span class="pre">int-quantized</span></code>。经校准的方法写入原生 GPTQ 兼容张量、动态位宽覆盖和精确的 <code class="docutils literal notranslate"><span class="pre">flagos_module_quantization</span></code> 映射。</p>
+<p>生成的映射包含 DSV4 融合注意力和共享专家运行时别名。未匹配任何规则的源量化权重遵循现有的 <code class="docutils literal notranslate"><span class="pre">unselected</span></code> 策略，默认转换为 BF16。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> 可在不写入输出检查点的情况下检查解析后的计划。</p>
+</section>
+<section id="moe">
+<h2>融合 MoE 布局推断<a class="headerlink" href="#moe" title="Link to this heading">#</a></h2>
+<p>当融合 MoE 模型没有已注册的布局适配器时，CLI 可以根据一致的 <code class="docutils literal notranslate"><span class="pre">gate_up_proj</span></code> 和 <code class="docutils literal notranslate"><span class="pre">down_proj</span></code> 对推断三维权重组的轴顺序：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[E, 2I, H] plus [E, H, I] -&gt; [E, out, in]
+[E, H, 2I] plus [E, I, H] -&gt; [E, in, out]
+</pre></div>
+</div>
+<p>每个发现的权重对都必须完整且有效，并且轴顺序必须一致。如果权重对不一致或不完整，量化会停止，而不是进行猜测。</p>
+</section>
+<section id="id6">
+<h2>验证结果<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>完成 dry-run 检查后，生成检查点并运行：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>validate<span class="w"> </span>--input<span class="w"> </span>/path/to/DSV4-Flash-per-selector
+</pre></div>
+</div>
+<p>然后在目标运行时中测试完全相同的产物。产物映射并不能证明运行时拥有兼容的内核。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="quantize-weights.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">量化权重</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="select-layers.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">选择层</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">运行混合量化命令</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">选择选择器</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">遵守模式边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibrate-mixed-int4-and-int8-weights">校准混合 INT4 和 INT8 权重</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">理解输出</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moe">融合 MoE 布局推断</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">验证结果</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagos_compressor_en/how-to/per-selector-quantization.html">English</a></body>
+</html>

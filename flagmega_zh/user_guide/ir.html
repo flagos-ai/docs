@@ -1,0 +1,829 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="IR（中间表示）" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="user_guide/ir.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagMega 的中间表示是 带类型的 SSA 形式，以 Python 存储 。检查点不是套了一层 schema 的 JSON 数据块，而是一个短小的 Python 程序——加载时即可重建模块。正因如此，agent 才能直接读取、编辑，并让编译器验证修改结果。 加载检查点会执行 Python 代码。只加载你信任的检查点。每个导出文件都会写明这一警告。 模块结构:,, 字段, 含义,,, DIALECT, 方言： high_level （图 IR）、 tir （张量级 IR）或 bufferized_tir （物理 buffer）。,, STAGE, 流水线边界，例如 imported ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagMega 的中间表示是 带类型的 SSA 形式，以 Python 存储 。检查点不是套了一层 schema 的 JSON 数据块，而是一个短小的 Python 程序——加载时即可重建模块。正因如此，agent 才能直接读取、编辑，并让编译器验证修改结果。 加载检查点会执行 Python 代码。只加载你信任的检查点。每个导出文件都会写明这一警告。 模块结构:,, 字段, 含义,,, DIALECT, 方言： high_level （图 IR）、 tir （张量级 IR）或 bufferized_tir （物理 buffer）。,, STAGE, 流水线边界，例如 imported ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>IR（中间表示） &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/ir.390f4af9-f619-42d1-b364-5d4c2432fc37.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/ir';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/user_guide/ir.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Targets（目标）" href="targets.html" />
+    <link rel="prev" title="流水线" href="pipeline.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 使用指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../overview/overview.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/quickstart.html">快速开始</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pipeline.html">流水线</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">IR（中间表示）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="targets.html">Targets（目标）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agent.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/cli.html">CLI 参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/user_guide/ir.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>IR（中间表示）</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">模块结构</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">构建模块</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">三种表示形式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fusion-ir">Fusion 是 IR 的一部分</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">读取导出的检查点</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">编辑规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">下一步</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="ir">
+<h1>IR（中间表示）<a class="headerlink" href="#ir" title="Link to this heading">#</a></h1>
+<p>FlagMega 的中间表示是<strong>带类型的 SSA 形式，以 Python 存储</strong>。检查点不是套了一层 schema 的 JSON 数据块，而是一个短小的 Python 程序——加载时即可重建模块。正因如此，agent 才能直接读取、编辑，并让编译器验证修改结果。</p>
+<blockquote>
+<div><p>加载检查点会执行 Python 代码。只加载你信任的检查点。每个导出文件都会写明这一警告。</p>
+</div></blockquote>
+<section id="id1">
+<h2>模块结构<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DIALECT</span></code></p></td>
+<td><p>方言：<code class="docutils literal notranslate"><span class="pre">high_level</span></code>（图 IR）、<code class="docutils literal notranslate"><span class="pre">tir</span></code>（张量级 IR）或 <code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code>（物理 buffer）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">STAGE</span></code></p></td>
+<td><p>流水线边界，例如 <code class="docutils literal notranslate"><span class="pre">imported</span></code>、<code class="docutils literal notranslate"><span class="pre">distributed</span></code>、<code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PARENT_SEMANTIC_HASH</span></code></p></td>
+<td><p>产生本模块的父模块的语义哈希。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TYPE_*</span></code></p></td>
+<td><p>共享的不可变类型定义：tensor、vector、分布式、ref 类型。</p></td>
+</tr>
+<tr class="row-even"><td><p>functions</p></td>
+<td><p>带显式形参和返回值的类型化 SSA 函数；入口函数在清单中声明。</p></td>
+</tr>
+<tr class="row-odd"><td><p>nodes</p></td>
+<td><p>带 id、操作数、结果类型和属性的算子节点。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metadata</span></code></p></td>
+<td><p>阶段相关事实：执行模式、token 长度、数值契约、shape 桶、buffer 规划。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">constant_recipes</span></code></p></td>
+<td><p>常量/权重预处理的描述方式，无需加载权重本身。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">selection_points</span></code></p></td>
+<td><p>流水线提出的决策点及每个点的候选项。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">provenance</span></code></p></td>
+<td><p>有序的阶段记录：输出阶段、父哈希、产生者。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>语义哈希覆盖模块的语义，而非格式。两个导出相同图的文件具有相同哈希；算子、类型或属性改变则哈希改变。</p>
+</section>
+<section id="id2">
+<h2>构建模块<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagmega</span><span class="w"> </span><span class="kn">import</span> <span class="n">ir</span>
+
+<span class="n">builder</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">IRBuilder</span><span class="p">(</span><span class="n">dialect</span><span class="o">=</span><span class="s2">"high_level"</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"imported"</span><span class="p">)</span>
+<span class="n">tensor</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">tensor_type</span><span class="p">(</span><span class="s2">"bfloat16"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">])</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">tensor</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"x"</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="s2">"math.silu"</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">tensor</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"y"</span><span class="p">)</span>
+<span class="n">builder</span><span class="o">.</span><span class="n">function</span><span class="p">(</span><span class="s2">"main"</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="p">[</span><span class="n">y</span><span class="p">])</span>
+<span class="n">ir</span><span class="o">.</span><span class="n">emit_module</span><span class="p">(</span><span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">entry</span><span class="o">=</span><span class="s2">"main"</span><span class="p">),</span> <span class="s2">"silu.py"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">IRBuilder</span></code> 是记录器而非运行时。它产出经过验证的 <code class="docutils literal notranslate"><span class="pre">IRModule</span></code>;<code class="docutils literal notranslate"><span class="pre">emit_module</span></code> 将其序列化。<code class="docutils literal notranslate"><span class="pre">load_module</span></code> 执行导出的程序并验证。CLI 复用这些函数，因此 Python API 与 CLI 不会出现格式漂移。</p>
+<p>类型是显式的，因为编译器不会根据名称推断物理布局。tensor 类型声明 dtype 与 shape;vector 类型额外声明 lane 几何；分布式类型额外声明 SBP 与 placement。类型写错会在边界处立即失败，而不是延后到几个阶段之后。</p>
+</section>
+<section id="id3">
+<h2>三种表示形式<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>同一模块可以用三种形式展示：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>形式</p></th>
+<th class="head"><p>产生方式</p></th>
+<th class="head"><p>用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Python 检查点（）<code class="docutils literal notranslate"><span class="pre">.py</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emit_module</span></code>，每个阶段导出</p></td>
+<td><p>可编辑的真实来源</p></td>
+</tr>
+<tr class="row-odd"><td><p>文本 IR(<code class="docutils literal notranslate"><span class="pre">.il</span></code> / <code class="docutils literal notranslate"><span class="pre">.script</span></code>)</p></td>
+<td><p>产物中的 <code class="docutils literal notranslate"><span class="pre">ir/final.script</span></code></p></td>
+<td><p>阅读、审阅、肉眼 diff</p></td>
+</tr>
+<tr class="row-even"><td><p>JSON</p></td>
+<td><p>CLI <code class="docutils literal notranslate"><span class="pre">--json</span></code></p></td>
+<td><p>机器消费、报表</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>文本形式在左侧使用函数内的短 SSA 名，并在末尾 <code class="docutils literal notranslate"><span class="pre">name=...</span></code> 注释中保留原始节点 id。常量与权重引用是带类型的内联操作数；splats 保持压缩，打印时从不加载权重。函数将已确认的权重/常量预处理归入内部 <code class="docutils literal notranslate"><span class="pre">weights</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code> 段（）<code class="docutils literal notranslate"><span class="pre">%w0</span></code>、<code class="docutils literal notranslate"><span class="pre">%w1</span></code> ……)，计算主体则使用独立的 <code class="docutils literal notranslate"><span class="pre">%0</span></code>、<code class="docutils literal notranslate"><span class="pre">%1</span></code> 编号。这只是展示分组，不是作用域或调度区域。</p>
+<p>显示名称不会重命名 IR、改变语义哈希或影响生成的 kernel。</p>
+</section>
+<section id="fusion-ir">
+<h2>Fusion 是 IR 的一部分<a class="headerlink" href="#fusion-ir" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Fusion</span></code> 是一个封闭的、带类型的一元函数，附加在算子的输入（PreOps）或结果字段（PostOps）上。FlagMega 通过这种方式表达”kernel 边界处的 cast/激活”，无需为每个算子切换 dtype，也无需依赖字符串拼接的源码模板。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagmega</span><span class="w"> </span><span class="kn">import</span> <span class="n">ir</span> <span class="k">as</span> <span class="n">fm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagmega.ir.ops.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Softmax</span>
+
+<span class="nd">@fm</span><span class="o">.</span><span class="n">fusion</span><span class="p">(</span><span class="n">fm</span><span class="o">.</span><span class="n">tensor_type</span><span class="p">(</span><span class="s2">"bfloat16"</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">32</span><span class="p">)))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">widen</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">fm</span><span class="o">.</span><span class="n">F</span><span class="o">.</span><span class="n">tensors</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"float32"</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Graph</span><span class="p">(</span><span class="n">fm</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">input</span><span class="p">(</span><span class="s2">"value"</span><span class="p">,</span> <span class="n">widen</span><span class="o">.</span><span class="n">input_type</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">F</span><span class="o">.</span><span class="n">with_ops</span><span class="p">(</span><span class="n">fm</span><span class="o">.</span><span class="n">F</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span>
+                               <span class="n">pre_ops</span><span class="o">=</span><span class="p">{</span><span class="n">Softmax</span><span class="o">.</span><span class="n">value</span><span class="p">:</span> <span class="n">widen</span><span class="p">},</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">function</span><span class="p">(</span><span class="s2">"main"</span><span class="p">,</span> <span class="p">(</span><span class="n">value</span><span class="p">,),</span> <span class="p">(</span><span class="n">result</span><span class="p">,))</span>
+</pre></div>
+</div>
+<p>Fusion 以 <code class="docutils literal notranslate"><span class="pre">&#64;fm.fusion</span></code> 定义和 <code class="docutils literal notranslate"><span class="pre">F.with_ops</span></code> 调用的形式导出。其函数体可编辑、可续跑；遍历器会进入其中，<code class="docutils literal notranslate"><span class="pre">body.rewrite(rules)</span></code> 在其独立的 SSA 作用域内运行数据流规则。理解 fusion 边界的规则需声明 <code class="docutils literal notranslate"><span class="pre">supports_fusion=True</span></code>；已有规则不会隐式地把融合调用当作裸算子处理。</p>
+<p>Fusion 函数体会参与推理缓存键、e-graph 同一性判断和成本核算。在 PyFTT 路径上，自动融合目前覆盖逐元素和标量轴 softmax kernel 周边的一元 cast 与激活；其他算子族需要显式的边界发射器支持。</p>
+</section>
+<section id="id4">
+<h2>读取导出的检查点<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Generated by FlagMega. This file is an editable compiler checkpoint.</span>
+<span class="c1"># It constructs IR by executing Python builder calls; it is not a JSON/data dump.</span>
+<span class="c1"># Do not load checkpoints from untrusted sources.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagmega</span><span class="w"> </span><span class="kn">import</span> <span class="n">ir</span> <span class="k">as</span> <span class="n">fm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagmega.ir</span><span class="w"> </span><span class="kn">import</span> <span class="n">F</span><span class="p">,</span> <span class="n">T</span>
+
+<span class="n">FLAGMEGA_IR_VERSION</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">DIALECT</span> <span class="o">=</span> <span class="s1">'high_level'</span>
+<span class="n">STAGE</span> <span class="o">=</span> <span class="s1">'imported'</span>
+<span class="n">PARENT_SEMANTIC_HASH</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="n">TYPE_0000</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">tensor_type</span><span class="p">(</span><span class="s1">'int32'</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>三点需要注意：</p>
+<ol class="arabic simple">
+<li><p><strong>类型是共享且不可变的。</strong> 修改 <code class="docutils literal notranslate"><span class="pre">TYPE_0003</span></code> 会影响该类型的所有使用者；验证器会捕获不一致的编辑。</p></li>
+<li><p><strong>父哈希串联谱系。</strong> 修改模块后续跑会记录新哈希；下游产物指向新的哈希链。</p></li>
+<li><p><strong>文件是程序。</strong> 你可以添加 builder 调用、修改算子或替换函数；但不能”只改”一个序列化字段就指望验证器接受不一致的模块。</p></li>
+</ol>
+</section>
+<section id="id5">
+<h2>编辑规则<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>只编辑 <strong>Python 检查点</strong>，不要编辑 <code class="docutils literal notranslate"><span class="pre">generated_kernels.py</span></code>、清单或 <code class="docutils literal notranslate"><span class="pre">.script</span></code> 伴生文件。</p></li>
+<li><p>每次编辑后运行 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">verify</span></code>。<code class="docutils literal notranslate"><span class="pre">--expect-stage</span></code> 和 <code class="docutils literal notranslate"><span class="pre">--expect-dialect</span></code> 可捕获编辑了错误边界的常见错误。</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">diff</span> <span class="pre">before.py</span> <span class="pre">after.py</span></code> 查看具体哪些节点、类型或 recipe 发生了变化。</p></li>
+<li><p>从编辑后的检查点续跑。编译器会重新计算依赖于它的决策，不会复用过期的证明。</p></li>
+<li><p>产物是不可变输出。重新生成，不要原地修补产物。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h2>下一步<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="pipeline.html"><span class="std std-doc">Pipeline</span></a> — 各方言出现的位置以及边界提供的保证。</p></li>
+<li><p><a class="reference internal" href="targets.html"><span class="std std-doc">Targets</span></a> — 类型与决策如何转化为物理计划。</p></li>
+<li><p><a class="reference internal" href="../references/cli.html"><span class="std std-doc">CLI 参考</span></a> — <code class="docutils literal notranslate"><span class="pre">verify</span></code>、<code class="docutils literal notranslate"><span class="pre">diff</span></code>、<code class="docutils literal notranslate"><span class="pre">stage</span></code>、<code class="docutils literal notranslate"><span class="pre">resume</span></code>。</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="pipeline.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">流水线</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="targets.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Targets（目标）</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">模块结构</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">构建模块</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">三种表示形式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fusion-ir">Fusion 是 IR 的一部分</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">读取导出的检查点</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">编辑规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">下一步</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/user_guide/ir.html">English</a></body>
+</html>

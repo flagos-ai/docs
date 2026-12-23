@@ -43,7 +43,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
     <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
@@ -64,13 +64,13 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
     <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/getting_started/requirements.f0964d64-062a-46aa-8a2e-6eb1d2b7d3a1.js"></script>
+    <script defer="defer" src="../_static/tippy/getting_started/requirements.f5d41431-3add-445c-95ae-e9b832fec29c.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'getting_started/requirements';</script>
@@ -84,7 +84,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Sep 30, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -388,8 +388,10 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="getting-started.html">快速入门</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">要求</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install.html">安装运行推理任务所需的软件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="platform-deployment-vllm-0.32.html">vLLM 0.32 各平台部署指南</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-inference-task.html">运行推理任务</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adaptation-gate.html">适配门禁测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operator-profiling.html">算子 profiling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arm-cpu-inference.html">ARM CPU + empty vllm0.24.0+vllm-plugin-FL</a></li>
 </ul>
 </details></li>
@@ -555,8 +557,17 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">软件要求</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">支持的硬件平台</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">软件要求</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm">分支与 vLLM 版本对应</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-28-0-0-4-0-dev">vLLM 0.28.0 开发线（<code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code>）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-32-0">vLLM 0.32.0 版本线</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">支持的硬件平台</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-32-0-flagos-2-3">vLLM 0.32.0（FlagOS 2.3 主发布版本）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-24-0">vLLM 0.24.0 及更早版本</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">支持的模型</a></li>
 </ul>
             </nav>
@@ -623,9 +634,169 @@
 </tbody>
 </table>
 </div>
+<section id="vllm">
+<h3>分支与 vLLM 版本对应<a class="headerlink" href="#vllm" title="Link to this heading">#</a></h3>
+<p>插件仓库使用长期分支，每个分支跟踪一个社区 vLLM 版本。已发布版本在对应分支上打 tag；
+<code class="docutils literal notranslate"><span class="pre">main</span></code> 分支继续对应 vLLM 0.24.0（v0.3.0）。下面的 <code class="docutils literal notranslate"><span class="pre">*-dev</span></code> 分支是<strong>未发布的开发分支</strong>，
+没有对应的正式 tag 版本。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>插件分支</p></th>
+<th class="head"><p>社区 vLLM</p></th>
+<th class="head"><p>状态</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">release/0.2</span></code></p></td>
+<td><p>v0.20.2</p></td>
+<td><p>已发布（v0.2.x）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+<td><p>v0.24.0</p></td>
+<td><p>已发布（v0.3.0）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code></p></td>
+<td><p>v0.28.0</p></td>
+<td><p>开发分支，未发布</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code></p></td>
+<td><p>v0.32.0</p></td>
+<td><p>开发分支，未发布；FlagOS 2.3 主发布目标</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="vllm-0-28-0-0-4-0-dev">
+<h3>vLLM 0.28.0 开发线（<code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code>）<a class="headerlink" href="#vllm-0-28-0-0-4-0-dev" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code> 分支对应 vLLM 0.28.0，是位于 v0.3.0（vLLM 0.24.0）与 v0.5.0（vLLM 0.32.0）
+之间的未发布开发分支。本文档集不为它提供单独的安装指南或平台矩阵；使用 <code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code>
+时请参考该分支 README。</p>
+</section>
+<section id="vllm-0-32-0">
+<h3>vLLM 0.32.0 版本线<a class="headerlink" href="#vllm-0-32-0" title="Link to this heading">#</a></h3>
+<p>vLLM 0.32.0 是 FlagOS 2.3 的主发布目标，通过插件仓库的 <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> 分支交付（<strong>未发布开发分支</strong>，
+尚未打 v0.5.0 tag）。各组件版本按平台固定，而不是整条版本线统一，因为每个平台镜像自带其 PyTorch 与
+Triton 提供方。下表汇总各平台软件栈共有的取值；你所用芯片的
+<a class="reference internal" href="platform-deployment-vllm-0.32.html"><span class="std std-doc">平台部署指南</span></a>才具有最终效力。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>要求</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code>（vLLM 0.32.0，未发布）</p></th>
+<th class="head"><p>备注</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Python</p></td>
+<td><p>3.10 - 3.13</p></td>
+<td><p>由平台镜像提供，例如昆仑芯 P800 为 3.10、Ascend 910C 为 3.11</p></td>
+</tr>
+<tr class="row-odd"><td><p>PyTorch</p></td>
+<td><p>&gt;= 2.9.0</p></td>
+<td><p>由平台镜像提供，例如昆仑芯 P800 为 <code class="docutils literal notranslate"><span class="pre">2.9.0+cu129</span></code>、Ascend 910C 为 <code class="docutils literal notranslate"><span class="pre">2.10.0+cpu</span></code> 配 torch-npu <code class="docutils literal notranslate"><span class="pre">2.10.0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>vLLM</p></td>
+<td><p>0.32.0</p></td>
+<td><p>NVIDIA 使用官方 CUDA 发行版；其他平台使用 <code class="docutils literal notranslate"><span class="pre">0.32.0+empty</span></code> 或厂商软件包（如昆仑芯的 <code class="docutils literal notranslate"><span class="pre">0.32.0+flagos</span></code>）</p></td>
+</tr>
+<tr class="row-odd"><td><p>FlagTree</p></td>
+<td><p>0.7.0</p></td>
+<td><p>配合对应厂商 backend 编译，提供 Triton 3.5.1 - 3.6.0</p></td>
+</tr>
+<tr class="row-even"><td><p>FlagGems</p></td>
+<td><p>5.4.0</p></td>
+<td><p>在已验证镜像中固定；NVIDIA 镜像固定到指定开发提交</p></td>
+</tr>
+<tr class="row-odd"><td><p>FlagGems-vllm</p></td>
+<td><p>v0.2.0</p></td>
+<td><p>兼容的显式融合算子需要它；厂商 V2 sampling 修复可叠加在其上</p></td>
+</tr>
+<tr class="row-even"><td><p>FlagCX</p></td>
+<td><p>0.14.1</p></td>
+<td><p>可选，用于多芯片通信</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>vLLM 0.32.0 版本线未记录 ARM64 CPU 推理。仅 CPU 主机请使用 vLLM 0.24.0
+版本线。</p>
+</div>
+</section>
 </section>
 <section id="id3">
 <h2>支持的硬件平台<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>插件有两条版本线。vLLM 0.32.0 是 FlagOS 2.3 的主目标；vLLM 0.24.0 仍是 <code class="docutils literal notranslate"><span class="pre">main</span></code>
+分支的目标，也是覆盖 ARM64 CPU 主机的版本线。</p>
+<section id="vllm-0-32-0-flagos-2-3">
+<h3>vLLM 0.32.0（FlagOS 2.3 主发布版本）<a class="headerlink" href="#vllm-0-32-0-flagos-2-3" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>平台</p></th>
+<th class="head"><p>文档中的硬件</p></th>
+<th class="head"><p>备注</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA</p></td>
+<td><p>CUDA GPU，包含 A100 与 H20</p></td>
+<td><p>官方 vLLM 0.32 CUDA 完整发行版，含原生扩展</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ascend</p></td>
+<td><p>910C</p></td>
+<td><p>CANN 9.0.0 与 HCCL；固定镜像选择 V2 runner</p></td>
+</tr>
+<tr class="row-even"><td><p>MetaX</p></td>
+<td><p>C550</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>T-Head</p></td>
+<td><p>PPU ZW810E</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>Iluvatar</p></td>
+<td><p>CoreX BI-V150</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>燧原</p></td>
+<td><p>S60</p></td>
+<td><p>GCU 后端（<code class="docutils literal notranslate"><span class="pre">gcu</span></code>）</p></td>
+</tr>
+<tr class="row-even"><td><p>摩尔线程</p></td>
+<td><p>MUSA S5000</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>海光</p></td>
+<td><p>BW1000</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>昆仑芯</p></td>
+<td><p>P800</p></td>
+<td><p>厂商 vLLM 软件包 <code class="docutils literal notranslate"><span class="pre">0.32.0+flagos</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>AMD</p></td>
+<td><p>Radeon PRO W7900D（gfx1100）</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>曦望</p></td>
+<td><p>PTPU</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>清微智能</p></td>
+<td><p>TX8110 / TXDA 81</p></td>
+<td><p>仅支持 eager 执行</p></td>
+</tr>
+<tr class="row-even"><td><p>ARM64 CPU</p></td>
+<td><p>—</p></td>
+<td><p>该版本线未记录</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="vllm-0-24-0">
+<h3>vLLM 0.24.0 及更早版本<a class="headerlink" href="#vllm-0-24-0" title="Link to this heading">#</a></h3>
 <p>下表汇总了支持的硬件及其验证状态：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -725,6 +896,17 @@
 </tbody>
 </table>
 </div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>FlagOS 2.3 的发布范围，依据 FEP
+<a class="reference external" href="https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md">0140</a>：
+在 vLLM 0.24.0 版本线上，本轮完成 Ascend、昆仑芯、燧原、清微与地平线的适配，
+摩尔线程、T-Head、海光、沐曦与天数维持 2.2 基线；vLLM 0.32.0 覆盖十家 2.2 周期
+厂商加 NVIDIA 与 AMD，即上表中的十二平台矩阵。</p>
+<p>地平线在 FEP 中列为本轮 0.24.0 线的适配对象，但 vllm-plugin-FL 仓库目前尚无
+对应的厂商后端、分支或部署指南，因此未列入上述任一表格。</p>
+</div>
+</section>
 </section>
 <section id="id4">
 <h2>支持的模型<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
@@ -785,6 +967,11 @@
 </table>
 </div>
 <p>这些模型使用的调度 API 参见<a class="reference internal" href="../reference/dispatch-api-reference.html"><span class="std std-doc">调度 API 参考</span></a>。插件分支与 vLLM 版本的对应关系参见<a class="reference internal" href="install.html"><span class="std std-doc">安装指南</span></a>中的版本表。</p>
+<p>vLLM 0.32.0 版本线在
+<a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/README.md"><code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> 分支</a>
+中记录了自己的已验证模型集合，在上述模型之外新增 DeepSeek-V4-Flash（ModelSlim
+W8A8，Ascend TP8）。若目标平台只在 vLLM 0.32.0 上有文档，规划部署前请先核对该分支
+README 的模型列表。</p>
 </section>
 </section>
 
@@ -835,8 +1022,17 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">软件要求</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">支持的硬件平台</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">软件要求</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm">分支与 vLLM 版本对应</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-28-0-0-4-0-dev">vLLM 0.28.0 开发线（<code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code>）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-32-0">vLLM 0.32.0 版本线</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">支持的硬件平台</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-32-0-flagos-2-3">vLLM 0.32.0（FlagOS 2.3 主发布版本）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-0-24-0">vLLM 0.24.0 及更早版本</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">支持的模型</a></li>
 </ul>
   </nav></div>
@@ -871,7 +1067,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Sep 30, 2026.
+  Last updated on Dec 23, 2026.
   <br/>
 </p>
   </div>

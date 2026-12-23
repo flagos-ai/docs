@@ -1,8 +1,47 @@
 # 使用 TLE-Raw
 
-本节介绍如何使用 TLE-Raw。TLE-Raw 在 trition_3.6.x 分支上可用。
+本节介绍如何使用 TLE-Raw。TLE-Raw 在 `triton_v3.6.x` 分支上可用；昇腾后端目前在 `triton_v3.5.x` 上运行。
 
 TLE Raw 为 Triton 提供了低级扩展接口，允许用户通过第三方方言和语言（例如使用 CUDA 进行线程级调度、同步和内存访问）来填补能力空白并获得细粒度控制。用户可以根据目标硬件和工具链成熟度，在可移植性和可组合优化（通过 MLIR 方言集成）与最大细粒度控制（通过 CUDA 集成）之间进行选择。
+
+## 支持的后端
+
+FlagOS 2.3 在五个国产后端上完成了 TLE-Raw 原语支持，平头哥在 Triton 3.6 分支上也提供 TLE-Raw。最终代码生成仍由厂商编译器负责，TLE-Raw 只提供下文描述的内联区域与参数桥接。
+
+|后端|厂商|2.3 中的设备支持|
+|:---|:---|:---------------|
+|[enflame](/getting_started/multi-backend-prebuilt-docker-image-install/install-enflame.md)|燧原|GCU400|
+|[iluvatar](/getting_started/multi-backend-prebuilt-docker-image-install/install-iluvatar.md)|天数智芯|BI150|
+|[ascend](/getting_started/multi-backend-prebuilt-docker-image-install/install-ascend.md)|华为昇腾|910B|
+|[hcu](/getting_started/multi-backend-prebuilt-docker-image-install/install-hcu.md)|海光|BW1000|
+|[xpu](/getting_started/multi-backend-prebuilt-docker-image-install/install-xpu.md)|昆仑芯|P800|
+|[ppu](/getting_started/multi-backend-prebuilt-docker-image-install/install-ppu.md)|平头哥|PPU|
+|[nvidia](/getting_started/multi-backend-prebuilt-docker-image-install/install-nv.md)|NVIDIA|H100 / H800|
+
+TLE-Raw 的分布式能力是该表的一个例外：设备侧通信接口通过 NVSHMEM 提供，仅存在于 NVIDIA GPU。其他后端请使用 TLE-Lite 与 TLE-Struct 的分布式原语，它们经 FlagCX 完成跨设备通信（参见[使用 TLE-Lite](use-tle-lite.md)）。
+
+## 已验证的后端与测试入口
+
+下表记录 2.3 的 TLE-Raw 测试在各后端上实际运行的设备、所需的代码分支或 CI 工作流，以及测试入口脚本。
+
+|后端|设备|分支 / CI 工作流|测试入口|
+|:---|:---|:---------------|:-------|
+|燧原|GCU400|`main`（`enflame3.6-gcu400-build-and-test.yml`）|`python3 third_party/enflame/python/test/tle/raw/tops/01-vector-add.py`|
+|天数智芯|BI150|`main`（`iluvatar3.6-tle-build-and-test.yml`）|`python3 python/tutorials/tle/raw/cuda/01-vector-add.py`|
+|昇腾|910B|`triton_v3.5.x`（`ascend3.5-dist-test.yml`）|`source /usr/local/Ascend/ascend-toolkit/set_env.sh`，然后 `python3 python/tutorials/tle/custom/test_custom_ops.py`|
+|海光|BW1000|`main`（`hcu3.6-build-and-test.yml`）|`python3 third_party/hcu/python/tutorials/tle/raw/hip/01-vector-add.py`|
+|昆仑芯|P800|FlagGems + `flagtree==0.5.1+xpu3.0`（`backend-test.yaml`）|算子级验证，例如 `export XPU_EVENT_KL3_ENABLE=1`，然后 `pytest -q tests/test_reflection_pad1d.py -m reflection_pad1d`|
+
+昆仑芯 P800 走的是 FlagGems 算子测试而非 TLE-Raw 教程脚本，需使用上述 FlagTree wheel 对应的 FlagGems 环境，不要使用 FlagTree wiki 的 Docker 镜像。
+
+## 为厂商后端接入 TLE-Raw
+
+希望在自己后端中支持 TLE-Raw 的厂商，遵循与 NVIDIA 集成相同的四步：
+
+1. 在 `@dialect(name=..., file=..., extern_func_name=...)` 中注册厂商语言名，并保持 LLVM 结构体参数声明与 Triton 指针转换一一对应。
+2. 提供能把源码输出为 LLVM IR 文本的编译器（CUDA 用 clang，或厂商自己的前端），使 `make_llvm()` 能产出可插入 Triton builder 的 module。
+3. 复用或改造 TTGIR 与 LLIR 阶段的 pass：`TleConvertArgToMemDesc` 负责张量参数与结果，`TleDSLRegionInline` 负责把区域重新接回控制流。
+4. 在 `third_party/<backend>/backend/compiler.py` 中实现后端钩子，把上述 pass 插入该后端管线的正确阶段。
 
 ## 将 MLIR 方言集成到 LLVM 中以实现可移植性和可组合优化
 

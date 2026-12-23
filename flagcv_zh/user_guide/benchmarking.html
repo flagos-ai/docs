@@ -1,0 +1,810 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="性能基准测试" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="user_guide/benchmarking.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Python 基准测试: 按 测试指南 准备好 SDK、FlagTree 与可见设备。在代码检出目录中使用内置实现运行算子基准测试。它使用生产环境的注册表、提供方、编译器签名与启动计划。用例在计时前先通过正确性检查，输出缓冲区预先分配。Core 负载由 Python 基准测试与 Optest recipe 共用。 算子表 描述了公开的 C++ API。 如需与原生 OpenCV CUDA 对比，请先构建 OpenCV CUDA 桥接 。,, 选项, 用途,,,--builtin, 使用内置内核。,,--device, 选择一个可见设备。,,--list-cases 或--case-id,..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Python 基准测试: 按 测试指南 准备好 SDK、FlagTree 与可见设备。在代码检出目录中使用内置实现运行算子基准测试。它使用生产环境的注册表、提供方、编译器签名与启动计划。用例在计时前先通过正确性检查，输出缓冲区预先分配。Core 负载由 Python 基准测试与 Optest recipe 共用。 算子表 描述了公开的 C++ API。 如需与原生 OpenCV CUDA 对比，请先构建 OpenCV CUDA 桥接 。,, 选项, 用途,,,--builtin, 使用内置内核。,,--device, 选择一个可见设备。,,--list-cases 或--case-id,..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>性能基准测试 &#8212; FlagCV 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/benchmarking.f20f69f8-6548-40ff-b5ed-29105f243ae3.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/benchmarking';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/user_guide/benchmarking.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="算子开发指南" href="../development/operator-development.html" />
+    <link rel="prev" title="测试指南" href="testing.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagCV 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagCV 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagCV 文档中心
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 使用指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../overview/overview.html">FlagCV 概览</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/architecture.html">架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/operators.html">受支持的算子与硬件</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装 FlagCV</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/quick-start.html">快速上手</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-operators.html">C++ 算子接口</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">测试指南</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">性能基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/operator-development.html">算子开发指南</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 参考资料</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment-variables.html">环境变量</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/user_guide/benchmarking.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>性能基准测试</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python">Python 基准测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#c">C++ 基准测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">基线</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#native-baselines">原生基线</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">外部基线</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">设备内核传输时间估算</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#opencv-cuda-bridge">OpenCV CUDA 桥接</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-baseline-collection-with-optest">用 Optest 采集 NVIDIA 基线</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测量方法</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>性能基准测试<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<section id="python">
+<h2>Python 基准测试<a class="headerlink" href="#python" title="Link to this heading">#</a></h2>
+<p>按<a class="reference internal" href="testing.html#device-tests"><span class="std std-ref">测试指南</span></a>准备好 SDK、FlagTree 与可见设备。在代码检出目录中使用内置实现运行算子基准测试。它使用生产环境的注册表、提供方、编译器签名与启动计划。用例在计时前先通过正确性检查，输出缓冲区预先分配。Core 负载由 Python 基准测试与 Optest recipe 共用。<a class="reference internal" href="../overview/operators.html"><span class="std std-doc">算子表</span></a>描述了公开的 C++ API。</p>
+<p>如需与原生 OpenCV CUDA 对比，请先构建 <a class="reference internal" href="#opencv-cuda-bridge">OpenCV CUDA 桥接</a>。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>benchmark<span class="w"> </span>-m<span class="w"> </span>add<span class="w"> </span>--builtin<span class="w"> </span>--device<span class="w"> </span>cuda:0<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline<span class="w"> </span>auto<span class="w"> </span>--record<span class="w"> </span>json<span class="w"> </span>--output<span class="w"> </span>/tmp/flagcv-add.json
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>选项</p></th>
+<th class="head"><p>用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--builtin</span></code></p></td>
+<td><p>使用内置内核。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--device</span></code></p></td>
+<td><p>选择一个可见设备。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--list-cases</span></code> 或 <code class="docutils literal notranslate"><span class="pre">--case-id</span></code></p></td>
+<td><p>列出用例，或按 ID 选择用例。更早的 Python 用例 ID 同样可用。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--baseline</span></code></p></td>
+<td><p>选择原生对比方案。<code class="docutils literal notranslate"><span class="pre">auto</span></code> 表示自动选择，<code class="docutils literal notranslate"><span class="pre">none</span></code> 表示关闭原生对比。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--base-data</span> <span class="pre">PATH</span></code></p></td>
+<td><p>加载 Optest 的 NVIDIA 基线。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--target-profile</span> <span class="pre">PATH</span></code></p></td>
+<td><p>为匹配的用例加载可选的目标资源测量数据。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--benchmark-profile</span></code></p></td>
+<td><p>选择 <code class="docutils literal notranslate"><span class="pre">default</span></code> 或 <code class="docutils literal notranslate"><span class="pre">long</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--benchmark-samples</span></code></p></td>
+<td><p>覆盖配对轮数。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--record</span> <span class="pre">json</span></code> 与 <code class="docutils literal notranslate"><span class="pre">--output</span> <span class="pre">PATH</span></code></p></td>
+<td><p>将结果保存为 JSON。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>实现替换与性能分析示例见<a class="reference internal" href="../development/operator-development.html#python-evaluation"><span class="std std-ref">算子开发指南</span></a>。</p>
+</section>
+<section id="c">
+<h2>C++ 基准测试<a class="headerlink" href="#c" title="Link to this heading">#</a></h2>
+<p>使用<a class="reference internal" href="testing.html#device-tests"><span class="std std-ref">设备构建</span></a>并加上 <code class="docutils literal notranslate"><span class="pre">-DFLAGCV_BUILD_BENCHMARKS=ON</span></code>。可执行文件在其目录名与目标名中都带后端名。以下示例沿用测试指南中默认的 <code class="docutils literal notranslate"><span class="pre">BUILD_DIR</span></code>。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">BIN</span><span class="o">=</span><span class="s2">"</span><span class="nv">$BUILD_DIR</span><span class="s2">/backends/</span><span class="nv">$BACKEND</span><span class="s2">/validation/flagcv_benchmark_</span><span class="nv">$BACKEND</span><span class="s2">"</span>
+<span class="s2">"</span><span class="nv">$BIN</span><span class="s2">"</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/tmp/flagcv-cpp.csv
+<span class="s2">"</span><span class="nv">$BIN</span><span class="s2">"</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/tmp/flagcv-cpp-diag.csv<span class="w"> </span><span class="m">21</span><span class="w"> </span>--diagnostics
+</pre></div>
+</div>
+<p>C++ 基准测试对每个用例先编译、预热，并在采样前用 OpenCV CPU 实现校验正确性，然后在单个 stream 上使用预先分配的缓冲区采样。<strong>Device Latency</strong> 用设备 Event 测量运算本身。<strong>API Latency</strong> 从公开调用之前开始，到该 stream 上的工作完成时结束，采样前会先排空 stream。<code class="docutils literal notranslate"><span class="pre">--diagnostics</span></code> 额外给出主机侧提交与批量测量。具有代表性的 add、bitwise_not 与 flip 用例还会比较显式 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 调用与便捷调用。C++ 结果应在同一设备、同一用例、同一输入范围与同一计时协议下比较。</p>
+</section>
+<section id="id2">
+<h2>基线<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="native-baselines">
+<span id="id3"></span><h3>原生基线<a class="headerlink" href="#native-baselines" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>后端</p></th>
+<th class="head"><p>对比方案</p></th>
+<th class="head"><p>支持的用例</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA（H100、H20）</p></td>
+<td><p>OpenCV CUDA</p></td>
+<td><p>语义与 OpenCV CUDA 等价的用例。</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hygon BW1000</p></td>
+<td><p>ATen <code class="docutils literal notranslate"><span class="pre">out=</span></code></p></td>
+<td><p>紧密排列的单通道、无掩码 FP32 add、subtract、单位缩放 multiply，以及 UINT8 的 AND 与 NOT。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>原生对比方案使用等价语义、同一设备与 stream，以及预先分配的输出缓冲区。BW1000 的布局与对齐要求由 <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/adapters/aten_hip.py">ATen adapter</a> 定义。UINT16 乘法的性能对比使用 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">32767]</span></code> 范围内的输入，并把取值域记录为 <code class="docutils literal notranslate"><span class="pre">input_domain=u16_product_in_i32</span></code>。正确性参考见<a class="reference internal" href="testing.html#uint16-multiplication"><span class="std std-ref">数值精度</span></a>。原生加速比等于原生中位延迟除以 FlagCV 中位延迟。原生对比失败时，正式加速比留空，并记录原因。</p>
+</section>
+<section id="id4">
+<h3>外部基线<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<p>用 <code class="docutils literal notranslate"><span class="pre">--base-data</span></code> 加载<a class="reference external" href="https://github.com/qcxl99/optest/blob/ec1eb1330661ca856032717e5afb77ef936655f7/data/op_flagcv_perf_baseline.json">已发布的 Optest 基线</a>。每次匹配都使用完整的用例配置、dtype 与计时协议。原始比值是 NVIDIA 基线延迟除以 FlagCV 延迟。对符合条件的用例，再用实测的资源因子去除该比值，资源因子按目标硬件吞吐除以实际 NVIDIA 参考设备上的吞吐计算。</p>
+<p>两台设备上应使用可比的 DRAM 流量，或经核实的同资源标量 FP32 算力测量值。缺少资源因子、或缺少采用该因子的证据时，请保留实测延迟与原始比值。<code class="docutils literal notranslate"><span class="pre">--target-profile</span></code> 可以提供目标设备的可选测量数据。匹配规则见<a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/helpers/baseline.py">对比实现</a>。Optest 的可选基线配置允许在外部文件缺失时继续运行。Python 对比使用的资源因子不适用于 C++ API 基准测试。0.90x 的原生目标与 0.80x 的等价目标是参考值。</p>
+</section>
+<section id="id5">
+<h3>设备内核传输时间估算<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<p>Optest 的 NCU 记录可以在 Event 延迟之外单独给出 <code class="docutils literal notranslate"><span class="pre">base_kernel_duration_us</span></code>。要把它与设备 trace 比较，请通过 <code class="docutils literal notranslate"><span class="pre">--target-profile</span></code> 提供用例配置、运行时设备 UUID 与生产环境的内核派发信息。<code class="docutils literal notranslate"><span class="pre">kernel_trace</span></code> 对象给出性能分析来源、<code class="docutils literal notranslate"><span class="pre">duration_us</span></code> 以及 <code class="docutils literal notranslate"><span class="pre">single-kernel-after-256mib-eviction-copy/1</span></code> 协议。参考侧使用 NCU 的缓存冲刷，目标侧则在计时内核之前做一次独立的驱逐拷贝。两种条件与设备标识都会被记录。</p>
+<p>对于工作集超过两块 GPU 各自文档化的最大缓存容量、以 DRAM 为主的参考实现，<code class="docutils literal notranslate"><span class="pre">equivalent_kernel_us</span></code> 把 NCU 时长除以目标与参考之间的流式拷贝带宽比。<code class="docutils literal notranslate"><span class="pre">normalized_kernel_speedup</span></code> 再用该估计值除以实测的目标内核时长。基线文件可以在 <code class="docutils literal notranslate"><span class="pre">_kernel_dram_calibration</span></code> 中提供实测速率、以字节计的最大缓存容量与证据链接，使用 <code class="docutils literal notranslate"><span class="pre">uint4-copy-512mib-16384x256-median/1</span></code> 协议。这些字段仅用于诊断。原生对比与 Optest Event 加速比仍保留各自的计时协议。</p>
+</section>
+<section id="opencv-cuda-bridge">
+<span id="opencv-cuda"></span><h3>OpenCV CUDA 桥接<a class="headerlink" href="#opencv-cuda-bridge" title="Link to this heading">#</a></h3>
+<p>为目标 GPU 构建带 <code class="docutils literal notranslate"><span class="pre">core</span></code> 与 <code class="docutils literal notranslate"><span class="pre">cudaarithm</span></code> 的 OpenCV 5。把 <code class="docutils literal notranslate"><span class="pre">OpenCV_DIR</span></code> 设为该构建的 CMake 包目录，然后在 FlagCV 代码检出目录中构建桥接。桥接使用调用方的 stream 与预先分配的输出。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>cmake<span class="w"> </span>-S<span class="w"> </span>adapters/opencv_cuda<span class="w"> </span>-B<span class="w"> </span>build-opencv-cuda<span class="w"> </span>-DOpenCV_DIR<span class="o">=</span><span class="s2">"</span><span class="nv">$OpenCV_DIR</span><span class="s2">"</span>
+cmake<span class="w"> </span>--build<span class="w"> </span>build-opencv-cuda<span class="w"> </span>--parallel
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGCV_OPENCV_LIBRARY</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/build-opencv-cuda/libflagcv_opencv_cuda.so"</span>
+</pre></div>
+</div>
+<p>加载桥接后，用 <code class="docutils literal notranslate"><span class="pre">--baseline</span> <span class="pre">auto</span></code> 运行 Python 基准测试。再加上 <code class="docutils literal notranslate"><span class="pre">--base-data</span> <span class="pre">/path/to/optest/data/op_flagcv_perf_baseline.json</span></code> 即可同时加载已发布的参考基线。</p>
+</section>
+<section id="nvidia-baseline-collection-with-optest">
+<span id="optest-nvidia"></span><h3>用 Optest 采集 NVIDIA 基线<a class="headerlink" href="#nvidia-baseline-collection-with-optest" title="Link to this heading">#</a></h3>
+<p>使用包含 FlagCV 注册信息的 Optest 代码检出，例如上文链接的版本。用 <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> 选择 GPU。把 <code class="docutils literal notranslate"><span class="pre">REFERENCE_CHIP</span></code> 设为去掉 <code class="docutils literal notranslate"><span class="pre">NVIDIA</span> </code> 前缀的设备名，把 <code class="docutils literal notranslate"><span class="pre">OP</span></code> 设为 <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/conf/operators.yaml">conf/operators.yaml</a> 中的某个 ID。采集需要能够访问硬件计数器的 Nsight Compute（<code class="docutils literal notranslate"><span class="pre">ncu</span></code>）。在容器中请使用 <code class="docutils literal notranslate"><span class="pre">libcuda.so.1</span></code> 以及与宿主驱动兼容的 PTX JIT 库。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">COLLECT</span><span class="o">=</span>/path/to/optest/src/nv_baseline/collect_registered.py
+<span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="s2">"</span><span class="nv">$GPU_UUID</span><span class="s2">"</span><span class="w"> </span>python<span class="w"> </span><span class="s2">"</span><span class="nv">$COLLECT</span><span class="s2">"</span><span class="w"> </span>FlagCV<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--reference-chip<span class="w"> </span><span class="s2">"</span><span class="nv">$REFERENCE_CHIP</span><span class="s2">"</span><span class="w"> </span>--ops<span class="w"> </span><span class="s2">"</span><span class="nv">$OP</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/tmp/flagcv-native-baseline.json<span class="w"> </span>--report-dir<span class="w"> </span>/tmp/flagcv-native-ncu
+</pre></div>
+</div>
+<p>每次采集都使用新的输出文件与报告目录。<code class="docutils literal notranslate"><span class="pre">--plan</span></code> 在主机上打印解析后的命令；<code class="docutils literal notranslate"><span class="pre">--check</span></code> 执行设备预检并检查一个用例。省略 <code class="docutils literal notranslate"><span class="pre">--ops</span></code> 即采集所有已注册用例。Optest 负责维护采集脚本与基线文件。请把测量数据与验证报告随 PR、CI 产物或实验归档一并保存。</p>
+</section>
+</section>
+<section id="id6">
+<h2>测量方法<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>Python 默认计时使用 Triton 的 <code class="docutils literal notranslate"><span class="pre">do_bench</span></code>，采用非 Graph 的设备 Event，预热 25 ms、测量预算 100 ms，取中位延迟。同设备原生对比交替进行三轮，并保留每轮各自的时间。<code class="docutils literal notranslate"><span class="pre">long</span></code> 配置档使用 1000 ms 预热与三轮配对。<code class="docutils literal notranslate"><span class="pre">--warmup</span></code> 与 <code class="docutils literal notranslate"><span class="pre">--iter</span></code> 覆盖非 Graph 的时间预算。对于原地输入，基准测试使用五次预热与 25 个设备 Event 采样，并在计时区域之外恢复输入。</p>
+<p>Python 基准测试使用设备 Event 计时，以便与 Optest 保持一致。对短小的算子而言，主机侧提交与封装开销可能影响实测延迟。跨平台的资源缩放是近似值，对短小或常驻缓存的负载尤其如此。C++ 的 Event 延迟与 API 延迟分别报告。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="testing.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">测试指南</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../development/operator-development.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">算子开发指南</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python">Python 基准测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#c">C++ 基准测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">基线</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#native-baselines">原生基线</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">外部基线</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">设备内核传输时间估算</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#opencv-cuda-bridge">OpenCV CUDA 桥接</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-baseline-collection-with-optest">用 Optest 采集 NVIDIA 基线</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测量方法</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagcv_en/user_guide/benchmarking.html">English</a></body>
+</html>

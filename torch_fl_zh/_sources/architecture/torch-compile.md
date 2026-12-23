@@ -38,7 +38,7 @@ model = torch.compile(model, backend="flagos", options={"max_autotune": True})
 - 安装它会卸载官方 `triton` 并取而代之。
 - 因此 Inductor 自身的 `import triton` 在安装后就已经指向 FlagTree，Torch-FL 不需要对 `sys.modules` 做任何补丁。
 
-后端编译器在 FlagTree 构建期通过 `FLAGTREE_BACKEND` 选择（NVIDIA 与 AMD 不设置），而不是运行期：同一份 Triton 内核代码为不同厂商后端编译。`is_flagtree_active()` 用于检测 FlagTree 构建，`FLAGOS_USE_FLAGTREE=1` 断言当前 Triton 必须是 FlagTree —— 不满足时直接报错，而不是静默使用官方 Triton 编译。
+后端编译器在 FlagTree 构建期通过 `FLAGTREE_BACKEND` 选择（NVIDIA 与 AMD 不设置），而不是运行期：同一份 Triton 内核代码为不同厂商后端编译。`is_flagtree_active()` 用于检测 FlagTree 构建，`FLAGOS_USE_FLAGTREE=1` 断言当前 Triton 必须是 FlagTree —— 不满足时直接报错，而不是静默使用官方 Triton 编译。检测会检查当前 Triton 包中的 `triton._flagtree_spec` 或旧的 `triton.flagtree_spec` marker；对没有 marker 的 wheel，`flagtree` 或 `flagtree_metax` 发行版的文件清单必须指向当前生效的 `triton/__init__.py`。NVIDIA 与 AMD 构建可以把厂商 marker `triton._flagtree_backend.FLAGTREE_BACKEND` 留空。
 
 由于安装 FlagTree 会移除既有 `triton`，在 `triton` 已被 FlagGems 使用的机器上应将其构建到独立的虚拟环境中。较新的 FlagTree wheel 还会安装真实的 `flagtree` 包（FlagPrism 调试器/profiler 的宿主）；访问 FlagTree 仍然通过 `triton`。
 

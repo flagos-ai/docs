@@ -5,6 +5,7 @@ FlagTree is an open-source, unified compiler for multiple AI chips. FlagTree is 
 ```{toctree}
 
 features.md
+flagmega.md
 compilation_architecture/compilation-architecture.md
 
 ```

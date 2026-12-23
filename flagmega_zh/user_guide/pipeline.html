@@ -1,0 +1,876 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="流水线" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="user_guide/pipeline.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagMega 是一串 命名阶段 。每个阶段读取某一状态的模块、变换、校验、写出新状态。阶段的输入与输出状态属于其身份的一部分，所以修改无法悄悄跳过边界。 流水线终点是 bufferized_tir ：每个张量都有物理缓冲区、偏移、生命周期与调用调度。之后代码生成把这份规划变成源码。 阶段读法: 主要状态序列（便于理解，不是全集）：,,, 顺序, 状态, 含义,,, 1, imported, 模型 importer 产出的带类型图 IR,, 2, shape_buckets_bound, 声明的 shape bucket 已特化,, 3, vectorized, lane 几何已选定,..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagMega 是一串 命名阶段 。每个阶段读取某一状态的模块、变换、校验、写出新状态。阶段的输入与输出状态属于其身份的一部分，所以修改无法悄悄跳过边界。 流水线终点是 bufferized_tir ：每个张量都有物理缓冲区、偏移、生命周期与调用调度。之后代码生成把这份规划变成源码。 阶段读法: 主要状态序列（便于理解，不是全集）：,,, 顺序, 状态, 含义,,, 1, imported, 模型 importer 产出的带类型图 IR,, 2, shape_buckets_bound, 声明的 shape bucket 已特化,, 3, vectorized, lane 几何已选定,..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>流水线 &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/pipeline.bc97765b-7098-4fc0-9349-b88fd71e87b9.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/pipeline';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/user_guide/pipeline.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="IR（中间表示）" href="ir.html" />
+    <link rel="prev" title="快速开始" href="../getting_started/quickstart.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 使用指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../overview/overview.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/quickstart.html">快速开始</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">流水线</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ir.html">IR（中间表示）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="targets.html">Targets（目标）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agent.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/cli.html">CLI 参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/user_guide/pipeline.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>流水线</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">阶段读法</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">一个阶段保证什么</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">三种驱动方式</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">一次跑完</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">停在边界</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">一次一个阶段</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">继续、重放与续跑</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vs">决定 vs 修改</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">转储与诊断</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">产物状态</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">下一步</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>流水线<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>FlagMega 是一串<strong>命名阶段</strong>。每个阶段读取某一状态的模块、变换、校验、写出新状态。阶段的输入与输出状态属于其身份的一部分，所以修改无法悄悄跳过边界。</p>
+<p>流水线终点是 <code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code>：每个张量都有物理缓冲区、偏移、生命周期与调用调度。之后代码生成把这份规划变成源码。</p>
+<section id="id2">
+<h2>阶段读法<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>主要状态序列（便于理解，不是全集）：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>顺序</p></th>
+<th class="head"><p>状态</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">imported</span></code></p></td>
+<td><p>模型 importer 产出的带类型图 IR</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">shape_buckets_bound</span></code></p></td>
+<td><p>声明的 shape bucket 已特化</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vectorized</span></code></p></td>
+<td><p>lane 几何已选定</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">packed</span></code></p></td>
+<td><p>权重/激活已打包，含融合布局</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">layouts</span></code>、<code class="docutils literal notranslate"><span class="pre">norm</span> <span class="pre">stats</span> <span class="pre">threaded</span></code></p></td>
+<td><p>边界布局与归一化统计穿透</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">distribution_candidates</span></code></p></td>
+<td><p>给出 SBP/placement 候选</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">distributed</span></code></p></td>
+<td><p>分布式已提交</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">selected_tir</span></code></p></td>
+<td><p>TIR 变体已选定</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">memory_placed_tir</span></code> → <code class="docutils literal notranslate"><span class="pre">allocated_tir</span></code> → <code class="docutils literal notranslate"><span class="pre">synchronized_tir</span></code></p></td>
+<td><p>内存放置、分配、同步</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code></p></td>
+<td><p>物理缓冲区、偏移、生命周期、调用调度</p></td>
+</tr>
+<tr class="row-even"><td><p>—</p></td>
+<td><p>codegen</p></td>
+<td><p>Triton 或 C++ 源码</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>这些只是阅读辅助，不是全部。流水线共注册 <strong>46 个阶段</strong>，中间状态包括 <code class="docutils literal notranslate"><span class="pre">call_invariants_hoisted</span></code>、<code class="docutils literal notranslate"><span class="pre">stats_combined</span></code>、<code class="docutils literal notranslate"><span class="pre">qkv_combine_lowered</span></code>、<code class="docutils literal notranslate"><span class="pre">frozen_constants</span></code>、<code class="docutils literal notranslate"><span class="pre">selected_microkernels</span></code>、<code class="docutils literal notranslate"><span class="pre">scheduled_tir</span></code>。完整表在上游 <code class="docutils literal notranslate"><span class="pre">docs/reference/stages.md</span></code> 维护。</p>
+<p>实践中支持“停下—编辑—续跑”的边界包括布局阶段、<code class="docutils literal notranslate"><span class="pre">distribution_candidates</span></code> 与 <code class="docutils literal notranslate"><span class="pre">selected_tir</span></code>。</p>
+</section>
+<section id="id3">
+<h2>一个阶段保证什么<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>阶段在 <code class="docutils literal notranslate"><span class="pre">PassManager</span></code> 下运行，然后：</p>
+<ol class="arabic simple">
+<li><p><strong>校验输入</strong>模块的结构；</p></li>
+<li><p><strong>检查边界</strong>——<code class="docutils literal notranslate"><span class="pre">Stage.accepts()</span></code> 会拒绝不在输入状态（或声明的兼容状态）的模块；</p></li>
+<li><p>用选定 target <strong>执行变换</strong>；</p></li>
+<li><p>在声明的 stage 与 dialect 上<strong>重新校验输出</strong>；</p></li>
+<li><p><strong>让 target 校验</strong>其不变量；</p></li>
+<li><p><strong>追加 provenance</strong>——父语义哈希与 <code class="docutils literal notranslate"><span class="pre">flagmega.stage:&lt;name&gt;</span></code>。</p></li>
+</ol>
+<p>任何一步失败都会得到带阶段信息的类型化错误。若设置 <code class="docutils literal notranslate"><span class="pre">--require-adapter-free</span></code>，带 adapter checkpoint 的阶段还会跑 G3 adapter 清单检查。</p>
+<p>这就是续跑的 checkpoint 可信的原因：边界是被校验的，不是从文件名推断的。</p>
+</section>
+<section id="id4">
+<h2>三种驱动方式<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id5">
+<h3>一次跑完<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>compile<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span>--mode<span class="w"> </span>decode-1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--emit-executable<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/artifact"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">compile</span></code> 按顺序跑各流水线组并写出产物。这是常规用法。</p>
+</section>
+<section id="id6">
+<h3>停在边界<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>compile<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span>--mode<span class="w"> </span>decode-1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--stop-after<span class="w"> </span>propose-distribution<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/stopped"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--stop-after</span></code> 接受阶段名（<code class="docutils literal notranslate"><span class="pre">propose-distribution</span></code>）、组名或输出状态（<code class="docutils literal notranslate"><span class="pre">distribution_candidates</span></code>）。命令在运行前先校验名字，所以拼错的边界会直接失败，而不会把你想改的决定先冻结掉。</p>
+<p>停下的编译仍会写产物目录，但状态是 <code class="docutils literal notranslate"><span class="pre">compiler_ir</span></code> 而非 <code class="docutils literal notranslate"><span class="pre">executable</span></code>：只有 <code class="docutils literal notranslate"><span class="pre">artifact.json</span></code>、<code class="docutils literal notranslate"><span class="pre">ir/final.py</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ir/final.script</span></code>，没有生成 kernel、没有打包权重。</p>
+</section>
+<section id="id7">
+<h3>一次一个阶段<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>stage<span class="w"> </span>propose-distribution<span class="w"> </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/imported.py"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/distribution_candidates.py"</span>
+
+flagmega<span class="w"> </span>stage<span class="w"> </span>auto-distributed<span class="w"> </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/distribution_candidates.py"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/distributed.py"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">stage</span></code> 只跑一个阶段，是做精细改动时的工具：你只看到一次转换，并能 <code class="docutils literal notranslate"><span class="pre">diff</span></code> 其输入与输出。</p>
+</section>
+</section>
+<section id="id8">
+<h2>继续、重放与续跑<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>resume<span class="w"> </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/stopped/ir/final.py"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--emit-executable<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/artifact"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">resume</span></code> 加载 Python checkpoint，从它当前所处阶段继续。它只重跑剩余阶段，不重放历史。<code class="docutils literal notranslate"><span class="pre">replay</span></code> 是行为完全相同的别名，为兼容这样写的脚本而保留。</p>
+<p>若你在某个组的中间停下，resume 从 checkpoint 状态之后的阶段开始。任何依赖你改过的模块的后续决定都会重算，而不是复用。provenance 记录新的父哈希，因此被修改过的血缘在产物里可见。</p>
+<p><code class="docutils literal notranslate"><span class="pre">resume</span></code> 上的 <code class="docutils literal notranslate"><span class="pre">--stop-after</span></code> 可以分步推进：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>resume<span class="w"> </span>--input<span class="w"> </span>edited.py<span class="w"> </span>--stop-after<span class="w"> </span>lower-tir<span class="w"> </span>--output<span class="w"> </span>step1
+flagmega<span class="w"> </span>resume<span class="w"> </span>--input<span class="w"> </span>step1/ir/final.py<span class="w"> </span>--stop-after<span class="w"> </span>bufferize<span class="w"> </span>--output<span class="w"> </span>step2
+</pre></div>
+</div>
+</section>
+<section id="vs">
+<h2>决定 vs 修改<a class="headerlink" href="#vs" title="Link to this heading">#</a></h2>
+<p>改变编译器行为有两条路，不能互换。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>路线</p></th>
+<th class="head"><p>用于</p></th>
+<th class="head"><p>机制</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>选择覆盖</strong></p></td>
+<td><p>在已提出的候选（分布式、kernel 实现）之间做选择，而不重写计算图</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">candidates</span></code> → <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">select</span></code> 写出 plan → <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">stage</span> <span class="pre">&lt;stage&gt;</span> <span class="pre">--decisions</span> <span class="pre">plan.json</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>IR 修改</strong></p></td>
+<td><p>改计算图本身：增删、重连或改变操作类型</p></td>
+<td><p>改 <code class="docutils literal notranslate"><span class="pre">ir/final.py</span></code>，<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">verify</span></code>，再 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">resume</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">select</span></code> 会记录理由并把选择绑定到候选身份，可审计、可跨 resume 生效。IR 修改更强也更贵：它改变语义哈希，因此下游证明与决定全部失效并重算。</p>
+<p><code class="docutils literal notranslate"><span class="pre">--require-review</span></code> 把每个选择点变成硬停：编译抛出 <code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code>（退出码 30）而不是静默选择。CI 门禁或 agent 流程就是这样在“提出”与“承诺”之间插入人工复核的。</p>
+</section>
+<section id="id9">
+<h2>转储与诊断<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>compile<span class="w"> </span>...<span class="w"> </span>--work-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/dumps"</span><span class="w"> </span>--dump-flags<span class="w"> </span>all
+</pre></div>
+</div>
+<p>转储 flag 用逗号分隔：<code class="docutils literal notranslate"><span class="pre">pass-ir</span></code>、<code class="docutils literal notranslate"><span class="pre">compile</span></code>、<code class="docutils literal notranslate"><span class="pre">rewrite</span></code>、<code class="docutils literal notranslate"><span class="pre">egraph-cost</span></code>、<code class="docutils literal notranslate"><span class="pre">evaluator</span></code>、<code class="docutils literal notranslate"><span class="pre">schedule</span></code>、<code class="docutils literal notranslate"><span class="pre">codegen</span></code>、<code class="docutils literal notranslate"><span class="pre">all</span></code>。<code class="docutils literal notranslate"><span class="pre">--emit-every-stage</span></code> 是兼容别名，等价于加上 compile 转储。转储需要 <code class="docutils literal notranslate"><span class="pre">--work-dir</span></code>，没有该目录时编译器会拒绝转储 flag。</p>
+<p>转储是诊断，不是 checkpoint。checkpoint 是输出的 Python IR；转储只是展示每个 pass 看到了什么。</p>
+</section>
+<section id="id10">
+<h2>产物状态<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">write_artifact</span></code> 依据被要求输出的内容决定状态：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>状态</p></th>
+<th class="head"><p>何时</p></th>
+<th class="head"><p>包含</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compiler_ir</span></code></p></td>
+<td><p>编译在 <code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code> 之前停下，或未传 <code class="docutils literal notranslate"><span class="pre">--emit-executable</span></code></p></td>
+<td><p>manifest 与最终 IR，无 kernel、无打包权重</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">executable</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code> + <code class="docutils literal notranslate"><span class="pre">--emit-executable</span></code> + 提供 rdata 的 checkpoint</p></td>
+<td><p>manifest、最终 IR、生成源码、打包权重</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>状态写在 <code class="docutils literal notranslate"><span class="pre">artifact.json</span></code> 里。校验会检查它；运行时会拒绝启动 <code class="docutils literal notranslate"><span class="pre">compiler_ir</span></code> 产物。</p>
+</section>
+<section id="id11">
+<h2>下一步<a class="headerlink" href="#id11" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="ir.html"><span class="std std-doc">IR</span></a> — checkpoint 里有什么、怎么读。</p></li>
+<li><p><a class="reference internal" href="targets.html"><span class="std std-doc">目标</span></a> — 每个阶段 target 拥有什么。</p></li>
+<li><p><a class="reference internal" href="../references/cli.html"><span class="std std-doc">命令行参考</span></a> — <code class="docutils literal notranslate"><span class="pre">stage</span></code>、<code class="docutils literal notranslate"><span class="pre">compile</span></code>、<code class="docutils literal notranslate"><span class="pre">resume</span></code>、<code class="docutils literal notranslate"><span class="pre">select</span></code> 的选项。</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../getting_started/quickstart.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">快速开始</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ir.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">IR（中间表示）</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">阶段读法</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">一个阶段保证什么</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">三种驱动方式</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">一次跑完</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">停在边界</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">一次一个阶段</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">继续、重放与续跑</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vs">决定 vs 修改</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">转储与诊断</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">产物状态</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">下一步</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/user_guide/pipeline.html">English</a></body>
+</html>

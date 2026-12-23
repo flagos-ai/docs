@@ -4,17 +4,20 @@
 
 ## 算子路径
 
-| 平台 | `FLAGOS_ACCELERATOR` | 算子路径 | 设备运行时来源 | 厂商原生内核树 | 状态 |
-|---|---|---|---|---|---|
-| NVIDIA CUDA | `cuda`（默认） | 原生 CUDA、FlagGems、生成的 CUDA boxing | `cuda` | —（走 CUDA/FlagGems 路径） | Stable |
-| PPU | `ppu` | 针对打包的 PPU libtorch 做 CUDA-ABI boxing | `cuda` + 打包的 `lib_ppu/` | —（仅 boxing） | Experimental |
-| MetaX | `metax` | 针对打包的 MACA libtorch 做 CUDA-ABI boxing | `metax` | —（手写 MetaX 内核已退役） | Stable |
-| 海光 DCU | `dcu` | 基于 hipify 后的 DTK torch 做 CUDA-ABI boxing | `cuda` + DCU DTK-core ABI shim | —（仅 boxing） | Beta |
-| Ascend | `ascend` | 厂商原生（ACLNN），FlagGems 经 FlagTree | `ascend` | `ascend` | Beta |
-| 燧原 GCU | `gcu` | 厂商原生（topsaten） | `gcu` | `gcu` | Beta |
-| 摩尔线程 MUSA | `musa` | 厂商原生（mudnn） | `musa` | `musa` | Experimental |
-| TsingMicro | `tsingmicro` | CUDA-ABI boxing（Kuiper SDK） | `tsingmicro` | — | Runtime only |
-| 地平线 BPU | `bpu` | 无逐算子内核；整图编译 | `bpu` | — | Runtime only |
+| 平台 | `FLAGOS_ACCELERATOR` | 算子路径 | 设备运行时来源 | 厂商原生内核树 | conf routes | 状态 |
+|---|---|---|---|---|---|---|
+| NVIDIA CUDA | `cuda`（默认） | 原生 CUDA、FlagGems、生成的 CUDA boxing | `cuda` | —（走 CUDA/FlagGems 路径） | 2035 | Stable |
+| PPU | `ppu` | 针对打包的 PPU libtorch 做 CUDA-ABI boxing | `cuda` + 打包的 `lib_ppu/` | —（仅 boxing） | 2045 | Experimental |
+| MetaX | `metax` | 针对打包的 MACA libtorch 做 CUDA-ABI boxing | `metax` | —（手写 MetaX 内核已退役） | 2045 | Stable |
+| 海光 DCU | `dcu` | 基于 hipify 后的 DTK torch 做 CUDA-ABI boxing | `cuda` + DCU DTK-core ABI shim | —（仅 boxing） | 2045 | Beta |
+| Ascend | `ascend` | 厂商原生（ACLNN），FlagGems 经 FlagTree | `ascend` | `ascend` | 2045 | Beta |
+| 燧原 GCU | `gcu` | 厂商原生（topsaten） | `gcu` | `gcu` | 2045 | Beta |
+| 摩尔线程 MUSA | `musa` | 厂商原生（mudnn） | `musa` | `musa` | 2045 | Experimental |
+| TsingMicro | `tsingmicro` | CUDA-ABI boxing（Kuiper SDK） | `tsingmicro` | — | 81 | Runtime only |
+| 地平线 BPU | `bpu` | 无逐算子内核；整图编译 | `bpu` | — | 2045 | Runtime only |
+
+`conf routes` 列是上游 Torch-FL 对应 lane 的 `conf` 路由数：`cuda`→`nvidia`、`ppu`→`thead`、`metax`→`metax`、`dcu`→`hygon`、`ascend`→`ascend`、`gcu`→`enflame`、`musa`→`mthreads`、`tsingmicro`→`tsingmicro`、`bpu`→`drobotics`。
+
 
 ## 内核集合
 

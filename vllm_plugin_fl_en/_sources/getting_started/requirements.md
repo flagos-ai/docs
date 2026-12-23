@@ -13,7 +13,78 @@ The following table summarizes the required software and the version supported b
 | FlagCX | v0.13.0 | v0.13.0 | v0.13.0 | Optional, for multi-chip communication |
 | FlagTree | 0.4.0 | 0.4.0 | 0.7.0 | Built from the `0.7.0` release branch with the matching vendor backend (see the [installation](install.md) step) |
 
+### Branch-to-vLLM mapping
+
+The plugin repository uses long-lived branches that each track one community
+vLLM version. Released versions are tagged on the corresponding branch; `main`
+continues to target vLLM 0.24.0 (v0.3.0). The `*-dev` branches below are
+**unreleased development branches** and are not published as tagged releases.
+
+| Plugin branch | Community vLLM | Status |
+|---------------|----------------|--------|
+| `release/0.2` | v0.20.2 | Released (v0.2.x) |
+| `main` | v0.24.0 | Released (v0.3.0) |
+| `0.4.0-dev` | v0.28.0 | Development branch, unreleased |
+| `0.5.0-dev` | v0.32.0 | Development branch, unreleased; FlagOS 2.3 primary target |
+
+### vLLM 0.28.0 development line (`0.4.0-dev`)
+
+The `0.4.0-dev` branch targets vLLM 0.28.0. It is an unreleased development
+branch that sits between v0.3.0 (vLLM 0.24.0) and v0.5.0 (vLLM 0.32.0).
+This documentation set does not provide a separate installation guide or
+platform matrix for it; use the branch README when working from `0.4.0-dev`.
+
+### vLLM 0.32.0 release line
+
+vLLM 0.32.0 is the primary release target of FlagOS 2.3 and is delivered on the
+`0.5.0-dev` branch of the plugin repository (**unreleased development branch**;
+not yet tagged as v0.5.0). Component versions are pinned per
+platform rather than across the whole line, because each platform image bundles
+its own PyTorch and Triton provider. The table below summarizes the values
+shared by the documented platform stacks; the
+[platform deployment guide](platform-deployment-vllm-0.32.md) for your chip is
+authoritative.
+
+| Requirement | `0.5.0-dev` (vLLM 0.32.0, unreleased) | Notes |
+|-------------|----------------------|-------|
+| Python | 3.10 - 3.13 | Supplied by the platform image, for example 3.10 on Kunlunxin P800 and 3.11 on Ascend 910C |
+| PyTorch | >= 2.9.0 | Supplied by the platform image, for example `2.9.0+cu129` on Kunlunxin P800 and `2.10.0+cpu` with torch-npu `2.10.0` on Ascend 910C |
+| vLLM | 0.32.0 | Official CUDA distribution on NVIDIA; `0.32.0+empty` or the vendor package (for example `0.32.0+flagos` on Kunlunxin) elsewhere |
+| FlagTree | 0.7.0 | Built with the matching vendor backend; supplies Triton 3.5.1 - 3.6.0 |
+| FlagGems | 5.4.0 | Pinned in the validated images; the NVIDIA image pins a fixed development commit |
+| FlagGems-vllm | v0.2.0 | Required by the compatible explicit fused operators; vendor V2 sampling fixes may be layered on top |
+| FlagCX | 0.14.1 | Optional, for multi-chip communication |
+
+```{note}
+The vLLM 0.32.0 line does not document ARM64 CPU inference. Use the vLLM 0.24.0
+line for CPU-only hosts.
+```
+
 ## Supported hardware platforms
+
+The plugin has two release lines. vLLM 0.32.0 is the primary target of FlagOS
+2.3; vLLM 0.24.0 remains the target of the `main` branch and is the line that
+covers ARM64 CPU hosts.
+
+### vLLM 0.32.0 (FlagOS 2.3 main release)
+
+| Platform | Documented hardware | Notes |
+|----------|---------------------|-------|
+| NVIDIA | CUDA GPUs, including A100 and H20 | Full official vLLM 0.32 CUDA distribution, including native extensions |
+| Ascend | 910C | CANN 9.0.0 with HCCL; the pinned image selects the V2 runner |
+| MetaX | C550 | |
+| T-Head | PPU ZW810E | |
+| Iluvatar | CoreX BI-V150 | |
+| Enflame | S60 | GCU backend (`gcu`) |
+| Moore Threads | MUSA S5000 | |
+| Hygon | BW1000 | |
+| Kunlunxin | P800 | Vendor vLLM package `0.32.0+flagos` |
+| AMD | Radeon PRO W7900D (gfx1100) | |
+| Sunrise | PTPU | |
+| Tsingmicro | TX8110 / TXDA 81 | Eager execution only |
+| ARM64 CPU | — | Not documented on this line |
+
+### vLLM 0.24.0 and earlier
 
 The following table summarizes supported hardware and their verification status:
 
@@ -31,6 +102,20 @@ The following table summarizes supported hardware and their verification status:
 | Sunrise | S2 | Supported | — | Supported | |
 | Enflame | S60 | — | — | Supported | Enflame GCU backend (`gcu`); see the installation guide for the container setup |
 | Alibaba PPU | PPU | — | — | Supported | Empty-mode support; source build of the FlagTree PPU backend is still in progress |
+
+```{note}
+Release scope for FlagOS 2.3, per FEP
+[0140](https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md):
+on the vLLM 0.24.0 line this cycle completes adaptation for Ascend, Kunlunxin,
+Enflame, Tsingmicro and Horizon, while Moore Threads, T-Head, Hygon, MetaX and
+Iluvatar stay on the 2.2 baseline; vLLM 0.32.0 is released across the ten
+2.2-cycle vendors plus NVIDIA and AMD, which is the twelve-platform matrix in
+the table above.
+
+Horizon is named in the FEP as part of the 0.24.0-line adaptation scope; the
+vllm-plugin-FL repository has no vendor backend, branch or deployment guide for
+it yet, so it does not appear in either table.
+```
 
 ## Supported models
 
@@ -51,3 +136,9 @@ In theory, vllm-plugin-FL can support all models available in vLLM if no unsuppo
 | Qwen2.5-1.5B | Supported | [Run an inference task](run-inference-task.md) |
 
 For the dispatch API used by these models, see the [Dispatch API Reference](../reference/dispatch-api-reference.md). For the version each plugin branch pairs with, see the version table in the [installation guide](install.md).
+
+The vLLM 0.32.0 line documents its own verified model set on the
+[`0.5.0-dev` branch](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/README.md),
+which adds DeepSeek-V4-Flash (ModelSlim W8A8, Ascend TP8) alongside the models
+above. Check the model list in the branch README before planning a deployment
+on a platform that is only documented for vLLM 0.32.0.

@@ -2,6 +2,12 @@
 
 FlagQuantum 公开每个能力的成熟度，而不是靠示例去暗示。本页是摘要；仓库中经机器校验的能力矩阵才是权威来源。
 
+## 按目标检索能力
+
+仓库按「目标」索引每个能力。由 `config/capability-maturity.toml` 生成的矩阵
+[`docs/generated/CAPABILITIES.md`](https://github.com/flagos-ai/FlagQuantum/blob/main/docs/generated/CAPABILITIES.md)
+逐条列出目标、回答该目标的能力、该能力的成熟度与起步示例，它是权威索引；本页只把同一批能力归成三张摘要表，不复述该索引。
+
 ## 如何理解成熟度
 
 | 等级 | 含义 |
@@ -18,6 +24,7 @@ FlagQuantum 公开每个能力的成熟度，而不是靠示例去暗示。本�
 | 能力 | 成熟度 | 边界简述 |
 | --- | --- | --- |
 | 统一线路 API 与 FlagQuantum IR | 发布认证 | IR v1；不兼容的 schema 变更需要显式迁移 |
+| 程序优化与面向目标的编译 | 生产支持 | 在 CPU 上对单份 FlagQuantum IR 程序做进程内变换：规范化优化、逻辑层调度，以及 lower 到调用方给定的耦合拓扑；编译器从不执行程序，也不认证硬件行为 |
 | 本地态向量模拟与训练 | 生产支持 | 容量受单设备限制 |
 | 分片态向量训练 | 生产支持 | 多机发布认证取决于已提升的审计硬件证据 |
 | 可微与分片 MPS 训练 | 开发证据 | 已有单机与双机证据；层并行收缩与容量长跑仍不完整 |
@@ -61,3 +68,20 @@ FlagQuantum 公开每个能力的成熟度，而不是靠示例去暗示。本�
 ## 已公开的性能主张
 
 FlagQuantum 公布实测性能主张时，会同时给出原始产物、其摘要、记录环境与确切范围，并继承所属能力的成熟度。没有经过审计的产物时，本页不做任何性能主张。
+
+## 合并行对应的上游能力名
+
+上表中 21 行直接使用上游能力名。其余各行合并了多个上游能力，或使用了生成矩阵中没有的名称，对应关系如下：
+
+| 本页行 | 上游能力名 |
+| --- | --- |
+| 连续时间 Lindblad 演化 | Continuous-time Lindblad density-matrix evolution |
+| 分离实部/虚部 FP32 态向量（P0–P5） | Split real/imag FP32 local statevector P0；Split real/imag FP32 observable and parameter-shift P1；Selective Double-Single split statevector precision P2；Full Double-Single split statevector P3；Device-generated Double-Single split statevector P4；CPU PyTorch autograd bridge over Double-Single P5 |
+| Oracle 构建块与真值表合成 | Oracle building blocks；Truth-table oracle synthesis |
+| Grover 搜索与振幅估计 | Grover search；Quantum amplitude estimation；Frequent-item fractions by amplitude estimation |
+| 量子 PCA、k-medians、核估计 | Quantum principal component analysis；Quantum k-medians；Quantum kernel estimation and kernel ridge classification |
+| 特征选择与 QUBO 到 Ising 映射 | Feature selection as a QUBO；QUBO to Ising mapping |
+| 相位估计求奇异值 | Singular values by phase estimation over the Hermitian embedding |
+| Qiskit、PennyLane、Cirq 与 CUDA-Q 互操作 | Qiskit IR interoperability；PennyLane QuantumScript interoperability；Cirq circuit interoperability；CUDA-Q kernel export |
+| PennyLane Lightning、Cirq Simulator 与 Qiskit Aer 桥接 | PennyLane Lightning execution bridge；Cirq Simulator execution bridge；Qiskit Aer execution bridge |
+| 国产单卡认证试验台 | 生成矩阵中没有对应能力；该行描述的是我们自己的单卡认证流程 |

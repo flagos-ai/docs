@@ -87,6 +87,17 @@ MODEL_PATH=/models/Qwen3.6-27B PORT=8000 pytest -sv test_text.py
 MODEL_PATH=/models/Qwen3.6-27B PORT=8000 pytest -sv test_image.py::test_image_single
 ```
 
+## 自动化覆盖
+
+在 vLLM 0.32.0 版本线上，共享的 serving E2E runner 从
+`tests/platforms/iluvatar.yaml` 中选择四个用例——`27b_tp4_eager`、
+`35b_a3b_tp4_eager`、`27b_tp4_graph` 与 `35b_a3b_tp4_graph`——并为每个用例运行
+上述完整的五个场景，共 104 次 adaptation-gate 请求。两种模式均使用 TP4、4096
+token 的模型上限以及显式的 CUDA Graph 捕获尺寸 `[1, 2, 4, 8, 16, 32]`，因此该
+矩阵并不构成对默认捕获尺寸的覆盖。该分支上的 `run_serve.sh` 是
+`run_serve_graph.sh` 的兼容别名。请求报告按模型与执行模式分别保存在
+`ci-results/adaptation-gates/qwen3_6/CASE` 下。
+
 ## 结果与质量检查
 
 每个 pytest 用例会在 `results/MODEL/port-PORT/SCENARIO.json` 下写入一个 JSON 文件。若需同时保留 eager 与 graph 的结果，请为两种服务使用不同端口；复用端口会覆盖该模型该端口上一次的结果。两模型、两端口的矩阵共产生 20 个 JSON 文件。每个文件都包含精确输入、API 输出、耗时、逐响应检查以及通过/失败汇总。失败时还会在终端打印简要的请求级错误汇总。

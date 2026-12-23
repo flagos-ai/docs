@@ -1,6 +1,6 @@
 # 使用 TLE-Struct
 
-本节介绍如何使用 TLE-Struct。TLE-Struct 在 trition_3.6.x 分支上可用。
+本节介绍如何使用 TLE-Struct。TLE-Struct 在 `triton_v3.6.x` 分支上可用。
 
 ## GPU 内存管理
 

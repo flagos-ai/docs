@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Design" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="overview/design.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagRAND separates a stable public facade from shared kernels, per-vendor adapters and benchmark matrices. The layout follows the FlagGems convention: operators under ops, shared implementation under rng and fused, backend selection and vendor overrides under runtime/backend, and reproducible ent..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagRAND separates a stable public facade from shared kernels, per-vendor adapters and benchmark matrices. The layout follows the FlagGems convention: operators under ops, shared implementation under rng and fused, backend selection and vendor overrides under runtime/backend, and reproducible ent..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Design &#8212; FlagRAND Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/overview/design.6abc0ac8-ac22-4355-99f4-c7fdc3264023.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'overview/design';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/overview/design.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Requirements" href="../getting_started/requirements.html" />
+    <link rel="prev" title="RNG Families" href="rng-families.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagRAND Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagRAND Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagRAND Documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 Release Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">Release Notes</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="overview.html">FlagRAND Overview</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="rng-families.html">RNG Families</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Design</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">Install FlagRAND</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/hardware-acceptance.html">Hardware Acceptance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/supported-hardware.html">Supported Hardware</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/development.html">Development</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/overview/design.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Design</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repository-layout">Repository layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-operator-facade">The operator facade</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-implementation">Shared implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-organization">Backend organization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vendor-adapter-isolation">Vendor adapter isolation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operator-registry">Operator registry</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#benchmarks-and-result-schema">Benchmarks and result schema</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tests-scripts-and-containers">Tests, scripts and containers</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="design">
+<h1>Design<a class="headerlink" href="#design" title="Link to this heading">#</a></h1>
+<p>FlagRAND separates a stable public facade from shared kernels, per-vendor
+adapters and benchmark matrices. The layout follows the FlagGems convention:
+operators under <code class="docutils literal notranslate"><span class="pre">ops</span></code>, shared implementation under <code class="docutils literal notranslate"><span class="pre">rng</span></code> and <code class="docutils literal notranslate"><span class="pre">fused</span></code>, backend
+selection and vendor overrides under <code class="docutils literal notranslate"><span class="pre">runtime/backend</span></code>, and reproducible entry
+points under <code class="docutils literal notranslate"><span class="pre">scripts</span></code>.</p>
+<section id="repository-layout">
+<h2>Repository layout<a class="headerlink" href="#repository-layout" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>FlagRAND/
+├── src/flagrand/
+│   ├── __init__.py              # curand re-export, generator classes, __version__
+│   ├── curand.py                # cuRAND-shaped host API entry points
+│   ├── _curand_handle.py        # CurandGenerator, RNG type constants, seed/offset validation
+│   ├── ops/philox.py            # canonical operator facade (raw32 … lognormal_f64)
+│   ├── rng/                     # generator engines, kernels and math
+│   ├── fused/                   # fused generation/transform, Poisson paths
+│   ├── runtime/                 # backend discovery, dispatch, launchers
+│   ├── nvidia/philox.py         # NVIDIA contract adapter
+│   ├── corex/philox.py          # Iluvatar CoreX adapter
+│   ├── metax/                   # MetaX adapter: philox, transforms, launcher, memory
+│   └── ascend/huawei910c.py     # Ascend 910C adapter
+├── conf/operators.yaml          # operator registry and required test coverage
+├── conf/backends.yaml           # per-backend Python/Triton/torch pins used by setup.sh
+├── benchmark/                   # per-vendor native comparison matrices
+├── tests/accuracy               # contract, deterministic and statistical tests
+├── scripts/                     # platform, delivery and CI entry points
+├── docker/                      # Ascend 910C and MetaX containers
+├── cpp/                         # optional C++ wrapper (CMake build)
+└── docs/                        # installation, usage and contribution guides
+</pre></div>
+</div>
+</section>
+<section id="the-operator-facade">
+<h2>The operator facade<a class="headerlink" href="#the-operator-facade" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">src/flagrand/ops/philox.py</span></code> is the canonical location of the seven distribution
+operators. It does not implement kernels; it binds the stable names to the host
+API functions and adds the short operator names used by the registry:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Facade name</p></th>
+<th class="head"><p>Host API function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">raw32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">uniform_f32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_uniform</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">uniform_f64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_uniform_double</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">normal_f32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_normal</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">normal_f64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_normal_double</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lognormal_f32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_lognormal</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lognormal_f64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_lognormal_double</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">flagrand.curand</span></code> holds the dispatch layer. Philox calls go through the Philox
+host API module; every other generator delegates to the engine carried by the
+generator handle, so a new family only has to implement the engine methods.
+Poisson follows the same split, with vendor host dispatch for the backends that
+ship a specialized sampler.</p>
+</section>
+<section id="shared-implementation">
+<h2>Shared implementation<a class="headerlink" href="#shared-implementation" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Package</p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rng/</span></code></p></td>
+<td><p>Generator engines (<code class="docutils literal notranslate"><span class="pre">philox.py</span></code>, <code class="docutils literal notranslate"><span class="pre">xorwow.py</span></code>, <code class="docutils literal notranslate"><span class="pre">mrg32k3a.py</span></code>, <code class="docutils literal notranslate"><span class="pre">mtgp32.py</span></code>), their state, <code class="docutils literal notranslate"><span class="pre">_xorwow/</span></code> kernels and math profiles, the <code class="docutils literal notranslate"><span class="pre">_mtgp32_*</span></code> state/tables/transform modules, and the per-vendor variants used by Ascend, Hygon, Iluvatar and PPU</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fused/</span></code></p></td>
+<td><p>Fused generation plus distribution transform, <code class="docutils literal notranslate"><span class="pre">fused/poisson.py</span></code> and the <code class="docutils literal notranslate"><span class="pre">_internal</span></code> Poisson and transform kernels shared by the backends</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">runtime/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">backend/</span></code> discovery and dispatch, <code class="docutils literal notranslate"><span class="pre">compiled_launcher.py</span></code> and <code class="docutils literal notranslate"><span class="pre">ascend_launcher.py</span></code> for cached binary launch, <code class="docutils literal notranslate"><span class="pre">ppu_compiler.py</span></code> for the PPU namespace normalization, <code class="docutils literal notranslate"><span class="pre">libtuner.py</span></code>, <code class="docutils literal notranslate"><span class="pre">specialization.py</span></code>, and <code class="docutils literal notranslate"><span class="pre">csrc/</span></code> tensor-copy helpers</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Shared code stays portable across chips; anything that depends on a vendor
+compiler, a vendor math library or a vendor binary format lives in a vendor
+directory instead.</p>
+</section>
+<section id="backend-organization">
+<h2>Backend organization<a class="headerlink" href="#backend-organization" title="Link to this heading">#</a></h2>
+<p>Vendor selection follows the FlagGems backend structure:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>src/flagrand/runtime/backend/
+├── __init__.py          # get_vendor_info(), current_vendor(), SpecOpRegistrar
+├── device_finder.py     # vendor discovery
+├── backend_utils.py     # vendor descriptors
+└── _&lt;vendor&gt;/ops.py     # discovery, operator overrides and hardware specialization
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">device_finder.py</span></code> identifies the vendor from the runtime, and
+<code class="docutils literal notranslate"><span class="pre">activate_backend()</span></code> loads the descriptor and the ops module for it. A backend
+registers overrides through <code class="docutils literal notranslate"><span class="pre">SpecOpRegistrar</span></code>; the public API and the generic
+Philox and transform paths do not need to know which vendor answered the call.</p>
+</section>
+<section id="vendor-adapter-isolation">
+<h2>Vendor adapter isolation<a class="headerlink" href="#vendor-adapter-isolation" title="Link to this heading">#</a></h2>
+<p>The MetaX adapter is the clearest example of the intended boundary, and the same
+pattern applies to the other vendors:</p>
+<ol class="arabic simple">
+<li><p>The seven host APIs are routed in <code class="docutils literal notranslate"><span class="pre">runtime/backend/_metax/ops.py</span></code> and never
+enter the NVIDIA-specific dispatcher.</p></li>
+<li><p>Raw, float32 and float64 Philox kernels live in <code class="docutils literal notranslate"><span class="pre">src/flagrand/metax/philox.py</span></code>
+and do not import the shared <code class="docutils literal notranslate"><span class="pre">rng/philox.py</span></code>, the direct kernels or an NVIDIA
+kernel.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/flagrand/metax/transforms.py</span></code> pins the uniform and Box–Muller transforms
+verified on C550, with portable math for float32 normal and log-normal.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/flagrand/metax/launcher.py</span></code> caches the <code class="docutils literal notranslate"><span class="pre">CompiledKernel</span></code> after the first
+JIT compile and reuses it through the MACA Triton binder specialization key.</p></li>
+<li><p>Counter handling, seed and offset advance, bulk/split and replay semantics stay
+identical to the shared contract.</p></li>
+</ol>
+<p>Hygon shows the same split from the other direction: its new implementation lives
+in <code class="docutils literal notranslate"><span class="pre">_hygon/ops.py</span></code>, the HIP library is only a benchmark baseline, and the backend
+is selected by HIP <code class="docutils literal notranslate"><span class="pre">gfx936</span></code>, the <code class="docutils literal notranslate"><span class="pre">hcu</span></code> target, the <code class="docutils literal notranslate"><span class="pre">hy-smi</span></code> query or an explicit
+<code class="docutils literal notranslate"><span class="pre">FLAGRAND_VENDOR=hygon</span></code>.</p>
+</section>
+<section id="operator-registry">
+<h2>Operator registry<a class="headerlink" href="#operator-registry" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> is the contract between implementation and tests. Every
+public API is registered with its entry point under <code class="docutils literal notranslate"><span class="pre">flagrand.ops.philox</span></code>, labels,
+kind, dtypes, an accuracy test, per-platform accuracy tests, a performance test
+and a stage:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">ops</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">raw32</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Counter-based Philox4x32-10 raw 32-bit output.</span>
+<span class="w">    </span><span class="nt">for</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flagrand.ops.philox.raw32</span>
+<span class="w">    </span><span class="nt">dtypes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">int32</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">accuracy_test</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tests/accuracy/test_philox_cuda.py</span>
+<span class="w">    </span><span class="nt">performance_test</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">benchmark/test_random_perf.py</span>
+<span class="w">    </span><span class="nt">stages</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stable</span><span class="p">:</span><span class="w"> </span><span class="s">'0.1'</span>
+</pre></div>
+</div>
+<p>The excerpt omits <code class="docutils literal notranslate"><span class="pre">labels</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code> and <code class="docutils literal notranslate"><span class="pre">platform_accuracy_tests</span></code>, which the real
+entry carries.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tools/validate_operator_registry.py</span></code> checks that the registry matches the public
+API inventory — the seven Philox operators, the 21 family distribution operators
+and the four Poisson operators — that IDs are unique, and that the referenced test
+files and pytest markers exist. New families are registered at stage
+<code class="docutils literal notranslate"><span class="pre">alpha:</span> <span class="pre">'0.2'</span></code> so that the stable set keeps its default coverage.</p>
+</section>
+<section id="benchmarks-and-result-schema">
+<h2>Benchmarks and result schema<a class="headerlink" href="#benchmarks-and-result-schema" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">benchmark/</span></code> holds one matrix per vendor and a shared runner:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Directory</p></th>
+<th class="head"><p>Platform</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/nvidia_matrix/</span></code></p></td>
+<td><p>NVIDIA H20 against native cuRAND</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/corex_matrix/</span></code></p></td>
+<td><p>Iluvatar BI-V150 against the CoreX host RNG</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/ppu_matrix/</span></code></p></td>
+<td><p>PPU-ZW810E against <code class="docutils literal notranslate"><span class="pre">libacrand.so</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/muxi_matrix/</span></code></p></td>
+<td><p>MetaX C550 against mcRAND</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/hygon_matrix/</span></code></p></td>
+<td><p>Hygon BW1000 against hipRAND</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/ascend_910c/</span></code></p></td>
+<td><p>Ascend 910C against CANN</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/rng_delivery/</span></code></p></td>
+<td><p>Four-generator and Poisson delivery matrices</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each run keeps <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>, <code class="docutils literal notranslate"><span class="pre">records.jsonl</span></code>, <code class="docutils literal notranslate"><span class="pre">records.csv</span></code> and per-run
+summaries next to the timing samples. The unified runner aggregates them into the
+same <code class="docutils literal notranslate"><span class="pre">summary.json</span></code> schema on every chip, with <code class="docutils literal notranslate"><span class="pre">timestamp</span></code>, <code class="docutils literal notranslate"><span class="pre">total_duration</span></code>,
+<code class="docutils literal notranslate"><span class="pre">env</span></code>, <code class="docutils literal notranslate"><span class="pre">result</span></code> and <code class="docutils literal notranslate"><span class="pre">profile</span></code> at the root and <code class="docutils literal notranslate"><span class="pre">customized</span></code>, <code class="docutils literal notranslate"><span class="pre">accuracy</span></code> and
+<code class="docutils literal notranslate"><span class="pre">performance</span></code> per delivery entry.</p>
+</section>
+<section id="tests-scripts-and-containers">
+<h2>Tests, scripts and containers<a class="headerlink" href="#tests-scripts-and-containers" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tests/accuracy</span></code> holds contract, deterministic and statistical tests, selected
+by the pytest markers declared in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/ci/run_backend_ci.sh</span> <span class="pre">&lt;backend&gt;</span></code> is the single hardware entry point;
+<code class="docutils literal notranslate"><span class="pre">scripts/ci/backend_env.sh</span> <span class="pre">&lt;backend&gt;</span></code> sets up the vendor environment and
+<code class="docutils literal notranslate"><span class="pre">scripts/delivery/</span></code> keeps the offline delivery wrappers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/check_quality.sh</span></code> runs the static checks used before a commit.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">docker/ascend910c/</span></code> and <code class="docutils literal notranslate"><span class="pre">docker/metax/</span></code> provide the two container recipes the
+repository maintains, and <code class="docutils literal notranslate"><span class="pre">cpp/</span></code> holds the optional C++ wrapper, which is built
+with CMake and covered by its own workflow.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="rng-families.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">RNG Families</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../getting_started/requirements.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Requirements</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repository-layout">Repository layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-operator-facade">The operator facade</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-implementation">Shared implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-organization">Backend organization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vendor-adapter-isolation">Vendor adapter isolation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operator-registry">Operator registry</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#benchmarks-and-result-schema">Benchmarks and result schema</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tests-scripts-and-containers">Tests, scripts and containers</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagrand_zh/overview/design.html">中文</a></body>
+</html>

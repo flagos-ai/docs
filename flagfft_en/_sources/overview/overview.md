@@ -1,5 +1,11 @@
 # FlagFFT Overview
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas_en/embed/flagfft.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagFFT is an experimental C++ FFT library with a cuFFT-style API and Triton/TLE-generated CUDA kernels. The public runtime interface is C; Python is retained only for Triton/TLE JIT source generation (internal codegen).
 
 FlagFFT is part of the [FlagOS](https://flagos.io/) ecosystem and provides high-performance FFT computations for scientific computing, signal processing, and machine learning workloads.

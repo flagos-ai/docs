@@ -17,7 +17,7 @@
 <meta name="description" content="Torch-FL 会为张量 存储 保留请求的数据类型，并对张量间运算遵循 PyTorch 的提升（promotion）规则。计算覆盖范围受各后端所用厂商库限制；此外，AMP 目标支持与 eager 类型支持是两个独立问题：存储层接受的类型，并不意味着每个算子都接受。 存储与计算:,,,, 后端, 存储与拷贝, eager 逐元素, 矩阵乘族,,, NVIDIA CUDA, PyTorch CUDA 原生类型支持, CUDA 原生覆盖, CUDA 原生覆盖,, MetaX（boxing）, MACA libtorch 的 CUDA 兼容覆盖；支持 FP8 与 packed FP4 存储, ..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>数据类型支持 &#8212; torch-FL 文档中心</title>
+    <title>数据类型支持 &#8212; Torch-FL 文档中心</title>
   
   
   
@@ -43,7 +43,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
     <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
@@ -64,13 +64,13 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
     <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/reference/dtype-support.6c53a71b-d644-4cda-ba17-c20ff0824626.js"></script>
+    <script defer="defer" src="../_static/tippy/reference/dtype-support.bfd03c20-9882-45dd-b0a2-54443e0b4487.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reference/dtype-support';</script>
@@ -84,7 +84,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 03, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -352,8 +352,8 @@
     
     
     
-    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="torch-FL 文档中心 - Home"/>
-    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="torch-FL 文档中心 - Home"/>
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="Torch-FL 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="Torch-FL 文档中心 - Home"/>
   
   
 </a></div>
@@ -551,6 +551,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">存储与计算</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amp">AMP 目标类型</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemm">软件低精度 GEMM</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">通过测试意味着什么</a></li>
 </ul>
             </nav>
@@ -657,8 +658,20 @@
 <li><p><strong>Ascend</strong> — <code class="docutils literal notranslate"><span class="pre">aclnnMatmul</span></code>、<code class="docutils literal notranslate"><span class="pre">aclnnMm</span></code>、<code class="docutils literal notranslate"><span class="pre">aclnnBatchMatMul</span></code> 拒绝 float64 与整型输入（走回退）；<code class="docutils literal notranslate"><span class="pre">aclnnNeg</span></code> 拒绝 int16、uint8 与 bool。float64 的存储、设备拷贝、类型转换与逐元素运算全程保持 float64。复数与量化类型不在支持范围内。</p></li>
 <li><p><strong>燧原 GCU</strong> — topsaten 没有 float64 与 int64 内核，两者可原生存储但在 CPU 上计算。<code class="docutils literal notranslate"><span class="pre">topsatenNeg</span></code> 另外拒绝 uint8 与 bool。卷积前向走原生 topsaten 路径，反向走 CPU 回退。</p></li>
 <li><p><strong>摩尔线程 MUSA</strong> — <code class="docutils literal notranslate"><span class="pre">GradScaler</span></code> 的 unscale 使用以实现正确性为先的回退（列表与标量操作数搬到 CPU，执行参考实现，再把变更后的数值与 <code class="docutils literal notranslate"><span class="pre">found_inf</span></code> 拷回），而非原生 foreach 内核。</p></li>
-<li><p><strong>MetaX</strong> — 低精度矩阵路径是<strong>标量</strong> FP8（<code class="docutils literal notranslate"><span class="pre">float8_e4m3fn</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e5m2</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e4m3fnuz</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e5m2fnuz</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e8m0fnu</span></code>）与 packed FP4（<code class="docutils literal notranslate"><span class="pre">float4_e2m1fn_x2</span></code>）在 <code class="docutils literal notranslate"><span class="pre">mm</span></code>、<code class="docutils literal notranslate"><span class="pre">bmm</span></code>、<code class="docutils literal notranslate"><span class="pre">addmm</span></code>（含 <code class="docutils literal notranslate"><span class="pre">dtype</span></code>/<code class="docutils literal notranslate"><span class="pre">out</span></code> 变体）上的软件模拟。数值以 BF16 解码并累加，因此未指定输出类型时默认 BF16，显式指定则遵循。块缩放元数据格式（MXFP4、NVFP4、block FP4）与 <code class="docutils literal notranslate"><span class="pre">_scaled_mm</span></code> 系列<strong>不在</strong>其中。</p></li>
+<li><p><strong>MetaX</strong> — 低精度矩阵路径是<strong>标量</strong> FP8（<code class="docutils literal notranslate"><span class="pre">float8_e4m3fn</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e5m2</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e4m3fnuz</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e5m2fnuz</span></code>、<code class="docutils literal notranslate"><span class="pre">float8_e8m0fnu</span></code>）与 packed FP4（<code class="docutils literal notranslate"><span class="pre">float4_e2m1fn_x2</span></code>）在 <code class="docutils literal notranslate"><span class="pre">mm</span></code>、<code class="docutils literal notranslate"><span class="pre">bmm</span></code>、<code class="docutils literal notranslate"><span class="pre">addmm</span></code>（含 <code class="docutils literal notranslate"><span class="pre">dtype</span></code>/<code class="docutils literal notranslate"><span class="pre">out</span></code> 变体）上的软件模拟。数值以 BF16 解码并累加，因此未指定输出类型时默认 BF16，显式指定则遵循。块缩放元数据格式（MXFP4、NVFP4、block FP4）<strong>不在</strong>其中；<code class="docutils literal notranslate"><span class="pre">_scaled_mm</span></code> 系列由下文的软件低精度 GEMM 路径承接。</p></li>
 </ul>
+</section>
+<section id="gemm">
+<h2>软件低精度 GEMM<a class="headerlink" href="#gemm" title="Link to this heading">#</a></h2>
+<p>海光与 MetaX 的 FlagGems 构建为两个 <code class="docutils literal notranslate"><span class="pre">torch.float8_e4m3fn</span></code> 输入、每个输入一个设备端 FP32 scale 提供软件实现的 <code class="docutils literal notranslate"><span class="pre">torch._scaled_mm</span></code> 及其 <code class="docutils literal notranslate"><span class="pre">out=</span></code> 变体。Triton TLE 编译器由已安装的 FlagTree 发行版提供。</p>
+<ul class="simple">
+<li><p>行数少于 16 时，每个 program 跨列复用一行输入，并用 TLE tile 提取完成 FP32 归约；更大的矩阵使用二维 Triton tile，操作数为 FP16、点积累加为 FP32。</p></li>
+<li><p>在 MetaX 上，内核在施加张量 scale 之前，会针对 FP8 乘积的 2 的幂间距校正矩阵单元的舍入。操作数解码与输出转换都在片上完成。</p></li>
+<li><p>两条路径都直接写出请求的 FP8、FP16、BF16 或 FP32 输出。FP8 输出按就近舍入、偶数优先，并在有限范围处饱和，与 NVIDIA 原生 scaled GEMM 一致。</p></li>
+<li><p>省略 <code class="docutils literal notranslate"><span class="pre">out_dtype</span></code> 时使用输入 dtype；<code class="docutils literal notranslate"><span class="pre">out=</span></code> 变体则使用所给输出张量的 dtype。长度为 N 的 bias 在 FP16 与 BF16 输出下受支持，且与该输出同 dtype。</p></li>
+<li><p>其他格式与缩放方案、<code class="docutils literal notranslate"><span class="pre">scale_result</span></code> 以及快速累加在该路径上会报错。某个构建是否具备该能力由内部的 <code class="docutils literal notranslate"><span class="pre">torch.ops.flagos._has_software_scaled_mm</span></code> 暴露。</p></li>
+</ul>
+<p>这是这两个平台上的软件路径，并不代表硬件原生支持 FP8 GEMM。</p>
 </section>
 <section id="id4">
 <h2>通过测试意味着什么<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
@@ -716,6 +729,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">存储与计算</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amp">AMP 目标类型</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemm">软件低精度 GEMM</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">通过测试意味着什么</a></li>
 </ul>
   </nav></div>
@@ -750,7 +764,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Oct 03, 2026.
+  Last updated on Dec 23, 2026.
   <br/>
 </p>
   </div>

@@ -2,6 +2,15 @@
 
 This section includes the Megatron-LM-FL release information.
 
+## 2.3 (planned)
+
+The 2.3 release targets multi-vendor model coverage and the TE-Plugin-FL architecture upgrade. Everything in this section is planned work for 2.3, not shipped behaviour; the sections below describe the released versions.
+
+- **Planned — vendor adaptation for three models.** Qwen3.5-27B, Qwen3.5-35B-A3B and DeepSeek-V4-Flash-Base are adapted and released on three vendor platforms — MetaX, Ascend and Hygon — with a published performance matrix.
+- **Planned — TE-Plugin-FL coordination.** Megatron-LM-FL follows the TransformerEngine-FL architecture upgrade to TE-Plugin-FL, so the training engine keeps working against the plugin-only operator layer.
+- **Planned — version upgrade.** Megatron-LM-FL moves to the next release line together with the architecture upgrade.
+- **Planned — ViT Colocated mode.** A new ViT colocated mode, with adaptation of the CSA, HCA and DSA core modules and their optimization strategies, aimed at higher execution efficiency and better scaling in multimodal scenarios.
+
 ## v0.3.0
 
 Megatron-LM-FL v0.3.0 synchronizes with upstream Megatron-LM v0.18.2 and requires Python >= 3.12.

@@ -2,6 +2,14 @@
 
 This section includes the TransformerEngine-FL release information.
 
+## 2.3 (planned)
+
+The 2.3 release carries the TransformerEngine-FL architecture upgrade to **TE-Plugin-FL**. Everything in this section is planned work for 2.3, not shipped behaviour; the sections below describe the released versions.
+
+- **Planned — TE-Plugin-FL architecture upgrade (high risk).** With the TE plugin pull request merged into the NVIDIA upstream repository, the code base moves to a plugin-only layout: generic capabilities converge upstream in NVIDIA TransformerEngine, and this repository keeps only the self-developed plugin code. The goal is lower long-term maintenance cost, faster synchronization with upstream releases, and shorter iteration cycles for plugin capabilities.
+- **Planned — version upgrade.** TransformerEngine-FL moves to the next release line together with the architecture upgrade.
+- **Planned — FSA sparse attention backend.** A new sparse attention backend, FSA, with both a Triton implementation and a CUDA implementation. The Triton implementation targets the FlagOS operator tier; the CUDA implementation targets the CUDA vendor tier. No sparse attention backend is present in the repository yet.
+
 ## v0.3.0
 
 TransformerEngine-FL v0.3.0 synchronizes with upstream NVIDIA TransformerEngine v2.17.

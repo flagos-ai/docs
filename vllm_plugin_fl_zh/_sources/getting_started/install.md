@@ -17,6 +17,14 @@ vllm-plugin-FL 通过预构建的 Docker 镜像安装。受支持的版本与硬
 |-----------------------|------------------------|
 | `release/0.2` | [v0.20.2](https://github.com/vllm-project/vllm/tree/v0.20.2) |
 | `main` | [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) |
+| `0.4.0-dev` | [v0.28.0](https://github.com/vllm-project/vllm/tree/v0.28.0) |
+| `0.5.0-dev` | [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) |
+
+vLLM 0.32.0 是 FlagOS 2.3 的主发布目标，通过 `0.5.0-dev` 分支交付；`main`
+分支继续对应 vLLM 0.24.0。使用 vLLM 0.32.0 时，请从
+[vLLM 0.32 各平台部署指南](platform-deployment-vllm-0.32.md)中与你平台对应的
+指南开始，而不是直接使用下面的通用命令：每个平台都固定了自己的镜像、PyTorch、
+FlagTree、FlagGems、FlagCX 与 vLLM 软件包，这些固定版本优先于本页步骤。
 
 2.1 安装 vLLM
 

@@ -1,0 +1,1129 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="FlagTensor CI 矩阵" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="reference/ci_matrix.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="本文档描述 FlagTensor 验收流程中的 CI/CD 工作流及其用途。 工作流概览:,,,,, 工作流, 触发条件, 用途, 需要 GPU, 输出,,, quality-gate.yaml, PR、push、手动, 静态质量检查（pre-commit、构建、注册表）, 否, 构建工件、一致性报告,, ci.yaml, PR、push、手动, 冒烟级正确性和性能, 否, 冒烟结果、摘要,, weekly.yaml, 手动, 集群上的每周回归, 是（通过 Slurm）, 每周结果、工件,, acceptance.yaml, 手动、每周计划, 验收级完整覆盖率, 否（结构）/ 是（集群）..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="本文档描述 FlagTensor 验收流程中的 CI/CD 工作流及其用途。 工作流概览:,,,,, 工作流, 触发条件, 用途, 需要 GPU, 输出,,, quality-gate.yaml, PR、push、手动, 静态质量检查（pre-commit、构建、注册表）, 否, 构建工件、一致性报告,, ci.yaml, PR、push、手动, 冒烟级正确性和性能, 否, 冒烟结果、摘要,, weekly.yaml, 手动, 集群上的每周回归, 是（通过 Slurm）, 每周结果、工件,, acceptance.yaml, 手动、每周计划, 验收级完整覆盖率, 否（结构）/ 是（集群）..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>FlagTensor CI 矩阵 &#8212; FlagTensor 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/reference/ci_matrix.9fb80c85-0217-4405-9442-260e5a5f7640.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/ci_matrix';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/reference/ci_matrix.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="FlagTensor 已知问题" href="known_issues.html" />
+    <link rel="prev" title="FlagTensor 基准测试策略" href="benchmark_policy.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagTensor 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagTensor 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagTensor 文档
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">FlagTensor 发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 指南</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../overview/overview.html">FlagTensor 概览</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">FlagTensor 快速入门</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">安装要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">安装 FlagTensor</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">安装要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装 FlagTensor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/user-guide.html">FlagTensor 用户指南</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 参考</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="reference.html">参考</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="acceptance_checklist.html">FlagTensor 验收检查清单</a></li>
+<li class="toctree-l2"><a class="reference internal" href="accuracy_policy.html">FlagTensor 精度策略</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark_policy.html">FlagTensor 基准测试策略</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">FlagTensor CI 矩阵</a></li>
+<li class="toctree-l2"><a class="reference internal" href="known_issues.html">FlagTensor 已知问题</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operator_coverage.html">FlagTensor 算子覆盖率矩阵</a></li>
+<li class="toctree-l2"><a class="reference internal" href="standard_commands.html">FlagTensor 标准验收命令</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/reference/ci_matrix.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>FlagTensor CI 矩阵</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">工作流概览</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quality-gate-yaml">质量门工作流（<code class="docutils literal notranslate"><span class="pre">quality-gate.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pre-commit">pre-commit</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#build-check">build-check</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#registry-consistency">registry-consistency</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ci-ci-yaml">CI 工作流（<code class="docutils literal notranslate"><span class="pre">ci.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness-smoke">correctness-smoke</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#perf-smoke">perf-smoke</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#weekly-yaml">每周工作流（<code class="docutils literal notranslate"><span class="pre">weekly.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#weekly-entry">weekly-entry</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">每周参数</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acceptance-yaml">验收工作流（<code class="docutils literal notranslate"><span class="pre">acceptance.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness-acceptance">correctness-acceptance</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#perf-acceptance">perf-acceptance</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">验收参数</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">验收摘要输出</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu">集群 GPU 验证</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#slurm">标准 Slurm 模板</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">集群节点</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">工件存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ci">CI 状态指示器</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#github-step-summary">GitHub Step Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">退出码</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">CI 最佳实践</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ci-vs">CI vs 本地测试</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="flagtensor-ci">
+<h1>FlagTensor CI 矩阵<a class="headerlink" href="#flagtensor-ci" title="Link to this heading">#</a></h1>
+<p>本文档描述 FlagTensor 验收流程中的 CI/CD 工作流及其用途。</p>
+<section id="id1">
+<h2>工作流概览<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>工作流</p></th>
+<th class="head"><p>触发条件</p></th>
+<th class="head"><p>用途</p></th>
+<th class="head"><p>需要 GPU</p></th>
+<th class="head"><p>输出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quality-gate.yaml</span></code></p></td>
+<td><p>PR、push、手动</p></td>
+<td><p>静态质量检查（pre-commit、构建、注册表）</p></td>
+<td><p>否</p></td>
+<td><p>构建工件、一致性报告</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ci.yaml</span></code></p></td>
+<td><p>PR、push、手动</p></td>
+<td><p>冒烟级正确性和性能</p></td>
+<td><p>否</p></td>
+<td><p>冒烟结果、摘要</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">weekly.yaml</span></code></p></td>
+<td><p>手动</p></td>
+<td><p>集群上的每周回归</p></td>
+<td><p>是（通过 Slurm）</p></td>
+<td><p>每周结果、工件</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">acceptance.yaml</span></code></p></td>
+<td><p>手动、每周计划</p></td>
+<td><p>验收级完整覆盖率</p></td>
+<td><p>否（结构）/ 是（集群）</p></td>
+<td><p>验收结果、摘要</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="quality-gate-yaml">
+<h2>质量门工作流（<code class="docutils literal notranslate"><span class="pre">quality-gate.yaml</span></code>）<a class="headerlink" href="#quality-gate-yaml" title="Link to this heading">#</a></h2>
+<section id="id2">
+<h3>作业<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<section id="pre-commit">
+<h4>pre-commit<a class="headerlink" href="#pre-commit" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：运行静态分析和格式化检查</p></li>
+<li><p><strong>检查项</strong>：YAML 语法、尾部空白、flake8、isort、black、clang-format</p></li>
+<li><p><strong>运行时间</strong>：约 2-3 分钟</p></li>
+<li><p><strong>失败影响</strong>：阻止 PR 合并</p></li>
+</ul>
+</section>
+<section id="build-check">
+<h4>build-check<a class="headerlink" href="#build-check" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：验证包可以构建和分发</p></li>
+<li><p><strong>步骤</strong>：构建 wheel/sdist、twine check</p></li>
+<li><p><strong>运行时间</strong>：约 1-2 分钟</p></li>
+<li><p><strong>失败影响</strong>：阻止 PR 合并</p></li>
+</ul>
+</section>
+<section id="registry-consistency">
+<h4>registry-consistency<a class="headerlink" href="#registry-consistency" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：确保算子注册表与代码库一致</p></li>
+<li><p><strong>检查项</strong>：</p>
+<ul>
+<li><p>所有实现文件存在</p></li>
+<li><p>所有正确性测试文件存在</p></li>
+<li><p>所有基准测试文件存在</p></li>
+<li><p>覆盖率统计</p></li>
+</ul>
+</li>
+<li><p><strong>运行时间</strong>：约 30 秒</p></li>
+<li><p><strong>失败影响</strong>：阻止 PR 合并</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="ci-ci-yaml">
+<h2>CI 工作流（<code class="docutils literal notranslate"><span class="pre">ci.yaml</span></code>）<a class="headerlink" href="#ci-ci-yaml" title="Link to this heading">#</a></h2>
+<section id="id3">
+<h3>作业<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="correctness-smoke">
+<h4>correctness-smoke<a class="headerlink" href="#correctness-smoke" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：验证正确性结构和基本功能</p></li>
+<li><p><strong>范围</strong>：所有活跃算子（非阻止）</p></li>
+<li><p><strong>模式</strong>：冒烟（缩减形状/dtype）</p></li>
+<li><p><strong>基准测试模式</strong>：默认 kernel，可配置</p></li>
+<li><p><strong>运行时间</strong>：约 5-10 分钟（仅 CPU 结构检查）</p></li>
+<li><p><strong>输出</strong>：summary.json、summary.md、每个算子的日志</p></li>
+<li><p><strong>失败影响</strong>：仅警告（GPU 验证在集群上完成）</p></li>
+</ul>
+</section>
+<section id="perf-smoke">
+<h4>perf-smoke<a class="headerlink" href="#perf-smoke" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：验证基准测试结构和 CSV 生成</p></li>
+<li><p><strong>范围</strong>：所有活跃算子（非阻止）</p></li>
+<li><p><strong>模式</strong>：冒烟（缩减形状）</p></li>
+<li><p><strong>基准测试模式</strong>：默认 kernel，可配置</p></li>
+<li><p><strong>运行时间</strong>：约 5-10 分钟（仅 CPU 结构检查）</p></li>
+<li><p><strong>输出</strong>：summary.json、summary.md、基准测试 CSV</p></li>
+<li><p><strong>失败影响</strong>：仅警告（GPU 验证在集群上完成）</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="weekly-yaml">
+<h2>每周工作流（<code class="docutils literal notranslate"><span class="pre">weekly.yaml</span></code>）<a class="headerlink" href="#weekly-yaml" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h3>作业<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<section id="weekly-entry">
+<h4>weekly-entry<a class="headerlink" href="#weekly-entry" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：GPU 集群上的完整每周回归</p></li>
+<li><p><strong>范围</strong>：注册表中的所有活跃算子（非阻止）</p></li>
+<li><p><strong>模式</strong>：完整（所有形状/dtype）</p></li>
+<li><p><strong>GPU 分配</strong>：通过 <code class="docutils literal notranslate"><span class="pre">--gpus</span></code> 参数配置</p></li>
+<li><p><strong>运行时间</strong>：1-2 小时（取决于 GPU 数量）</p></li>
+<li><p><strong>输出</strong>：每周结果、算子列表、工件</p></li>
+<li><p><strong>失败影响</strong>：需要调查</p></li>
+</ul>
+</section>
+</section>
+<section id="id5">
+<h3>每周参数<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>参数</p></th>
+<th class="head"><p>默认值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">op_list</span></code></p></td>
+<td><p>（从注册表生成）</p></td>
+<td><p>可选的算子列表文件路径</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p>要使用的 GPU ID（逗号分隔）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kernel</span></code></p></td>
+<td><p>基准测试模式（kernel/operator/wrapper）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="acceptance-yaml">
+<h2>验收工作流（<code class="docutils literal notranslate"><span class="pre">acceptance.yaml</span></code>）<a class="headerlink" href="#acceptance-yaml" title="Link to this heading">#</a></h2>
+<section id="id6">
+<h3>作业<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<section id="correctness-acceptance">
+<h4>correctness-acceptance<a class="headerlink" href="#correctness-acceptance" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：验收级正确性验证</p></li>
+<li><p><strong>范围</strong>：所有活跃算子或特定类别</p></li>
+<li><p><strong>模式</strong>：完整（所有形状/dtype）</p></li>
+<li><p><strong>类别过滤</strong>：可选（unary/binary/contraction/sparse）</p></li>
+<li><p><strong>基准测试模式</strong>：可配置</p></li>
+<li><p><strong>运行时间</strong>：30-60 分钟（CPU 结构）/ 1-2 小时（GPU 集群）</p></li>
+<li><p><strong>输出</strong>：ACCEPTANCE_SUMMARY.md、summary.json、每个算子的日志</p></li>
+<li><p><strong>失败影响</strong>：阻止验收</p></li>
+</ul>
+</section>
+<section id="perf-acceptance">
+<h4>perf-acceptance<a class="headerlink" href="#perf-acceptance" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>用途</strong>：验收级性能验证</p></li>
+<li><p><strong>范围</strong>：所有活跃算子或特定类别</p></li>
+<li><p><strong>模式</strong>：完整（所有形状）</p></li>
+<li><p><strong>类别过滤</strong>：可选（unary/binary/contraction/sparse）</p></li>
+<li><p><strong>基准测试模式</strong>：可配置</p></li>
+<li><p><strong>运行时间</strong>：30-60 分钟（CPU 结构）/ 2-4 小时（GPU 集群）</p></li>
+<li><p><strong>输出</strong>：ACCEPTANCE_SUMMARY.md、summary.json、基准测试 CSV、加速比统计</p></li>
+<li><p><strong>失败影响</strong>：阻止验收</p></li>
+</ul>
+</section>
+</section>
+<section id="id7">
+<h3>验收参数<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>参数</p></th>
+<th class="head"><p>默认值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kernel</span></code></p></td>
+<td><p>基准测试模式（kernel/operator/wrapper）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">category</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>（全部）</p></td>
+<td><p>算子类别过滤</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id8">
+<h3>验收摘要输出<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<p>验收工作流生成详细摘要，包括：</p>
+<ul class="simple">
+<li><p>测试的算子总数</p></li>
+<li><p>通过/失败计数和通过率</p></li>
+<li><p>失败算子列表</p></li>
+<li><p>性能加速比统计（平均、中位数、最小、最大）</p></li>
+<li><p>每个算子的状态表</p></li>
+</ul>
+</section>
+</section>
+<section id="gpu">
+<h2>集群 GPU 验证<a class="headerlink" href="#gpu" title="Link to this heading">#</a></h2>
+<p>由于 GitHub Actions 运行器没有 GPU 访问权限，实际的 GPU 验证在集群上使用 Slurm 执行。</p>
+<section id="slurm">
+<h3>标准 Slurm 模板<a class="headerlink" href="#slurm" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>srun<span class="w"> </span>-N<span class="w"> </span><span class="m">1</span><span class="w"> </span>--job-name<span class="w"> </span>&lt;job_name&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--nodelist<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--gres<span class="o">=</span>gpu:&lt;gpu_count&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cpus-per-task<span class="o">=</span><span class="k">$((</span><span class="m">24</span><span class="o">*</span><span class="nv">gpu_count</span><span class="k">))</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--mem<span class="o">=</span><span class="k">$((</span><span class="m">242144</span><span class="o">*</span><span class="nv">gpu_count</span><span class="k">))</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-w<span class="w"> </span>/workspace/FlagGems/flagtensor<span class="w"> </span>triton_cuda12<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>bash<span class="w"> </span>-lc<span class="w"> </span><span class="s2">"&lt;command&gt;"</span>
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h3>集群节点<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>主节点</strong>：<code class="docutils literal notranslate"><span class="pre">bjdb-h20-node-038</span></code></p></li>
+<li><p><strong>容器</strong>：<code class="docutils literal notranslate"><span class="pre">triton_cuda12</span></code></p></li>
+<li><p><strong>容器路径</strong>：<code class="docutils literal notranslate"><span class="pre">/workspace/FlagGems/flagtensor</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="id10">
+<h2>工件存储<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<p>所有工作流上传工件用于审计和调试：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>工件</p></th>
+<th class="head"><p>工作流</p></th>
+<th class="head"><p>保留期限</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flagtensor-ci-correctness-smoke</span></code></p></td>
+<td><p>ci.yaml</p></td>
+<td><p>30 天</p></td>
+<td><p>冒烟正确性结果</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">flagtensor-ci-perf-smoke</span></code></p></td>
+<td><p>ci.yaml</p></td>
+<td><p>30 天</p></td>
+<td><p>冒烟性能结果</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flagtensor-weekly-results</span></code></p></td>
+<td><p>weekly.yaml</p></td>
+<td><p>90 天</p></td>
+<td><p>每周回归结果</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">flagtensor-acceptance-correctness</span></code></p></td>
+<td><p>acceptance.yaml</p></td>
+<td><p>90 天</p></td>
+<td><p>验收正确性结果</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flagtensor-acceptance-perf</span></code></p></td>
+<td><p>acceptance.yaml</p></td>
+<td><p>90 天</p></td>
+<td><p>验收性能结果</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">flagtensor-build-dist</span></code></p></td>
+<td><p>quality-gate.yaml</p></td>
+<td><p>30 天</p></td>
+<td><p>Wheel/sdist 包</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="ci">
+<h2>CI 状态指示器<a class="headerlink" href="#ci" title="Link to this heading">#</a></h2>
+<section id="github-step-summary">
+<h3>GitHub Step Summary<a class="headerlink" href="#github-step-summary" title="Link to this heading">#</a></h3>
+<p>工作流向 GitHub Step Summary 报告结果：</p>
+<ul class="simple">
+<li><p><strong>质量门</strong>：Pre-commit 状态、构建状态、注册表一致性</p></li>
+<li><p><strong>CI 冒烟</strong>：正确性和性能的通过/失败表</p></li>
+<li><p><strong>每周</strong>：算子计数和总体状态</p></li>
+<li><p><strong>验收</strong>：详细的通过/失败统计、加速比分析</p></li>
+</ul>
+</section>
+<section id="id11">
+<h3>退出码<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>0</strong>：所有检查通过</p></li>
+<li><p><strong>1</strong>：一个或多个检查失败</p></li>
+<li><p><strong>非零</strong>：工作流错误（如缺少依赖）</p></li>
+</ul>
+</section>
+</section>
+<section id="id12">
+<h2>CI 最佳实践<a class="headerlink" href="#id12" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>PR 合并前始终运行质量门</strong></p></li>
+<li><p><strong>使用冒烟模式进行快速迭代</strong></p></li>
+<li><p><strong>发布前在 GPU 集群上运行验收</strong></p></li>
+<li><p><strong>每周审查每周回归结果</strong></p></li>
+<li><p><strong>保持注册表与代码库同步</strong></p></li>
+<li><p><strong>添加算子时更新类别基准测试入口点</strong></p></li>
+</ol>
+</section>
+<section id="ci-vs">
+<h2>CI vs 本地测试<a class="headerlink" href="#ci-vs" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方面</p></th>
+<th class="head"><p>CI</p></th>
+<th class="head"><p>本地</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>速度</strong></p></td>
+<td><p>快速（CPU 结构）</p></td>
+<td><p>可变</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>GPU 访问</strong></p></td>
+<td><p>否</p></td>
+<td><p>是（通过 Slurm）</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>覆盖率</strong></p></td>
+<td><p>冒烟</p></td>
+<td><p>完整</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>用途</strong></p></td>
+<td><p>PR 检查</p></td>
+<td><p>验收验证</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>建议</strong></p></td>
+<td><p>用于 PR 检查</p></td>
+<td><p>用于验收验证</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="benchmark_policy.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">FlagTensor 基准测试策略</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="known_issues.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">FlagTensor 已知问题</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">工作流概览</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quality-gate-yaml">质量门工作流（<code class="docutils literal notranslate"><span class="pre">quality-gate.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pre-commit">pre-commit</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#build-check">build-check</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#registry-consistency">registry-consistency</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ci-ci-yaml">CI 工作流（<code class="docutils literal notranslate"><span class="pre">ci.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness-smoke">correctness-smoke</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#perf-smoke">perf-smoke</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#weekly-yaml">每周工作流（<code class="docutils literal notranslate"><span class="pre">weekly.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#weekly-entry">weekly-entry</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">每周参数</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acceptance-yaml">验收工作流（<code class="docutils literal notranslate"><span class="pre">acceptance.yaml</span></code>）</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">作业</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness-acceptance">correctness-acceptance</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#perf-acceptance">perf-acceptance</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">验收参数</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">验收摘要输出</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu">集群 GPU 验证</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#slurm">标准 Slurm 模板</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">集群节点</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">工件存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ci">CI 状态指示器</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#github-step-summary">GitHub Step Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">退出码</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">CI 最佳实践</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ci-vs">CI vs 本地测试</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagtensor_en/reference/ci_matrix.html">English</a></body>
+</html>

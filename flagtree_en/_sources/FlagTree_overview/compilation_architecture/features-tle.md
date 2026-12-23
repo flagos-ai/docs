@@ -18,7 +18,7 @@ These three compiler languages provide different levels of performance optimizat
 
 Hints, TLE-Lite and TLE-Struct will eventually lower to LLVM (Low Level Virtual Machine) IR (Intermediate Representation) through FLIR (that is, FlagTree IR), while TLE-Raw will lower to LLVM IR through the corresponding compilation pipeline of the language, such as the vendor's private compiler. Finally, they will be linked together to jointly generate a complete kernel for the runtime to load and execute.
 
-Low-level inter-GPU and inter-node communication is also split by level: the distributed primitives of TLE-Lite and TLE-Struct perform cross-device communication through FlagCX, while TLE-Raw is lower level, sitting at the same level as Raw, and provides device-side communication interfaces directly through NVSHMEM, which is used only for NVIDIA GPUs.
+Low-level inter-GPU and inter-node communication is also split by level: the distributed primitives of TLE-Lite and TLE-Struct perform cross-device communication through FlagCX, while TLE-Raw is lower level, sitting at the same level as Raw, and provides device-side communication interfaces directly through NVSHMEM, which is used only for NVIDIA GPUs. On the HCU backend, FlagCX/RDMA transfers additionally depend on the SHCA interfaces selected by each rank being mutually reachable; see [Use TLE-Lite](/user_guide/use-tle-lite.md) for the interface-selection guidance.
 
 The following diagram illustrates the TLE-Raw's compatibility with existing DSLs (TileLang and cuTile) as well as essential libraries and tools (PyCUDA and MLIR Pybind), and also the location in the AI ecosystem.
 
@@ -63,7 +63,7 @@ For how to use TLE, see [Use TLE-Lite](/user_guide/use-tle-lite.md), [Use TLE-St
   - Centralize layout and scope abstractions in `types.py` to enable toggling future hardware (for example, tensor memory) without touching users' code, and document any new passes in `Passes.td`.
 ## Optional GPU CommonIR lowering
 
-The default NVIDIA build keeps the native TLE GPU lowering path. When CommonIR is explicitly enabled, the frontend first keeps structured buffer operations as CommonIR TileIR and then converts them to native TTGIR:
+Each backend decides at build time whether the TLE GPU lowering goes through CommonIR. In a CommonIR build the frontend first keeps structured buffer operations as CommonIR TileIR and then converts them to native TTGIR:
 
 ```{code-block} text
 tle.gpu.* -> tile.* / !tile.buf -> CommonIRToTTGIR -> native TTGIR
@@ -71,14 +71,14 @@ tle.gpu.* -> tile.* / !tile.buf -> CommonIRToTTGIR -> native TTGIR
 
 This path makes frontend buffer semantics explicit without changing the IR contract the NVIDIA backend finally receives. The `CommonIRToTTGIR` pass must eliminate all `tile.*`, `!tile.buf`, and temporary buffer-to-memdesc bridges before entering the subsequent TTGIR pipeline.
 
-This path is selected at build time, is off by default, and currently supports only the default NVIDIA backend. Put a compatible version of the official [FLIR](https://github.com/flagos-ai/flir) `main` branch into `third_party/flir`, then build FlagTree:
+The `enflame`, `hcu`, `iluvatar`, `metax` and `mthreads` builds automatically download [FLIR](https://github.com/flagos-ai/flir) into `third_party/flir` and compile CommonIR support by default; the `ascend` and `tsingmicro` builds also use FLIR. The NVIDIA and AMD builds do not compile CommonIR by default. To opt in on NVIDIA, enable it at install time:
 
 ```{code-block} bash
-git clone https://github.com/flagos-ai/flir.git third_party/flir
 FLAGTREE_COMMON_IR=1 python -m pip install -e . --no-build-isolation
+python test/CommonIR/native_matmul_gpu.py
 ```
 
-The `FLAGTREE_COMMON_IR` environment variable sets the internal CMake variable `FLAGTREE_COMMON_IR_ENABLED`. When enabled, the C++ build defines `__FLAGTREE_COMMON_IR__`, exposes a unified capability-query interface to Python, and registers the CommonIR dialect and conversion pass only in this build. Do not set `FLAGTREE_BACKEND` at the same time. Switching between the native and CommonIR paths requires rebuilding FlagTree; it is not a per-kernel runtime option.
+The `FLAGTREE_COMMON_IR` environment variable sets the internal CMake variable `FLAGTREE_COMMON_IR_ENABLED`. When enabled, the C++ build defines `__FLAGTREE_COMMON_IR__`, exposes a unified capability-query interface to Python, and registers the CommonIR dialect and conversion pass only in this build. Do not set `FLAGTREE_BACKEND` at the same time. The variable has both a build-time and a run-time effect. At build time, `FLAGTREE_COMMON_IR=0` skips compiling CommonIR support, which is already the default for NVIDIA and AMD. At run time, a build that includes CommonIR support uses the CommonIR path by default; export `FLAGTREE_COMMON_IR=0` before starting a process to fall back to the native TTGIR path. A build without CommonIR support always uses the native path and the variable has no effect. Turning compiled support on or off still requires rebuilding FlagTree, since it is not a per-kernel option. NVIDIA's CommonIR adaptation is still in progress and is not enabled by default.
 
 The supported GPU buffer forms are as follows:
 

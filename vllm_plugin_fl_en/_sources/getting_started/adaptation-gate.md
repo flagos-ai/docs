@@ -101,6 +101,18 @@ MODEL_PATH=/models/Qwen3.6-27B PORT=8000 pytest -sv test_text.py
 MODEL_PATH=/models/Qwen3.6-27B PORT=8000 pytest -sv test_image.py::test_image_single
 ```
 
+## Automated coverage
+
+On the vLLM 0.32.0 line the shared serving E2E runner selects four cases from
+`tests/platforms/iluvatar.yaml` — `27b_tp4_eager`, `35b_a3b_tp4_eager`,
+`27b_tp4_graph` and `35b_a3b_tp4_graph` — and runs the complete five-scenario
+inventory above for each case, 104 adaptation-gate requests in total. Both modes
+use TP4, a 4096-token model limit and explicit CUDA Graph capture sizes
+`[1, 2, 4, 8, 16, 32]`, so this matrix does not establish coverage of default
+capture sizes. On that branch `run_serve.sh` is a compatibility alias for
+`run_serve_graph.sh`. Request reports are kept per model and execution mode
+under `ci-results/adaptation-gates/qwen3_6/CASE`.
+
 ## Results and quality checks
 
 Each pytest case writes one JSON file under `results/MODEL/port-PORT/SCENARIO.json`. Use different

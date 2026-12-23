@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Platform deployment guides for vLLM 0.32" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="getting_started/platform-deployment-vllm-0.32.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagOS 2.3 makes vLLM 0.32.0 the primary release target of vllm-plugin-FL. The vLLM 0.32.0 adaptation lives on the 0.5.0-dev branch of the plugin repository; the main branch continues to target vLLM 0.24.0. Each supported platform has a deployment guide on that branch, and the guide — not this pa..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagOS 2.3 makes vLLM 0.32.0 the primary release target of vllm-plugin-FL. The vLLM 0.32.0 adaptation lives on the 0.5.0-dev branch of the plugin repository; the main branch continues to target vLLM 0.24.0. Each supported platform has a deployment guide on that branch, and the guide — not this pa..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Platform deployment guides for vLLM 0.32 &#8212; VLLM-Plugin-FL Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/getting_started/platform-deployment-vllm-0.32.d3377a44-0d74-4c2b-9504-eb3c6bcc03de.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'getting_started/platform-deployment-vllm-0.32';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/getting_started/platform-deployment-vllm-0.32.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Run an inference task" href="run-inference-task.html" />
+    <link rel="prev" title="Install software for running an inference task" href="install.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="VLLM-Plugin-FL Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="VLLM-Plugin-FL Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    vllm-plugin-FL Documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 Release Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">Release Notes</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../overview/overview.html">vllm-plugin-FL Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/operator-dispatch-mechanism.html">Operator dispatch mechanism</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="getting-started.html">Getting Started</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="requirements.html">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install.html">Install software for running an inference task</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Platform deployment guides for vLLM 0.32</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-inference-task.html">Run an inference task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adaptation-gate.html">Adaptation gate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operator-profiling.html">Operator profiling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arm-cpu-inference.html">ARM CPU + empty vLLM 0.24.0 + vllm-plugin-FL</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../dispatch_user_guide/dispatch-user-guide.html">Operator dispatch user guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/quick-start.html">Quick start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/configure-backend-selection.html">Configure backend selection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/configure-policy.html">Policy context management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/add-ops-and-vendors.html">Add new operators and vendor backends</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 References</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/dispatch-api-reference.html">Dispatch API Reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/getting_started/platform-deployment-vllm-0.32.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Platform deployment guides for vLLM 0.32</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#before-you-start">Before you start</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-platforms">Supported platforms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-a-platform-guide-is-organized">How a platform guide is organized</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-stacks">Validated stacks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-modes">Execution modes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagcx-in-a-vllm-0-32-deployment">FlagCX in a vLLM 0.32 deployment</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="platform-deployment-guides-for-vllm-0-32">
+<h1>Platform deployment guides for vLLM 0.32<a class="headerlink" href="#platform-deployment-guides-for-vllm-0-32" title="Link to this heading">#</a></h1>
+<p>FlagOS 2.3 makes vLLM 0.32.0 the primary release target of vllm-plugin-FL. The
+vLLM 0.32.0 adaptation lives on the <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> branch of the plugin
+repository; the <code class="docutils literal notranslate"><span class="pre">main</span></code> branch continues to target vLLM 0.24.0. Each supported
+platform has a deployment guide on that branch, and the guide — not this page
+— is the source of truth for the image, driver, PyTorch, FlagTree, FlagGems,
+FlagCX and vLLM package that were validated together.</p>
+<p>Use <a class="reference internal" href="requirements.html"><span class="std std-doc">Requirements</span></a> for the version and hardware summary, and
+<a class="reference internal" href="install.html"><span class="std std-doc">Install software for running an inference task</span></a> for the generic
+flow on vLLM 0.24.0.</p>
+<section id="before-you-start">
+<h2>Before you start<a class="headerlink" href="#before-you-start" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Pick the plugin branch that matches your vLLM version. The version table in
+<a class="reference internal" href="install.html"><span class="std std-doc">the installation guide</span></a> lists the pairing; <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> is the
+only branch that targets vLLM 0.32.0.</p></li>
+<li><p>Start from the platform guide. It pins a container image and a dependency
+set that were validated together. Do not mix packages from different
+platforms: vendor builds are published with suffixes such as <code class="docutils literal notranslate"><span class="pre">0.32.0+empty</span></code>
+or <code class="docutils literal notranslate"><span class="pre">0.32.0+flagos</span></code> and are not interchangeable.</p></li>
+<li><p>NVIDIA runs the full official vLLM 0.32 CUDA distribution, including its
+native extensions. Non-NVIDIA platforms build or install the vendor package
+or the <code class="docutils literal notranslate"><span class="pre">empty</span></code> target described in their own guide.</p></li>
+<li><p>ARM64 CPU inference is documented for vLLM 0.24.0 only; it is not documented
+for vLLM 0.32.0 on this branch.</p></li>
+</ul>
+</section>
+<section id="supported-platforms">
+<h2>Supported platforms<a class="headerlink" href="#supported-platforms" title="Link to this heading">#</a></h2>
+<p>Deployment guides are available for the following platforms on <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Platform</p></th>
+<th class="head"><p>Documented hardware</p></th>
+<th class="head"><p>Notes</p></th>
+<th class="head"><p>Guide</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA</p></td>
+<td><p>CUDA GPUs, including A100 and H20</p></td>
+<td><p>Full official vLLM 0.32 CUDA distribution; upstream V1 and V2 runners</p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/nvidia.md">NVIDIA</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Ascend</p></td>
+<td><p>910C</p></td>
+<td><p>CANN 9.0.0 with HCCL; V2 runner selected in the pinned image</p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/ascend.md">Ascend</a></p></td>
+</tr>
+<tr class="row-even"><td><p>MetaX</p></td>
+<td><p>C550</p></td>
+<td><p></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/metax.md">MetaX</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>T-Head</p></td>
+<td><p>PPU ZW810E</p></td>
+<td><p></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/thead.md">T-Head</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Iluvatar</p></td>
+<td><p>CoreX BI-V150</p></td>
+<td><p></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/iluvatar.md">Iluvatar</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Enflame</p></td>
+<td><p>S60</p></td>
+<td><p>GCU backend (<code class="docutils literal notranslate"><span class="pre">gcu</span></code>)</p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/enflame.md">Enflame</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Moore Threads</p></td>
+<td><p>MUSA S5000</p></td>
+<td><p></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/musa.md">MUSA</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Hygon</p></td>
+<td><p>BW1000</p></td>
+<td><p></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/hygon.md">Hygon</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Kunlunxin</p></td>
+<td><p>P800</p></td>
+<td><p>Vendor vLLM package <code class="docutils literal notranslate"><span class="pre">0.32.0+flagos</span></code></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/kunlunxin.md">Kunlunxin</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>AMD</p></td>
+<td><p>Radeon PRO W7900D (gfx1100)</p></td>
+<td><p></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/amd.md">AMD</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Sunrise</p></td>
+<td><p>PTPU</p></td>
+<td><p></p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/sunrise.md">Sunrise</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Tsingmicro</p></td>
+<td><p>TX8110 / TXDA 81</p></td>
+<td><p>Eager execution only</p></td>
+<td><p><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/tsingmicro.md">Tsingmicro</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Support in this table covers the hardware, models, execution modes and
+software stack documented in each guide. It does not imply that every upstream
+model or every graph configuration works on every platform.</p>
+</section>
+<section id="how-a-platform-guide-is-organized">
+<h2>How a platform guide is organized<a class="headerlink" href="#how-a-platform-guide-is-organized" title="Link to this heading">#</a></h2>
+<p>Every guide follows the same shape, so a deployment on a new chip can be read
+against a known one:</p>
+<ol class="arabic simple">
+<li><p>A runtime requirements table that pins the accelerator, host driver,
+container runtime, Python, vLLM package, PyTorch, FlagTree/Triton,
+FlagGems, FlagGems-vllm and optional FlagCX revisions.</p></li>
+<li><p>The commands that pull the prebuilt image and, when authentication is
+required, log in to the registry before pulling.</p></li>
+<li><p>The commands that install the plugin from your own checkout inside the
+container, without changing the preinstalled dependency set.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">vllm</span> <span class="pre">serve</span></code> invocation that starts an OpenAI-compatible service, plus a
+request to verify it.</p></li>
+<li><p>The validation scope of that platform: which models were exercised, in
+which execution mode, and what is explicitly out of scope.</p></li>
+</ol>
+</section>
+<section id="validated-stacks">
+<h2>Validated stacks<a class="headerlink" href="#validated-stacks" title="Link to this heading">#</a></h2>
+<p>The three stacks below are documented in full in their guides and are shown
+here to illustrate how far the pinned versions differ between platforms.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>NVIDIA</p></th>
+<th class="head"><p>Ascend 910C</p></th>
+<th class="head"><p>Kunlunxin P800</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>vLLM</p></td>
+<td><p>Full official CUDA <code class="docutils literal notranslate"><span class="pre">0.32.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.32.0+empty</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.32.0+flagos</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Python</p></td>
+<td><p>From the CUDA CI image</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">3.11.15</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">3.10</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>PyTorch</p></td>
+<td><p>From the CUDA CI image</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.10.0+cpu</span></code> / torch-npu <code class="docutils literal notranslate"><span class="pre">2.10.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.9.0+cu129</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Triton provider</p></td>
+<td><p>FlagTree, Triton <code class="docutils literal notranslate"><span class="pre">3.6.0</span></code></p></td>
+<td><p>FlagTree <code class="docutils literal notranslate"><span class="pre">0.7.0+ascend3.5</span></code>, Triton <code class="docutils literal notranslate"><span class="pre">3.5.1</span></code></p></td>
+<td><p>FlagTree <code class="docutils literal notranslate"><span class="pre">0.7.0+xpu3.6</span></code>, Triton <code class="docutils literal notranslate"><span class="pre">3.6.0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>FlagGems</p></td>
+<td><p>Development commit</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5.4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5.4.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>FlagGems-vllm</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v0.2.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v0.2.0</span></code> with Ascend V2 sampling backport</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v0.2.0</span></code> with Kunlunxin V2 sampling fixes</p></td>
+</tr>
+<tr class="row-even"><td><p>Optional FlagCX</p></td>
+<td><p>Left unset (NCCL)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.14.1+cann9.0.0.910c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.14.1+xre5.37.1</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The same divergence applies to the image reference: NVIDIA uses
+<code class="docutils literal notranslate"><span class="pre">harbor.baai.ac.cn/plugin/vllm-plugin-fl:v0.32.0-cuda-ci</span></code>, Ascend and
+Kunlunxin use their own digest-pinned images. Record the resolved image digest
+and the plugin commit for every deployment; the NVIDIA image records source
+and wheel provenance in <code class="docutils literal notranslate"><span class="pre">/opt/fl-ci/provenance.json</span></code>.</p>
+</section>
+<section id="execution-modes">
+<h2>Execution modes<a class="headerlink" href="#execution-modes" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Eager execution is always available and is selected with <code class="docutils literal notranslate"><span class="pre">--enforce-eager</span></code>.
+Tsingmicro documents eager execution as the only supported mode.</p></li>
+<li><p>Graph execution is platform-specific. Ascend uses native <code class="docutils literal notranslate"><span class="pre">FULL_DECODE_ONLY</span></code>
+capture; Kunlunxin uses native full-decode capture for batches up to eight,
+with prefill and larger batches running eagerly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">VLLM_USE_V2_MODEL_RUNNER</span></code> selects the upstream V1 or V2 runner on platforms
+that expose both. Where a guide sets it explicitly, follow the guide rather
+than the default.</p></li>
+</ul>
+</section>
+<section id="flagcx-in-a-vllm-0-32-deployment">
+<h2>FlagCX in a vLLM 0.32 deployment<a class="headerlink" href="#flagcx-in-a-vllm-0-32-deployment" title="Link to this heading">#</a></h2>
+<p>FlagCX is optional. When <code class="docutils literal notranslate"><span class="pre">FLAGCX_PATH</span></code> is unset, tensor-parallel collectives
+use the vendor’s native library — NCCL on NVIDIA, HCCL on Ascend. When
+<code class="docutils literal notranslate"><span class="pre">FLAGCX_PATH</span></code> points to a FlagCX build or wheel layout, the plugin selects the
+FlagCX device communicator while PyTorch process groups keep the native
+library. The Ascend guide documents the validated FlagCX configuration,
+including the wheel checksum and the stream patch used for graph capture.</p>
+<p>For operator-level measurements on top of a running service, see
+<a class="reference internal" href="operator-profiling.html"><span class="std std-doc">Operator profiling</span></a>.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="install.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Install software for running an inference task</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="run-inference-task.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Run an inference task</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#before-you-start">Before you start</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-platforms">Supported platforms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-a-platform-guide-is-organized">How a platform guide is organized</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validated-stacks">Validated stacks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-modes">Execution modes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagcx-in-a-vllm-0-32-deployment">FlagCX in a vLLM 0.32 deployment</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../vllm_plugin_fl_zh/getting_started/platform-deployment-vllm-0.32.html">中文</a></body>
+</html>

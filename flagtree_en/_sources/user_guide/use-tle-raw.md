@@ -1,8 +1,47 @@
 # Use TLE-Raw
 
-This section introduces how to use TLE-Raw. TLE-Raw is available on trition_3.6.x branch.
+This section introduces how to use TLE-Raw. TLE-Raw is available on the `triton_v3.6.x` branch; the Ascend backend currently runs it on `triton_v3.5.x`.
 
 TLE Raw provides a low-level extension interface for Triton, allowing users to fill capability gaps and gain fine-grained control via third-party dialects and languages (for example, using CUDA for thread-level scheduling, synchronization, and memory access). Users can choose between portability and composable optimization (via MLIR dialect integration) and maximum fine-grained control (via CUDA  integration) based on the target hardware and toolchain maturity.
+
+## Supported backends
+
+FlagOS 2.3 completes TLE-Raw primitive support on five domestic backends, and T-Head also carries TLE-Raw on the Triton 3.6 branch. The vendor compiler stays in charge of the final code generation; TLE-Raw only supplies the inline region and the parameter bridging described below.
+
+|Backend|Vendor|Device support in 2.3|
+|:------|:-----|:--------------------|
+|[enflame](/getting_started/multi-backend-prebuilt-docker-image-install/install-enflame.md)|Enflame (燧原)|GCU400|
+|[iluvatar](/getting_started/multi-backend-prebuilt-docker-image-install/install-iluvatar.md)|Iluvatar (天数智芯)|BI150|
+|[ascend](/getting_started/multi-backend-prebuilt-docker-image-install/install-ascend.md)|Huawei Ascend (华为昇腾)|910B|
+|[hcu](/getting_started/multi-backend-prebuilt-docker-image-install/install-hcu.md)|HYGON (海光)|BW1000|
+|[xpu](/getting_started/multi-backend-prebuilt-docker-image-install/install-xpu.md)|KLX (昆仑芯)|P800|
+|[ppu](/getting_started/multi-backend-prebuilt-docker-image-install/install-ppu.md)|T-Head (平头哥)|PPU|
+|[nvidia](/getting_started/multi-backend-prebuilt-docker-image-install/install-nv.md)|NVIDIA|H100 / H800|
+
+The distributed side of TLE-Raw is the exception to this table: device-side communication interfaces are provided through NVSHMEM, which exists only for NVIDIA GPUs. On every other backend, use the distributed primitives of TLE-Lite and TLE-Struct, which go through FlagCX (see [Use TLE-Lite](use-tle-lite.md)).
+
+## Verified backends and test entry points
+
+The following table records what the 2.3 TLE-Raw tests actually run on each backend, with the branch or CI workflow the test needs and the entry script to start from.
+
+|Backend|Device|Branch / CI workflow|Test entry|
+|:------|:-----|:-------------------|:---------|
+|Enflame|GCU400|`main` (`enflame3.6-gcu400-build-and-test.yml`)|`python3 third_party/enflame/python/test/tle/raw/tops/01-vector-add.py`|
+|Iluvatar|BI150|`main` (`iluvatar3.6-tle-build-and-test.yml`)|`python3 python/tutorials/tle/raw/cuda/01-vector-add.py`|
+|Ascend|910B|`triton_v3.5.x` (`ascend3.5-dist-test.yml`)|`source /usr/local/Ascend/ascend-toolkit/set_env.sh`, then `python3 python/tutorials/tle/custom/test_custom_ops.py`|
+|HYGON|BW1000|`main` (`hcu3.6-build-and-test.yml`)|`python3 third_party/hcu/python/tutorials/tle/raw/hip/01-vector-add.py`|
+|KLX|P800|FlagGems + `flagtree==0.5.1+xpu3.0` (`backend-test.yaml`)|Operator-level check, for example `export XPU_EVENT_KL3_ENABLE=1`, then `pytest -q tests/test_reflection_pad1d.py -m reflection_pad1d`|
+
+On KLX P800 the check runs as a FlagGems operator test against the FlagTree wheel above rather than through the TLE-Raw tutorial, so use the FlagGems environment rather than the FlagTree wiki Docker image.
+
+## Adding TLE-Raw to a vendor backend
+
+A vendor that wants TLE-Raw in its own backend follows the same four steps as the NVIDIA integration:
+
+1. Register the vendor language name in `@dialect(name=..., file=..., extern_func_name=...)`, and keep the LLVM struct parameter declarations one-to-one with the Triton pointer conversion.
+2. Provide a compiler that emits LLVM IR as text (clang for CUDA, or the vendor's own front end), so `make_llvm()` can produce a module that is plugged into the Triton builder.
+3. Reuse or adapt the TTGIR and LLIR passes: `TleConvertArgToMemDesc` for tensor operands and results, and `TleDSLRegionInline` for splicing the region back into the control flow.
+4. Implement the backend hooks under `third_party/<backend>/backend/compiler.py` so the passes above are inserted at the right stage of that backend's pipeline.
 
 ## Integrate MLIR dialect into LLVM for portability and composable optimization
 

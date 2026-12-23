@@ -2,6 +2,15 @@
 
 本节包含 Megatron-LM-FL 的发布信息。
 
+## 2.3（计划）
+
+2.3 版本面向多厂商模型覆盖与 TE-Plugin-FL 架构升级。本节内容均为 2.3 的计划项，不代表已交付能力；下文各版本小节描述的是已发布版本。
+
+- **计划 — 三款模型的厂商适配。** Qwen3.5-27B、Qwen3.5-35B-A3B 与 DeepSeek-V4-Flash-Base 三款模型在沐曦、昇腾、海光三家厂商平台完成适配与发版，并产出性能矩阵。
+- **计划 — 配合 TE-Plugin-FL 架构升级。** Megatron-LM-FL 跟随 TransformerEngine-FL 的架构升级，保证训练引擎在纯插件形态的算子层上继续可用。
+- **计划 — 版本升级。** 随架构升级一同进入下一版本线。
+- **计划 — ViT Colocated 模式。** 新增 ViT Colocated 模式，完成 CSA、HCA、DSA 等核心模块及优化策略的适配，提升多模态场景的执行效率与扩展能力。
+
 ## v0.3.0
 
 Megatron-LM-FL v0.3.0 已同步上游 Megatron-LM v0.18.2，要求 Python >= 3.12。

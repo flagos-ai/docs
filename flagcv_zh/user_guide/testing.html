@@ -1,0 +1,827 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="测试指南" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="user_guide/testing.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="环境要求: 请在 FlagCV 代码检出目录中运行这些命令，并确保使用了 CMake 3.23 或更高版本以及 C++17 编译器。Python 测试需要 Python 3.10 或更高版本、 pytest 、PyTorch，以及可导入 cv2 模块的 OpenCV。主机测试使用 CPU 版 PyTorch 与 OpenCV。设备测试使用所选后端对应的 PyTorch 与 FlagTree、厂商 SDK 以及兼容的驱动。C++ 设备测试还需要带 core 模块的 OpenCV 5。请将 OpenCV_DIR 设置为包含 OpenCVConfig.cmake 的目录。 主机测试: 主机（h..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="环境要求: 请在 FlagCV 代码检出目录中运行这些命令，并确保使用了 CMake 3.23 或更高版本以及 C++17 编译器。Python 测试需要 Python 3.10 或更高版本、 pytest 、PyTorch，以及可导入 cv2 模块的 OpenCV。主机测试使用 CPU 版 PyTorch 与 OpenCV。设备测试使用所选后端对应的 PyTorch 与 FlagTree、厂商 SDK 以及兼容的驱动。C++ 设备测试还需要带 core 模块的 OpenCV 5。请将 OpenCV_DIR 设置为包含 OpenCVConfig.cmake 的目录。 主机测试: 主机（h..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>测试指南 &#8212; FlagCV 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/testing.e9baa017-504c-4e5b-b6a2-9ce0c4b67db5.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/testing';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/user_guide/testing.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="性能基准测试" href="benchmarking.html" />
+    <link rel="prev" title="C++ 算子接口" href="cpp-operators.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagCV 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagCV 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagCV 文档中心
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 使用指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../overview/overview.html">FlagCV 概览</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/architecture.html">架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/operators.html">受支持的算子与硬件</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装 FlagCV</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/quick-start.html">快速上手</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-operators.html">C++ 算子接口</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">测试指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarking.html">性能基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/operator-development.html">算子开发指南</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 参考资料</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment-variables.html">环境变量</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/user_guide/testing.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>测试指南</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">环境要求</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">主机测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-tests">设备测试</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-environment">NVIDIA 环境</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amd-hygon">AMD 与 Hygon 环境</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建与运行</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-accuracy">数值精度</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#uint16-multiplication">UINT16 乘法</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">安装与集成测试</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>测试指南<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<section id="id2">
+<h2>环境要求<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>请在 FlagCV 代码检出目录中运行这些命令，并确保使用了 CMake 3.23 或更高版本以及 C++17 编译器。Python 测试需要 Python 3.10 或更高版本、<code class="docutils literal notranslate"><span class="pre">pytest</span></code>、PyTorch，以及可导入 <code class="docutils literal notranslate"><span class="pre">cv2</span></code> 模块的 OpenCV。主机测试使用 CPU 版 PyTorch 与 OpenCV。设备测试使用所选后端对应的 PyTorch 与 FlagTree、厂商 SDK 以及兼容的驱动。C++ 设备测试还需要带 <code class="docutils literal notranslate"><span class="pre">core</span></code> 模块的 OpenCV 5。请将 <code class="docutils literal notranslate"><span class="pre">OpenCV_DIR</span></code> 设置为包含 <code class="docutils literal notranslate"><span class="pre">OpenCVConfig.cmake</span></code> 的目录。</p>
+</section>
+<section id="id3">
+<h2>主机测试<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>主机（host）配置档在没有厂商 SDK 的情况下构建库，运行 C++ 与 Python 测试，并检查与已安装包的集成情况。请给 <code class="docutils literal notranslate"><span class="pre">--output</span></code> 一个全新目录，用于存放日志、测试 XML 与汇总。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/check_merge.py<span class="w"> </span>--profile<span class="w"> </span>host<span class="w"> </span>--output<span class="w"> </span>/tmp/flagcv-host
+</pre></div>
+</div>
+<p>若只想跑针对性的 Python 主机测试，请使用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pytest</span> <span class="pre">tests/core</span></code>。若要配置一个不含任何后端的纯库构建，请把 <code class="docutils literal notranslate"><span class="pre">FLAGCV_BACKENDS</span></code> 置为空值，并设置 <code class="docutils literal notranslate"><span class="pre">FLAGCV_BUILD_TESTS=OFF</span></code> 与 <code class="docutils literal notranslate"><span class="pre">FLAGCV_BUILD_BENCHMARKS=OFF</span></code>。</p>
+</section>
+<section id="device-tests">
+<span id="id4"></span><h2>设备测试<a class="headerlink" href="#device-tests" title="Link to this heading">#</a></h2>
+<p>选择一个后端以及与之匹配的<a class="reference internal" href="../overview/operators.html#hardware-support"><span class="std std-ref">已验证工具链</span></a>。不同后端请使用独立的构建目录与缓存。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>后端</p></th>
+<th class="head"><p>SDK 配置</p></th>
+<th class="head"><p>CMake 测试选项</p></th>
+<th class="head"><p>CTest 标签</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nvidia</span></code></p></td>
+<td><p>CUDA Toolkit 与兼容的 NVIDIA 驱动</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FLAGCV_TEST_NVIDIA</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nvidia</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">amd</span></code></p></td>
+<td><p>ROCm。将 <code class="docutils literal notranslate"><span class="pre">HIP_CMAKE_DIR</span></code> 设置为 ROCm 的 HIP CMake 包目录。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FLAGCV_TEST_AMD</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">amd</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hygon</span></code></p></td>
+<td><p>DTK。将 <code class="docutils literal notranslate"><span class="pre">HIP_CMAKE_DIR</span></code> 设置为 DTK 的 HIP CMake 包目录。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FLAGCV_TEST_HYGON</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hygon</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="nvidia-environment">
+<span id="nvidia"></span><h3>NVIDIA 环境<a class="headerlink" href="#nvidia-environment" title="Link to this heading">#</a></h3>
+<p>请使用支持表中确切版本的 <code class="docutils literal notranslate"><span class="pre">flagtree-nvidia</span></code>。NVIDIA 提供方要求该发行版及其内置的 Triton 3.6.0。请把 wheel 安装到单独目录，并让编译进程能够看到它。把 <code class="docutils literal notranslate"><span class="pre">FLAGTREE_VERSION</span></code> 设为 NVIDIA 条目中列出的版本。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">FLAGTREE_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">FLAGTREE_VERSION</span><span class="p">:?Set FLAGTREE_VERSION from the NVIDIA entry in operators.md</span><span class="si">}</span><span class="s2">"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>--target<span class="w"> </span>/opt/flagcv-flagtree<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--index-url<span class="w"> </span>https://resource.flagos.net/repository/flagos-pypi-daily/simple/<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"flagtree-nvidia==</span><span class="nv">$FLAGTREE_VERSION</span><span class="s2">"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="s2">"/opt/flagcv-flagtree:</span><span class="si">${</span><span class="nv">PYTHONPATH</span><span class="k">:-</span><span class="si">}</span><span class="s2">"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGCV_PYTHON</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>python<span class="k">)</span><span class="s2">"</span>
+<span class="s2">"</span><span class="nv">$FLAGCV_PYTHON</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span><span class="s1">'import importlib.metadata as m, triton; print(m.version("flagtree-nvidia"), triton.__version__, triton.__file__)'</span>
+</pre></div>
+</div>
+<p>确认输出显示的是固定版本的 wheel、Triton 3.6.0，以及位于该 wheel 安装目录下的模块路径。用 <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> 选择测试设备，例如按 GPU UUID 选择。</p>
+</section>
+<section id="amd-hygon">
+<h3>AMD 与 Hygon 环境<a class="headerlink" href="#amd-hygon" title="Link to this heading">#</a></h3>
+<p>激活 ROCm 或 DTK 环境及其兼容的 FlagTree 安装。两个后端都使用各自 SDK 的 <code class="docutils literal notranslate"><span class="pre">hip::host</span></code> CMake 目标，以及形如 <code class="docutils literal notranslate"><span class="pre">hip:&lt;architecture&gt;:&lt;wave-width&gt;</span></code> 的 Triton 目标。构造 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 或设置 <code class="docutils literal notranslate"><span class="pre">GEMS_VENDOR</span></code> 时请使用表中的后端名。用 SDK 的设备可见性设置选择设备，例如 <code class="docutils literal notranslate"><span class="pre">HIP_VISIBLE_DEVICES</span></code>。</p>
+</section>
+<section id="id5">
+<h3>构建与运行<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<p>把 <code class="docutils literal notranslate"><span class="pre">BACKEND</span></code> 设为表中的某个后端键，示例默认为 NVIDIA。使用 AMD 或 Hygon 时，请按上文设置 <code class="docutils literal notranslate"><span class="pre">HIP_CMAKE_DIR</span></code>。在这些环境中，所选 GPU 对 Python 可见为 <code class="docutils literal notranslate"><span class="pre">cuda:0</span></code>。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">BACKEND</span><span class="o">=</span><span class="si">${</span><span class="nv">BACKEND</span><span class="k">:-</span><span class="nv">nvidia</span><span class="si">}</span>
+<span class="nv">BUILD_DIR</span><span class="o">=</span><span class="s2">"build-</span><span class="nv">$BACKEND</span><span class="s2">"</span>
+<span class="nv">TEST_OPTION</span><span class="o">=</span><span class="s2">"FLAGCV_TEST_</span><span class="si">${</span><span class="nv">BACKEND</span><span class="p">^^</span><span class="si">}</span><span class="s2">"</span>
+<span class="nv">sdk_args</span><span class="o">=()</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>amd<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>hygon<span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">HIP_CMAKE_DIR</span><span class="p">:?Set the HIP CMake package directory for the selected SDK</span><span class="si">}</span><span class="s2">"</span>
+<span class="w">  </span><span class="nv">sdk_args</span><span class="o">+=(</span><span class="s2">"-Dhip_DIR=</span><span class="nv">$HIP_CMAKE_DIR</span><span class="s2">"</span><span class="o">)</span>
+<span class="k">fi</span>
+
+cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span><span class="s2">"</span><span class="nv">$BUILD_DIR</span><span class="s2">"</span><span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DFLAGCV_BACKENDS<span class="o">=</span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span>-DFLAGCV_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"-D</span><span class="nv">$TEST_OPTION</span><span class="s2">=ON"</span><span class="w"> </span>-DOpenCV_DIR<span class="o">=</span><span class="s2">"</span><span class="nv">$OpenCV_DIR</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">sdk_args</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span>
+cmake<span class="w"> </span>--build<span class="w"> </span><span class="s2">"</span><span class="nv">$BUILD_DIR</span><span class="s2">"</span><span class="w"> </span>--parallel
+ctest<span class="w"> </span>--test-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$BUILD_DIR</span><span class="s2">"</span><span class="w"> </span>-L<span class="w"> </span>host<span class="w"> </span>--no-tests<span class="o">=</span>error<span class="w"> </span>--output-on-failure
+ctest<span class="w"> </span>--test-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$BUILD_DIR</span><span class="s2">"</span><span class="w"> </span>-L<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span>--no-tests<span class="o">=</span>error<span class="w"> </span>--output-on-failure
+<span class="nv">GEMS_VENDOR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>tests/test_*.py<span class="w"> </span>--builtin<span class="w"> </span>--device<span class="w"> </span>cuda:0
+</pre></div>
+</div>
+<p>只测试单个算子时，把 <code class="docutils literal notranslate"><span class="pre">tests/test_*.py</span></code> 换成对应的模块，例如 <code class="docutils literal notranslate"><span class="pre">tests/test_add.py</span></code>。实现替换、独立参考与性能分析的说明见<a class="reference internal" href="../development/operator-development.html#python-evaluation"><span class="std std-ref">算子开发</span></a>。</p>
+<p>算子改动应覆盖受影响的 depth 与通道、带 pitch 的图像、ROI、掩码、原地调用、输入保护，以及适用时的保护字节。运行时与后端的改动还应覆盖受影响的编译、缓存、派发、stream 与资源生命周期路径。多 GPU 系统上涉及设备绑定的改动，请检查 SDK 设备恢复与 <code class="docutils literal notranslate"><span class="pre">setDevice()</span></code> 切换。</p>
+</section>
+</section>
+<section id="numerical-accuracy">
+<span id="id6"></span><h2>数值精度<a class="headerlink" href="#numerical-accuracy" title="Link to this heading">#</a></h2>
+<p>除非另有说明，正确性测试以 OpenCV 的 CPU 实现作为参考。Python 通过 <code class="docutils literal notranslate"><span class="pre">reference/&lt;op&gt;.py</span></code> 使用 <code class="docutils literal notranslate"><span class="pre">cv2</span></code>。C++ 测试使用对应的 <code class="docutils literal notranslate"><span class="pre">cv::Mat</span></code> 运算。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>规则</p></th>
+<th class="head"><p>适用范围</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>整数输出完全一致</p></td>
+<td><p>8U 与 16U 的 add、subtract 与 multiply。新增的整数与插值模式从完全匹配开始要求。</p></td>
+</tr>
+<tr class="row-odd"><td><p>逐比特存储一致</p></td>
+<td><p>AND、NOT 与 flip，包括浮点符号位与 NaN payload。</p></td>
+</tr>
+<tr class="row-even"><td><p>逐元素浮点比较</p></td>
+<td><p>32F 算术使用 <code class="docutils literal notranslate"><span class="pre">atol=0,</span> <span class="pre">rtol=1e-5</span></code>，16F 使用 <code class="docutils literal notranslate"><span class="pre">atol=0,</span> <span class="pre">rtol=1e-4</span></code>。误差必须满足 <code class="docutils literal notranslate"><span class="pre">abs(actual</span> <span class="pre">-</span> <span class="pre">expected)</span> <span class="pre">&lt;=</span> <span class="pre">atol</span> <span class="pre">+</span> <span class="pre">rtol</span> <span class="pre">*</span> <span class="pre">abs(expected)</span></code>。无穷的符号与 NaN 的位置需单独检查。</p></td>
+</tr>
+<tr class="row-odd"><td><p>舍入例外</p></td>
+<td><p>一个 LSB 的容差必须有明确的算子、参数集、输入范围与可复现的舍入差异。当前未声明任何 1 LSB 例外。</p></td>
+</tr>
+<tr class="row-even"><td><p>结构化输出</p></td>
+<td><p>算子需定义空输出、并列与排序情形下的比较方法与覆盖范围。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Python 与 C++ 都使用 <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/helpers/tolerance.json">tolerance.json</a> 中的浮点阈值。测试会逐字节独立检查被掩码排除的像素、ROI 之外的字节以及只读输入。</p>
+<section id="uint16-multiplication">
+<span id="uint16"></span><h3>UINT16 乘法<a class="headerlink" href="#uint16-multiplication" title="Link to this heading">#</a></h3>
+<p>16U 乘法在 65535 处饱和。单位缩放的 <code class="docutils literal notranslate"><span class="pre">1x1</span> <span class="pre">U16C1</span></code> 测试使用数学参考实现：把两个操作数都扩展为 32 位无符号整数，并检查结果恰好为 <code class="docutils literal notranslate"><span class="pre">min(a</span> <span class="pre">*</span> <span class="pre">b,</span> <span class="pre">65535)</span></code>。其他已验证的尺寸使用关闭优化的 OpenCV CPU 参考实现。参见 <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/tests/cpp/test_gpu.cpp">C++ 设备测试</a>中的 <code class="docutils literal notranslate"><span class="pre">multiply_u16_saturation</span></code>。</p>
+</section>
+</section>
+<section id="id7">
+<h2>安装与集成测试<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p>使用所选设备对应的配置档，在 C++ 与 Python 设备测试之外检查安装情况。它会安装库、对安装目录做重定位，针对重定位后的包构建<a class="reference external" href="https://github.com/flagos-ai/FlagCV/tree/main/tests/consumer">独立使用方</a>（使用 <code class="docutils literal notranslate"><span class="pre">find_package(FlagCV</span> <span class="pre">CONFIG</span> <span class="pre">REQUIRED)</span></code>），并确认运行时来自新的前缀。它还会在所选后端上跑通显式与便捷两种 C++ API。NVIDIA 配置档还会构建 <a class="reference internal" href="benchmarking.html#opencv-cuda-bridge"><span class="std std-ref">OpenCV CUDA 桥接</span></a>，并需要 OpenCV 的 <code class="docutils literal notranslate"><span class="pre">cudaarithm</span></code>。每次运行请使用新的输出目录。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">profile_args</span><span class="o">=()</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>amd<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>hygon<span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="nv">profile_args</span><span class="o">+=(</span>--hip-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$HIP_CMAKE_DIR</span><span class="s2">"</span><span class="o">)</span>
+<span class="k">fi</span>
+python<span class="w"> </span>tools/check_merge.py<span class="w"> </span>--profile<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span>--opencv-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$OpenCV_DIR</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"/tmp/flagcv-</span><span class="nv">$BACKEND</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">profile_args</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>如果改动涉及已安装的编译器依赖，请在修改重定位后包中的共享依赖并重启使用方之后，检查是否发生重新编译。提交 PR 结果时请包含所测设备、工具链与 commit。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="cpp-operators.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">C++ 算子接口</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="benchmarking.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">性能基准测试</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">环境要求</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">主机测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-tests">设备测试</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-environment">NVIDIA 环境</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amd-hygon">AMD 与 Hygon 环境</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建与运行</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-accuracy">数值精度</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#uint16-multiplication">UINT16 乘法</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">安装与集成测试</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagcv_en/user_guide/testing.html">English</a></body>
+</html>

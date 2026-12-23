@@ -1,0 +1,1235 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="运行推荐测试矩阵" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="how-to/recommended-test-matrix.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="本指南保留完整的模型和部署工作流。每个用例都使用新的输出目录，并且每次量化运行都从原始源 checkpoint 开始。 通用设置: 记录源模型名称、修订版本、目录完整性信息、FlagOS-Compressor 提交、后端、设备、命令或 recipe、检查 JSON、空运行输出和验证 JSON。 源目录必须与输出目录分离。建议每个用例使用新的空输出目录，以免旧分片、索引、清单或配置文件污染结果。 用例概览:,,,,,, 用例, 模型, 选择范围, 策略, 目的, 优先级,,, B00, 源 FP4 或 FP8, 所有已识别的低精度权重, BF16 转换, 浮点兼容性和质量参考, 适用时必需..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="本指南保留完整的模型和部署工作流。每个用例都使用新的输出目录，并且每次量化运行都从原始源 checkpoint 开始。 通用设置: 记录源模型名称、修订版本、目录完整性信息、FlagOS-Compressor 提交、后端、设备、命令或 recipe、检查 JSON、空运行输出和验证 JSON。 源目录必须与输出目录分离。建议每个用例使用新的空输出目录，以免旧分片、索引、清单或配置文件污染结果。 用例概览:,,,,,, 用例, 模型, 选择范围, 策略, 目的, 优先级,,, B00, 源 FP4 或 FP8, 所有已识别的低精度权重, BF16 转换, 浮点兼容性和质量参考, 适用时必需..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>运行推荐测试矩阵 &#8212; FlagOS-Compressor 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/how-to/recommended-test-matrix.702c4b16-702a-4801-b28e-bcd198ea14a7.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/recommended-test-matrix';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/how-to/recommended-test-matrix.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="验证输出" href="validate-outputs.html" />
+    <link rel="prev" title="处理模型家族" href="handle-model-families.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagOS-Compressor 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagOS-Compressor 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagOS-Compressor 文档
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">教程</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">完成第一次量化运行</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../explanation/index.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/what-is-flagos-compressor.html">什么是 FlagOS-Compressor？</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">架构</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/processing-pipeline.html">处理流水线</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/quantization-families.html">量化类别</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/selection-semantics.html">选择语义</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/validation-boundaries.html">验证边界</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">操作指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">安装 FlagOS-Compressor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="convert-fp4-fp8-to-bf16.html">将 FP4 和 FP8 检查点转换为 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantize-weights.html">量化权重</a></li>
+<li class="toctree-l1"><a class="reference internal" href="per-selector-quantization.html">使用按选择器量化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="select-layers.html">选择层</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibrate-models.html">校准模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="handle-model-families.html">处理模型家族</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">运行推荐测试矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validate-outputs.html">验证输出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshoot.html">排查常见故障</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/formats.html">格式参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/selectors.html">选择器参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/recipes.html">配方参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/output-files.html">输出文件</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/compatibility.html">兼容性参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/how-to/recommended-test-matrix.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>运行推荐测试矩阵</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">通用设置</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">用例概览</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#b00-fp4-fp8-bf16">B00：将 FP4 或 FP8 转换为 BF16</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#d01-d04-qwen3-5-dense">D01-D04：Qwen3.5 Dense</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d01-w8a16-group-128">D01：W8A16 group-128</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d02-w4a16-group-32">D02：W4A16 group-32</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d03-w8a8-token">D03：W8A8 通道/token</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d04-w8a16-channel">D04：仅注意力 W8A16 channel</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#m01-m04-qwen3-5-moe">M01-M04：Qwen3.5 MoE</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m01-w4a16">M01：路由专家 W4A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m02-w8a16">M02：路由专家和注意力 W8A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m03-linear-w8a8">M03：所有已识别 Linear 权重 W8A8</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m04-w8a8">M04：路由专家 W8A8</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#s01-s04-deepseek">S01-S04：DeepSeek 类模型</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s01-linear-w8a16">S01：所有已识别 Linear 权重 W8A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s02-w4a16">S02：路由专家 W4A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s03-w8a16">S03：路由专家和注意力 W8A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s04-linear-w8a8">S04：所有已识别 Linear 权重 W8A8</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#i01-indexer">I01：排除辅助 indexer 权重</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#yaml-recipes">YAML recipes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">运行时和平台测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">发布验收</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">可复现的支持结论</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>运行推荐测试矩阵<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>本指南保留完整的模型和部署工作流。每个用例都使用新的输出目录，并且每次量化运行都从原始源 checkpoint 开始。</p>
+<section id="id2">
+<h2>通用设置<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>记录源模型名称、修订版本、目录完整性信息、FlagOS-Compressor 提交、后端、设备、命令或 recipe、检查 JSON、空运行输出和验证 JSON。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">MODEL_QWEN_DENSE</span><span class="o">=</span>/data/models/qwen3.5-dense
+<span class="nv">MODEL_QWEN_MOE</span><span class="o">=</span>/data/models/qwen3.5-moe
+<span class="nv">MODEL_DEEPSEEK</span><span class="o">=</span>/data/models/deepseek
+<span class="nv">MODEL_OUTPUT_ROOT</span><span class="o">=</span>/data/models/flagos-compressor-tests
+
+git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD
+flagos-compressor<span class="w"> </span>inspect<span class="w"> </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_DENSE</span><span class="s2">"</span><span class="w"> </span>--json<span class="w"> </span>&gt;<span class="w"> </span>qwen3.5-dense-inspect.json
+</pre></div>
+</div>
+<p>源目录必须与输出目录分离。建议每个用例使用新的空输出目录，以免旧分片、索引、清单或配置文件污染结果。</p>
+</section>
+<section id="id3">
+<h2>用例概览<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>用例</p></th>
+<th class="head"><p>模型</p></th>
+<th class="head"><p>选择范围</p></th>
+<th class="head"><p>策略</p></th>
+<th class="head"><p>目的</p></th>
+<th class="head"><p>优先级</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>B00</p></td>
+<td><p>源 FP4 或 FP8</p></td>
+<td><p>所有已识别的低精度权重</p></td>
+<td><p>BF16 转换</p></td>
+<td><p>浮点兼容性和质量参考</p></td>
+<td><p>适用时必需</p></td>
+</tr>
+<tr class="row-odd"><td><p>D01</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>保守基线</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-even"><td><p>D02</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W4A16 group-32</p></td>
+<td><p>高压缩候选项</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-odd"><td><p>D03</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A8 通道/token</p></td>
+<td><p>INT8 权重和激活内核</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-even"><td><p>D04</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">attention</span></code></p></td>
+<td><p>W8A16 channel</p></td>
+<td><p>普通注意力通道权重量化测试</p></td>
+<td><p>可选</p></td>
+</tr>
+<tr class="row-odd"><td><p>M01</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code></p></td>
+<td><p>W4A16 group-32</p></td>
+<td><p>路由专家压缩</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-even"><td><p>M02</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code> 和 <code class="docutils literal notranslate"><span class="pre">attention</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>专家和注意力联合量化</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-odd"><td><p>M03</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A8 通道/token</p></td>
+<td><p>融合专家展开和全 Linear W8A8</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-even"><td><p>M04</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code></p></td>
+<td><p>W8A8 通道/token</p></td>
+<td><p>路由专家 W8A8</p></td>
+<td><p>可选</p></td>
+</tr>
+<tr class="row-odd"><td><p>S01</p></td>
+<td><p>DeepSeek 类</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>MLA、MLP 和 MoE 冒烟测试</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-even"><td><p>S02</p></td>
+<td><p>DeepSeek MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code></p></td>
+<td><p>W4A16 group-32</p></td>
+<td><p>二维专家权重组闭包</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-odd"><td><p>S03</p></td>
+<td><p>DeepSeek MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code> 和 <code class="docutils literal notranslate"><span class="pre">attention</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>MLA 和专家联合量化</p></td>
+<td><p>必需</p></td>
+</tr>
+<tr class="row-even"><td><p>S04</p></td>
+<td><p>DeepSeek 类</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A8 通道/token</p></td>
+<td><p>W8A8 加载探索</p></td>
+<td><p>可选</p></td>
+</tr>
+<tr class="row-odd"><td><p>I01</p></td>
+<td><p>带有 <code class="docutils literal notranslate"><span class="pre">self_attn.indexer</span></code> 的模型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">attention</span></code> 和 <code class="docutils literal notranslate"><span class="pre">moe</span></code>，排除 indexer</p></td>
+<td><p>W8A8 通道/token</p></td>
+<td><p>将辅助 indexer 权重排除在通用路径之外</p></td>
+<td><p>适用时必需</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>对每个用例运行 <code class="docutils literal notranslate"><span class="pre">inspect</span></code>、空运行、生成、<code class="docutils literal notranslate"><span class="pre">validate</span></code>、运行时加载以及适用的准确性、内存、性能和稳定性测试。</p>
+</section>
+<section id="b00-fp4-fp8-bf16">
+<h2>B00：将 FP4 或 FP8 转换为 BF16<a class="headerlink" href="#b00-fp4-fp8-bf16" title="Link to this heading">#</a></h2>
+<p>仅当检查识别出受支持的 MXFP4 或块 FP8 张量时，才运行此用例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>convert<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>/data/models/source-low-precision<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/source-bf16"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+
+flagos-compressor<span class="w"> </span>convert<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>/data/models/source-low-precision<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/source-bf16"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda
+
+flagos-compressor<span class="w"> </span>validate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/source-bf16"</span>
+</pre></div>
+</div>
+<p>如果源是 BF16、FP16 或 FP32，<code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">supported</span> <span class="pre">FP8/FP4</span> <span class="pre">tensors</span> <span class="pre">were</span> <span class="pre">found</span></code> 是预期结果，源模型可直接作为浮点参考。</p>
+</section>
+<section id="d01-d04-qwen3-5-dense">
+<h2>D01-D04：Qwen3.5 Dense<a class="headerlink" href="#d01-d04-qwen3-5-dense" title="Link to this heading">#</a></h2>
+<p>先运行空运行，然后在不带 <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> 的情况下重复同一命令。</p>
+<section id="d01-w8a16-group-128">
+<h3>D01：W8A16 group-128<a class="headerlink" href="#d01-w8a16-group-128" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_DENSE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-dense-w8a16-g128"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>linear<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>group<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group-size<span class="w"> </span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="d02-w4a16-group-32">
+<h3>D02：W4A16 group-32<a class="headerlink" href="#d02-w4a16-group-32" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_DENSE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-dense-w4a16-g32"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>linear<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>group<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group-size<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="d03-w8a8-token">
+<h3>D03：W8A8 通道/token<a class="headerlink" href="#d03-w8a8-token" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_DENSE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-dense-w8a8"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>linear<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>channel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+<p>不要为 W8A8 传递 <code class="docutils literal notranslate"><span class="pre">--group-size</span></code>。</p>
+</section>
+<section id="d04-w8a16-channel">
+<h3>D04：仅注意力 W8A16 channel<a class="headerlink" href="#d04-w8a16-channel" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_DENSE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-dense-attn-w8a16-channel"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>attention<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>channel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+<p>W8A16 channel 适用于普通 Linear 和注意力权重。它不适用于路由 MoE 权重。</p>
+</section>
+</section>
+<section id="m01-m04-qwen3-5-moe">
+<h2>M01-M04：Qwen3.5 MoE<a class="headerlink" href="#m01-m04-qwen3-5-moe" title="Link to this heading">#</a></h2>
+<p>可识别 <code class="docutils literal notranslate"><span class="pre">qwen3_5_moe</span></code>、<code class="docutils literal notranslate"><span class="pre">qwen3_5_moe_text</span></code>、<code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForConditionalGeneration</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForCausalLM</span></code> 的 Qwen3.5-MoE 布局。受支持的融合权重组具有逻辑形状 <code class="docutils literal notranslate"><span class="pre">[num_experts,</span> <span class="pre">out_features,</span> <span class="pre">in_features]</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">gate_up_proj</span></code> 沿输出维度拆分。</p>
+<section id="m01-w4a16">
+<h3>M01：路由专家 W4A16<a class="headerlink" href="#m01-w4a16" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_MOE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-moe-routed-w4a16-g32"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe.routed<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>group<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group-size<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="m02-w8a16">
+<h3>M02：路由专家和注意力 W8A16<a class="headerlink" href="#m02-w8a16" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_MOE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-moe-routed-attn-w8a16-g128"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe.routed<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>attention<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>group<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group-size<span class="w"> </span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="m03-linear-w8a8">
+<h3>M03：所有已识别 Linear 权重 W8A8<a class="headerlink" href="#m03-linear-w8a8" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_MOE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-moe-w8a8"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>linear<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>channel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="m04-w8a8">
+<h3>M04：路由专家 W8A8<a class="headerlink" href="#m04-w8a8" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_QWEN_MOE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/qwen3.5-moe-routed-w8a8"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe.routed<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>channel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+<p>融合专家的 gate、up 和 down 投影必须作为完整单元被选择。未选中的普通浮点权重保持不变；未选中的源低精度权重在默认策略下转换为 BF16。</p>
+</section>
+</section>
+<section id="s01-s04-deepseek">
+<h2>S01-S04：DeepSeek 类模型<a class="headerlink" href="#s01-s04-deepseek" title="Link to this heading">#</a></h2>
+<p>DeepSeek 类模型可能包含 <code class="docutils literal notranslate"><span class="pre">wq</span></code>、<code class="docutils literal notranslate"><span class="pre">wk</span></code>、<code class="docutils literal notranslate"><span class="pre">wv</span></code>、<code class="docutils literal notranslate"><span class="pre">wo</span></code>、<code class="docutils literal notranslate"><span class="pre">q_a_proj</span></code>、<code class="docutils literal notranslate"><span class="pre">q_b_proj</span></code>、<code class="docutils literal notranslate"><span class="pre">kv_a_proj_with_mqa</span></code>、<code class="docutils literal notranslate"><span class="pre">kv_b_proj</span></code>、<code class="docutils literal notranslate"><span class="pre">wq_a</span></code>、<code class="docutils literal notranslate"><span class="pre">wq_b</span></code>、<code class="docutils literal notranslate"><span class="pre">wkv_a</span></code> 和 <code class="docutils literal notranslate"><span class="pre">wkv_b</span></code> 等 MLA 投影。使用内置选择器以保持融合投影闭包。</p>
+<section id="s01-linear-w8a16">
+<h3>S01：所有已识别 Linear 权重 W8A16<a class="headerlink" href="#s01-linear-w8a16" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_DEEPSEEK</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/deepseek-w8a16-g128"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>linear<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>group<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group-size<span class="w"> </span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="s02-w4a16">
+<h3>S02：路由专家 W4A16<a class="headerlink" href="#s02-w4a16" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_DEEPSEEK</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/deepseek-routed-w4a16-g32"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe.routed<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>group<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group-size<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="s03-w8a16">
+<h3>S03：路由专家和注意力 W8A16<a class="headerlink" href="#s03-w8a16" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_DEEPSEEK</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/deepseek-routed-attn-w8a16-g128"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe.routed<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>attention<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>group<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group-size<span class="w"> </span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+</section>
+<section id="s04-linear-w8a8">
+<h3>S04：所有已识别 Linear 权重 W8A8<a class="headerlink" href="#s04-linear-w8a8" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_DEEPSEEK</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_OUTPUT_ROOT</span><span class="s2">/deepseek-w8a8"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>linear<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>channel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+<p>只有在检查、空运行、验证、运行时加载和准确性测试全部通过后，才将 S04 标记为支持某个特定模型变体。</p>
+</section>
+</section>
+<section id="i01-indexer">
+<h2>I01：排除辅助 indexer 权重<a class="headerlink" href="#i01-indexer" title="Link to this heading">#</a></h2>
+<p>检查 indexer 权重：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rg<span class="w"> </span><span class="s1">'self_attn\.indexer'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">INPUT_MODEL</span><span class="si">}</span><span class="s2">/model.safetensors.index.json"</span>
+</pre></div>
+</div>
+<p>对于包含这些权重的模型，请将它们从宽泛的注意力和 MoE 选择中排除：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">INPUT_MODEL</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">OUTPUT_MODEL</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>attention<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--exclude-name<span class="w"> </span><span class="s1">'.*\.self_attn\.indexer\..*\.weight$'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>channel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dry-run
+</pre></div>
+</div>
+<p>计划验证后，可以在后台运行同一命令：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nohup<span class="w"> </span>flagos-compressor<span class="w"> </span>quantize<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">INPUT_MODEL</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">OUTPUT_MODEL</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>attention<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--select<span class="w"> </span>moe<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--exclude-name<span class="w"> </span><span class="s1">'.*\.self_attn\.indexer\..*\.weight$'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--activation-bits<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--strategy<span class="w"> </span>channel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--backend<span class="w"> </span>cuda<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>&gt;<span class="w"> </span>quantize-indexer-w8a8.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+
+tail<span class="w"> </span>-f<span class="w"> </span>quantize-indexer-w8a8.log
+</pre></div>
+</div>
+<p>该排除只影响量化选择。未选中的浮点 indexer 权重保持浮点；未选中的源低精度 indexer 权重遵循未选中权重策略。</p>
+</section>
+<section id="yaml-recipes">
+<h2>YAML recipes<a class="headerlink" href="#yaml-recipes" title="Link to this heading">#</a></h2>
+<p>MSE recipes 仍受支持：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">bits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="nt">activation_bits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">group</span>
+<span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mse</span>
+<span class="nt">group_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32</span>
+<span class="nt">n_candidates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200</span>
+<span class="nt">chunk_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4096</span>
+<span class="nt">select</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">linear</span>
+<span class="nt">unselected</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">convert</span>
+<span class="w">  </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bf16</span>
+</pre></div>
+</div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">bits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="nt">activation_bits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">group</span>
+<span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mse</span>
+<span class="nt">group_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128</span>
+<span class="nt">n_candidates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200</span>
+<span class="nt">chunk_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024</span>
+<span class="nt">select</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">moe.routed</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">attention</span>
+<span class="nt">unselected</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">convert</span>
+<span class="w">  </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bf16</span>
+</pre></div>
+</div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">bits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="nt">activation_bits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">channel</span>
+<span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mse</span>
+<span class="nt">n_candidates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200</span>
+<span class="nt">chunk_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024</span>
+<span class="nt">select</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">linear</span>
+<span class="nt">unselected</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">convert</span>
+<span class="w">  </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bf16</span>
+</pre></div>
+</div>
+<p>W8A8 recipes 必须省略 <code class="docutils literal notranslate"><span class="pre">group_size</span></code>。CLI 标量值会覆盖 recipe 值；CLI 和 recipe 选择器会合并。请将 recipe 与源修订版本和命令一起归档。</p>
+</section>
+<section id="id4">
+<h2>运行时和平台测试<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>BF16 转换输出是普通的 Hugging Face safetensors 目录。量化输出要求目标运行时支持声明的 <code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> schema、模型映射、Linear 和 MoE 内核以及硬件执行路径。</p>
+<p>独立测试每个声明的目标：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>目标</p></th>
+<th class="head"><p>指导</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA GPU</p></td>
+<td><p>使用匹配的 CUDA、PyTorch、驱动和运行时栈，常见为 <code class="docutils literal notranslate"><span class="pre">--backend</span> <span class="pre">cuda</span> <span class="pre">--device</span> <span class="pre">cuda:0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>PPU</p></td>
+<td><p>使用 PPU PyTorch 扩展注册的后端和设备标识符</p></td>
+</tr>
+<tr class="row-even"><td><p>海光 DCU</p></td>
+<td><p>使用 DCU PyTorch 扩展注册的后端和设备标识符</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>工件可以在 CPU 或 CUDA 上生成并复制到另一个平台，但每个目标仍需要独立的加载、正确性、内存和性能测试。生成成功和 CPU 回退不能证明部署支持。</p>
+</section>
+<section id="id5">
+<h2>发布验收<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<ul class="contains-task-list simple">
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已记录源模型名称、修订版本和目录完整性。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已记录实际的 <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">rev-parse</span> <span class="pre">HEAD</span></code>。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已保存 <code class="docutils literal notranslate"><span class="pre">inspect</span> <span class="pre">--json</span></code>。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已保存完整命令或配方。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 试运行报告 <code class="docutils literal notranslate"><span class="pre">unmatched</span> <span class="pre">quantized:</span> <span class="pre">0</span></code>。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 报告中说明了 CPU 回退情况。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] <code class="docutils literal notranslate"><span class="pre">validate</span></code> 返回 <code class="docutils literal notranslate"><span class="pre">Valid</span></code>。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已保留生成的清单和报告。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已完成 BF16 或浮点参考 A/B 精度测试。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已在所有声明的目标平台上测试加载。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已记录推理框架、PyTorch、驱动和设备运行时版本。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已记录内核和回退路径。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已测量内存、TTFT、TPOT、吞吐量和稳定性。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已完成 Qwen3.5-MoE 专家和多设备通信测试。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已确认 DeepSeek MLA 和专家选择数量。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">- [ ] 已保留原始源和先前稳定产物用于回滚。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h2>可复现的支持结论<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>On FlagOS-Compressor &lt;commit&gt;, model &lt;name@revision&gt; was processed with case &lt;ID&gt;
+and produced a &lt;W4A16/W8A16/W8A8&gt; compressed-tensors artifact. Inspect, dry-run,
+and validate passed. The artifact loaded on &lt;NVIDIA GPU/PPU/Haiguang DCU model&gt;
+with &lt;card count&gt;, &lt;inference framework version&gt;, and &lt;PyTorch and device runtime
+versions&gt;. On &lt;dataset&gt;, the accuracy change from the BF16 reference was &lt;result&gt;.
+Peak memory changed by &lt;result&gt;. TTFT, TPOT, and throughput were &lt;results&gt;.
+Kernel fallback was &lt;none or description&gt;. This conclusion applies only to the
+specified model revision, recipe, workload, and software and hardware versions.
+</pre></div>
+</div>
+<p>此表述区分了工件生成、结构有效性、运行时加载、内核支持以及测得的质量或性能。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="handle-model-families.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">处理模型家族</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="validate-outputs.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">验证输出</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">通用设置</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">用例概览</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#b00-fp4-fp8-bf16">B00：将 FP4 或 FP8 转换为 BF16</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#d01-d04-qwen3-5-dense">D01-D04：Qwen3.5 Dense</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d01-w8a16-group-128">D01：W8A16 group-128</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d02-w4a16-group-32">D02：W4A16 group-32</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d03-w8a8-token">D03：W8A8 通道/token</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d04-w8a16-channel">D04：仅注意力 W8A16 channel</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#m01-m04-qwen3-5-moe">M01-M04：Qwen3.5 MoE</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m01-w4a16">M01：路由专家 W4A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m02-w8a16">M02：路由专家和注意力 W8A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m03-linear-w8a8">M03：所有已识别 Linear 权重 W8A8</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m04-w8a8">M04：路由专家 W8A8</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#s01-s04-deepseek">S01-S04：DeepSeek 类模型</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s01-linear-w8a16">S01：所有已识别 Linear 权重 W8A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s02-w4a16">S02：路由专家 W4A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s03-w8a16">S03：路由专家和注意力 W8A16</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s04-linear-w8a8">S04：所有已识别 Linear 权重 W8A8</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#i01-indexer">I01：排除辅助 indexer 权重</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#yaml-recipes">YAML recipes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">运行时和平台测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">发布验收</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">可复现的支持结论</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagos_compressor_en/how-to/recommended-test-matrix.html">English</a></body>
+</html>

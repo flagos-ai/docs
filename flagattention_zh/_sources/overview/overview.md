@@ -1,5 +1,11 @@
 # FlagAttention 概览
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas/embed/flagattention.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagAttention 是 [FlagOS](https://flagos.io/) 的组成部分。它是一组使用 [Triton 语言](https://github.com/triton-lang/triton) 实现的内存高效 attention 算子，面向需要自定义 attention score 变换、paged/sparse KV cache 布局或递归线性注意力 kernel 的训练与推理任务。
 
 与 [FlashAttention](https://arxiv.org/abs/2205.14135) 类似，稠密算子通过分块和重计算避免实体化完整的 attention matrix。仓库还包含解码、块稀疏、量化和递归算子，它们并不局限于标准 scaled dot-product attention 接口。

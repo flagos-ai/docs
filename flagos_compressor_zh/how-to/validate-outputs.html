@@ -1,0 +1,1023 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="验证输出" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="how-to/validate-outputs.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="在运行时加载之前验证生成的工件，以便一致地检查文件结构、元数据、分片索引和量化声明。结构验证是更大部署工作流中的一道关口。 前提条件: 验证前，请确保你已具备： 已完成转换或量化的输出目录, 完整输出目录，而不仅是.safetensors 文件, 生成时使用的确切命令、recipe、模型修订版本和后端, 可访问目标推理框架，以便在结构验证后执行运行时检查. 运行结构验证: 验证输出目录： 预期结果： 报告或归档结果时保存 JSON 输出： 检查输出契约: 保持整个生成目录完整。不同输出 ABI 所需的方法专用文件不同。 compressed-tensors 输出通常包含： 原生 GPTQ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="在运行时加载之前验证生成的工件，以便一致地检查文件结构、元数据、分片索引和量化声明。结构验证是更大部署工作流中的一道关口。 前提条件: 验证前，请确保你已具备： 已完成转换或量化的输出目录, 完整输出目录，而不仅是.safetensors 文件, 生成时使用的确切命令、recipe、模型修订版本和后端, 可访问目标推理框架，以便在结构验证后执行运行时检查. 运行结构验证: 验证输出目录： 预期结果： 报告或归档结果时保存 JSON 输出： 检查输出契约: 保持整个生成目录完整。不同输出 ABI 所需的方法专用文件不同。 compressed-tensors 输出通常包含： 原生 GPTQ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>验证输出 &#8212; FlagOS-Compressor 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/how-to/validate-outputs.7b0546c9-e893-4835-ba95-e5a05f4c8f17.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/validate-outputs';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/how-to/validate-outputs.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="排查常见故障" href="troubleshoot.html" />
+    <link rel="prev" title="运行推荐测试矩阵" href="recommended-test-matrix.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagOS-Compressor 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagOS-Compressor 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagOS-Compressor 文档
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">教程</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">完成第一次量化运行</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../explanation/index.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/what-is-flagos-compressor.html">什么是 FlagOS-Compressor？</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">架构</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/processing-pipeline.html">处理流水线</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/quantization-families.html">量化类别</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/selection-semantics.html">选择语义</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/validation-boundaries.html">验证边界</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">操作指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">安装 FlagOS-Compressor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="convert-fp4-fp8-to-bf16.html">将 FP4 和 FP8 检查点转换为 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantize-weights.html">量化权重</a></li>
+<li class="toctree-l1"><a class="reference internal" href="per-selector-quantization.html">使用按选择器量化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="select-layers.html">选择层</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibrate-models.html">校准模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="handle-model-families.html">处理模型家族</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recommended-test-matrix.html">运行推荐测试矩阵</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">验证输出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshoot.html">排查常见故障</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/formats.html">格式参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/selectors.html">选择器参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/recipes.html">配方参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/output-files.html">输出文件</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/compatibility.html">兼容性参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/how-to/validate-outputs.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>验证输出</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">前提条件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">运行结构验证</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">检查输出契约</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">了解验证会检查什么</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">了解验证不会检查什么</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">运行运行时加载检查</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">测试目标平台</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">运行准确性和性能测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">执行推荐测试矩阵</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">发布验收检查清单</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">编写可复现的支持结论</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">回退处理</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>验证输出<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>在运行时加载之前验证生成的工件，以便一致地检查文件结构、元数据、分片索引和量化声明。结构验证是更大部署工作流中的一道关口。</p>
+<section id="id2">
+<h2>前提条件<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>验证前，请确保你已具备：</p>
+<ul class="simple">
+<li><p>已完成转换或量化的输出目录</p></li>
+<li><p>完整输出目录，而不仅是 <code class="docutils literal notranslate"><span class="pre">.safetensors</span></code> 文件</p></li>
+<li><p>生成时使用的确切命令、recipe、模型修订版本和后端</p></li>
+<li><p>可访问目标推理框架，以便在结构验证后执行运行时检查</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>运行结构验证<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>验证输出目录：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>validate<span class="w"> </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$OUTPUT_MODEL</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>预期结果：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Valid
+</pre></div>
+</div>
+<p>报告或归档结果时保存 JSON 输出：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagos-compressor<span class="w"> </span>validate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$OUTPUT_MODEL</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--json<span class="w"> </span>&gt;<span class="w"> </span>validate-result.json
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h2>检查输出契约<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>保持整个生成目录完整。不同输出 ABI 所需的方法专用文件不同。</p>
+<p>compressed-tensors 输出通常包含：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>config.json
+model.safetensors.index.json or model.safetensors
+model-*.safetensors when indexed
+quantization_manifest.json
+quantization_report.json
+tokenizer files when present
+</pre></div>
+</div>
+<p>原生 GPTQ 或 AutoRound 输出通常包含 <code class="docutils literal notranslate"><span class="pre">config.json</span></code>、<code class="docutils literal notranslate"><span class="pre">quantize_config.json</span></code>、原生 GPTQ 张量和分片，以及生成时的原生索引或单文件权重文件。原生 AWQ 输出通常包含 <code class="docutils literal notranslate"><span class="pre">config.json</span></code>、<code class="docutils literal notranslate"><span class="pre">quant_config.json</span></code>、原生 AWQ 张量和分片，以及生成时的原生索引或单文件权重文件。BF16 转换可能包含 <code class="docutils literal notranslate"><span class="pre">conversion_report.json</span></code>。</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>不要只发布或复制 <code class="docutils literal notranslate"><span class="pre">.safetensors</span></code> 文件。存在配置、索引或单文件权重、方法元数据、量化元数据以及支持 tokenizer 文件时，请一并保留。</p>
+</div>
+<p>目录级契约请参见 <a class="reference internal" href="../reference/output-files.html"><span class="std std-doc">output files reference</span></a>。</p>
+</section>
+<section id="id5">
+<h2>了解验证会检查什么<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>验证会检查生成工件的结构和元数据，包括：</p>
+<ul class="simple">
+<li><p>分片与索引一致性</p></li>
+<li><p>与索引条目对应的实际分片张量</p></li>
+<li><p>存在时声明的总大小</p></li>
+<li><p>compressed-tensors 清单声明的权重和 scale</p></li>
+<li><p>INT4 和 INT8 存储形状及元数据</p></li>
+<li><p>原生 GPTQ 张量，例如 <code class="docutils literal notranslate"><span class="pre">qweight</span></code>、<code class="docutils literal notranslate"><span class="pre">qzeros</span></code>、<code class="docutils literal notranslate"><span class="pre">scales</span></code> 和 <code class="docutils literal notranslate"><span class="pre">g_idx</span></code></p></li>
+<li><p>原生 AWQ 张量，例如 <code class="docutils literal notranslate"><span class="pre">qweight</span></code>、<code class="docutils literal notranslate"><span class="pre">qzeros</span></code> 和 <code class="docutils literal notranslate"><span class="pre">scales</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config.json</span></code> 中的量化配置和方法元数据</p></li>
+<li><p>W8A8 输出支持的动态 token INT8 激活声明</p></li>
+<li><p>源模型保留 tokenizer 和支持文件时的这些文件</p></li>
+</ul>
+<p>验证不会解码打包字来证明半字节或字节码语义。它也不会独立证明物理存储与逻辑形状之间的每一个数学关系，并且无法证明孤立清单条目在所有可能的畸形工件中都有对应张量。</p>
+</section>
+<section id="id6">
+<h2>了解验证不会检查什么<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>验证不能证明：</p>
+<ul class="simple">
+<li><p>目标推理框架能够加载该工件</p></li>
+<li><p>目标加速器具备 W4A16、W8A16、W8A8、GPTQ、AWQ 或 AutoRound 内核</p></li>
+<li><p>运行时选择了预期内核而不是回退路径</p></li>
+<li><p>准确率可接受</p></li>
+<li><p>内存使用、延迟、TTFT、TPOT 或吞吐量满足生产目标</p></li>
+<li><p>张量并行设置正确</p></li>
+<li><p>模型已可用于生产</p></li>
+</ul>
+</section>
+<section id="id7">
+<h2>运行运行时加载检查<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p>结构验证之后，在目标运行时中加载模型。运行时必须支持：</p>
+<ol class="arabic simple">
+<li><p>读取 <code class="docutils literal notranslate"><span class="pre">config.json</span></code> 及其 <code class="docutils literal notranslate"><span class="pre">quantization_config</span></code> 或原生方法元数据。</p></li>
+<li><p>加载声明的 compressed-tensors、GPTQ、AWQ 或 AutoRound ABI。</p></li>
+<li><p>映射确切的模型架构和层名称。</p></li>
+<li><p>执行所需的 Linear 或 MoE 内核路径，或已验证正确性的回退路径。</p></li>
+<li><p>使张量并行、KV cache、工作区、通信缓冲区、图捕获和框架开销都能放入可用内存。</p></li>
+</ol>
+<p>兼容 vLLM 环境的在线服务命令示例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vllm<span class="w"> </span>serve<span class="w"> </span>/data/models/flagos-compressor-tests/&lt;MODEL_CASE&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--served-model-name<span class="w"> </span>&lt;SERVED_MODEL_NAME&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tensor-parallel-size<span class="w"> </span>&lt;TP_SIZE&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--port<span class="w"> </span>&lt;PORT&gt;
+</pre></div>
+</div>
+<p>离线冒烟测试示例：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">vllm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLM</span><span class="p">,</span> <span class="n">SamplingParams</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"/data/models/flagos-compressor-tests/&lt;MODEL_CASE&gt;"</span><span class="p">,</span>
+    <span class="n">tensor_parallel_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">outputs</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"Briefly introduce FlagOS."</span><span class="p">],</span>
+    <span class="n">SamplingParams</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">128</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">outputs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>vLLM 可以在特定的版本、模型、硬件和量化方案组合下支持 compressed-tensors。请参见 <a class="reference external" href="https://docs.vllm.ai/en/stable/features/quantization/llm_compressor/">vLLM compressed-tensors integration guide</a> 和 <a class="reference external" href="https://docs.vllm.ai/en/stable/features/quantization/">vLLM quantization support matrix</a>，然后独立验证确切的目标组合。<code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> 包描述并存储量化权重，但不会为每个框架或加速器提供内核。</p>
+<p>检查运行时日志中的以下内容：</p>
+<ul class="simple">
+<li><p>是否识别声明的量化方法</p></li>
+<li><p>预期的 W4A16、W8A16、W8A8、GPTQ、AWQ 或 AutoRound 路径</p></li>
+<li><p>兼容的 Dense 或 MoE 内核路径</p></li>
+<li><p>没有意外回退或反量化</p></li>
+<li><p>实际的张量并行和内存设置</p></li>
+</ul>
+<p>如果 vLLM 或其他运行时加载失败，不要仅凭该失败就断定模型文件无效。请检查运行时版本、模型架构映射、硬件支持、驱动和设备运行时以及内核可用性。</p>
+</section>
+<section id="id8">
+<h2>测试目标平台<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<p>使用本地 PyTorch 扩展实际注册的后端名称：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>目标</p></th>
+<th class="head"><p>生成或加载指导</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA GPU</p></td>
+<td><p>使用兼容的 CUDA、PyTorch、驱动和运行时栈，常见为 <code class="docutils literal notranslate"><span class="pre">--backend</span> <span class="pre">cuda</span> <span class="pre">--device</span> <span class="pre">cuda:0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>PPU</p></td>
+<td><p>使用 PPU PyTorch 扩展注册的后端和设备标识符</p></td>
+</tr>
+<tr class="row-even"><td><p>海光 DCU</p></td>
+<td><p>使用 DCU PyTorch 扩展注册的后端和设备标识符</p></td>
+</tr>
+<tr class="row-odd"><td><p>其他加速器</p></td>
+<td><p>使用实际注册的 PyTorch 后端名称，而不是从厂商名称推断</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>如果目标扩展或量化算子尚未就绪，请在 CPU 或 CUDA 上生成，并将工件复制到目标环境中进行独立的加载、正确性、内存和性能测试。转换和非校准 MSE 可以使用算子级 CPU 回退。校准式 GPTQ、AWQ 和 AutoRound 执行需要可用后端，不会静默回退到 CPU。</p>
+</section>
+<section id="id9">
+<h2>运行准确性和性能测试<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<p>使用相同的模型修订版本、tokenizer、prompt、运行时版本、硬件、张量并行配置和工作负载，将每个候选方案与未量化或 BF16 参考进行比较。</p>
+<p>至少记录：</p>
+<ul class="simple">
+<li><p>任务或评估数据集以及 prompt 格式</p></li>
+<li><p>精确输出对比或分数</p></li>
+<li><p>峰值内存和内存分配设置</p></li>
+<li><p>首 token 时间，即 TTFT</p></li>
+<li><p>每输出 token 时间，即 TPOT</p></li>
+<li><p>prompt 和生成吞吐量</p></li>
+<li><p>批大小、序列长度、并发度和张量并行大小</p></li>
+<li><p>内核和回退消息</p></li>
+<li><p>失败、卡住以及长时间运行稳定性</p></li>
+</ul>
+<p>成功的生成命令只是功能性证据。它本身并不是准确性、内存、吞吐量或生产可用性的证据。</p>
+</section>
+<section id="id10">
+<h2>执行推荐测试矩阵<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<p>每个用例都使用新的输出目录。对每个用例运行 <code class="docutils literal notranslate"><span class="pre">inspect</span></code>、空运行、生成、<code class="docutils literal notranslate"><span class="pre">validate</span></code>、运行时加载以及适用的质量测试。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>用例</p></th>
+<th class="head"><p>推荐模型</p></th>
+<th class="head"><p>选择范围</p></th>
+<th class="head"><p>量化</p></th>
+<th class="head"><p>目的</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>B00</p></td>
+<td><p>源 FP4 或 FP8 模型</p></td>
+<td><p>所有已识别的低精度权重</p></td>
+<td><p>BF16 转换</p></td>
+<td><p>浮点兼容性和质量参考</p></td>
+</tr>
+<tr class="row-odd"><td><p>D01</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>保守的全 Linear 基线</p></td>
+</tr>
+<tr class="row-even"><td><p>D02</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W4A16 group-32</p></td>
+<td><p>高压缩候选方案</p></td>
+</tr>
+<tr class="row-odd"><td><p>D03</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A8 通道和 token</p></td>
+<td><p>INT8 权重和激活内核验证</p></td>
+</tr>
+<tr class="row-even"><td><p>D04</p></td>
+<td><p>Qwen3.5 Dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">attention</span></code></p></td>
+<td><p>W8A16 channel</p></td>
+<td><p>仅注意力的通道权重量化测试</p></td>
+</tr>
+<tr class="row-odd"><td><p>M01</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code></p></td>
+<td><p>W4A16 group-32</p></td>
+<td><p>路由专家压缩</p></td>
+</tr>
+<tr class="row-even"><td><p>M02</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code> 和 <code class="docutils literal notranslate"><span class="pre">attention</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>专家和注意力联合量化</p></td>
+</tr>
+<tr class="row-odd"><td><p>M03</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A8 通道和 token</p></td>
+<td><p>融合专家展开和全 Linear W8A8</p></td>
+</tr>
+<tr class="row-even"><td><p>M04</p></td>
+<td><p>Qwen3.5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code></p></td>
+<td><p>W8A8 通道和 token</p></td>
+<td><p>保留其他权重的路由专家 W8A8</p></td>
+</tr>
+<tr class="row-odd"><td><p>S01</p></td>
+<td><p>DeepSeek 类</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>MLA 加 MLP 和 MoE 冒烟测试</p></td>
+</tr>
+<tr class="row-even"><td><p>S02</p></td>
+<td><p>DeepSeek MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code></p></td>
+<td><p>W4A16 group-32</p></td>
+<td><p>二维专家权重组闭包</p></td>
+</tr>
+<tr class="row-odd"><td><p>S03</p></td>
+<td><p>DeepSeek MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moe.routed</span></code> 和 <code class="docutils literal notranslate"><span class="pre">attention</span></code></p></td>
+<td><p>W8A16 group-128</p></td>
+<td><p>MLA 和专家联合量化</p></td>
+</tr>
+<tr class="row-even"><td><p>S04</p></td>
+<td><p>DeepSeek 类</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>W8A8 通道和 token</p></td>
+<td><p>W8A8 加载探索</p></td>
+</tr>
+<tr class="row-odd"><td><p>I01</p></td>
+<td><p>带有 <code class="docutils literal notranslate"><span class="pre">self_attn.indexer</span></code> 的模型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">attention</span></code> 和 <code class="docutils literal notranslate"><span class="pre">moe</span></code>，排除 indexer</p></td>
+<td><p>W8A8 通道和 token</p></td>
+<td><p>将辅助 indexer 权重排除在通用路径之外</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>D04 策略对普通注意力权重使用 W8A16 channel，并省略 <code class="docutils literal notranslate"><span class="pre">--group-size</span></code>。W8A16 channel 仍不适用于路由 MoE；那里请使用 W8A16 group。使用完整 W8A8 组合时允许 W8A8 路由 MoE。不要为了组合用例而对已生成的 compressed-tensors 工件再次运行量化。每个用例都应从原始源 checkpoint 开始。</p>
+</section>
+<section id="id11">
+<h2>发布验收检查清单<a class="headerlink" href="#id11" title="Link to this heading">#</a></h2>
+<p>对于发布给用户的每个候选方案：</p>
+<ul class="contains-task-list simple">
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">保存源模型名称、修订版本和目录完整性信息。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">保存实际的 <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">rev-parse</span> <span class="pre">HEAD</span></code> 输出。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">保存 <code class="docutils literal notranslate"><span class="pre">inspect</span> <span class="pre">--json</span></code> 输出。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">保存完整命令行或 recipe。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">确认空运行输出中 <code class="docutils literal notranslate"><span class="pre">unmatched</span> <span class="pre">quantized:</span> <span class="pre">0</span></code>。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">在生成报告中说明任何 CPU 回退。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">确认 <code class="docutils literal notranslate"><span class="pre">validate</span></code> 返回 <code class="docutils literal notranslate"><span class="pre">Valid</span></code>。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">当 compressed-tensors 路径生成清单和报告时，请予以保留。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">在同一运行时栈中完成 BF16 或浮点 A/B 准确性测试。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">在每个目标平台上完成实际加载测试；声明支持 NVIDIA GPU、PPU 和海光 DCU 时也包括这些平台。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">记录推理框架、PyTorch、驱动和设备运行时版本。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">记录选中的内核和任何回退路径。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">完成内存、TTFT、TPOT、吞吐量和稳定性测试。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">完成 Qwen3.5 MoE 的专家和多设备通信测试。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">确认 DeepSeek 类模型的实际 MLA 和专家选择数量。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">保留原始源和上一个稳定工件以便回滚。</p></li>
+</ul>
+</section>
+<section id="id12">
+<h2>编写可复现的支持结论<a class="headerlink" href="#id12" title="Link to this heading">#</a></h2>
+<p>不要只报告某个模型或芯片受支持。请记录确切的证据边界：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>On FlagOS-Compressor &lt;commit&gt;, model &lt;name@revision&gt; was processed with case &lt;ID&gt;
+and produced a &lt;W4A16/W8A16/W8A8&gt; compressed-tensors artifact. Inspect, dry-run,
+and validate passed. The artifact loaded on &lt;NVIDIA GPU/PPU/Haiguang DCU model&gt;
+with &lt;card count&gt;, &lt;inference framework version&gt;, and &lt;PyTorch and device runtime
+versions&gt;. On &lt;dataset&gt;, the accuracy change from the BF16 reference was &lt;result&gt;.
+Peak memory changed by &lt;result&gt;. TTFT, TPOT, and throughput were &lt;results&gt;.
+Kernel fallback was &lt;none or description&gt;. This conclusion applies only to the
+specified model revision, recipe, workload, and software and hardware versions.
+</pre></div>
+</div>
+<p>这种格式区分了五种不同声明：工具生成了工件、工件通过了结构验证、运行时加载了它、目标硬件使用了受支持的内核路径，以及测得的质量和性能达到了声明目标。</p>
+</section>
+<section id="id13">
+<h2>回退处理<a class="headerlink" href="#id13" title="Link to this heading">#</a></h2>
+<p>如果结构验证通过但运行时加载失败：</p>
+<ol class="arabic simple">
+<li><p>验证推理框架是否支持声明的 <code class="docutils literal notranslate"><span class="pre">quantization_config</span></code> 或原生方法元数据。</p></li>
+<li><p>检查 PyTorch、驱动、设备运行时和框架版本。</p></li>
+<li><p>确认目标硬件具备匹配的内核。</p></li>
+<li><p>检查模型架构和张量名称映射。</p></li>
+<li><p>测试更小的张量并行设置和内存限制。</p></li>
+<li><p>当 <code class="docutils literal notranslate"><span class="pre">quantization_report.json</span></code> 存在时，将运行时日志与其进行比较。</p></li>
+<li><p>仅将 CPU 回退视为功能性证据。它不能证明加速器性能或部署兼容性。</p></li>
+</ol>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="recommended-test-matrix.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">运行推荐测试矩阵</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="troubleshoot.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">排查常见故障</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">前提条件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">运行结构验证</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">检查输出契约</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">了解验证会检查什么</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">了解验证不会检查什么</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">运行运行时加载检查</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">测试目标平台</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">运行准确性和性能测试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">执行推荐测试矩阵</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">发布验收检查清单</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">编写可复现的支持结论</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">回退处理</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagos_compressor_en/how-to/validate-outputs.html">English</a></body>
+</html>

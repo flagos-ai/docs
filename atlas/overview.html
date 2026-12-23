@@ -1,0 +1,189 @@
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐴 FlagOS 当前代码系统框架</title>
+<style>
+  :root {
+    --paper: #0d0d11;
+    --paper-top: #222228;
+    --surface: #222228;
+    --surface-raised: #2c2c33;
+    --ink: #F4F0EA;
+    --muted: #D9D4CC;
+    --soft: #A8A3AD;
+    --rule: #9B59B6;
+    --accent: #F5A623;
+    --cyan: #00D9FF;
+    --magenta: #D63E96;
+    --arrow: #00D9FF;
+  }
+  * { box-sizing: border-box; }
+  a { text-decoration: none; }
+  html, body { margin: 0; min-height: 100%; background: var(--paper); }
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    font-family: Arial, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  main { width: 100%; }
+  svg { display: block; width: 100%; height: auto; }
+  .node rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2; }
+  .node.core rect { fill: rgba(232,168,32,0.10); stroke: var(--accent); stroke-width: 1.8; }
+  .node.external rect { fill: rgba(34,34,40,0.72); stroke: var(--soft); }
+  .node.tool rect { fill: rgba(214,62,150,0.07); stroke: var(--magenta); stroke-dasharray: 7 5; }
+  .title { fill: var(--ink); font-size: 16px; font-weight: 600; }
+  .subtitle { fill: var(--muted); font-size: 11px; font-weight: 400; }
+  .micro { fill: var(--soft); font-size: 10px; font-weight: 400; }
+  .connector { fill: none; stroke: var(--arrow); stroke-width: 1.5; }
+  .feedback { fill: none; stroke: var(--cyan); stroke-width: 1.5; stroke-dasharray: 7 5; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+main{position:relative}.node{transform-box:fill-box;transform-origin:center;transition:transform .22s ease,filter .22s ease}.node:hover{transform:translateY(-2px);filter:drop-shadow(0 0 7px var(--cyan))}.connector,.feedback{stroke-dasharray:7 6;animation:overview-flow 1.5s linear infinite}#flagscale rect,#kernel-tools rect{stroke:#D63E96}#torch-fl rect,#framework-plugins rect{stroke:#F5A623}#operators rect{stroke:#9B59B6}#flagcx rect,#flagtree rect{stroke:#00D9FF}.overview-motion{position:absolute;right:20px;top:52px;z-index:3;min-height:40px;padding:0 14px;border:1px solid #00D9FF;border-radius:999px;background:#0d0d11cc;color:#F4F0EA;font:12px Arial,"Noto Sans SC",sans-serif;cursor:pointer}.overview-motion:focus-visible{outline:2px solid #F5A623;outline-offset:3px}.anim-off *{animation:none!important}@keyframes overview-flow{to{stroke-dashoffset:-26}}@media(prefers-reduced-motion:reduce){.connector,.feedback{animation:none}}
+
+.motion-check{position:absolute;right:20px;top:52px;width:44px;height:44px;opacity:0;pointer-events:none;z-index:4;cursor:pointer}.overview-motion{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}.play-copy{display:none}.motion-check:checked+label .pause-copy{display:none}.motion-check:checked+label .play-copy{display:inline}.motion-check:focus-visible+label{outline:2px solid #F5A623;outline-offset:3px}.motion-check:checked~svg .connector,.motion-check:checked~svg .feedback{animation:none!important}@media print{*,*::before,*::after{animation:none!important;transition:none!important}.motion-check,.overview-motion{display:none!important}}
+</style>
+
+    
+  </head>
+<body>
+<main aria-label="FlagOS 当前代码系统框架图"><input class="motion-check" id="overview-motion" type="checkbox" aria-label="暂停或开启总览动效"><label class="overview-motion" for="overview-motion"><span class="pause-copy">暂停动效</span><span class="play-copy">开启动效</span></label>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">FlagOS 当前代码系统框架</title>
+  <desc id="svg-desc">基于 2026 年 12 月 4 日 FlagOS 2.3 正式发布前的主干代码。工作负载经 FlagScale 统一编排，进入 Torch-FL 或框架插件两条并行适配路径，再调用 FlagGems 等领域算子库、FlagTree 多后端编译器、flagtree-cpu 实验性 CPU 后端和 FlagCX 通信层，最终落到厂商运行时与多芯片硬件。KernelGen 与 KernelGenBench 作为横向研发工具反馈算子库。图下附代码依据，并说明代码存在不等于所有芯片均已验证。</desc>
+  <defs>
+    <radialGradient id="page-bg" cx="50%" cy="0%" r="105%">
+      <stop offset="0%" stop-color="#222228"></stop>
+      <stop offset="100%" stop-color="#0d0d11"></stop>
+    </radialGradient>
+    <linearGradient id="bottom-glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A5AA0" stop-opacity="0"></stop>
+      <stop offset="100%" stop-color="#1A5AA0" stop-opacity="0.16"></stop>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#00D9FF"></path>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#00D9FF"></path>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1280" height="720" fill="url(#page-bg)"></rect>
+  <rect x="0" y="560" width="1280" height="160" fill="url(#bottom-glow)"></rect>
+  <path d="M925.9 19.4m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M703.8 246.1m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M751.2 337.4m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M638.9 410.5m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M772.9 690.6m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M821.0 438.8m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M429.0 142.5m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M1169.7 108.6m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M49.7 582.6m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M79.5 91.7m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M532.4 516.5m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M634.5 239.7m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M1134.7 564.3m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M457.4 591.9m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M701.8 572.3m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M665.0 495.6m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M1237.9 449.8m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M85.7 607.5m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M844.1 408.2m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M738.9 59.0m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M458.0 205.1m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M848.6 634.9m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M982.5 256.3m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0" fill="#D9D4CC" opacity="0.2"></path>
+  <path d="M273.1 133.3m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M480.9 66.6m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M1209.0 149.8m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M117.0 25.9m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M184.3 489.9m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M1166.5 14.7m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M64.1 423.0m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M609.6 606.3m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M531.0 400.5m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M444.5 213.3m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M333.2 318.9m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M789.6 590.1m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M824.0 129.9m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M531.3 250.8m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M548.5 511.7m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M388.2 37.0m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M949.2 26.0m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M1009.5 260.2m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M666.9 190.9m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M1023.0 564.6m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M1230.7 571.4m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M104.7 533.8m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M880.0 384.1m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0" fill="#D9D4CC" opacity="0.34"></path>
+  <path d="M1054.1 155.0m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M1224.4 139.4m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M388.0 199.5m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M733.8 143.8m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M85.7 181.5m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M1037.5 138.9m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M1138.1 705.3m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M823.9 416.0m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M525.6 183.7m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M113.6 450.3m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M918.3 256.3m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M98.3 466.0m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M667.8 161.3m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0 M503.6 146.5m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M1206.7 492.5m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M493.9 678.4m-1.05 0a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0 M740.1 194.9m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M350.4 411.3m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M619.4 151.6m-0.55 0a0.55 0.55 0 1 0 1.1 0a0.55 0.55 0 1 0 -1.1 0 M103.4 15.2m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0 M1098.3 468.9m-0.85 0a0.85 0.85 0 1 0 1.7 0a0.85 0.85 0 1 0 -1.7 0 M521.4 604.1m-1.25 0a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0" fill="#D9D4CC" opacity="0.48"></path>
+
+  <!-- Heading --><g transform="translate(64 22) scale(1.3333333333333333)" fill="none" stroke="#00D9FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"></rect><rect x="2" y="17" width="6" height="5" rx="1"></rect><rect x="16" y="17" width="6" height="5" rx="1"></rect><path d="M12 7v5M5 17v-3h14v3M12 12v2"></path></g>
+  <text x="108" y="42" fill="#F4F0EA" font-size="28" font-weight="600">FlagOS 当前代码系统框架</text>
+  <text x="108" y="70" fill="#D9D4CC" font-size="12">主干快照 · 2026-12-04 · FlagOS 2.3 GA 前｜逻辑分层依据 2.2 manifest，模块与依赖依据当前默认分支</text>
+  <text x="1200" y="42" text-anchor="end" font-size="18" font-weight="600"><tspan fill="#00D9FF">众智</tspan><tspan fill="#F5A623">FlagOS</tspan></text>
+  
+
+  <!-- Arrows: orthogonal routes only -->
+  <path class="connector" d="M600 140 V156" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M400 208 V218 H240 V228" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M600 208 V228" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M416 260 H436 V348 H456" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M600 292 V320" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M240 292 V404" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M600 376 V404" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M240 460 V492" marker-end="url(#arrow)"></path>
+  <path class="connector" d="M600 460 V492" marker-end="url(#arrow)"></path>
+  <path class="feedback" d="M1024 292 V348 H808" marker-end="url(#arrow-cyan)"></path>
+
+  <!-- 1. Workloads -->
+  <g class="node external" id="workloads"><g transform="translate(80 108) scale(1.0)" fill="none" stroke="#A8A3AD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"></path></g>
+    <rect x="64" y="100" width="1136" height="40" rx="4"></rect>
+    <text class="title" x="120" y="125">模型与工作负载</text>
+    <text class="subtitle" x="1184" y="125" text-anchor="end">训练 · 微调 · 强化学习 · 推理 · 服务 · 评测</text>
+  </g>
+
+  <!-- 2. FlagScale -->
+  <g class="node" id="flagscale"><g transform="translate(272 170) scale(1.0)" fill="none" stroke="#D63E96" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"></rect><rect x="2" y="17" width="6" height="5" rx="1"></rect><rect x="16" y="17" width="6" height="5" rx="1"></rect><path d="M12 7v5M5 17v-3h14v3M12 12v2"></path></g>
+    <rect x="256" y="156" width="688" height="52" rx="4"></rect>
+    <text class="title" x="600" y="178" text-anchor="middle">L3 · FlagScale｜统一编排</text>
+    <text class="subtitle" x="600" y="197" text-anchor="middle">YAML 配置 · CLI · Runner · train / inference / serve / eval</text>
+  </g>
+
+  <!-- 3. Torch-FL -->
+  <g class="node" id="torch-fl"><g transform="translate(80 244) scale(1.0)" fill="none" stroke="#F5A623" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2c1 5-4 6-4 11a4 4 0 0 0 8 0c0-2-1-4-3-6 0 3-1 4-2 4 1-4-2-6 1-9Z"></path><path d="M5 21h14M7 18h10"></path></g>
+    <rect x="64" y="228" width="352" height="64" rx="4"></rect>
+    <text class="title" x="240" y="250" text-anchor="middle">L2 · Torch-FL｜PyTorch 设备接入</text>
+    <text class="subtitle" x="240" y="269" text-anchor="middle">PrivateUse1: flagos · 运行时与逐算子路由</text>
+    <text class="micro" x="240" y="284" text-anchor="middle">原生 ProcessGroupFlagOS · torch.compile</text>
+  </g>
+
+  <!-- 4. Framework plugins -->
+  <g class="node" id="framework-plugins"><g transform="translate(472 244) scale(1.0)" fill="none" stroke="#F5A623" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-6 6v4M9 21h6"></path><path d="M3 5h3M18 5h3"></path></g>
+    <rect x="456" y="228" width="352" height="64" rx="4"></rect>
+    <text class="title" x="632" y="250" text-anchor="middle">L2 · 框架插件｜并行适配路径</text>
+    <text class="subtitle" x="632" y="269" text-anchor="middle">vLLM · SGLang · Megatron · TransformerEngine</text>
+    <text class="micro" x="632" y="284" text-anchor="middle">可直接调用算子、FlagCX、Triton · Compressor</text>
+  </g>
+
+  <!-- 5. Kernel research tools -->
+  <g class="node tool" id="kernel-tools"><g transform="translate(864 244) scale(1.0)" fill="none" stroke="#D63E96" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7zM19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7z"></path></g>
+    <rect x="848" y="228" width="352" height="64" rx="4"></rect>
+    <text class="title" x="1024" y="250" text-anchor="middle">KernelGen + KernelGenBench</text>
+    <text class="subtitle" x="1024" y="269" text-anchor="middle">算子生成与基准评测</text>
+    <text class="micro" x="1024" y="284" text-anchor="middle">横向研发工具 · 非运行时必经层</text>
+  </g>
+
+  <!-- 6. Operator libraries -->
+  <g class="node core" id="operators"><g transform="translate(472 334) scale(1.0)" fill="none" stroke="#9B59B6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 6-8 12L4 9zM4 9h16M8 9l4 12 4-12M8 9l4-6 4 6"></path></g>
+    <rect x="456" y="320" width="352" height="56" rx="4"></rect>
+    <text class="title" x="632" y="341" text-anchor="middle">L1 · FlagGems + 领域算子库</text>
+    <text class="subtitle" x="632" y="359" text-anchor="middle">FFT · Sparse · DNN · BLAS · Tensor · Attention</text>
+    <text class="micro" x="632" y="371" text-anchor="middle">FlagGems-vllm / FlagGems-sglang</text>
+  </g>
+
+  <!-- 7. FlagCX -->
+  <g class="node" id="flagcx"><g transform="translate(80 418) scale(1.0)" fill="none" stroke="#00D9FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="5" r="2.5"></circle><circle cx="19" cy="19" r="2.5"></circle><path d="M7.3 10.9 16.7 6.1M7.3 13.1l9.4 4.8M19 7.5v9"></path></g>
+    <rect x="64" y="404" width="352" height="56" rx="4"></rect>
+    <text class="title" x="240" y="426" text-anchor="middle">L0 · FlagCX｜统一通信</text>
+    <text class="subtitle" x="240" y="444" text-anchor="middle">CCL / device / net 适配插件</text>
+    <text class="micro" x="240" y="456" text-anchor="middle">原生进程组后端与跨服务通信</text>
+  </g>
+
+  <!-- 8. FlagTree -->
+  <g class="node" id="flagtree"><g transform="translate(472 418) scale(1.0)" fill="none" stroke="#00D9FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path></g>
+    <rect x="456" y="404" width="352" height="56" rx="4"></rect>
+    <text class="title" x="632" y="426" text-anchor="middle">L0 · FlagTree / flagtree-cpu</text>
+    <text class="subtitle" x="632" y="444" text-anchor="middle">多芯片后端 · 独立实验性 CPU 编译线</text>
+    <text class="micro" x="632" y="456" text-anchor="middle">Triton / TritonCPU → 厂商与主机运行时</text>
+  </g>
+
+  <!-- 9. Vendor runtimes and hardware -->
+  <g class="node external" id="vendor-runtime"><g transform="translate(80 502) scale(1.0)" fill="none" stroke="#A8A3AD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect><path d="M9 9h6v6H9zM12 2v3M12 19v3M2 12h3M19 12h3M8 2v2M16 20v2"></path></g>
+    <rect x="64" y="492" width="1136" height="44" rx="4"></rect>
+    <text class="title" x="120" y="519">厂商运行时与多芯片硬件</text>
+    <text class="subtitle" x="1184" y="519" text-anchor="end">Vendor SDK / CCL / Driver · 支持范围取决于具体平台适配与验证</text>
+  </g>
+
+  <!-- Evidence and boundaries -->
+  <line x1="64" y1="552" x2="1200" y2="552" stroke="#9B59B6" stroke-opacity="0.55"></line>
+  <text x="64" y="574" fill="#F4F0EA" font-size="13" font-weight="600">代码依据与读图边界</text>
+  <text x="64" y="595" fill="#D9D4CC" font-size="10.5">快照：community/release/2.3/schedule_CN.md；2026-12-30 为计划 GA。</text>
+  <text x="64" y="616" fill="#D9D4CC" font-size="10.5">编排：FlagScale/flagscale/run.py；设备：Torch-FL/README.md。</text>
+  <text x="64" y="637" fill="#D9D4CC" font-size="10.5">通信：Torch-FL/torch_fl/comm/process_group.py。</text>
+  <text x="64" y="658" fill="#A8A3AD" font-size="10.5">实线为主要依赖，虚线为研发工具反馈；不穷举每次调用。</text>
+
+  <text x="640" y="574" fill="#D9D4CC" font-size="10.5">分层：community/release/2.2/release-2.2.yaml。</text>
+  <text x="640" y="595" fill="#D9D4CC" font-size="10.5">插件：vllm-plugin-FL/pyproject.toml；可直接导入 flag_gems / flagcx / triton。</text>
+  <text x="640" y="616" fill="#D9D4CC" font-size="10.5">编译：FlagTree/python/triton/backends/*；flagtree-cpu/third_party/cpu。</text>
+  <text x="640" y="637" fill="#D9D4CC" font-size="10.5">验证：代码或 manifest 存在 ≠ 所有芯片平台均已完成适配验证。</text>
+  <text x="640" y="658" fill="#A8A3AD" font-size="10.5">当前代码快照用于结构分析，不构成性能或兼容性认证结论。</text>
+  <a href="index.html" aria-label="返回 21 个组件架构图集"><text x="64" y="690" fill="#00D9FF" font-size="11">← 动态组件星图</text></a>
+  <text x="1200" y="690" text-anchor="end" fill="#A8A3AD" font-size="9">FlagOS Community · Source-reviewed logical view</text>
+</svg>
+</main>
+
+
+
+  
+    </body></html>

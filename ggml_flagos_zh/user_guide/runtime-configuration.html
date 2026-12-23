@@ -1,0 +1,835 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="运行时配置" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="user_guide/runtime-configuration.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="ggml-flagos 的行为全部由环境变量控制，不需要重新编译。核心开关作用于共享的 libggml-flagos.so （加载、调度、诊断），provider 专属开关作用于具体厂商插件，后者中的路径覆盖变量优先级高于全局的 GGML_FLAGOS_PROVIDER_PATH 。 核心开关:,,, 环境变量, 取值, 作用,,, GGML_BACKEND_PATH,/path/to/libggml-flagos.so, 指示原版 llama.cpp 动态加载 FlagOS 后端。,, GGML_FLAGOS_PROVIDER_PATH,/path/to/libflagos-provi..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="ggml-flagos 的行为全部由环境变量控制，不需要重新编译。核心开关作用于共享的 libggml-flagos.so （加载、调度、诊断），provider 专属开关作用于具体厂商插件，后者中的路径覆盖变量优先级高于全局的 GGML_FLAGOS_PROVIDER_PATH 。 核心开关:,,, 环境变量, 取值, 作用,,, GGML_BACKEND_PATH,/path/to/libggml-flagos.so, 指示原版 llama.cpp 动态加载 FlagOS 后端。,, GGML_FLAGOS_PROVIDER_PATH,/path/to/libflagos-provi..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>运行时配置 &#8212; ggml-flagos 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/runtime-configuration.bde9e99e-7ce4-4e6c-85f9-6ae98f0d47f0.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/runtime-configuration';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/user_guide/runtime-configuration.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="测试" href="testing.html" />
+    <link rel="prev" title="快速开始" href="quick-start.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="ggml-flagos 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="ggml-flagos 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    ggml-flagos
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../overview/overview.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/supported-hardware.html">支持的硬件与算子</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quick-start.html">快速开始</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">运行时配置</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performance.html">性能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/reference.html">参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/user_guide/runtime-configuration.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>运行时配置</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">核心开关</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#provider">Provider 专属开关</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>运行时配置<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code> 的行为全部由环境变量控制，不需要重新编译。核心开关作用于共享的 <code class="docutils literal notranslate"><span class="pre">libggml-flagos.so</span></code>（加载、调度、诊断），provider 专属开关作用于具体厂商插件，后者中的路径覆盖变量优先级高于全局的 <code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_PROVIDER_PATH</span></code>。</p>
+<section id="id2">
+<h2>核心开关<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>环境变量</p></th>
+<th class="head"><p>取值</p></th>
+<th class="head"><p>作用</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_BACKEND_PATH</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/path/to/libggml-flagos.so</span></code></p></td>
+<td><p>指示原版 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> 动态加载 FlagOS 后端。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_PROVIDER_PATH</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/path/to/libflagos-provider-*.{so,dylib}</span></code></p></td>
+<td><p>全局插件路径覆盖（不做回退；下方按 provider 的覆盖变量优先级更高）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_DISABLE_OPS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OP1[,OP2,...]</span></code></p></td>
+<td><p>按名称拒绝指定 ggml 算子（例如 <code class="docutils literal notranslate"><span class="pre">FLASH_ATTN_EXT</span></code>），由调度器回退至 CPU 执行。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_PLAN</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uid-trust</span></code>（默认）| <code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
+<td><p>控制单槽编译图计划缓存（兼容已弃用的 <code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_PLAN</span></code>，使用时会输出一次告警）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_STATS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> | <code class="docutils literal notranslate"><span class="pre">-</span></code> | <code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>进程退出时输出轻量级按图粒度 JSON 执行计数器（含 <code class="docutils literal notranslate"><span class="pre">graph_captures</span></code> 与 <code class="docutils literal notranslate"><span class="pre">graph_replays</span></code>；不会禁用 CoreX Graph 捕获）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_OP_STATS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> | <code class="docutils literal notranslate"><span class="pre">-</span></code> | <code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>进程退出时输出按算子粒度 JSON 计时与执行统计（在 Iluvatar 上会启用逐算子 <code class="docutils literal notranslate"><span class="pre">cuEvent</span></code> 计时，从而禁用 CoreX Graph 捕获）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_TRACE_LAUNCH</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>打印每一步的调度与下发状态日志。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_SYNC_LAUNCH</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>每步单独提交并同步等待（用于问题隔离与调试）。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="provider">
+<h2>Provider 专属开关<a class="headerlink" href="#provider" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>环境变量</p></th>
+<th class="head"><p>Provider</p></th>
+<th class="head"><p>作用</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_DISABLE</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>设为 <code class="docutils literal notranslate"><span class="pre">1</span></code> 可在探测阶段禁用 SpacemiT provider。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_SPACEMIT_PROVIDER_PATH</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>直接覆盖 SpacemiT 插件 <code class="docutils literal notranslate"><span class="pre">.so</span></code>/<code class="docutils literal notranslate"><span class="pre">.dylib</span></code> 路径（优先级高于 <code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_PROVIDER_PATH</span></code>）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_KERNEL_VARIANTS</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>设为 <code class="docutils literal notranslate"><span class="pre">0</span></code> 可在 SpacemiT K3 上强制使用可移植标量参考内核（用于区分内核与分块问题）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_MM</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>稠密矩阵乘调度。默认 <code class="docutils literal notranslate"><span class="pre">fit,staged</span></code> 为符合条件的 <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> 预填充启用 TCM 规划。正常使用时无需设置此变量。用于对比调度策略的 <code class="docutils literal notranslate"><span class="pre">split</span></code> <strong>仅限测试使用</strong>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_ARGSORT_STATS</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>可选路由诊断。设为 <code class="docutils literal notranslate"><span class="pre">stderr</span></code>、<code class="docutils literal notranslate"><span class="pre">-</span></code> 或 <code class="docutils literal notranslate"><span class="pre">1</span></code> 时写入标准错误，设为文件路径时追加写入。各流共享计数器，销毁流时输出汇总。计时时请保持未设置。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_DENSE_Q4_0</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>稠密 <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> 执行路径：<code class="docutils literal notranslate"><span class="pre">f16</span></code>（默认，≥16 行走 FP16 prefill）、<code class="docutils literal notranslate"><span class="pre">f16:&lt;rows&gt;</span></code>（<code class="docutils literal notranslate"><span class="pre">1..4096</span></code>）或 <code class="docutils literal notranslate"><span class="pre">int8</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_DENSE_Q4_1</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>稠密 <code class="docutils literal notranslate"><span class="pre">Q4_1</span></code>（<code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">%</span> <span class="pre">256</span> <span class="pre">==</span> <span class="pre">0</span></code>）布局与路径：<code class="docutils literal notranslate"><span class="pre">f16</span></code>（默认，无损 <code class="docutils literal notranslate"><span class="pre">q4_1_min_32x256</span></code> 且 ≥16 行走 FP16）、<code class="docutils literal notranslate"><span class="pre">f16:&lt;rows&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">int8</span></code> 或 <code class="docutils literal notranslate"><span class="pre">q8</span></code>（旧版 <code class="docutils literal notranslate"><span class="pre">q4_1_q8_0_32x32</span></code>）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_DENSE_Q4_K</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>2-D <code class="docutils literal notranslate"><span class="pre">Q4_K</span></code> 执行路径（<code class="docutils literal notranslate"><span class="pre">Q41Block&lt;32,</span> <span class="pre">32,</span> <span class="pre">2&gt;</span></code>）：<code class="docutils literal notranslate"><span class="pre">f16</span></code>（默认，≥16 行走 FP16 prefill）、<code class="docutils literal notranslate"><span class="pre">f16:&lt;rows&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">int8</span></code> 或 <code class="docutils literal notranslate"><span class="pre">off</span></code>（设为 <code class="docutils literal notranslate"><span class="pre">off</span></code> 时也会将 3-D <code class="docutils literal notranslate"><span class="pre">Q4_K</span></code> 专家回退至 CPU）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_Q4_K_LAYOUT</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>3-D <code class="docutils literal notranslate"><span class="pre">Q4_K</span></code> MoE 专家布局：<code class="docutils literal notranslate"><span class="pre">native</span></code>（默认，无损 <code class="docutils literal notranslate"><span class="pre">q4_k_native_32x256</span></code>）或 <code class="docutils literal notranslate"><span class="pre">q41</span></code>（旧版有损 <code class="docutils literal notranslate"><span class="pre">Q41Block&lt;32,</span> <span class="pre">32,</span> <span class="pre">2&gt;</span></code>）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_EXPERT_Q4_0</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>3-D <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> MoE 专家布局与路径：<code class="docutils literal notranslate"><span class="pre">m8</span></code>（默认，有符号 <code class="docutils literal notranslate"><span class="pre">q4_0s_32x256</span></code>）或 <code class="docutils literal notranslate"><span class="pre">plain</span></code>（<code class="docutils literal notranslate"><span class="pre">q4_0_32x256</span></code>）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_ROUTER</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">F32</span></code> MoE 路由权重布局：<code class="docutils literal notranslate"><span class="pre">q8</span></code>（默认，加载期量化为 <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code>）或 <code class="docutils literal notranslate"><span class="pre">f32</span></code>（保持原样 <code class="docutils literal notranslate"><span class="pre">F32</span></code>）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_Q6_COMPACT</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>无损紧凑 <code class="docutils literal notranslate"><span class="pre">Q6_K</span></code> LM-head 布局：<code class="docutils literal notranslate"><span class="pre">auto</span></code>（默认，<code class="docutils literal notranslate"><span class="pre">output.weight</span></code> / <code class="docutils literal notranslate"><span class="pre">token_embd.weight</span></code> 或 <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">&gt;=</span> <span class="pre">32768</span></code>）、<code class="docutils literal notranslate"><span class="pre">all</span></code> 或 <code class="docutils literal notranslate"><span class="pre">off</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_BF16</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>2-D <code class="docutils literal notranslate"><span class="pre">BF16</span></code> 矩阵乘路径（<code class="docutils literal notranslate"><span class="pre">bf16_32x8</span></code>）：<code class="docutils literal notranslate"><span class="pre">ime2</span></code>（默认，<code class="docutils literal notranslate"><span class="pre">vfwmadot</span></code> IME2 prefill + RVV decode）、<code class="docutils literal notranslate"><span class="pre">rvv</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ref</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_GDN_CHUNK</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GATED_DELTA_NET</span></code> prefill chunk-32 IME2 模式：<code class="docutils literal notranslate"><span class="pre">c_qk</span></code>（默认，<code class="docutils literal notranslate"><span class="pre">2^11</span></code> 缩放 Q/K 残差）、<code class="docutils literal notranslate"><span class="pre">c_s</span></code>、<code class="docutils literal notranslate"><span class="pre">d_qks</span></code> 或 <code class="docutils literal notranslate"><span class="pre">off</span></code>（RVV 延迟更新）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_INDEXER</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LIGHTNING_INDEXER</span></code> 执行路径：<code class="docutils literal notranslate"><span class="pre">ime2</span></code>（默认，head 折叠 IME2）、<code class="docutils literal notranslate"><span class="pre">rvv</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ref</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_HC</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DSV4_HC_PRE</span></code> / <code class="docutils literal notranslate"><span class="pre">DSV4_HC_POST</span></code> RVV 执行路径：<code class="docutils literal notranslate"><span class="pre">opt</span></code> / <code class="docutils literal notranslate"><span class="pre">128</span></code>（默认）、<code class="docutils literal notranslate"><span class="pre">opt256</span></code> / <code class="docutils literal notranslate"><span class="pre">256</span></code> 或 <code class="docutils literal notranslate"><span class="pre">legacy</span></code> / <code class="docutils literal notranslate"><span class="pre">64</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_TOP_K</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOP_K</span></code> / <code class="docutils literal notranslate"><span class="pre">TOP_K_MASK</span></code> 执行路径：<code class="docutils literal notranslate"><span class="pre">rvv</span></code> / <code class="docutils literal notranslate"><span class="pre">on</span></code>（默认）或 <code class="docutils literal notranslate"><span class="pre">ref</span></code> / <code class="docutils literal notranslate"><span class="pre">off</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_QSA_KV_ROWS</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FLASH_ATTN_EXT</span></code> <code class="docutils literal notranslate"><span class="pre">kv_rows</span></code> 策略：<code class="docutils literal notranslate"><span class="pre">qsa</span></code>（默认，仅启用 QSA 自定义 <code class="docutils literal notranslate"><span class="pre">kv_rows</span></code> 以保持非 QSA <code class="docutils literal notranslate"><span class="pre">llama-server</span></code> 稠密路径一致）、<code class="docutils literal notranslate"><span class="pre">supported</span></code>、<code class="docutils literal notranslate"><span class="pre">all</span></code> 或 <code class="docutils literal notranslate"><span class="pre">off</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_F16_ROUTE</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p>稠密 FP16 矩阵乘路径：<code class="docutils literal notranslate"><span class="pre">auto</span></code>（默认，<code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&lt;</span> <span class="pre">2048</span></code> 走单步 FP32 直算）、<code class="docutils literal notranslate"><span class="pre">pairs</span></code>、<code class="docutils literal notranslate"><span class="pre">plain</span></code> 或 <code class="docutils literal notranslate"><span class="pre">direct</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_SPACEMIT_RMS_NORM_MUL</span></code></p></td>
+<td><p>SpacemiT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RMS_NORM+MUL</span></code> 融合开关：<code class="docutils literal notranslate"><span class="pre">on</span></code>（默认）或 <code class="docutils literal notranslate"><span class="pre">off</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_ILUVATAR_DISABLE</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>设为 <code class="docutils literal notranslate"><span class="pre">1</span></code> 可在探测阶段禁用 Iluvatar provider。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_ILUVATAR_PROVIDER_PATH</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>直接覆盖 Iluvatar 插件 <code class="docutils literal notranslate"><span class="pre">.so</span></code>/<code class="docutils literal notranslate"><span class="pre">.dylib</span></code> 路径（优先级高于 <code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_PROVIDER_PATH</span></code>）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_KERNEL_DIR</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>包含 <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>（<code class="docutils literal notranslate"><span class="pre">schema_version:</span> <span class="pre">2</span></code>）的目录（可直接指向或位于 <code class="docutils literal notranslate"><span class="pre">iluvatar/&lt;arch&gt;/</span></code> 下）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_AUTOTUNE</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>运行时 <code class="docutils literal notranslate"><span class="pre">cuEvent</span></code> 多配置自动调优开关：<code class="docutils literal notranslate"><span class="pre">auto</span></code>（默认）、<code class="docutils literal notranslate"><span class="pre">on</span></code> 或 <code class="docutils literal notranslate"><span class="pre">off</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_AUTOTUNE_CACHE</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>可选文件路径，用于在多次运行间持久化带版本的（<code class="docutils literal notranslate"><span class="pre">v2|&lt;arch&gt;|&lt;bundle&gt;|&lt;group&gt;|&lt;shape&gt;|&lt;stride&gt;</span></code>）运行时调优胜出配置。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_GRAPH_CAPTURE</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>CoreX Graph 捕获模式：<code class="docutils literal notranslate"><span class="pre">auto</span></code>（默认，命中后触发捕获）、<code class="docutils literal notranslate"><span class="pre">on</span></code> 或 <code class="docutils literal notranslate"><span class="pre">off</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_ILUVATAR_REPACK</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>设为 <code class="docutils literal notranslate"><span class="pre">0</span></code>/<code class="docutils literal notranslate"><span class="pre">off</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code> 可禁用加载期 <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code>/<code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> 权重无损重排（量化权重回退至 CPU）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GGML_FLAGOS_ROPE_MAX_POS</span></code></p></td>
+<td><p>Iluvatar</p></td>
+<td><p>覆盖预计算 RoPE cos/sin 表长度：整数 <code class="docutils literal notranslate"><span class="pre">64..131072</span></code>（BI-V150 默认 <code class="docutils literal notranslate"><span class="pre">65536</span></code>；mock 或 <code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">4</span> <span class="pre">GiB</span></code> 设备默认 <code class="docutils literal notranslate"><span class="pre">16384</span></code>）。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="quick-start.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">快速开始</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="testing.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">测试</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">核心开关</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#provider">Provider 专属开关</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../ggml_flagos_en/user_guide/runtime-configuration.html">English</a></body>
+</html>

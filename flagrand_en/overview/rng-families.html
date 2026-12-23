@@ -1,0 +1,940 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="RNG Families" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="overview/rng-families.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagRAND exposes four generator families behind one host API shape. The host API uses cuRAND’s operation names as a functional reference, and validation covers generator recurrences, state continuation, seed repeatability and distribution mathematics. Available names are philox, xorwow, mrg32k3a ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagRAND exposes four generator families behind one host API shape. The host API uses cuRAND’s operation names as a functional reference, and validation covers generator recurrences, state continuation, seed repeatability and distribution mathematics. Available names are philox, xorwow, mrg32k3a ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>RNG Families &#8212; FlagRAND Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/overview/rng-families.522ff821-6791-4ad2-abf9-027bfc7b5f88.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'overview/rng-families';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/overview/rng-families.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Design" href="design.html" />
+    <link rel="prev" title="FlagRAND Overview" href="overview.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagRAND Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagRAND Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagRAND Documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 Release Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">Release Notes</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="overview.html">FlagRAND Overview</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">RNG Families</a></li>
+<li class="toctree-l2"><a class="reference internal" href="design.html">Design</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">Install FlagRAND</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/hardware-acceptance.html">Hardware Acceptance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/supported-hardware.html">Supported Hardware</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/development.html">Development</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/overview/rng-families.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>RNG Families</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-outputs-and-count-constraints">Supported outputs and count constraints</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#state-and-sequence-conventions">State and sequence conventions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#philox4x32-10">Philox4x32-10</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#xorwow">XORWOW</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mrg32k3a">MRG32K3A</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mtgp32">MTGP32</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#poisson-conversion">Poisson conversion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evidence-and-iteration-status">Evidence and iteration status</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="rng-families">
+<h1>RNG Families<a class="headerlink" href="#rng-families" title="Link to this heading">#</a></h1>
+<p>FlagRAND exposes four generator families behind one host API shape. The host API
+uses cuRAND’s operation names as a functional reference, and validation covers
+generator recurrences, state continuation, seed repeatability and distribution
+mathematics.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagrand</span><span class="w"> </span><span class="kn">import</span> <span class="n">curand</span>
+
+<span class="n">generator</span> <span class="o">=</span> <span class="n">curand</span><span class="o">.</span><span class="n">create_generator</span><span class="p">(</span><span class="s2">"xorwow"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">20261020</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">65536</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+<span class="n">curand</span><span class="o">.</span><span class="n">generate_poisson</span><span class="p">(</span><span class="n">generator</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
+<span class="n">curand</span><span class="o">.</span><span class="n">set_pseudo_random_generator_seed</span><span class="p">(</span><span class="n">generator</span><span class="p">,</span> <span class="mi">20261020</span><span class="p">)</span>
+<span class="n">curand</span><span class="o">.</span><span class="n">generate_poisson</span><span class="p">(</span><span class="n">generator</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># repeat the first call</span>
+</pre></div>
+</div>
+<p>Available names are <code class="docutils literal notranslate"><span class="pre">philox</span></code>, <code class="docutils literal notranslate"><span class="pre">xorwow</span></code>, <code class="docutils literal notranslate"><span class="pre">mrg32k3a</span></code> and <code class="docutils literal notranslate"><span class="pre">mtgp32</span></code>, with exported
+<code class="docutils literal notranslate"><span class="pre">CURAND_RNG_PSEUDO_*</span></code> constants; <code class="docutils literal notranslate"><span class="pre">philox</span></code> and <code class="docutils literal notranslate"><span class="pre">philox4_32_10</span></code> are aliases of the
+same generator. Raw uint32 words use <code class="docutils literal notranslate"><span class="pre">torch.int32</span></code> storage; interpret their
+bits as unsigned. Poisson also uses integer storage, with a scalar lambda
+parameter for the distribution. Normal and log-normal accept <code class="docutils literal notranslate"><span class="pre">mean</span></code> and
+<code class="docutils literal notranslate"><span class="pre">stddev</span></code>; for log-normal, these are the parameters of the underlying normal
+variable.</p>
+<section id="supported-outputs-and-count-constraints">
+<h2>Supported outputs and count constraints<a class="headerlink" href="#supported-outputs-and-count-constraints" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Host API</p></th>
+<th class="head"><p>Output dtype</p></th>
+<th class="head"><p>Element count</p></th>
+<th class="head"><p>Philox</p></th>
+<th class="head"><p>XORWOW</p></th>
+<th class="head"><p>MRG32K3A</p></th>
+<th class="head"><p>MTGP32</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generate</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int32</span></code></p></td>
+<td><p>any non-negative</p></td>
+<td><p>stable</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generate_uniform</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code></p></td>
+<td><p>any non-negative</p></td>
+<td><p>stable</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generate_uniform_double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p>any non-negative</p></td>
+<td><p>stable</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generate_normal</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code></p></td>
+<td><p>even</p></td>
+<td><p>stable</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generate_normal_double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p>multiple of 2</p></td>
+<td><p>stable</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generate_lognormal</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float32</span></code></p></td>
+<td><p>even</p></td>
+<td><p>stable</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generate_lognormal_double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p>multiple of 2</p></td>
+<td><p>stable</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generate_poisson</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int32</span></code></p></td>
+<td><p>any non-negative</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+<td><p>alpha</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">stable</span></code> and <code class="docutils literal notranslate"><span class="pre">alpha</span></code> are the registry stages in <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code>: the seven
+Philox distribution APIs are <code class="docutils literal notranslate"><span class="pre">stable:</span> <span class="pre">'0.1'</span></code>, while the new generator families
+and the Poisson entries are <code class="docutils literal notranslate"><span class="pre">alpha:</span> <span class="pre">'0.2'</span></code> and remain under device-specific
+performance iteration. Selecting an alpha operator requires an explicit list on
+the runner, for example <code class="docutils literal notranslate"><span class="pre">--ops</span></code> or <code class="docutils literal notranslate"><span class="pre">--distributions</span></code>; the default stable set is
+unchanged.</p>
+</section>
+<section id="state-and-sequence-conventions">
+<h2>State and sequence conventions<a class="headerlink" href="#state-and-sequence-conventions" title="Link to this heading">#</a></h2>
+<p>Each family keeps its own continuation model. The differences matter when you
+resume a stream, split a call, or compare two libraries.</p>
+<section id="philox4x32-10">
+<h3>Philox4x32-10<a class="headerlink" href="#philox4x32-10" title="Link to this heading">#</a></h3>
+<p>Philox retains scalar raw-word offset semantics: the counter words are
+<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">counter_low,</span> <span class="pre">counter_high)</span></code>, and the offset advances in raw words. The
+portable sequence is the same mapping on every backend; vendor adapters may
+change kernels, launch policy and math, not the counter contract.</p>
+</section>
+<section id="xorwow">
+<h3>XORWOW<a class="headerlink" href="#xorwow" title="Link to this heading">#</a></h3>
+<p>XORWOW reuses the six-word persistent streams and backend implementations from
+the project’s existing XORWOW kernels. The seed mapping uses SplitMix64. A fixed
+32768 streams are interleaved in each call. Resetting a seed and replaying the
+same call sequence reproduces the result. Concatenated calls match one call only
+at complete stream rows (two rows for paired normal outputs); arbitrary partial
+calls restart interleaving at stream zero. This is not cuRAND’s <code class="docutils literal notranslate"><span class="pre">2^67</span></code> jump
+initialization.</p>
+<p>Because continuation lives in the six-word device state, restoring <code class="docutils literal notranslate"><span class="pre">seed</span></code> plus
+the Python <code class="docutils literal notranslate"><span class="pre">offset</span></code> counter does not reconstruct an arbitrary earlier call
+pattern, and graph replay advances device state without updating that counter.</p>
+</section>
+<section id="mrg32k3a">
+<h3>MRG32K3A<a class="headerlink" href="#mrg32k3a" title="Link to this heading">#</a></h3>
+<p>MRG32K3A uses the two third-order modular recurrences and <code class="docutils literal notranslate"><span class="pre">2^76</span></code> stream spacing.
+The default 131072 streams and a persistent cursor define output ordering, and
+same-distribution calls preserve ordering across partial shapes. The earlier
+65536-stream layout remains selectable with <code class="docutils literal notranslate"><span class="pre">nstreams=65536</span></code>; changing this count
+changes the interleaved output sequence. The new default stores 3 MiB of
+generator state, and the measured initialization cost (CPU construction,
+transfer and synchronization) rose from about 0.42 to 0.85 seconds on C550,
+outside the steady-state timing interval.</p>
+<p>Raw values occupy <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">4294967087]</span></code> rather than all uint32 values. Double uniform
+combines two base-modulus digits instead of casting a float32 value; its default
+reciprocal multiplication preserves the integer sequence but can change final
+floating-point bits relative to the division variant, and the measured
+comparison reached a distance of two binary64 representable values. Normal and
+log-normal use both outputs of Box–Muller. Each precision keeps one pending
+standard normal after an odd tail; other distributions and the other precision
+leave it intact, and the next normal or log-normal call applies its current
+parameters to that pending value. Include these pending values and their flags
+when reasoning about continuation.</p>
+</section>
+<section id="mtgp32">
+<h3>MTGP32<a class="headerlink" href="#mtgp32" title="Link to this heading">#</a></h3>
+<p>MTGP32 reuses the 192 parameter sets and 256-word update order of the existing
+implementation. Unconsumed words in a partial update remain in a raw cache,
+including when the next call changes distribution. Arbitrary offset and skipahead
+are unsupported, consistent with cuRAND’s host MTGP32 restriction: a nonzero
+initial offset and a <code class="docutils literal notranslate"><span class="pre">reset</span></code> with a nonzero offset both raise an error.</p>
+<p>The physical <code class="docutils literal notranslate"><span class="pre">engine.state</span></code> may lead the consumed <code class="docutils literal notranslate"><span class="pre">engine.offset</span></code>. A restorable
+continuation includes the state tensor, the seed, the consumed offset, the
+physical frontier, the raw cache and the cache start; the state tensor alone is
+not sufficient.</p>
+</section>
+</section>
+<section id="poisson-conversion">
+<h2>Poisson conversion<a class="headerlink" href="#poisson-conversion" title="Link to this heading">#</a></h2>
+<p>A cached Walker alias table is built from the Poisson PMF recurrence around its
+mode. Each omitted tail has a geometric bound below <code class="docutils literal notranslate"><span class="pre">1e-18</span></code> times the
+unnormalized mode weight. Integer alias thresholds introduce finite-resolution
+rounding at approximately 32-bit resolution. Lambda zero is supported as a
+degenerate distribution, and tables plus their device copies are reused for a
+fixed lambda.</p>
+<p>Philox and XORWOW fuse raw generation and alias sampling, and XORWOW fusion
+preserves the preceding raw-then-transform output and final state exactly.
+MRG32K3A uses fusion for up to 262144 outputs; larger calls separate generation
+from conversion because that path was faster on C550, and both paths preserve the
+same output and continuation state. MTGP32 calls that start and end on complete
+256-word updates fuse generation and conversion, with adjacent-word pairs sharing
+recurrence loads; other calls use a separate conversion kernel. Two raw words are
+consumed per Poisson output, and MRG32K3A’s smaller residue range is accounted for
+in both bucket selection and thresholds.</p>
+</section>
+<section id="evidence-and-iteration-status">
+<h2>Evidence and iteration status<a class="headerlink" href="#evidence-and-iteration-status" title="Link to this heading">#</a></h2>
+<p>The newest complete measurement of the four families is the C550 delivery run at
+source commit <code class="docutils literal notranslate"><span class="pre">2e9233d912d7cf3536a583217c668947cb28e3fa</span></code>: 32 APIs and 1,888 paired
+points, 32/32 APIs at or above a shape geometric mean of
+<code class="docutils literal notranslate"><span class="pre">0.95</span></code>, accuracy execution counts of 475 passed, 0 failed and 8 skipped, an
+equal-generator Poisson geometric mean of <code class="docutils literal notranslate"><span class="pre">1.588938</span></code> and an equal-API MTGP32
+geometric mean of <code class="docutils literal notranslate"><span class="pre">1.614291</span></code>. The fixed matrix behind those numbers is 44
+raw/uniform/Poisson shapes, 42 normal/log-normal shapes and five Poisson lambdas
+(0.1, 1, 10, 30, 1000); <code class="docutils literal notranslate"><span class="pre">FLAGRAND_PERF_PROFILE=smoke</span></code> selects three shapes per new
+API instead.</p>
+<p>Earlier development measurements were collected per device and are not
+interchangeable with the current delivery:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Device</p></th>
+<th class="head"><p>Recorded stack</p></th>
+<th class="head"><p>Native baseline</p></th>
+<th class="head"><p>Outcome of that round</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MetaX C550</p></td>
+<td><p>Torch <code class="docutils literal notranslate"><span class="pre">2.8.0+metax3.7.0.7</span></code>, Triton <code class="docutils literal notranslate"><span class="pre">3.1.0</span></code></p></td>
+<td><p>mcRAND <code class="docutils literal notranslate"><span class="pre">100000</span></code></p></td>
+<td><p>Poisson 70 paired rows; MTGP32 family geometric mean 0.877, below target</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hygon BW1000</p></td>
+<td><p>DTK 25.04, Torch <code class="docutils literal notranslate"><span class="pre">2.4.1</span></code>, Triton <code class="docutils literal notranslate"><span class="pre">3.6.0</span></code></p></td>
+<td><p>hipRAND <code class="docutils literal notranslate"><span class="pre">300001</span></code></p></td>
+<td><p>results kept per device; that list records no family-level conclusion</p></td>
+</tr>
+<tr class="row-even"><td><p>PPU-ZW810E</p></td>
+<td><p>Torch <code class="docutils literal notranslate"><span class="pre">2.9.0</span></code>, Triton <code class="docutils literal notranslate"><span class="pre">3.6.0</span></code></p></td>
+<td><p>ACRAND <code class="docutils literal notranslate"><span class="pre">1400</span></code></p></td>
+<td><p>MTGP32 two-warp layout failed in <code class="docutils literal notranslate"><span class="pre">ppu-llc</span></code>; all eight ACRAND MTGP32 APIs returned <code class="docutils literal notranslate"><span class="pre">Unimplemented</span> <span class="pre">API</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>MTT S5000</p></td>
+<td><p>MUSA 4.3.5, Torch <code class="docutils literal notranslate"><span class="pre">2.5.0</span></code>, <code class="docutils literal notranslate"><span class="pre">torch_musa</span> <span class="pre">2.5.0+f46274a</span></code>, Triton <code class="docutils literal notranslate"><span class="pre">3.1.0</span></code></p></td>
+<td><p>muRAND <code class="docutils literal notranslate"><span class="pre">100105</span></code></p></td>
+<td><p>336 paired measurements and 48 repeatability/distribution checks, no API error</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Results stay separate by device, generator and API, and each speedup pairs
+FlagRAND with the native library version recorded on that device. Re-run the
+delivery flow for a new checkout rather than reusing these historical ratios; the
+repository keeps the full matrices, shape coverage and timing scope in
+<a class="reference external" href="https://github.com/flagos-ai/FlagRAND/blob/main/docs/usage/rng-families.md"><code class="docutils literal notranslate"><span class="pre">docs/usage/rng-families.md</span></code></a>.</p>
+<p>The acceptance harness writes <code class="docutils literal notranslate"><span class="pre">summary.json</span></code>, <code class="docutils literal notranslate"><span class="pre">api_summary.json</span></code> and
+<code class="docutils literal notranslate"><span class="pre">performance_statistics.json</span></code>. <code class="docutils literal notranslate"><span class="pre">performance_statistics.json</span></code> reports per-API
+geometric means with equal weight per API, and its four result entries are
+<code class="docutils literal notranslate"><span class="pre">XORWOW</span></code>, <code class="docutils literal notranslate"><span class="pre">MRG32K3A</span></code>, <code class="docutils literal notranslate"><span class="pre">MTGP32</span></code> and <code class="docutils literal notranslate"><span class="pre">POISSON</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"results/c550-full-32"</span><span class="p">)</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"summary.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="n">statistics</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"performance_statistics.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">metrics</span> <span class="ow">in</span> <span class="n">statistics</span><span class="p">[</span><span class="s2">"result"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"result"</span><span class="p">][</span><span class="n">name</span><span class="p">][</span><span class="s2">"accuracy"</span><span class="p">][</span><span class="s2">"status"</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">api</span><span class="p">,</span> <span class="n">geometric_mean</span> <span class="ow">in</span> <span class="n">metrics</span><span class="p">[</span><span class="s2">"api_geometric_means"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">api</span><span class="p">,</span> <span class="n">geometric_mean</span><span class="p">,</span> <span class="n">metrics</span><span class="p">[</span><span class="s2">"api_meets_target"</span><span class="p">][</span><span class="n">api</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">tests/accuracy/test_rng_families.py</span></code> compares independent scalar recurrences,
+state continuation, seed reset, current streams, tails, distribution moments and
+sampled CDF values, and its <code class="docutils literal notranslate"><span class="pre">accuracy_result.json</span></code> observations preserve the
+numerical measurements and criteria.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="overview.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">FlagRAND Overview</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="design.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Design</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-outputs-and-count-constraints">Supported outputs and count constraints</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#state-and-sequence-conventions">State and sequence conventions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#philox4x32-10">Philox4x32-10</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#xorwow">XORWOW</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mrg32k3a">MRG32K3A</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mtgp32">MTGP32</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#poisson-conversion">Poisson conversion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evidence-and-iteration-status">Evidence and iteration status</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagrand_zh/overview/rng-families.html">中文</a></body>
+</html>

@@ -2,6 +2,14 @@
 
 本节包含 TransformerEngine-FL 的发布信息。
 
+## 2.3（计划）
+
+2.3 版本将完成 TransformerEngine-FL 向 **TE-Plugin-FL** 的架构升级。本节内容均为 2.3 的计划项，不代表已交付能力；下文各版本小节描述的是已发布版本。
+
+- **计划 — TE-Plugin-FL 架构升级（高风险）。** 随着 TE Plugin PR 正式合入 NVIDIA 上游主仓，代码库切换为纯插件形态：通用能力收敛至 NVIDIA TransformerEngine 上游，本仓库仅保留自研 Plugin 相关代码。目标是降低长期维护成本、提升与上游版本的同步效率，并加快插件能力的迭代速度。
+- **计划 — 版本升级。** 随架构升级一同进入下一版本线。
+- **计划 — FSA 稀疏注意力后端。** 新增稀疏注意力后端 FSA，同时提供 Triton 实现与 CUDA 实现：Triton 实现面向 FlagOS 算子层，CUDA 实现面向 CUDA 厂商层。当前仓库中尚无稀疏注意力后端。
+
 ## v0.3.0
 
 TransformerEngine-FL v0.3.0 已同步上游 NVIDIA TransformerEngine v2.17。

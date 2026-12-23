@@ -16,6 +16,14 @@ Automatically detects hardware and loads platform-specific configuration. Suppor
 
 Supports built-in vendor backends, external plugin packages via setuptools entry points, and environment-based plugin modules.
 
+- **Two vLLM release lines**
+
+`main` tracks vLLM 0.24.0, and `0.5.0-dev` tracks vLLM 0.32.0, the primary target of FlagOS 2.3. Each platform has a deployment guide that pins the image and dependency set validated on that chip. See [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
+
+- **Operator profiling**
+
+Exports the operator and kernel inventory a served model actually executes — input shape and dtype, call counts and kernel time — and compares a plugin deployment against a native vLLM baseline. See [Operator profiling](../getting_started/operator-profiling.md).
+
 - **Optional native extension**
 
 Building with `VLLM_VENDOR=cuda` installs the `vllm_fl._C` C++ extension required by some graph and custom-op paths, including CUDA-like devices (CUDA and HIP/ROCm) that use PyTorch's CUDA dispatch key. Without it the plugin runs as a Python-only plugin.

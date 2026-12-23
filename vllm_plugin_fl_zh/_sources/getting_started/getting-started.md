@@ -7,8 +7,10 @@
 
 requirements.md
 install.md
+platform-deployment-vllm-0.32.md
 run-inference-task.md
 adaptation-gate.md
+operator-profiling.md
 arm-cpu-inference.md
 
 ```

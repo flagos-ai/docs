@@ -1,6 +1,6 @@
 # Use TLE-Struct
 
-This section introduces how to use TLE-Struct. TLE-Struct is available on trition_3.6.x branch.
+This section introduces how to use TLE-Struct. TLE-Struct is available on `triton_v3.6.x` branch.
 
 ## GPU memory management
 

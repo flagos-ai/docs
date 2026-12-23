@@ -41,6 +41,16 @@ Guides you how to use FlagTree compiler language.
 [Learn more »](user_guide/user-guide.md)
 :::
 
+:::{grid-item-card} {octicon}`rocket;1.5em;sd-mr-1` FlagMega
+:link: FlagTree_overview/flagmega
+:link-type: doc
+
+Model-to-megakernel compiler released with FlagTree 2.3, and how its artifacts reach vLLM.
+
++++
+[Learn more »](FlagTree_overview/flagmega.md)
+:::
+
 ::::
 
 ---

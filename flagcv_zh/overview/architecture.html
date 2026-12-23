@@ -1,0 +1,770 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="架构" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="overview/architecture.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagCV 对外提供 C++ API，并使用由调用方管理的图像缓冲区。每次调用都把算子提交到调用方拥有的原生 stream 上。运行时在缓存未命中时触发编译。 分层: 每个箭头都是单向的。核心库既不链接厂商 SDK，也不链接 Python：它只通过外部编译进程访问工具链，只通过后端插件访问设备。 内核解析: 依次查询两个注册表： backends/&lt;platform&gt;/kernels/registry.json, kernels/registry.json （通用 Triton 内核）. 平台注册表优先，失败时直接向调用方报告。平台自己的 compiler.py 会在编译前..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagCV 对外提供 C++ API，并使用由调用方管理的图像缓冲区。每次调用都把算子提交到调用方拥有的原生 stream 上。运行时在缓存未命中时触发编译。 分层: 每个箭头都是单向的。核心库既不链接厂商 SDK，也不链接 Python：它只通过外部编译进程访问工具链，只通过后端插件访问设备。 内核解析: 依次查询两个注册表： backends/&lt;platform&gt;/kernels/registry.json, kernels/registry.json （通用 Triton 内核）. 平台注册表优先，失败时直接向调用方报告。平台自己的 compiler.py 会在编译前..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>架构 &#8212; FlagCV 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/overview/architecture.03c23cd4-117f-48c1-95b2-525b18d63611.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'overview/architecture';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/overview/architecture.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="受支持的算子与硬件" href="operators.html" />
+    <link rel="prev" title="FlagCV 概览" href="overview.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagCV 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagCV 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagCV 文档中心
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 使用指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="overview.html">FlagCV 概览</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">受支持的算子与硬件</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装 FlagCV</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/quick-start.html">快速上手</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/cpp-operators.html">C++ 算子接口</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/testing.html">测试指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/benchmarking.html">性能基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/operator-development.html">算子开发指南</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 参考资料</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment-variables.html">环境变量</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/overview/architecture.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>架构</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">分层</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-resolution">内核解析</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-and-launch-path">编译与启动路径</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#selecting-a-device">选择设备</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#units-pitch-vs-stride">单位：pitch 与 stride</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">掩码</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">内存所有权</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">插件边界</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>架构<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>FlagCV 对外提供 C++ API，并使用由调用方管理的图像缓冲区。每次调用都把算子提交到调用方拥有的原生 stream 上。运行时在缓存未命中时触发编译。</p>
+<section id="id2">
+<h2>分层<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>include/flagcv/        public C++ API
+      |
+src/core/              operator-family entry points
+      |
+src/lowering           operands + params -&gt; LoweredOp (validation lives here)
+      |
+src/runtime            cache lookup, compile on miss, launch
+      |-- compiler/             out-of-process Triton compiler (Python)
+      `-- backends/&lt;platform&gt;/  dlopen'd plugin: context, module load, launch
+</pre></div>
+</div>
+<p>每个箭头都是单向的。核心库既不链接厂商 SDK，也不链接 Python：它只通过外部编译进程访问工具链，只通过后端插件访问设备。</p>
+</section>
+<section id="kernel-resolution">
+<span id="id3"></span><h2>内核解析<a class="headerlink" href="#kernel-resolution" title="Link to this heading">#</a></h2>
+<p>依次查询两个注册表：</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">backends/&lt;platform&gt;/kernels/registry.json</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kernels/registry.json</span></code>（通用 Triton 内核）</p></li>
+</ol>
+<p>平台注册表优先，失败时直接向调用方报告。平台自己的 <code class="docutils literal notranslate"><span class="pre">compiler.py</span></code> 会在编译前检查内核约束，例如 depth、通道数与对齐。</p>
+</section>
+<section id="compile-and-launch-path">
+<span id="id4"></span><h2>编译与启动路径<a class="headerlink" href="#compile-and-launch-path" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>flagcv::flip(handle, src, dst, code)
+  lower_flip()                       validate, build LoweredOp
+  launch()                           cache key -&gt; Handle's kernel cache
+    miss: resolve_kernel()           platform registry, then common
+          CompilerClient::request()  JSON line to the compiler process
+            python3 -m flagcv_codegen.main     (started once, kept alive)
+              backends/&lt;platform&gt;/compiler.py  choose blocks/warps/grid
+              triton.compile(target from the plugin)
+              -&gt; artifact file + launch metadata
+          plugin.load(artifact bytes)
+    plugin.launch(grid, args, stream)  no compiling, no synchronizing
+</pre></div>
+</div>
+<p>编译进程在第一次缓存未命中时启动，并为宿主进程中的每个 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 服务，因此 Python 与 Triton 的导入开销在每个进程中只付一次，而不是每次编译都付。它从不初始化设备：编译目标（例如 <code class="docutils literal notranslate"><span class="pre">cuda:90:32</span></code>）由插件上报，所以编译器不导入任何框架，也不需要 GPU。协议为每行一个 JSON 对象；其说明见 <a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/compiler/flagcv_codegen/main.py">compiler/flagcv_codegen/main.py</a>。</p>
+<p>运行时使用编译器已校验过的参数布局启动编译好的 Triton 内核。受支持的内核不需要额外的临时缓冲区。</p>
+<p>每次与编译器交互，读和写都遵循同一个单调时钟截止时间。<code class="docutils literal notranslate"><span class="pre">FLAGCV_COMPILER_TIMEOUT_MS</span></code> 默认为 120000 ms。超时会丢弃协议连接、终止编译器的进程组并尝试有界回收；之后的请求可以在回收完成后启动新的编译器。关闭 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 会释放它加载的模块。进程退出时，共享编译器会先获得一段短暂的 EOF 宽限期，然后再被终止。</p>
+<section id="selecting-a-device">
+<span id="id5"></span><h3>选择设备<a class="headerlink" href="#selecting-a-device" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">flagcv::setDevice(backend,</span> <span class="pre">ordinal)</span></code> 为当前调用线程上的便捷重载选择 <code class="docutils literal notranslate"><span class="pre">Handle</span></code>。每个线程按后端与序号各自保留一个 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 及其已加载模块，直到线程退出。选择失败时保留该线程之前的选择。便捷调用必须先完成一次成功的选择。显式传入 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 的调用与线程选择无关。</p>
+<p>设备选择会保留调用线程的 SDK 设备与上下文。缓冲区与原生 stream 必须属于与所选 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 兼容的上下文。NVIDIA 使用设备的主上下文。请保持缓冲区与 stream 存活，并在拥有它们的线程退出前完成已排队的工作。</p>
+<p><strong>已加载的模块。</strong> 每个 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 在它所绑定设备的上下文中拥有一个缓存。缓存按内核名称以及操作数/参数签名匹配，包括 depth、通道数、16 字节基址对齐、constexpr 取值与运行时参数类型。运行时的图像尺寸与 stride 在类型相同、且所有 <code class="docutils literal notranslate"><span class="pre">add_hinted_param</span></code> 的可整除类别都匹配时，可以复用同一个模块。运行时对每个后端在每个进程中只查询一次编译器身份。</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>修改已注册的内核、提供方或编译器设置后，请重启进程。编译器身份对每个后端在每个进程中只查询一次，运行中的进程会继续使用它首次看到的身份。</p>
+</div>
+<p><strong>文件。</strong> 编译产物写入 <code class="docutils literal notranslate"><span class="pre">$FLAGCV_CACHE_DIR/artifacts/&lt;backend&gt;/&lt;hash&gt;/</span></code>（默认缓存根目录为 <code class="docutils literal notranslate"><span class="pre">~/.cache/flagcv</span></code>），每个 FlagCV 后端有独立命名空间，按 Triton 的编译产物哈希分目录。该哈希反映目标、编译器、选项、签名与 JIT 依赖。Triton 自己的缓存（<code class="docutils literal notranslate"><span class="pre">~/.triton/cache</span></code>）保存中间 IR。新进程会启动新的编译进程，并可能复用 Triton 产物。每个 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 仍然加载自己的设备模块，并在上下文销毁前释放它们。</p>
+<p><strong>位置与覆盖。</strong> <code class="docutils literal notranslate"><span class="pre">FLAGCV_PYTHON</span></code> 选择编译进程使用的解释器（默认 <code class="docutils literal notranslate"><span class="pre">python3</span></code>）。内核、编译器与平台提供方依次在 <code class="docutils literal notranslate"><span class="pre">FLAGCV_DATA_DIR</span></code>、相对于 <code class="docutils literal notranslate"><span class="pre">libflagcv</span></code> 的安装数据目录、构建时所用的源码树中查找。插件依次在 <code class="docutils literal notranslate"><span class="pre">FLAGCV_PLUGIN_DIR</span></code>、<code class="docutils literal notranslate"><span class="pre">libflagcv</span></code> 同级的 <code class="docutils literal notranslate"><span class="pre">flagcv/</span></code> 目录、构建树中查找。完整的环境变量列表见<a class="reference internal" href="../reference/environment-variables.html"><span class="std std-doc">环境变量</span></a>。</p>
+</section>
+</section>
+<section id="units-pitch-vs-stride">
+<span id="pitch-stride"></span><h2>单位：pitch 与 stride<a class="headerlink" href="#units-pitch-vs-stride" title="Link to this heading">#</a></h2>
+<p>公开 API 的 <code class="docutils literal notranslate"><span class="pre">row_pitch</span></code> 以<strong>字节</strong>为单位，因为成像硬件会为 DMA 在行尾填充，而该填充与 <code class="docutils literal notranslate"><span class="pre">width</span> <span class="pre">*</span> <span class="pre">channels</span> <span class="pre">*</span> <span class="pre">depth_size</span></code> 无关。内核指针按像素 depth 定型，其算术以<strong>元素</strong>为单位推进。</p>
+<p><code class="docutils literal notranslate"><span class="pre">GpuMat::row_stride()</span></code> 是唯一进行该换算的地方。公开 API 之下的一切 - <code class="docutils literal notranslate"><span class="pre">ImageSpec::row_stride</span></code>、<code class="docutils literal notranslate"><span class="pre">LoweredOp</span></code> 携带的参数、内核参数 - 都以元素为单位。</p>
+</section>
+<section id="id6">
+<h2>掩码<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>掩码为零的位置，目标图像保持其原有的字节内容不变。内核通过把掩码并入 store 谓词来实现这一点，绝不使用 <code class="docutils literal notranslate"><span class="pre">tl.where(mask,</span> <span class="pre">result,</span> <span class="pre">0)</span></code>。</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>因此带掩码的调用要求 <code class="docutils literal notranslate"><span class="pre">dst</span></code> 已初始化。只要掩码可能为零，就必须在调用前初始化目标图像。</p>
+</div>
+</section>
+<section id="id7">
+<h2>内存所有权<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">flagcv::GpuMat</span></code> 以视图方式引用由调用方负责分配与释放的图像缓冲区。请保持所有缓冲区、stream 与 <code class="docutils literal notranslate"><span class="pre">Handle</span></code> 存活，直到已排队的工作完成。来自不同宿主线程的并发调用应使用各自独立的 <code class="docutils literal notranslate"><span class="pre">Handle</span></code>。重叠与操作数规则见 <a class="reference internal" href="../user_guide/cpp-operators.html"><span class="std std-doc">C++ 算子接口</span></a>。</p>
+</section>
+<section id="id8">
+<h2>插件边界<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<p>插件使用 <code class="docutils literal notranslate"><span class="pre">backends/backend.hpp</span></code> 中的 ABI，可以共用 <code class="docutils literal notranslate"><span class="pre">backends/common</span></code> 中的内部辅助代码。它们以纯数据形式接收操作数布局与参数，不包含核心内部头文件。</p>
+<p>基于模块的驱动可以共用<a class="reference external" href="https://github.com/flagos-ai/FlagCV/blob/main/backends/common/driver_backend.hpp">驱动辅助代码</a>来完成上下文绑定、模块加载与启动。AMD 与 Hygon 共用内部 HIP 驱动辅助代码，但各自独立解析 SDK，并保留各自的后端名、提供方、注册表与产物路径。</p>
+<p>插件还会上报编译目标（<code class="docutils literal notranslate"><span class="pre">cuda:90:32</span></code>、<code class="docutils literal notranslate"><span class="pre">hip:gfx936:64</span></code> 等）与 Triton 后端名，这正是编译进程能够为它从未接触过的设备进行编译的原因。每个平台提供方定义自己的产物格式、Triton 后端名、元素块上限与产物校验方式。</p>
+<p><a class="reference internal" href="operators.html#hardware-support"><span class="std std-ref">平台清单</span></a>区分了插件可用性、离线 ABI 检查与设备实测证据。SDK 与提供方的实际定义见<a class="reference external" href="https://github.com/flagos-ai/FlagCV/tree/main/backends">后端源码</a>。</p>
+<p>运行时与提供方的拆分方式沿用 FlagDNN 的做法。Python 算子评测保留 FlagGems 使用的用例、候选实现与 JSON 接口。参见 <a class="reference external" href="https://github.com/flagos-ai/FlagDNN">FlagDNN</a> 与 <a class="reference external" href="https://github.com/flagos-ai/FlagGems">FlagGems</a>。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="overview.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">FlagCV 概览</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="operators.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">受支持的算子与硬件</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">分层</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-resolution">内核解析</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-and-launch-path">编译与启动路径</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#selecting-a-device">选择设备</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#units-pitch-vs-stride">单位：pitch 与 stride</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">掩码</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">内存所有权</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">插件边界</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagcv_en/overview/architecture.html">English</a></body>
+</html>

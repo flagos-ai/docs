@@ -1,0 +1,909 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Operator profiling" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="getting_started/operator-profiling.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="The operator profiling tools measure what a served model actually executes. One profiling run exports, for a fixed serving workload: the operator and kernel inventory of the model,, the input shape and dtype of each kernel,, the call count of each operator and kernel,, the kernel time of each row..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="The operator profiling tools measure what a served model actually executes. One profiling run exports, for a fixed serving workload: the operator and kernel inventory of the model,, the input shape and dtype of each kernel,, the call count of each operator and kernel,, the kernel time of each row..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Operator profiling &#8212; VLLM-Plugin-FL Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/getting_started/operator-profiling.3c58a416-89f6-4e8a-ad0f-4e7703a7a627.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'getting_started/operator-profiling';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/getting_started/operator-profiling.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ARM CPU + empty vLLM 0.24.0 + vllm-plugin-FL" href="arm-cpu-inference.html" />
+    <link rel="prev" title="Adaptation gate" href="adaptation-gate.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/" 
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="VLLM-Plugin-FL Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="VLLM-Plugin-FL Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    vllm-plugin-FL Documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 Release Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">Release Notes</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../overview/overview.html">vllm-plugin-FL Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/operator-dispatch-mechanism.html">Operator dispatch mechanism</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="getting-started.html">Getting Started</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="requirements.html">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install.html">Install software for running an inference task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="platform-deployment-vllm-0.32.html">Platform deployment guides for vLLM 0.32</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-inference-task.html">Run an inference task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adaptation-gate.html">Adaptation gate</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Operator profiling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arm-cpu-inference.html">ARM CPU + empty vLLM 0.24.0 + vllm-plugin-FL</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../dispatch_user_guide/dispatch-user-guide.html">Operator dispatch user guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/quick-start.html">Quick start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/configure-backend-selection.html">Configure backend selection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/configure-policy.html">Policy context management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/add-ops-and-vendors.html">Add new operators and vendor backends</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 References</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/dispatch-api-reference.html">Dispatch API Reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/getting_started/operator-profiling.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Operator profiling</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#workflow">Workflow</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-profile">Run a profile</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#output-files">Output files</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-against-a-native-baseline">Compare against a native baseline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-eager-references-for-graph-results">Optional eager references for graph results</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="operator-profiling">
+<h1>Operator profiling<a class="headerlink" href="#operator-profiling" title="Link to this heading">#</a></h1>
+<p>The operator profiling tools measure what a served model actually executes. One
+profiling run exports, for a fixed serving workload:</p>
+<ul class="simple">
+<li><p>the operator and kernel inventory of the model,</p></li>
+<li><p>the input shape and dtype of each kernel,</p></li>
+<li><p>the call count of each operator and kernel,</p></li>
+<li><p>the kernel time of each row and its share of total runtime.</p></li>
+</ul>
+<p>The tools live in
+<a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev/tools/operator_profile"><code class="docutils literal notranslate"><span class="pre">tools/operator_profile</span></code></a>
+of the plugin repository. They wrap vLLM’s native torch profiler, so a run
+compares a plugin deployment with a native vLLM baseline without changing
+vLLM’s rank policy: every rank profiles normally, and the offline extractor
+reads rank 0 only.</p>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Linux with Bash, <code class="docutils literal notranslate"><span class="pre">curl</span></code>, <code class="docutils literal notranslate"><span class="pre">flock</span></code> and Python 3.10 or later. Offline trace
+extraction uses only the Python standard library.</p></li>
+<li><p>For the serving step, the branch’s installed vLLM and plugin, and a
+supported accelerator. Model support, kernel availability and serving flags
+depend on the installed branch and hardware.</p></li>
+</ul>
+</section>
+<section id="workflow">
+<h2>Workflow<a class="headerlink" href="#workflow" title="Link to this heading">#</a></h2>
+<p>The workflow has four independent layers:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Layer</p></th>
+<th class="head"><p>Script</p></th>
+<th class="head"><p>Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Serve</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">serve.sh</span></code></p></td>
+<td><p>Thin wrapper around <code class="docutils literal notranslate"><span class="pre">vllm</span> <span class="pre">serve</span></code> that adds only the native torch profiler configuration and output-directory checks</p></td>
+</tr>
+<tr class="row-odd"><td><p>Drive</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">profile.sh</span></code></p></td>
+<td><p>Waits for health, sends one warmup batch, calls <code class="docutils literal notranslate"><span class="pre">/start_profile</span></code>, sends the measured batch, calls <code class="docutils literal notranslate"><span class="pre">/stop_profile</span></code>, then parses rank 0</p></td>
+</tr>
+<tr class="row-even"><td><p>Extract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">extract_operator_shapes.py</span></code></p></td>
+<td><p>Streams plain or gzip PyTorch traces, selects runtime rank 0, associates CPU APIs and kernels by <code class="docutils literal notranslate"><span class="pre">External</span> <span class="pre">id</span></code>, and checks event and time conservation</p></td>
+</tr>
+<tr class="row-odd"><td><p>Compare</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_flagos_coverage.py</span></code></p></td>
+<td><p>Compares a plugin inventory with a native baseline using the evidence rules in <code class="docutils literal notranslate"><span class="pre">rule/rule_coverage.py</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The tool README records its migration from <code class="docutils literal notranslate"><span class="pre">main</span></code> to <code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code> and describes
+vLLM 0.28.0 specifics, while the <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> README links the same workflow for
+vLLM 0.32.0. On the branch you use, confirm that the profiler configuration
+fields and the <code class="docutils literal notranslate"><span class="pre">/start_profile</span></code> and <code class="docutils literal notranslate"><span class="pre">/stop_profile</span></code> endpoints still behave as
+described before relying on a run as release evidence.</p>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">run_concurrent_requests.py</span></code> creates token-exact requests, reuses the warmup
+prompt for measurement, and verifies completion usage. <code class="docutils literal notranslate"><span class="pre">rule/rule_map.py</span></code>
+defines operator identities; <code class="docutils literal notranslate"><span class="pre">eager_reference.py</span></code> optionally adds explicitly
+identified reference data from an eager run.</p>
+<p>The workload is fixed: 64 concurrent requests with 4096 input tokens and 256
+output tokens per request. The first batch is warmup; only the second batch
+falls inside the profiling window.</p>
+</section>
+<section id="run-a-profile">
+<h2>Run a profile<a class="headerlink" href="#run-a-profile" title="Link to this heading">#</a></h2>
+<p>Run all commands from the plugin repository root. Use one directory per
+scenario under <code class="docutils literal notranslate"><span class="pre">/workspace/op_profile</span></code> and replace it when rerunning. Directory
+names use the normalized model name, implementation, execution mode, input
+length and output length, with hyphens replaced by underscores — for example
+<code class="docutils literal notranslate"><span class="pre">qwen3.6_35b_a3b_plugin_graph_4096_256</span></code> and
+<code class="docutils literal notranslate"><span class="pre">deepseek_v4_flash_plugin_graph_4096_256</span></code>.</p>
+<ol class="arabic simple">
+<li><p>Start the service. The model and the remaining <code class="docutils literal notranslate"><span class="pre">vllm</span> <span class="pre">serve</span></code> arguments stay
+explicit command-line inputs:</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">RUN_DIR</span><span class="o">=</span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256
+<span class="nv">VLLM_PLUGINS</span><span class="o">=</span>fl<span class="w"> </span><span class="nv">USE_FLAGTUNE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>bash<span class="w"> </span>tools/operator_profile/serve.sh<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/models/Qwen3.6-35B-A3B<span class="w"> </span>qwen<span class="w"> </span><span class="s2">"</span><span class="nv">$RUN_DIR</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tensor-parallel-size<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-model-len<span class="w"> </span><span class="m">32768</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-num-seqs<span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-enable-prefix-caching<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trust-remote-code<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--compilation-config<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'{"cudagraph_capture_sizes":[1,2,4,8,16,32,64]}'</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Repeat the same scenario as a native vLLM baseline by clearing the plugin
+selection:</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">RUN_DIR</span><span class="o">=</span>/workspace/op_profile/qwen3.6_35b_a3b_native_graph_4096_256
+<span class="nv">VLLM_PLUGINS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span>bash<span class="w"> </span>tools/operator_profile/serve.sh<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/models/Qwen3.6-35B-A3B<span class="w"> </span>qwen<span class="w"> </span><span class="s2">"</span><span class="nv">$RUN_DIR</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tensor-parallel-size<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-model-len<span class="w"> </span><span class="m">32768</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-num-seqs<span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-enable-prefix-caching<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trust-remote-code<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--compilation-config<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'{"cudagraph_capture_sizes":[1,2,4,8,16,32,64]}'</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>After the server starts, collect the profile from another terminal:</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>tools/operator_profile/profile.sh<span class="w"> </span>qwen<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256
+</pre></div>
+</div>
+<p>Omit <code class="docutils literal notranslate"><span class="pre">--enforce-eager</span></code> for a graph run and add it only for an eager run. Do not
+set <code class="docutils literal notranslate"><span class="pre">VLLM_USE_BREAKABLE_CUDAGRAPH</span></code>; vLLM keeps its native model- and
+version-specific selection.</p>
+<p><code class="docutils literal notranslate"><span class="pre">USE_FLAGTUNE=0</span></code> disables the optional remote FlagTune cost model while keeping
+FlagGems kernels and their local Triton autotuning enabled, so offline runs do
+not depend on FlagTune model downloads. Remove it when remote FlagTune models
+are available and intentionally part of the test.</p>
+<p><code class="docutils literal notranslate"><span class="pre">serve.sh</span></code> removes any earlier FlagGems evidence file before startup. Its path
+is read from <code class="docutils literal notranslate"><span class="pre">FLAGGEMS_ENABLE_OPLIST_PATH</span></code>, defaulting to
+<code class="docutils literal notranslate"><span class="pre">&lt;run-dir&gt;/flaggems_enable_oplist.txt</span></code>; <code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> derives the same default
+from the run directory. This keeps concurrent runs from sharing evidence and
+keeps stale plugin evidence out of a native baseline. <code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> rejects an
+output directory that already contains a trace.</p>
+</section>
+<section id="output-files">
+<h2>Output files<a class="headerlink" href="#output-files" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">operator_list.csv</span></code></p></td>
+<td><p>Normalized operator inventory with stable operator IDs and each row’s share of total rank-0 runtime kernel time. Columns: <code class="docutils literal notranslate"><span class="pre">operator_id</span></code>, <code class="docutils literal notranslate"><span class="pre">operator_name</span></code>, <code class="docutils literal notranslate"><span class="pre">operator_kind</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_name</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_time_percent(%)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_time.csv</span></code></p></td>
+<td><p>API and kernel call counts, durations and runtime time shares. Columns: <code class="docutils literal notranslate"><span class="pre">operator_name</span></code>, <code class="docutils literal notranslate"><span class="pre">refer</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_name</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_call_count</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_time_us</span></code>, <code class="docutils literal notranslate"><span class="pre">percent</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_shape_dtype.csv</span></code></p></td>
+<td><p>Kernel, operator, shape and dtype mapping variants</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">summary.json</span></code></p></td>
+<td><p>Trace scope, mapping coverage and conservation checks</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flaggems_enable_oplist.txt</span></code></p></td>
+<td><p>Current plugin evidence, when generated</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The time percentage in <code class="docutils literal notranslate"><span class="pre">operator_list.csv</span></code> is a fraction of the summed
+profiled GPU kernel durations; CPU time and end-to-end wall time are excluded.
+<code class="docutils literal notranslate"><span class="pre">1.23</span></code> means <code class="docutils literal notranslate"><span class="pre">1.23%</span></code>, values below <code class="docutils literal notranslate"><span class="pre">0.01%</span></code> are written as <code class="docutils literal notranslate"><span class="pre">&lt;0.01</span></code>, and the
+column header carries the <code class="docutils literal notranslate"><span class="pre">%</span></code> unit.</p>
+<p>Missing operator attribution remains <code class="docutils literal notranslate"><span class="pre">null</span></code> unless a unique eager reference API
+is supplied. Missing runtime shape or dtype remains <code class="docutils literal notranslate"><span class="pre">null</span></code> with an explicit
+mapping status. CUDA Graph replay does not expose every kernel’s input tensors,
+so graph-mode shape and dtype coverage is best effort; no kernel is dropped.
+Every check under <code class="docutils literal notranslate"><span class="pre">summary.json.conservation</span></code> must be <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p>
+</section>
+<section id="compare-against-a-native-baseline">
+<h2>Compare against a native baseline<a class="headerlink" href="#compare-against-a-native-baseline" title="Link to this heading">#</a></h2>
+<p>Rerun the coverage command after reparsing either inventory. Neither the
+extractor nor <code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> updates coverage CSVs automatically.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>tools/operator_profile/generate_flagos_coverage.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_native_graph_4096_256/results/operator_list.csv<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--plugin<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/results/operator_list.csv<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--flaggems-oplist<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/results/flaggems_enable_oplist.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_flagos_coverage/operator_flagos_coverage.csv
+</pre></div>
+</div>
+<p>The command also writes <code class="docutils literal notranslate"><span class="pre">operator_flagos_coverage_summary.csv</span></code> with
+<code class="docutils literal notranslate"><span class="pre">covered_operator_count</span></code>, <code class="docutils literal notranslate"><span class="pre">undetermined_operator_count</span></code>,
+<code class="docutils literal notranslate"><span class="pre">total_operator_count</span></code> and <code class="docutils literal notranslate"><span class="pre">coverage_percent(%)</span></code>. Operators without enough
+evidence keep empty <code class="docutils literal notranslate"><span class="pre">flagos_covered</span></code> and <code class="docutils literal notranslate"><span class="pre">flagos_type</span></code> fields and stay in the
+total count. Coverage is counted per operator kind and is not weighted by call
+count or execution time.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">--flaggems-oplist</span></code>, the command imports the installed FlagGems
+<code class="docutils literal notranslate"><span class="pre">FULL_CONFIG_BY_FUNC</span></code> registry to resolve ATen registrations. Every observed
+Triton operation counts as covered; other operations need auditable FlagGems
+evidence. An ATen API counts as covered only when a recorded FlagGems callable
+maps to it through the installed FlagGems registration table, and without an
+enable-op list ATen coverage is reported as undetermined rather than false.
+Communication stays in the denominator and needs FlagCX evidence to enter the
+numerator.</p>
+</section>
+<section id="optional-eager-references-for-graph-results">
+<h2>Optional eager references for graph results<a class="headerlink" href="#optional-eager-references-for-graph-results" title="Link to this heading">#</a></h2>
+<p>CUDA Graph replay hides some kernel inputs. To fill them, supply the results of
+an eager run of the same model, the same implementation (native or plugin), the
+same GPU platform, the same software versions and the relevant serving
+configuration — only the execution mode may differ. The extractor checks rank
+and runtime scope and records the source CSV checksum, but it does not verify
+the environment for you, because historical result files carry no complete
+environment manifest.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>tools/operator_profile/extract_operator_shapes.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trace-dir<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/profile<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-dir<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/results<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--eager-reference<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_eager_4096_256/results
+</pre></div>
+</div>
+<p>For a new graph profile, pass the eager results directory as the third
+argument to <code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> instead. Matching uses the exact full kernel name
+including template parameters; Inductor-generated <code class="docutils literal notranslate"><span class="pre">triton_poi_*</span></code>,
+<code class="docutils literal notranslate"><span class="pre">triton_red_*</span></code>, <code class="docutils literal notranslate"><span class="pre">triton_per_*</span></code> and <code class="docutils literal notranslate"><span class="pre">triton_for_*</span></code> kernels are excluded, while
+handwritten Triton kernels remain eligible.</p>
+<p>References change display and coverage labels only. They do not increase the
+direct graph coverage reported in <code class="docutils literal notranslate"><span class="pre">summary.json</span></code>, and the inventory is still
+built from raw graph evidence.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="adaptation-gate.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Adaptation gate</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="arm-cpu-inference.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">ARM CPU + empty vLLM 0.24.0 + vllm-plugin-FL</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#workflow">Workflow</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-profile">Run a profile</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#output-files">Output files</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-against-a-native-baseline">Compare against a native baseline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-eager-references-for-graph-results">Optional eager references for graph results</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../vllm_plugin_fl_zh/getting_started/operator-profiling.html">中文</a></body>
+</html>

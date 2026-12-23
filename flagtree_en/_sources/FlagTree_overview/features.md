@@ -4,6 +4,11 @@ FlagTree includes the following main features:
 
 - **Multi-backend support**
   FlagTree supports a wide range of hardware platforms and has been extensively tested across different hardware configurations. For more information, see [Supported hardware platforms](/getting_started/requirements.md#supported-hardware-platforms).
+  In FlagOS 2.3 the integrated backend set covers NVIDIA (up to B200), AMD, Iluvatar, HYGON, T-Head, Enflame, Moore Threads, MetaX, Sunrise, KLX, SpacemiT, Tsingmicro, Huixi, EVAS Intelligence, Intellifusion, Damo Academy, and the ARM64 and x86 CPUs.
+- **Triton 3.6 and 3.7 interface compatibility**
+  FlagTree keeps the Triton 3.6 interface set that most of its backend branches are based on, and adds the Triton 3.7 interfaces required by the next plugin-fl release. Both interface sets are available in the same release, so operator libraries such as FlagGems run without implementation changes.
+- **FlagMega**
+  An end-to-end model-to-megakernel compiler released as v0.1: it compiles a full model into a single fused decode kernel for the batch-one decode path, on the NVIDIA, AMD, and Iluvatar backends. For more information, see [FlagMega](/FlagTree_overview/flagmega.md).
 - **Three levels of compiler languages**
   FlagTree provides three levels of compiler languages tailored for different users:
   - TLE-Lite:

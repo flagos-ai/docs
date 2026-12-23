@@ -1,0 +1,874 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="设计" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="overview/design.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagRAND 把稳定的公共门面、共享 kernel、各厂商适配层和性能矩阵分开组织。目录结构沿用 FlagGems 的约定：算子在 ops ，共享实现放在 rng 与 fused ，后端选择与厂商覆盖放在 runtime/backend ，可复现的入口放在 scripts 。 仓库结构: 算子门面: src/flagrand/ops/philox.py 是七个分布算子的规范位置。它不实现 kernel，只把稳定名称绑定到 Host API 函数，并提供注册表使用的短算子名：,, 门面名称, Host API 函数,,, raw32, generate,, uniform_f32, g..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagRAND 把稳定的公共门面、共享 kernel、各厂商适配层和性能矩阵分开组织。目录结构沿用 FlagGems 的约定：算子在 ops ，共享实现放在 rng 与 fused ，后端选择与厂商覆盖放在 runtime/backend ，可复现的入口放在 scripts 。 仓库结构: 算子门面: src/flagrand/ops/philox.py 是七个分布算子的规范位置。它不实现 kernel，只把稳定名称绑定到 Host API 函数，并提供注册表使用的短算子名：,, 门面名称, Host API 函数,,, raw32, generate,, uniform_f32, g..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>设计 &#8212; FlagRAND 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/overview/design.d73e4fe6-49e3-405c-b61f-5ee7b0d663f8.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'overview/design';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/overview/design.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="环境要求" href="../getting_started/requirements.html" />
+    <link rel="prev" title="RNG 生成器族" href="rng-families.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagRAND 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagRAND 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagRAND 文档中心
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="overview.html">FlagRAND 概览</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="rng-families.html">RNG 生成器族</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">设计</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/install.html">安装 FlagRAND</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/hardware-acceptance.html">硬件验收</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/supported-hardware.html">支持的硬件</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/development.html">开发指南</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/overview/design.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>设计</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">仓库结构</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">算子门面</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">共享实现</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">后端组织</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">厂商适配的隔离边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">算子注册表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">性能矩阵与结果格式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">测试、脚本与容器</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>设计<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>FlagRAND 把稳定的公共门面、共享 kernel、各厂商适配层和性能矩阵分开组织。目录结构沿用
+FlagGems 的约定：算子在 <code class="docutils literal notranslate"><span class="pre">ops</span></code>，共享实现放在 <code class="docutils literal notranslate"><span class="pre">rng</span></code> 与 <code class="docutils literal notranslate"><span class="pre">fused</span></code>，后端选择与厂商覆盖放在
+<code class="docutils literal notranslate"><span class="pre">runtime/backend</span></code>，可复现的入口放在 <code class="docutils literal notranslate"><span class="pre">scripts</span></code>。</p>
+<section id="id2">
+<h2>仓库结构<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>FlagRAND/
+├── src/flagrand/
+│   ├── __init__.py              # curand 再导出、生成器类、__version__
+│   ├── curand.py                # cuRAND 形态的 Host API 入口
+│   ├── _curand_handle.py        # CurandGenerator、RNG 类型常量、seed/offset 校验
+│   ├── ops/philox.py            # 规范算子门面（raw32 … lognormal_f64）
+│   ├── rng/                     # 生成器引擎、kernel 与数学实现
+│   ├── fused/                   # 融合生成/变换与 Poisson 路径
+│   ├── runtime/                 # 后端发现、分发与 launcher
+│   ├── nvidia/philox.py         # NVIDIA 契约适配
+│   ├── corex/philox.py          # 天数 CoreX 适配
+│   ├── metax/                   # MetaX 适配：philox、transforms、launcher、memory
+│   └── ascend/huawei910c.py     # Ascend 910C 适配
+├── conf/operators.yaml          # 算子注册表与必需的测试覆盖
+├── conf/backends.yaml           # setup.sh 使用的各后端 Python/Triton/torch 版本
+├── benchmark/                   # 各厂商原生对照矩阵
+├── tests/accuracy               # 契约、确定性与统计正确性测试
+├── scripts/                     # 平台、交付与 CI 入口
+├── docker/                      # Ascend 910C 与 MetaX 容器
+├── cpp/                         # 可选的 C++ wrapper（CMake 构建）
+└── docs/                        # 安装、使用与贡献说明
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h2>算子门面<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">src/flagrand/ops/philox.py</span></code> 是七个分布算子的规范位置。它不实现 kernel，只把稳定名称绑定到
+Host API 函数，并提供注册表使用的短算子名：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>门面名称</p></th>
+<th class="head"><p>Host API 函数</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">raw32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">uniform_f32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_uniform</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">uniform_f64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_uniform_double</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">normal_f32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_normal</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">normal_f64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_normal_double</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lognormal_f32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_lognormal</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lognormal_f64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_lognormal_double</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">flagrand.curand</span></code> 承担分发。Philox 调用走 Philox Host API 模块；其他生成器一律委派给
+generator 句柄携带的 engine，因此新增一个族只需实现 engine 方法。Poisson 采用同样的分工，
+对自带专用采样器的后端走厂商侧 host dispatch。</p>
+</section>
+<section id="id4">
+<h2>共享实现<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>包</p></th>
+<th class="head"><p>职责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rng/</span></code></p></td>
+<td><p>生成器引擎（<code class="docutils literal notranslate"><span class="pre">philox.py</span></code>、<code class="docutils literal notranslate"><span class="pre">xorwow.py</span></code>、<code class="docutils literal notranslate"><span class="pre">mrg32k3a.py</span></code>、<code class="docutils literal notranslate"><span class="pre">mtgp32.py</span></code>）及其状态，<code class="docutils literal notranslate"><span class="pre">_xorwow/</span></code> 的 kernel 与数学 profile，<code class="docutils literal notranslate"><span class="pre">_mtgp32_*</span></code> 的状态/参数表/变换模块，以及 Ascend、Hygon、Iluvatar、PPU 使用的厂商变体</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fused/</span></code></p></td>
+<td><p>生成与分布变换的融合实现，<code class="docutils literal notranslate"><span class="pre">fused/poisson.py</span></code> 以及各后端共享的 <code class="docutils literal notranslate"><span class="pre">_internal</span></code> Poisson 与变换 kernel</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">runtime/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">backend/</span></code> 的发现与分发，<code class="docutils literal notranslate"><span class="pre">compiled_launcher.py</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ascend_launcher.py</span></code> 提供缓存二进制启动，<code class="docutils literal notranslate"><span class="pre">ppu_compiler.py</span></code> 做 PPU namespace 归一化，<code class="docutils literal notranslate"><span class="pre">libtuner.py</span></code>、<code class="docutils literal notranslate"><span class="pre">specialization.py</span></code>，以及 <code class="docutils literal notranslate"><span class="pre">csrc/</span></code> 的张量拷贝辅助实现</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>共享代码保持跨芯片可移植；任何依赖厂商编译器、厂商数学库或厂商二进制格式的部分，都放到
+对应的厂商目录里。</p>
+</section>
+<section id="id5">
+<h2>后端组织<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>厂商选择沿用 FlagGems 的后端结构：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>src/flagrand/runtime/backend/
+├── __init__.py          # get_vendor_info()、current_vendor()、SpecOpRegistrar
+├── device_finder.py     # 厂商发现
+├── backend_utils.py     # 厂商描述
+└── _&lt;vendor&gt;/ops.py     # 发现、算子覆盖与硬件特化
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">device_finder.py</span></code> 从运行时识别厂商，<code class="docutils literal notranslate"><span class="pre">activate_backend()</span></code> 加载对应描述与 ops 模块。后端通过
+<code class="docutils literal notranslate"><span class="pre">SpecOpRegistrar</span></code> 注册覆盖；公共 API 和通用的 Philox、变换路径不需要知道最终由哪个厂商响应。</p>
+</section>
+<section id="id6">
+<h2>厂商适配的隔离边界<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>MetaX 适配层最清楚地体现了预期边界，其他厂商遵循同样的模式：</p>
+<ol class="arabic simple">
+<li><p>七个 Host API 在 <code class="docutils literal notranslate"><span class="pre">runtime/backend/_metax/ops.py</span></code> 完成分流，不会进入 NVIDIA 专用分发器。</p></li>
+<li><p>raw、float32 与 float64 的 Philox kernel 全部位于 <code class="docutils literal notranslate"><span class="pre">src/flagrand/metax/philox.py</span></code>，
+不导入共享的 <code class="docutils literal notranslate"><span class="pre">rng/philox.py</span></code>、direct kernel，也不导入 NVIDIA 的 kernel。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/flagrand/metax/transforms.py</span></code> 固定 C550 上验证过的 uniform 与 Box–Muller 变换，
+float32 正态与对数正态使用可移植数学路径。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/flagrand/metax/launcher.py</span></code> 在首次 JIT 编译后缓存 <code class="docutils literal notranslate"><span class="pre">CompiledKernel</span></code>，通过 MACA
+Triton 的 binder specialization key 复用编译结果。</p></li>
+<li><p>counter 处理、seed/offset 推进、bulk/split 与 replay 语义与共享契约保持一致。</p></li>
+</ol>
+<p>Hygon 从另一个方向体现了同一种拆分：新增实现集中在 <code class="docutils literal notranslate"><span class="pre">_hygon/ops.py</span></code>，HIP 库只作为基准对照，
+后端由 HIP <code class="docutils literal notranslate"><span class="pre">gfx936</span></code>、<code class="docutils literal notranslate"><span class="pre">hcu</span></code> target、<code class="docutils literal notranslate"><span class="pre">hy-smi</span></code> 查询或显式 <code class="docutils literal notranslate"><span class="pre">FLAGRAND_VENDOR=hygon</span></code> 选中。</p>
+</section>
+<section id="id7">
+<h2>算子注册表<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> 是实现与测试之间的契约。每个公共 API 都要登记它在
+<code class="docutils literal notranslate"><span class="pre">flagrand.ops.philox</span></code> 下的入口、标签、kind、dtype、正确性测试、各平台正确性测试、性能测试
+和阶段：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">ops</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">raw32</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Counter-based Philox4x32-10 raw 32-bit output.</span>
+<span class="w">    </span><span class="nt">for</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flagrand.ops.philox.raw32</span>
+<span class="w">    </span><span class="nt">dtypes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">int32</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">accuracy_test</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tests/accuracy/test_philox_cuda.py</span>
+<span class="w">    </span><span class="nt">performance_test</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">benchmark/test_random_perf.py</span>
+<span class="w">    </span><span class="nt">stages</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stable</span><span class="p">:</span><span class="w"> </span><span class="s">'0.1'</span>
+</pre></div>
+</div>
+<p>上面的片段省略了真实条目中的 <code class="docutils literal notranslate"><span class="pre">labels</span></code>、<code class="docutils literal notranslate"><span class="pre">kind</span></code> 和 <code class="docutils literal notranslate"><span class="pre">platform_accuracy_tests</span></code>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">tools/validate_operator_registry.py</span></code> 核对注册表与公共 API 清单一致——七个 Philox 算子、
+21 个生成器族分布算子和 4 个 Poisson 算子——并检查 ID 唯一、引用的测试文件和 pytest marker
+存在。新增生成器族以 <code class="docutils literal notranslate"><span class="pre">alpha:</span> <span class="pre">'0.2'</span></code> 登记，从而保持稳定集合的默认覆盖不变。</p>
+</section>
+<section id="id8">
+<h2>性能矩阵与结果格式<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">benchmark/</span></code> 为每个厂商保留一套矩阵，并共享 runner：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>目录</p></th>
+<th class="head"><p>平台</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/nvidia_matrix/</span></code></p></td>
+<td><p>NVIDIA H20，对照原生 cuRAND</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/corex_matrix/</span></code></p></td>
+<td><p>天数 BI-V150，对照 CoreX host RNG</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/ppu_matrix/</span></code></p></td>
+<td><p>PPU-ZW810E，对照 <code class="docutils literal notranslate"><span class="pre">libacrand.so</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/muxi_matrix/</span></code></p></td>
+<td><p>MetaX C550，对照 mcRAND</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/hygon_matrix/</span></code></p></td>
+<td><p>Hygon BW1000，对照 hipRAND</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/ascend_910c/</span></code></p></td>
+<td><p>Ascend 910C，对照 CANN</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark/rng_delivery/</span></code></p></td>
+<td><p>四生成器与 Poisson 交付矩阵</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>每次运行都把 <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>、<code class="docutils literal notranslate"><span class="pre">records.jsonl</span></code>、<code class="docutils literal notranslate"><span class="pre">records.csv</span></code> 与逐次汇总和计时样本放在一起。
+统一 runner 把它们聚合成各芯片一致的 <code class="docutils literal notranslate"><span class="pre">summary.json</span></code>，根字段为 <code class="docutils literal notranslate"><span class="pre">timestamp</span></code>、
+<code class="docutils literal notranslate"><span class="pre">total_duration</span></code>、<code class="docutils literal notranslate"><span class="pre">env</span></code>、<code class="docutils literal notranslate"><span class="pre">result</span></code> 和 <code class="docutils literal notranslate"><span class="pre">profile</span></code>，每个交付项包含 <code class="docutils literal notranslate"><span class="pre">customized</span></code>、<code class="docutils literal notranslate"><span class="pre">accuracy</span></code>
+与 <code class="docutils literal notranslate"><span class="pre">performance</span></code>。</p>
+</section>
+<section id="id9">
+<h2>测试、脚本与容器<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tests/accuracy</span></code> 保存契约、确定性与统计测试，由 <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> 中声明的 pytest marker
+选择。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/ci/run_backend_ci.sh</span> <span class="pre">&lt;backend&gt;</span></code> 是唯一的硬件入口；<code class="docutils literal notranslate"><span class="pre">scripts/ci/backend_env.sh</span> <span class="pre">&lt;backend&gt;</span></code>
+准备厂商环境，<code class="docutils literal notranslate"><span class="pre">scripts/delivery/</span></code> 保留离线交付包装脚本。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/check_quality.sh</span></code> 执行提交前的静态检查。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">docker/ascend910c/</span></code> 与 <code class="docutils literal notranslate"><span class="pre">docker/metax/</span></code> 是仓库维护的两套容器配方；<code class="docutils literal notranslate"><span class="pre">cpp/</span></code> 保存可选的 C++
+wrapper，用 CMake 构建并有独立 workflow 覆盖。</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="rng-families.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">RNG 生成器族</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../getting_started/requirements.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">环境要求</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">仓库结构</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">算子门面</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">共享实现</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">后端组织</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">厂商适配的隔离边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">算子注册表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">性能矩阵与结果格式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">测试、脚本与容器</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagrand_en/overview/design.html">English</a></body>
+</html>

@@ -18,7 +18,7 @@ TLE-Lite、TLE-Struct 和 TLE-Raw 是编译器语言，位于 AI 生态系统的
 
 Hints、TLE-Lite 和 TLE-Struct 最终将通过 FLIR（即 FlagTree IR）lowering 到 LLVM（低级虚拟机）IR（中间表示），而 TLE-Raw 将通过相应语言的编译管线（如厂商的私有编译器）lowering 到 LLVM IR。最终，它们将被链接在一起，共同生成一个完整的内核，供运行时加载和执行。
 
-跨卡/跨节点的底层通信也按层级划分：TLE-Lite 和 TLE-Struct 的分布式原语通过 FlagCX 完成跨设备通信；TLE-Raw 更底层，与 Raw 处于同一级别，通过 NVSHMEM 直接提供设备端通信接口，且 NVSHMEM 仅用于 NVIDIA 卡。
+跨卡/跨节点的底层通信也按层级划分：TLE-Lite 和 TLE-Struct 的分布式原语通过 FlagCX 完成跨设备通信；TLE-Raw 更底层，与 Raw 处于同一级别，通过 NVSHMEM 直接提供设备端通信接口，且 NVSHMEM 仅用于 NVIDIA 卡。在 HCU 后端，FlagCX/RDMA 传输还取决于各 rank 所选的 SHCA 接口之间能否互通；接口选择指引见[使用 TLE-Lite](/user_guide/use-tle-lite.md)。
 
 下图展示了 TLE-Raw 与现有 DSL（TileLang 和 cuTile）以及必要的库和工具（PyCUDA 和 MLIR Pybind）的兼容性，以及其在 AI 生态系统中的位置。
 
@@ -63,7 +63,7 @@ Hints、TLE-Lite 和 TLE-Struct 最终将通过 FLIR（即 FlagTree IR）lowerin
   - 将布局和作用域抽象集中在 `types.py` 中，以便在不触及用户代码的情况下切换未来的硬件（例如张量内存），并在 `Passes.td` 中记录任何新的 Pass。
 ## 可选的 GPU CommonIR Lowering
 
-默认的 NVIDIA 构建保留原生 TLE GPU Lowering 路径。显式开启 CommonIR 后，前端先将结构化 buffer 操作保留为 CommonIR TileIR，再转换为原生 TTGIR：
+各后端在编译期决定 TLE GPU Lowering 是否经过 CommonIR。CommonIR 构建中，前端先将结构化 buffer 操作保留为 CommonIR TileIR，再转换为原生 TTGIR：
 
 ```{code-block} text
 tle.gpu.* -> tile.* / !tile.buf -> CommonIRToTTGIR -> 原生 TTGIR
@@ -71,14 +71,14 @@ tle.gpu.* -> tile.* / !tile.buf -> CommonIRToTTGIR -> 原生 TTGIR
 
 该路径显式表达前端 buffer 语义，不改变 NVIDIA 后端最终接收的 IR 约定。`CommonIRToTTGIR` pass 必须在进入后续 TTGIR 管线前，消除全部 `tile.*`、`!tile.buf` 以及临时的 buffer-to-memdesc 桥接。
 
-此路径在构建时选择，默认关闭，目前只支持默认 NVIDIA 后端。将官方 [FLIR](https://github.com/flagos-ai/flir) `main` 分支的兼容版本放到 `third_party/flir`，然后构建 FlagTree：
+`enflame`、`hcu`、`iluvatar`、`metax`、`mthreads` 构建默认自动下载 [FLIR](https://github.com/flagos-ai/flir) 到 `third_party/flir` 并编译 CommonIR 支持；`ascend` 与 `tsingmicro` 构建同样使用 FLIR。NVIDIA 与 AMD 构建默认不编译 CommonIR；在 NVIDIA 上需在安装时显式开启：
 
 ```{code-block} bash
-git clone https://github.com/flagos-ai/flir.git third_party/flir
 FLAGTREE_COMMON_IR=1 python -m pip install -e . --no-build-isolation
+python test/CommonIR/native_matmul_gpu.py
 ```
 
-环境变量 `FLAGTREE_COMMON_IR` 设置内部 CMake 变量 `FLAGTREE_COMMON_IR_ENABLED`。开启时，C++ 构建定义 `__FLAGTREE_COMMON_IR__`，向 Python 暴露一个统一的能力查询接口，并仅在此构建中注册 CommonIR dialect 和 conversion pass。不要同时设置 `FLAGTREE_BACKEND`。在原生路径和 CommonIR 路径之间切换需要重新构建 FlagTree，这不是逐 kernel 的运行时选项。
+环境变量 `FLAGTREE_COMMON_IR` 设置内部 CMake 变量 `FLAGTREE_COMMON_IR_ENABLED`。开启时，C++ 构建定义 `__FLAGTREE_COMMON_IR__`，向 Python 暴露一个统一的能力查询接口，并仅在此构建中注册 CommonIR dialect 和 conversion pass。不要同时设置 `FLAGTREE_BACKEND`。该变量同时作用于构建期与运行期。构建期设 `FLAGTREE_COMMON_IR=0` 跳过编译 CommonIR 支持，这也是 NVIDIA 与 AMD 的默认行为；运行期，含 CommonIR 支持的构建**默认走 CommonIR 路径**，在启动进程前设 `FLAGTREE_COMMON_IR=0` 可回退到原生 TTGIR 路径，不含 CommonIR 支持的构建始终走原生路径、该变量不起作用。开启或关闭编译支持仍需重新构建 FlagTree，因为它不是逐 kernel 的选项。NVIDIA 的 CommonIR 适配仍在进行中，尚未默认启用。
 
 支持的 GPU buffer 形式如下：
 

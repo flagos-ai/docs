@@ -1,0 +1,949 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="格式参考" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="reference/formats.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="使用此页面识别检查点布局、量化方案、张量存储和形状约束。 兼容性参考 补充了模型系列和运行时要求。 输入格式:,,, 格式, 处理, 备注,,, BF16 / FP16 / FP32, 直接 选择 and 量化, 标准 浮点数 检查点 权重,, MXFP4 E2M1 + E8M0, Convert to BF16 or quantize through the 已识别的 layout, 缩放 组 use the supported MXFP4 layout,, 块 FP8 + E8M0, Convert to BF16 or quantize through the 已识别的 layou..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="使用此页面识别检查点布局、量化方案、张量存储和形状约束。 兼容性参考 补充了模型系列和运行时要求。 输入格式:,,, 格式, 处理, 备注,,, BF16 / FP16 / FP32, 直接 选择 and 量化, 标准 浮点数 检查点 权重,, MXFP4 E2M1 + E8M0, Convert to BF16 or quantize through the 已识别的 layout, 缩放 组 use the supported MXFP4 layout,, 块 FP8 + E8M0, Convert to BF16 or quantize through the 已识别的 layou..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>格式参考 &#8212; FlagOS-Compressor 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/reference/formats.bc8eff70-5254-4b60-8fb2-e9106658bbc2.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/formats';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/reference/formats.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="选择器参考" href="selectors.html" />
+    <link rel="prev" title="CLI 参考" href="cli.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagOS-Compressor 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagOS-Compressor 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagOS-Compressor 文档
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">教程</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">完成第一次量化运行</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../explanation/index.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/what-is-flagos-compressor.html">什么是 FlagOS-Compressor？</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">架构</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/processing-pipeline.html">处理流水线</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/quantization-families.html">量化类别</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/selection-semantics.html">选择语义</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/validation-boundaries.html">验证边界</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">操作指南</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../how-to/index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/install.html">安装 FlagOS-Compressor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/convert-fp4-fp8-to-bf16.html">将 FP4 和 FP8 检查点转换为 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/quantize-weights.html">量化权重</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/per-selector-quantization.html">使用按选择器量化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/select-layers.html">选择层</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/calibrate-models.html">校准模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/handle-model-families.html">处理模型家族</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/recommended-test-matrix.html">运行推荐测试矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/validate-outputs.html">验证输出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/troubleshoot.html">排查常见故障</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">CLI 参考</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">格式参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="selectors.html">选择器参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes.html">配方参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="output-files.html">输出文件</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compatibility.html">兼容性参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/reference/formats.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>格式参考</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">输入格式</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mxfp4">MXFP4 识别</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#block-fp8">Block FP8 识别</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">输出方案</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compressed-tensors">compressed-tensors 存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gptq">原生 GPTQ 存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#awq-gemm">原生 AWQ GEMM 存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">融合专家命名</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">约束</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#int4">INT4 打包</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">策略约束</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#w8a8">W8A8 固定参数</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>格式参考<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>使用此页面识别检查点布局、量化方案、张量存储和形状约束。<a class="reference internal" href="compatibility.html"><span class="std std-doc">兼容性参考</span></a> 补充了模型系列和运行时要求。</p>
+<section id="id2">
+<h2>输入格式<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>格式</p></th>
+<th class="head"><p>处理</p></th>
+<th class="head"><p>备注</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>BF16 / FP16 / FP32</p></td>
+<td><p>直接 选择 and 量化</p></td>
+<td><p>标准 浮点数 检查点 权重</p></td>
+</tr>
+<tr class="row-odd"><td><p>MXFP4 E2M1 + E8M0</p></td>
+<td><p>Convert to BF16 or quantize through the 已识别的 layout</p></td>
+<td><p>缩放 组 use the supported MXFP4 layout</p></td>
+</tr>
+<tr class="row-even"><td><p>块 FP8 + E8M0</p></td>
+<td><p>Convert to BF16 or quantize through the 已识别的 layout</p></td>
+<td><p>仅 strict 128 × 128 块 layout is 已识别的</p></td>
+</tr>
+<tr class="row-odd"><td><p>未知低精度布局</p></td>
+<td><p>拒绝</p></td>
+<td><p>转换器不会猜测 ABI</p></td>
+</tr>
+<tr class="row-even"><td><p>Existing compressed-tensors 产物</p></td>
+<td><p>Not recommended for re-量化</p></td>
+<td><p>Start from the 原始 源 检查点</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The loader accepts a single <code class="docutils literal notranslate"><span class="pre">model.safetensors</span></code> file or an 带索引的 分片的 检查点 with <code class="docutils literal notranslate"><span class="pre">model.safetensors.index.json</span></code> and its referenced 分片。 PyTorch <code class="docutils literal notranslate"><span class="pre">.bin</span></code> 检查点 are not an 接受的 输入 format。 The documented 验证 工作流 primarily covers 带索引的 分片的 检查点； single-file 输入 is implemented but should still be checked in the 目标 代码 and 运行时 环境。</p>
+<p>A 源 目录 normally 包含：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model-directory/
+├── config.json
+├── model.safetensors.index.json
+├── model-00001-of-000xx.safetensors
+└── ...
+</pre></div>
+</div>
+<p>For a single-file 检查点， use <code class="docutils literal notranslate"><span class="pre">model.safetensors</span></code> instead of the index and shard set。 Keep 输入 and 输出 目录 单独。 For a 正式 运行， use a new 空 输出 目录 so stale 分片， indexes， manifests， or 配置 files cannot be mixed with the new 结果。</p>
+<section id="mxfp4">
+<h3>MXFP4 识别<a class="headerlink" href="#mxfp4" title="Link to this heading">#</a></h3>
+<p>An MXFP4 权重 必须 be a two-dimensional byte-sized tensor with a 匹配的 缩放 行 数量。 The layout 必须 满足：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>weight_cols * 2 = scale_cols * 32
+</pre></div>
+</div>
+<p>The 逻辑 输入 dimension is twice the 打包 byte-列 数量。 A byte tensor with a 缩放 tensor that does not 满足 these relationships is not 接受的 as MXFP4 merely because its 数据类型 looks plausible。</p>
+</section>
+<section id="block-fp8">
+<h3>Block FP8 识别<a class="headerlink" href="#block-fp8" title="Link to this heading">#</a></h3>
+<p>For a two-dimensional 权重 with <code class="docutils literal notranslate"><span class="pre">rows</span></code> and <code class="docutils literal notranslate"><span class="pre">cols</span></code>， the E8M0 缩放 tensor 必须 contain exactly：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ceil(rows / 128) * ceil(cols / 128)
+</pre></div>
+</div>
+<p>This 数量 includes 填充 tiles。 数据类型 alone is not sufficient to classify a tensor as 块 FP8。</p>
+</section>
+</section>
+<section id="id3">
+<h2>输出方案<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方案</p></th>
+<th class="head"><p>权重</p></th>
+<th class="head"><p>激活值</p></th>
+<th class="head"><p>策略</p></th>
+<th class="head"><p>默认分组大小</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>BF16</p></td>
+<td><p>BF16</p></td>
+<td><p>BF16</p></td>
+<td><p>None</p></td>
+<td><p>Not applicable</p></td>
+</tr>
+<tr class="row-odd"><td><p>W4A16</p></td>
+<td><p>INT4</p></td>
+<td><p>16-位</p></td>
+<td><p>分组</p></td>
+<td><p>32 for MSE</p></td>
+</tr>
+<tr class="row-even"><td><p>W8A16 分组</p></td>
+<td><p>INT8</p></td>
+<td><p>16-位</p></td>
+<td><p>分组</p></td>
+<td><p>MSE 和校准方法使用 128</p></td>
+</tr>
+<tr class="row-odd"><td><p>W8A16 通道</p></td>
+<td><p>INT8</p></td>
+<td><p>16-位</p></td>
+<td><p>输出 channel</p></td>
+<td><p>普通 Linear， 注意力， and shared-expert 权重</p></td>
+</tr>
+<tr class="row-even"><td><p>W8A8</p></td>
+<td><p>INT8</p></td>
+<td><p>动态 per-token INT8</p></td>
+<td><p>输出 channel</p></td>
+<td><p>Not applicable</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>量化 reduces 权重-related 存储 仅。 KV cache， 运行时 工作区， communication 缓冲区， graph capture， and 框架 开销 do not shrink proportionally with 权重 位 宽度。</p>
+</section>
+<section id="compressed-tensors">
+<h2>compressed-tensors 存储<a class="headerlink" href="#compressed-tensors" title="Link to this heading">#</a></h2>
+<p>MSE W4A16 and W8A16 use the <code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> <code class="docutils literal notranslate"><span class="pre">pack-quantized</span></code> scheme。 打包 权重 use <code class="docutils literal notranslate"><span class="pre">torch.int32</span></code> 存储。 The 逻辑 权重 形状 is 记录 separately as an <code class="docutils literal notranslate"><span class="pre">int64[2]</span></code> <code class="docutils literal notranslate"><span class="pre">&lt;weight&gt;_shape</span></code> tensor。</p>
+<p>For INT4， 有符号 值 are 编码 as 无符号 nibble codes by adding <code class="docutils literal notranslate"><span class="pre">8</span></code>。 Each <code class="docutils literal notranslate"><span class="pre">int32</span></code> 字 存储 连续 输入 值 from low to high 顺序。 The 打包 输入 dimension is：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ceil(in_features * bits / 32)
+</pre></div>
+</div>
+<p>The INT4 打包-输入 约束 also 需要 <code class="docutils literal notranslate"><span class="pre">in_features</span></code> to be divisible by <code class="docutils literal notranslate"><span class="pre">8</span></code>。</p>
+<p>W8A16 使用 <code class="docutils literal notranslate"><span class="pre">int32</span></code> uint8b128 packing。 Each 字 包含 four byte codes。 The 物理 打包 存储 may contain more columns than the 逻辑 输入 dimension when 填充 is 必需。 填充 使用 zero 代码 <code class="docutils literal notranslate"><span class="pre">128</span></code>。 The <code class="docutils literal notranslate"><span class="pre">&lt;weight&gt;_shape</span></code> tensor preserves the 逻辑 two-dimensional 形状 so the 运行时 can distinguish 物理 存储 from 逻辑 维度。 MSE W8A16 scales are stored as BF16。</p>
+<p>For 分组 量化， the 缩放 形状 is：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[out_features, ceil(in_features / group_size)]
+</pre></div>
+</div>
+<p>For channel 量化， the 缩放 形状 is：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[out_features, 1]
+</pre></div>
+</div>
+<p>MSE W8A8 使用 the <code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> <code class="docutils literal notranslate"><span class="pre">int-quantized</span></code> scheme。 The 权重 tensor keeps its 逻辑 name and 使用 raw 有符号 <code class="docutils literal notranslate"><span class="pre">torch.int8</span></code> 存储。 Its 缩放 is per 输出 channel with 形状 <code class="docutils literal notranslate"><span class="pre">[out_features，</span> <span class="pre">1]</span></code> and 使用 the 选中的 FP32 or BF16 缩放 数据类型。 The 激活 配置 is 动态， 对称， per-token INT8。</p>
+<p>The compressed-tensors 配置 in <code class="docutils literal notranslate"><span class="pre">config.json</span></code> identifies the scheme。 A generated compressed-tensors 产物 also 包含 the 量化 manifest and execution report 描述 in <a class="reference internal" href="output-files.html"><span class="std std-doc">output files</span></a>。 Per-选择器 mixed W4A16/W8A8 输出 使用 the <code class="docutils literal notranslate"><span class="pre">mixed-precision</span></code> top-level format with <code class="docutils literal notranslate"><span class="pre">pack-quantized</span></code> and <code class="docutils literal notranslate"><span class="pre">int-quantized</span></code> 组。</p>
+</section>
+<section id="gptq">
+<h2>原生 GPTQ 存储<a class="headerlink" href="#gptq" title="Link to this heading">#</a></h2>
+<p>原生 GPTQ 使用 the following tensor ABI：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>张量</p></th>
+<th class="head"><p>形状或数据类型</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qweight</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[in_features</span> <span class="pre">/</span> <span class="pre">pack_factor,</span> <span class="pre">out_features]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">qzeros</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[groups,</span> <span class="pre">out_features</span> <span class="pre">/</span> <span class="pre">pack_factor]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scales</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[groups,</span> <span class="pre">out_features]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">g_idx</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int32[in_features]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The pack 因子 is：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pack_factor = 32 // bits
+</pre></div>
+</div>
+<p>The 输入 and 输出 维度 必须 满足 the corresponding pack-因子 divisibility constraints。 AutoGPTQ zero codes use：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(zero_point - 1) mod 2**bits
+</pre></div>
+</div>
+<p>原生 GPTQ and AutoRound 移除 the 原始 <code class="docutils literal notranslate"><span class="pre">.weight</span></code> tensor and 导出 the 原生 tensors。 AutoRound 使用 this GPTQ ABI and retains <code class="docutils literal notranslate"><span class="pre">algorithm：</span> <span class="pre">autoround</span></code> 来源 in 元数据。 It does not define a 单独 AutoRound 存储 ABI。</p>
+<p>选择器局部 AWQ 也对 W4/W8 混合使用此 GPTQ 兼容 ABI，在 <code class="docutils literal notranslate"><span class="pre">flagos_module_quantization</span></code> 中带有 <code class="docutils literal notranslate"><span class="pre">algorithm:</span> <span class="pre">awq</span></code> 溯源和逐模块的 <code class="docutils literal notranslate"><span class="pre">bits</span></code>、<code class="docutils literal notranslate"><span class="pre">group_size</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sym</span></code> 设置。校准仍使用 AWQ 的缩放和裁剪搜索。AWQ W8 是对称的；当目标运行时也要求对称 W4 时使用 <code class="docutils literal notranslate"><span class="pre">--no-awq-zero-point</span></code>。</p>
+</section>
+<section id="awq-gemm">
+<h2>原生 AWQ GEMM 存储<a class="headerlink" href="#awq-gemm" title="Link to this heading">#</a></h2>
+<p>原生 AWQ GEMM 使用：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>张量</p></th>
+<th class="head"><p>形状或数据类型</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qweight</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[in_features,</span> <span class="pre">out_features</span> <span class="pre">/</span> <span class="pre">8]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">qzeros</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[groups,</span> <span class="pre">out_features</span> <span class="pre">/</span> <span class="pre">8]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scales</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[groups,</span> <span class="pre">out_features]</span></code>, normally float16</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The 选中的 layer’s <code class="docutils literal notranslate"><span class="pre">in_features</span></code> 必须 be divisible by the 分组 大小， and <code class="docutils literal notranslate"><span class="pre">out_features</span></code> 必须 be divisible by <code class="docutils literal notranslate"><span class="pre">8</span></code>。 AWQ GEMM nibble 顺序 is：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0, 2, 4, 6, 1, 3, 5, 7
+</pre></div>
+</div>
+<p>这不是简单的连续半字节顺序。AWQ GEMM 导出使用 <code class="docutils literal notranslate"><span class="pre">quant_config.json</span></code>。GPTQ 兼容导出（包括混合 AWQ 和 AutoRound）使用 <code class="docutils literal notranslate"><span class="pre">quantize_config.json</span></code>。</p>
+</section>
+<section id="id4">
+<h2>融合专家命名<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>Fused expert banks may be expanded into loader-facing per-expert 名称 such as：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>experts.&lt;id&gt;.&lt;projection&gt;.weight
+experts.&lt;id&gt;.&lt;projection&gt;.weight_scale
+</pre></div>
+</div>
+<p>Do not infer a fused layout from 名称 alone。 Use layout recognition， 形状 推理， and dry-运行 输出。 A fused <code class="docutils literal notranslate"><span class="pre">gate_up_proj</span></code> 必须 be 划分 along the model-defined 输出 dimension， and the 完整 gate， up， and down bank 必须 remain 选中的 as one 推理 unit。</p>
+</section>
+<section id="id5">
+<h2>约束<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="int4">
+<h3>INT4 打包<a class="headerlink" href="#int4" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">in_features</span></code> 必须 be divisible by <code class="docutils literal notranslate"><span class="pre">8</span></code> for 打包 INT4 存储。</p></li>
+<li><p>分组 量化 also 需要 every 选中的 layer’s <code class="docutils literal notranslate"><span class="pre">in_features</span></code> to be divisible by <code class="docutils literal notranslate"><span class="pre">group_size</span></code>。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h3>策略约束<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Channel 策略 必须 omit <code class="docutils literal notranslate"><span class="pre">group_size</span></code>。</p></li>
+<li><p>Channel 策略 is 当前 valid for INT8 policies 仅。</p></li>
+<li><p>W8A16 通道 量化 is supported for 普通 Linear， 注意力， and shared-expert 权重， but cannot be used for routed experts。</p></li>
+<li><p>Routed experts can use 分组 策略 for W4A16 or W8A16。</p></li>
+<li><p>W8A8 channel routed-MoE 量化 is allowed when the full W8A8 parameter combination is used。</p></li>
+</ul>
+</section>
+<section id="w8a8">
+<h3>W8A8 固定参数<a class="headerlink" href="#w8a8" title="Link to this heading">#</a></h3>
+<p>W8A8 需要 exactly：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>--bits<span class="w"> </span><span class="m">8</span><span class="w"> </span>--activation-bits<span class="w"> </span><span class="m">8</span><span class="w"> </span>--strategy<span class="w"> </span>channel
+</pre></div>
+</div>
+<p>Do not pass <code class="docutils literal notranslate"><span class="pre">--group-size</span></code>。 W8A8 权重 are raw 有符号 INT8 and activations are 动态， 对称， per-token INT8。</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>A structurally valid 存储 format does not guarantee a 运行时 kernel。 Check the 目标 loader and 硬件 独立。</p>
+</div>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="cli.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">CLI 参考</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="selectors.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">选择器参考</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">输入格式</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mxfp4">MXFP4 识别</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#block-fp8">Block FP8 识别</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">输出方案</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compressed-tensors">compressed-tensors 存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gptq">原生 GPTQ 存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#awq-gemm">原生 AWQ GEMM 存储</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">融合专家命名</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">约束</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#int4">INT4 打包</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">策略约束</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#w8a8">W8A8 固定参数</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagos_compressor_en/reference/formats.html">English</a></body>
+</html>

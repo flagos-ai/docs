@@ -41,6 +41,16 @@
 [了解更多 »](user_guide/user-guide.md)
 :::
 
+:::{grid-item-card} {octicon}`rocket;1.5em;sd-mr-1` FlagMega
+:link: FlagTree_overview/flagmega
+:link-type: doc
+
+随 FlagTree 2.3 发布的模型到 megakernel 编译器，以及它的产物如何进入 vLLM。
+
++++
+[了解更多 »](FlagTree_overview/flagmega.md)
+:::
+
 ::::
 
 ---

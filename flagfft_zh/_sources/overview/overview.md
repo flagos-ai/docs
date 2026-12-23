@@ -1,5 +1,11 @@
 # FlagFFT 概览
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas/embed/flagfft.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagFFT 是一个实验性的 C++ FFT 库，提供与 cuFFT 风格兼容的 API 以及基于 Triton/TLE 生成的 CUDA 内核。公开的运行时接口为 C 语言；Python 仅用于 Triton/TLE JIT 源码生成（内部代码生成）。
 
 FlagFFT 是 [FlagOS](https://flagos.io/) 生态系统的组成部分，为科学计算、信号处理和机器学习工作负载提供高性能 FFT 计算。

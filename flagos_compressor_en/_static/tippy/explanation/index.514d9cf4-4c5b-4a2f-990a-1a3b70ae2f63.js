@@ -1,0 +1,22 @@
+selector_to_html = {"a[href=\"quantization-families.html\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">Quantization families<a class=\"headerlink\" href=\"#quantization-families\" title=\"Link to this heading\">#</a></h1><p>FlagOS-Compressor separates the quantization method, weight and activation bit widths, strategy, and output ABI. Select these as one policy and validate the resulting artifact in the target runtime.</p>", "a[href=\"what-is-flagos-compressor.html\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">What is FlagOS-Compressor?<a class=\"headerlink\" href=\"#what-is-flagos-compressor\" title=\"Link to this heading\">#</a></h1><p>FlagOS-Compressor is a model-agnostic checkpoint conversion and quantization tool for local <a class=\"reference external\" href=\"https://huggingface.co/docs\">Hugging Face</a> <code class=\"docutils literal notranslate\"><span class=\"pre\">safetensors</span></code> model directories.</p><p>It sits between source checkpoint preparation and runtime inference testing. It does not download models, train models, deploy services, or decide whether a model is accurate enough for a business task.</p>", "a[href=\"processing-pipeline.html\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">Processing pipeline<a class=\"headerlink\" href=\"#processing-pipeline\" title=\"Link to this heading\">#</a></h1><p>FlagOS-Compressor processes local checkpoint directories through explicit inspection, planning, transformation, export, and validation phases.</p>", "a[href=\"selection-semantics.html\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">Selection semantics<a class=\"headerlink\" href=\"#selection-semantics\" title=\"Link to this heading\">#</a></h1><p>The selection model defines which checkpoint weights are transformed and which are left unselected. It is designed to make broad architecture-aware selection easy while still allowing name-based control when needed.</p>", "a[href=\"validation-boundaries.html\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">Validation boundaries<a class=\"headerlink\" href=\"#validation-boundaries\" title=\"Link to this heading\">#</a></h1><p>Validation checks whether a converted or quantized output directory is internally consistent. It is a structural gate before runtime testing, not a guarantee of deployment readiness.</p>", "a[href=\"#concept-map\"]": "<h2 class=\"tippy-header\" style=\"margin-top: 0;\">Concept map<a class=\"headerlink\" href=\"#concept-map\" title=\"Link to this heading\">#</a></h2>", "a[href=\"../how-to/index.html\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">How-to guides<a class=\"headerlink\" href=\"#how-to-guides\" title=\"Link to this heading\">#</a></h1><p>Use these guides when you already know the outcome you want and need the commands, checks, and fallback guidance to complete one task.</p>", "a[href=\"architecture.html\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">Architecture<a class=\"headerlink\" href=\"#architecture\" title=\"Link to this heading\">#</a></h1><p>FlagOS-Compressor is organized around local checkpoint inspection, planning, transformation, export, and validation. The architecture is intentionally bounded. It prepares artifact directories, then leaves runtime qualification to inference frameworks and hardware-specific tests.</p>", "a[href=\"#explanation\"]": "<h1 class=\"tippy-header\" style=\"margin-top: 0;\">Explanation<a class=\"headerlink\" href=\"#explanation\" title=\"Link to this heading\">#</a></h1><p>Use these pages to understand FlagOS-Compressor concepts, boundaries, and processing models. These pages explain why the tool behaves as it does. Use the <a class=\"reference internal\" href=\"../how-to/index.html\"><span class=\"std std-doc\">how-to guides</span></a> when you need task steps.</p>"}
+skip_classes = ["headerlink", "sd-stretched-link"]
+
+window.onload = function () {
+    for (const [select, tip_html] of Object.entries(selector_to_html)) {
+        const links = document.querySelectorAll(` ${select}`);
+        for (const link of links) {
+            if (skip_classes.some(c => link.classList.contains(c))) {
+                continue;
+            }
+
+            tippy(link, {
+                content: tip_html,
+                allowHTML: true,
+                arrow: true,
+                placement: 'auto-start', maxWidth: 500, interactive: false,
+
+            });
+        };
+    };
+    console.log("tippy tips loaded!");
+};

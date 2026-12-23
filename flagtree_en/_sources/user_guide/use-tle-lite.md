@@ -1,6 +1,6 @@
 # Use TLE-Lite
 
-This section introduces how to use TLE-Lite. TLE-Lite is available on trition_3.6.x branch.
+This section introduces how to use TLE-Lite. TLE-Lite is available on `triton_v3.6.x` branch.
 
 ## Memory management
 
@@ -164,6 +164,18 @@ reader.release(k)
 The Triton distributed API consists of four core parts: device mesh definition, sharding specification description, synchronization, and remote access (point-to-point communication).
 
 Low-level inter-GPU and inter-node communication is provided at different levels: the distributed primitives of TLE-Lite and TLE-Struct perform cross-device communication through FlagCX, whereas TLE-Raw is lower level, sitting at the same level as Raw, and provides device-side communication interfaces directly through NVSHMEM (see [Use TLE-Raw](use-tle-raw.md)); NVSHMEM is used only for NVIDIA GPUs.
+
+### Distributed primitives across backends
+
+Because the distributed primitives of TLE-Lite and TLE-Struct go through FlagCX rather than through a vendor-specific transport, the same kernel source reaches both NVIDIA and domestic hardware. In FlagOS 2.3 the distributed primitive set is supported on at least four domestic backends. The target set is Iluvatar, HYGON, KLX and Damo Academy; the 2.3 release validates Iluvatar, HYGON and KLX, because no Damo Academy device was available in the validation environment. Each validated backend covers at least three compute-communication fusion operators, and their performance is measured against the equivalent torch implementation rather than against a theoretical peak.
+
+The primitives that make this up are the ones described below: `tle.device_mesh` for topology, `tle.sharding` for the distribution state, `tle.remote` for point-to-point access, `tle.signal` / `tle.signal_wait` for signalling, and `tle.distributed_barrier` for sub-mesh synchronization. A backend that implements these implements the same kernel-level contract as NVIDIA, at a different level of hardware support underneath.
+
+### Autotune for distributed kernels
+
+Distributed kernels take part in autotuning: the search covers the tunable parameters of the kernel (block and tile sizes, pipeline depth, and the launch geometry of the communication phase) and records the winning configuration per shape. The search can be triggered from both graph mode (under `torch.compile`) and eager mode, so a kernel that is first exercised eagerly and then compiled keeps a tuned configuration instead of falling back to defaults.
+
+Autotuning is opt-in per kernel: a kernel without autotune configuration keeps its static launch parameters, which is what you want for kernels whose configuration is already fixed by the surrounding schedule.
 
 
 ### device mesh
@@ -351,7 +363,7 @@ x_full = tle.reshard(x, spec=tle.sharding(mesh, split=[], partial=[]))
 
 ```{code-block} python
 def remote(tensor, shard_id, scope=None, space="cluster", dtype=None,
-           offset=None, coopkind=None, netidx=0):
+           offset=None, coopkind=None, context_id=0, mode=None):
     ...
 ```
 
@@ -361,7 +373,9 @@ def remote(tensor, shard_id, scope=None, space="cluster", dtype=None,
 - `space`: `"cluster"` (default), `"device"`, or `"node"`.
 - `dtype`: optional for the cluster path, inferred from the input when omitted; required for the device / node paths.
 - `offset`: required for the device path; unsupported for the cluster / node paths.
-- `coopkind` / `netidx`: available on the node path only.
+- `coopkind`: optional for FlagCX put/get, on the node path and on the device path when copy mode is selected; one of `"thread"` / `"warp"` / `"block"` or a `GroupKind`, defaulting to `GroupKind.BLOCK`.
+- `context_id`: optional for FlagCX put/get; selects a pre-created FlagCX network context and must be a compile-time integer in `[0, INT32_MAX]`, default `0`.
+- `mode`: `"copy"` explicitly selects FlagCX put/get for the device path.
 
 #### Cluster path (intra-cluster communication, DSMEM)
 
@@ -370,7 +384,7 @@ Targets shared-memory access across Blocks within the same thread-block cluster 
 - a shared-memory pointer (scalar or tensor): returns the remote pointer in the cluster address space directly, usable with `tl.load` / `tl.store`, preserving the shape when the input is a block tensor;
 - a TLE buffered_tensor: returns a remote-marked buffer, whose remote pointer view is then materialized with `tle.gpu.local_ptr(...)`.
 
-`shard_id` is the id of the target Block inside the cluster; when `scope` is passed, coordinates are linearized from the mesh and the launch cluster dimensions are inferred from the mesh (this requires `num_ctas=1`, one program mapping to one Block). For pointers already in the cluster-shared space, `shard_id=0` returns local access directly. The cluster / device paths do not support the node-specific parameters `coopkind` / `netidx`.
+`shard_id` is the id of the target Block inside the cluster; when `scope` is passed, coordinates are linearized from the mesh and the launch cluster dimensions are inferred from the mesh (this requires `num_ctas=1`, one program mapping to one Block). For pointers already in the cluster-shared space, `shard_id=0` returns local access directly.
 
 ```{code-block} python
 # smem here is a buffered_tensor, for example returned by tle.gpu.alloc
@@ -395,9 +409,26 @@ scatter_ptrs = (remote_base +
 tl.store(scatter_ptrs, values, mask=scatter_row_mask & col_mask)
 ```
 
+On the NVIDIA backend, set `FLAGCX_LOAD=ON` or pass `mode="copy"` to compile a paired `tl.load` and `tl.store` in `space="device"` into an intra-node FlagCX put/get. Use a node-local rank for `shard_id` and add element offsets to the returned pointer. The copy follows the same contiguous-range and load/store pairing constraints as the node path below.
+
+For both device paths, an integer `shard_id` is a node-local rank. A tuple is a coordinate in `scope`. For example, with `scope=tle.device_mesh({"device": 4})[2:4]` created on the host, `shard_id=(0,)` selects local rank 2, while `shard_id=0` still selects local rank 0.
+
 #### Node path (inter-node communication, FlagCX/RDMA)
 
-Targets point-to-point transfers across nodes, with the data plane based on FlagCX-registered memory (symmetric window). The current version supports contiguous data transfers only; note the following before use:
+Targets point-to-point transfers across nodes, with the data plane based on FlagCX-registered memory (symmetric window).
+
+**HCU backend: communication interface selection and environment connectivity.** When using FlagCX/RDMA on the HCU backend, ensure that the SHCA interfaces selected by each rank provide the network connectivity required by the workload. In deployments with isolated network planes, selecting communication interfaces solely by proximity to each GPU may select SHCAs that cannot reach each other, causing communication failures. If this happens, verify connectivity between the interfaces actually selected, then adjust interface selection or check the network configuration. Interface numbering and grouping must be determined from the actual environment; the grouping is deployment-specific and not a universal limitation of the HCU backend.
+
+For example, in a local test environment with network isolation configured, `{shca_0, shca_3}` and `{shca_1, shca_2}` each have connectivity within the group but not between groups. Rows are senders and columns are receivers (`PASS`: reachable; `FAIL`: unreachable).
+
+| Sender / Receiver | `shca_0` | `shca_1` | `shca_2` | `shca_3` |
+| --- | --- | --- | --- | --- |
+| `shca_0` | PASS | FAIL | FAIL | PASS |
+| `shca_1` | FAIL | PASS | PASS | FAIL |
+| `shca_2` | FAIL | PASS | PASS | FAIL |
+| `shca_3` | PASS | FAIL | FAIL | PASS |
+
+The current version supports contiguous data transfers only; note the following before use:
 
 - The host side must first register the communication buffer into the FlagCX symmetric-memory window with `tle.create_dist_tensor(comm_buf)`, and pass the returned `DistributedRtContext` into the kernel as a kernel argument; inter-device scatter and inter-node P2P can share the same registered window. The buffer used on the local side must be the same buffer registered by that context, passed to the kernel directly as a global pointer argument.
 - `dtype` is required; the `offset` parameter is not supported — offsets must be added to the returned pointer.
@@ -405,7 +436,7 @@ Targets point-to-point transfers across nodes, with the data plane based on Flag
 - The amount of data in a single transfer is limited by the compiler tensor size: the element count N of one transfer must be a power of two and must not exceed `33554432` (2^25); exceeding it is a compile-time error. To transfer more data, split it into chunks and call load/store repeatedly in a loop, one chunk per iteration.
 - The load result must be consumed directly and only by the paired store; the two must be in the same basic block, with the load before the store, and no memory access, atomic operation, barrier, or other communication operation in between; exactly one side must use a node remote pointer.
 - Sparse access, multi-dimensional tiled load/store, strided access, ranges with a non-zero start, and mismatched ranges on the two sides are unsupported — these are rejected at compile time, and dynamic violations trigger a device assert.
-- `coopkind` supports `thread` / `warp` / `block`, defaulting to `block` (the whole CTA convergently issues a single transfer); `netidx` is the index of an existing network context and must be a compile-time integer in the range `[0, INT32_MAX]`.
+- `coopkind` supports `thread` / `warp` / `block`, defaulting to `block` (the whole CTA convergently issues a single transfer); `context_id` selects a pre-created FlagCX network context with the same user-level meaning as in `tle.distributed_barrier`, is emitted as an `i32` operation attribute rather than a runtime operand, must be a compile-time integer in `[0, INT32_MAX]`, and defaults to `0`. It is neither a peer rank nor a transfer/barrier sequence number; the selected context must exist in the runtime communicator, and corresponding peers must use compatible context assignments.
 - The device side has no `rank()` / `num_ranks()`, so the topology is passed into the kernel by the host as constexpr; `shard_id` is best passed directly as a host-precomputed world rank int, but a mesh-coordinate tuple + `scope` also works (resolved to a world rank through `physical_ids`). On the node path `scope` does not affect the launch configuration.
 
 Usage: first obtain a remote pointer to the peer node with `tle.remote`, then complete the transfer with a pair of load/store; the transfer direction is determined by the positions of the load and store:
@@ -416,7 +447,7 @@ Usage: first obtain a remote pointer to the peer node with `tle.remote`, then co
 ```{code-block} python
 # PUT: local load + remote store
 remote_dst = tle.remote(ctx, space="node", dtype=DTYPE,
-                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK)
+                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK, context_id=0)
 offsets = tl.arange(0, BLOCK_SIZE)
 mask = offsets < nelems
 vals = tl.load(comm_buf + src_offset + offsets, mask=mask)
@@ -424,7 +455,7 @@ tl.store(remote_dst + dst_offset + offsets, vals, mask=mask)
 
 # GET: remote load + local store
 remote_src = tle.remote(ctx, space="node", dtype=DTYPE,
-                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK)
+                        shard_id=remote_rank, coopkind=tle.GroupKind.BLOCK, context_id=0)
 vals = tl.load(remote_src + src_offset + offsets, mask=mask)
 tl.store(comm_buf + dst_offset + offsets, vals, mask=mask)
 ```

@@ -1,0 +1,888 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="算子 profiling" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="getting_started/operator-profiling.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="算子 profiling 工具用于测量模型服务实际执行了什么。一次 profiling 运行会针对 固定的服务负载导出： 模型的算子与 kernel 清单，, 每个 kernel 的 input shape 与 dtype，, 每个算子与 kernel 的调用次数，, 每一行的 kernel 耗时及其在总运行时间中的占比。. 工具位于插件仓库的 tools/operator_profile 。 它们封装 vLLM 原生的 torch profiler，因此一次运行即可对比 plugin 部署与原生 vLLM 基线，且不改变 vLLM 的 rank 策略：所有 rank 都正常 profi..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="算子 profiling 工具用于测量模型服务实际执行了什么。一次 profiling 运行会针对 固定的服务负载导出： 模型的算子与 kernel 清单，, 每个 kernel 的 input shape 与 dtype，, 每个算子与 kernel 的调用次数，, 每一行的 kernel 耗时及其在总运行时间中的占比。. 工具位于插件仓库的 tools/operator_profile 。 它们封装 vLLM 原生的 torch profiler，因此一次运行即可对比 plugin 部署与原生 vLLM 基线，且不改变 vLLM 的 rank 策略：所有 rank 都正常 profi..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>算子 profiling &#8212; VLLM-Plugin-FL 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/getting_started/operator-profiling.02bc7b07-1477-418e-9046-e0699bf739e8.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'getting_started/operator-profiling';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/getting_started/operator-profiling.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ARM CPU + empty vllm0.24.0+vllm-plugin-FL" href="arm-cpu-inference.html" />
+    <link rel="prev" title="适配门禁测试" href="adaptation-gate.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 23, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+  
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+  
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+  
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+  
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/" 
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档
+</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="VLLM-Plugin-FL 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="VLLM-Plugin-FL 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    vllm-plugin-FL 文档
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../overview/overview.html">vllm-plugin-FL 概览</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/features.html">特性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/operator-dispatch-mechanism.html">算子调度机制</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="getting-started.html">快速入门</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="requirements.html">要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install.html">安装运行推理任务所需的软件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="platform-deployment-vllm-0.32.html">vLLM 0.32 各平台部署指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-inference-task.html">运行推理任务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adaptation-gate.html">适配门禁测试</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">算子 profiling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arm-cpu-inference.html">ARM CPU + empty vllm0.24.0+vllm-plugin-FL</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../dispatch_user_guide/dispatch-user-guide.html">算子调度用户指南</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/quick-start.html">快速开始</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/configure-backend-selection.html">配置后端选择</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/configure-policy.html">策略上下文管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatch_user_guide/add-ops-and-vendors.html">添加新算子和厂商后端</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 参考文档</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/dispatch-api-reference.html">调度 API 参考</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/getting_started/operator-profiling.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>算子 profiling</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">环境要求</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">工作流</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">执行一次 profiling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">输出文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">与原生基线对比</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#graph-eager">graph 结果的可选 eager 参考</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="profiling">
+<h1>算子 profiling<a class="headerlink" href="#profiling" title="Link to this heading">#</a></h1>
+<p>算子 profiling 工具用于测量模型服务实际执行了什么。一次 profiling 运行会针对
+固定的服务负载导出：</p>
+<ul class="simple">
+<li><p>模型的算子与 kernel 清单，</p></li>
+<li><p>每个 kernel 的 input shape 与 dtype，</p></li>
+<li><p>每个算子与 kernel 的调用次数，</p></li>
+<li><p>每一行的 kernel 耗时及其在总运行时间中的占比。</p></li>
+</ul>
+<p>工具位于插件仓库的
+<a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev/tools/operator_profile"><code class="docutils literal notranslate"><span class="pre">tools/operator_profile</span></code></a>。
+它们封装 vLLM 原生的 torch profiler，因此一次运行即可对比 plugin 部署与原生 vLLM
+基线，且不改变 vLLM 的 rank 策略：所有 rank 都正常 profiling，离线解析只读取
+rank 0。</p>
+<section id="id1">
+<h2>环境要求<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Linux，具备 Bash、<code class="docutils literal notranslate"><span class="pre">curl</span></code>、<code class="docutils literal notranslate"><span class="pre">flock</span></code> 与 Python 3.10 或更高版本。离线 trace 解析
+只依赖 Python 标准库。</p></li>
+<li><p>服务阶段需要当前分支已安装的 vLLM 与插件，以及受支持的加速卡。模型支持范围、
+kernel 可用性与服务参数取决于所安装的分支和硬件。</p></li>
+</ul>
+</section>
+<section id="id2">
+<h2>工作流<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>工作流分为四层，彼此独立：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>层次</p></th>
+<th class="head"><p>脚本</p></th>
+<th class="head"><p>作用</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>服务</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">serve.sh</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vllm</span> <span class="pre">serve</span></code> 的薄封装，只追加原生 torch profiler 配置并检查输出目录</p></td>
+</tr>
+<tr class="row-odd"><td><p>驱动</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">profile.sh</span></code></p></td>
+<td><p>等待健康检查、发送预热批次、调用 <code class="docutils literal notranslate"><span class="pre">/start_profile</span></code>、发送被测批次、调用 <code class="docutils literal notranslate"><span class="pre">/stop_profile</span></code>，随后解析 rank 0</p></td>
+</tr>
+<tr class="row-even"><td><p>解析</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">extract_operator_shapes.py</span></code></p></td>
+<td><p>流式读取明文或 gzip 的 PyTorch trace，选取运行期 rank 0，按 <code class="docutils literal notranslate"><span class="pre">External</span> <span class="pre">id</span></code> 关联 CPU API 与 kernel，并校验事件与耗时守恒</p></td>
+</tr>
+<tr class="row-odd"><td><p>对比</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate_flagos_coverage.py</span></code></p></td>
+<td><p>按 <code class="docutils literal notranslate"><span class="pre">rule/rule_coverage.py</span></code> 中的证据规则，对比插件清单与原生基线</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>工具 README 记录了它从 <code class="docutils literal notranslate"><span class="pre">main</span></code> 迁移到 <code class="docutils literal notranslate"><span class="pre">0.4.0-dev</span></code> 的过程，并描述的是 vLLM 0.28.0
+的细节；而 <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> 的 README 只是把同一套工作流链接给 vLLM 0.32.0。在你使用的
+分支上，请先确认 profiler 配置字段以及 <code class="docutils literal notranslate"><span class="pre">/start_profile</span></code>、<code class="docutils literal notranslate"><span class="pre">/stop_profile</span></code> 接口的
+行为与本文一致，再把运行结果作为发布证据。</p>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">run_concurrent_requests.py</span></code> 生成 token 精确的请求，复用预热 prompt 进行测量，
+并校验 completion usage。<code class="docutils literal notranslate"><span class="pre">rule/rule_map.py</span></code> 定义算子身份；
+<code class="docutils literal notranslate"><span class="pre">eager_reference.py</span></code> 可选地补充来自 eager 运行的、显式标识的参考数据。</p>
+<p>负载固定为：64 个并发请求，每个请求 4096 个输入 token、256 个输出 token。第一批
+为预热，只有第二批落在 profiling 窗口内。</p>
+</section>
+<section id="id3">
+<h2>执行一次 profiling<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>所有命令都在插件仓库根目录执行。每个场景使用 <code class="docutils literal notranslate"><span class="pre">/workspace/op_profile</span></code> 下的独立
+目录，重跑时替换该目录。目录名由归一化后的模型名、实现、执行模式、输入长度和
+输出长度组成，连字符替换为下划线，例如
+<code class="docutils literal notranslate"><span class="pre">qwen3.6_35b_a3b_plugin_graph_4096_256</span></code> 和
+<code class="docutils literal notranslate"><span class="pre">deepseek_v4_flash_plugin_graph_4096_256</span></code>。</p>
+<ol class="arabic simple">
+<li><p>启动服务。模型和其余 <code class="docutils literal notranslate"><span class="pre">vllm</span> <span class="pre">serve</span></code> 参数仍需显式给出：</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">RUN_DIR</span><span class="o">=</span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256
+<span class="nv">VLLM_PLUGINS</span><span class="o">=</span>fl<span class="w"> </span><span class="nv">USE_FLAGTUNE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>bash<span class="w"> </span>tools/operator_profile/serve.sh<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/models/Qwen3.6-35B-A3B<span class="w"> </span>qwen<span class="w"> </span><span class="s2">"</span><span class="nv">$RUN_DIR</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tensor-parallel-size<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-model-len<span class="w"> </span><span class="m">32768</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-num-seqs<span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-enable-prefix-caching<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trust-remote-code<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--compilation-config<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'{"cudagraph_capture_sizes":[1,2,4,8,16,32,64]}'</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>清空插件选择，用同一场景再跑一次原生 vLLM 基线：</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">RUN_DIR</span><span class="o">=</span>/workspace/op_profile/qwen3.6_35b_a3b_native_graph_4096_256
+<span class="nv">VLLM_PLUGINS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span>bash<span class="w"> </span>tools/operator_profile/serve.sh<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/models/Qwen3.6-35B-A3B<span class="w"> </span>qwen<span class="w"> </span><span class="s2">"</span><span class="nv">$RUN_DIR</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tensor-parallel-size<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-model-len<span class="w"> </span><span class="m">32768</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-num-seqs<span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-enable-prefix-caching<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trust-remote-code<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--compilation-config<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'{"cudagraph_capture_sizes":[1,2,4,8,16,32,64]}'</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>服务启动后，在另一个终端采集 profile：</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>tools/operator_profile/profile.sh<span class="w"> </span>qwen<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256
+</pre></div>
+</div>
+<p>graph 运行不要加 <code class="docutils literal notranslate"><span class="pre">--enforce-eager</span></code>，只有 eager 运行才需要加。不要设置
+<code class="docutils literal notranslate"><span class="pre">VLLM_USE_BREAKABLE_CUDAGRAPH</span></code>，vLLM 会保持其按模型和版本的原生选择。</p>
+<p><code class="docutils literal notranslate"><span class="pre">USE_FLAGTUNE=0</span></code> 关闭可选的远端 FlagTune 代价模型，同时保留 FlagGems kernel 及其
+本地 Triton 自动调优，使离线运行不依赖 FlagTune 模型下载。若远端 FlagTune 模型
+可用且确属测试的一部分，再去掉该变量。</p>
+<p><code class="docutils literal notranslate"><span class="pre">serve.sh</span></code> 在启动前会删除旧的 FlagGems 证据文件。路径来自
+<code class="docutils literal notranslate"><span class="pre">FLAGGEMS_ENABLE_OPLIST_PATH</span></code>，默认为 <code class="docutils literal notranslate"><span class="pre">&lt;run-dir&gt;/flaggems_enable_oplist.txt</span></code>；
+<code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> 从运行目录推导出同一默认值。这样可避免并发运行共用证据，也避免旧的
+插件证据混入原生基线。<code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> 会拒绝已包含 trace 的输出目录。</p>
+</section>
+<section id="id4">
+<h2>输出文件<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>文件</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">operator_list.csv</span></code></p></td>
+<td><p>归一化的算子清单，含稳定的算子 ID 与每行占 rank 0 运行期 kernel 总耗时的比例。列为 <code class="docutils literal notranslate"><span class="pre">operator_id</span></code>、<code class="docutils literal notranslate"><span class="pre">operator_name</span></code>、<code class="docutils literal notranslate"><span class="pre">operator_kind</span></code>、<code class="docutils literal notranslate"><span class="pre">kernel_name</span></code>、<code class="docutils literal notranslate"><span class="pre">kernel_time_percent(%)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_time.csv</span></code></p></td>
+<td><p>API 与 kernel 的调用次数、耗时及其运行时间占比。列为 <code class="docutils literal notranslate"><span class="pre">operator_name</span></code>、<code class="docutils literal notranslate"><span class="pre">refer</span></code>、<code class="docutils literal notranslate"><span class="pre">kernel_name</span></code>、<code class="docutils literal notranslate"><span class="pre">kernel_call_count</span></code>、<code class="docutils literal notranslate"><span class="pre">kernel_time_us</span></code>、<code class="docutils literal notranslate"><span class="pre">percent</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_shape_dtype.csv</span></code></p></td>
+<td><p>kernel、算子、shape 与 dtype 的映射变体</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">summary.json</span></code></p></td>
+<td><p>trace 范围、映射覆盖率与守恒性校验</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flaggems_enable_oplist.txt</span></code></p></td>
+<td><p>生成时的插件证据</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">operator_list.csv</span></code> 中的耗时占比以受 profiling 的 GPU kernel 总时长为分母，不含
+CPU 时间和端到端墙钟时间。<code class="docutils literal notranslate"><span class="pre">1.23</span></code> 表示 <code class="docutils literal notranslate"><span class="pre">1.23%</span></code>，低于 <code class="docutils literal notranslate"><span class="pre">0.01%</span></code> 的值写为 <code class="docutils literal notranslate"><span class="pre">&lt;0.01</span></code>，
+表头已带 <code class="docutils literal notranslate"><span class="pre">%</span></code> 单位。</p>
+<p>若无法唯一确定算子归属，<code class="docutils literal notranslate"><span class="pre">operator_name</span></code> 保持 <code class="docutils literal notranslate"><span class="pre">null</span></code>，除非提供了唯一的 eager
+参考 API。运行期 shape 或 dtype 缺失时同样保持 <code class="docutils literal notranslate"><span class="pre">null</span></code>，并带有明确的映射状态。
+CUDA Graph 重放不会暴露每个 kernel 的输入张量，因此 graph 模式下的 shape 与 dtype
+覆盖属于尽力而为；任何 kernel 都不会被丢弃。<code class="docutils literal notranslate"><span class="pre">summary.json.conservation</span></code> 下的每一项
+校验都必须为 <code class="docutils literal notranslate"><span class="pre">true</span></code>。</p>
+</section>
+<section id="id5">
+<h2>与原生基线对比<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>在重新解析任一侧清单后，重新执行覆盖率命令。解析脚本和 <code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> 都不会自动
+更新覆盖率 CSV。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>tools/operator_profile/generate_flagos_coverage.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_native_graph_4096_256/results/operator_list.csv<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--plugin<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/results/operator_list.csv<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--flaggems-oplist<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/results/flaggems_enable_oplist.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_flagos_coverage/operator_flagos_coverage.csv
+</pre></div>
+</div>
+<p>该命令还会在明细报告旁写出 <code class="docutils literal notranslate"><span class="pre">operator_flagos_coverage_summary.csv</span></code>，包含
+<code class="docutils literal notranslate"><span class="pre">covered_operator_count</span></code>、<code class="docutils literal notranslate"><span class="pre">undetermined_operator_count</span></code>、
+<code class="docutils literal notranslate"><span class="pre">total_operator_count</span></code> 与 <code class="docutils literal notranslate"><span class="pre">coverage_percent(%)</span></code>。证据不足的算子其
+<code class="docutils literal notranslate"><span class="pre">flagos_covered</span></code> 与 <code class="docutils literal notranslate"><span class="pre">flagos_type</span></code> 留空，并仍计入总数。覆盖率按算子种类统计，不按
+调用次数或执行时间加权。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--flaggems-oplist</span></code> 时，命令会导入已安装 FlagGems 的
+<code class="docutils literal notranslate"><span class="pre">FULL_CONFIG_BY_FUNC</span></code> 注册表来解析 ATen 注册。所有观测到的 Triton 算子计入
+已覆盖；其他算子需要可审计的 FlagGems 证据。某个 ATen API 只有在记录的 FlagGems
+可调用对象通过已安装的 FlagGems 注册表映射到该 API 时才计为已覆盖；没有 enable
+算子清单时，ATen 覆盖率报告为未确定，而不是否。通信用仍计入分母，需要 FlagCX
+证据才能计入分子。</p>
+</section>
+<section id="graph-eager">
+<h2>graph 结果的可选 eager 参考<a class="headerlink" href="#graph-eager" title="Link to this heading">#</a></h2>
+<p>CUDA Graph 重放会隐藏部分 kernel 输入。为补齐这些字段，可提供一次 eager 运行的
+结果，要求同模型、同实现（原生或插件）、同 GPU 平台、同软件版本以及相关的服务
+配置一致——只允许执行模式不同。解析脚本会校验 rank 与运行范围并记录源 CSV 的
+校验和，但不会替你核对环境，因为历史结果文件不含完整的环境清单。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>tools/operator_profile/extract_operator_shapes.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trace-dir<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/profile<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-dir<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_graph_4096_256/results<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--eager-reference<span class="w"> </span>/workspace/op_profile/qwen3.6_35b_a3b_plugin_eager_4096_256/results
+</pre></div>
+</div>
+<p>若要对新的 graph profile 使用参考，改为把 eager 结果目录作为 <code class="docutils literal notranslate"><span class="pre">profile.sh</span></code> 的第三个
+参数传入。匹配使用包含模板参数的完整 kernel 名称；由 Inductor 生成的
+<code class="docutils literal notranslate"><span class="pre">triton_poi_*</span></code>、<code class="docutils literal notranslate"><span class="pre">triton_red_*</span></code>、<code class="docutils literal notranslate"><span class="pre">triton_per_*</span></code> 与 <code class="docutils literal notranslate"><span class="pre">triton_for_*</span></code> kernel 被排除，
+手写 Triton kernel 仍可匹配。</p>
+<p>参考只影响展示与覆盖率标注，不会提高 <code class="docutils literal notranslate"><span class="pre">summary.json</span></code> 中报告的直接 graph 覆盖率，
+清单仍基于原始 graph 证据构建。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="adaptation-gate.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">适配门禁测试</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="arm-cpu-inference.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">ARM CPU + empty vllm0.24.0+vllm-plugin-FL</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">环境要求</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">工作流</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">执行一次 profiling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">输出文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">与原生基线对比</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#graph-eager">graph 结果的可选 eager 参考</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 23, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../vllm_plugin_fl_en/getting_started/operator-profiling.html">English</a></body>
+</html>
