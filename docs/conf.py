@@ -721,7 +721,13 @@ for _base, _slug in _RTD_SLUGS.items():
         _ver_seg = _comp_entry.get("rtd_version", "latest")
     else:
         _ver_seg = LINK_VER
-    _lang = "zh-cn" if _slug == "FlagCICD" else "en"
+    # FlagCICD only has zh-cn docs; for zh builds point all links to zh-cn subprojects
+    if _slug == "FlagCICD":
+        _lang = "zh-cn"
+    elif _is_zh_build:
+        _lang = "zh-cn"
+    else:
+        _lang = "en"
     _full_url = f"https://docs.flagos.io/projects/{_slug}/{_lang}/{_ver_seg}/"
     _subs[f"{_base}_url"] = f"[{_link_text}]({_full_url}){{ .card-link-sd }}"
 
