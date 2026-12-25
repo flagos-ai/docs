@@ -704,6 +704,16 @@ _RTD_SLUGS = {
 _subs = {}
 _rel_data = _releases.get(SHOW_VER, {})
 _rel_data_ci = {k.lower(): v for k, v in _rel_data.items()}
+
+# Determine build language: homepage uses READTHEDOCS_LANGUAGE env var;
+# all other projects use the _zh / _en suffix on the docset name.
+_rtd_lang = os.getenv("READTHEDOCS_LANGUAGE", "en")
+_is_zh_build = (
+    (docset == "flagos_homepage" and _rtd_lang in ("zh", "zh-cn", "zh_CN"))
+    or (docset != "flagos_homepage" and docset.endswith("_zh"))
+)
+_link_text = "查看文档 →" if _is_zh_build else "View Documentation →"
+
 for _base, _slug in _RTD_SLUGS.items():
     _comp_entry = _rel_data_ci.get(_slug.lower(), {})
     _is_external = _comp_entry.get("external", False)
@@ -713,7 +723,7 @@ for _base, _slug in _RTD_SLUGS.items():
         _ver_seg = LINK_VER
     _lang = "zh-cn" if _slug == "FlagCICD" else "en"
     _full_url = f"https://docs.flagos.io/projects/{_slug}/{_lang}/{_ver_seg}/"
-    _subs[f"{_base}_url"] = f"[View Documentation →]({_full_url}){{ .card-link-sd }}"
+    _subs[f"{_base}_url"] = f"[{_link_text}]({_full_url}){{ .card-link-sd }}"
 
 myst_substitutions = _subs
 
