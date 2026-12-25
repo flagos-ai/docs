@@ -635,6 +635,102 @@ multiproject_projects = {
 
 docset = get_project(multiproject_projects)
 
+# ============================================================================
+# PLATFORM VERSION RESOLUTION
+# Reads READTHEDOCS_VERSION to determine which release we are building.
+# Populates:
+#   PLATFORM_VERSION  – tag name (e.g. "v2.2") or "latest"
+#   LINK_VER          – version segment used in outbound URLs
+#   myst_substitutions – per-component URL substitutions for index.md
+#   _component_version / _platform_version – injected into html_context
+# ============================================================================
+import re as _re
+import yaml as _yaml
+
+_raw_ver = os.environ.get("READTHEDOCS_VERSION", "latest")
+# Accept vX.Y or vX.Y.Z tag names; everything else (latest, stable, branch) → "latest"
+PLATFORM_VERSION = _raw_ver if _re.fullmatch(r"v\d+\.\d+(\.\d+)?", _raw_ver) else "latest"
+
+_vfile = os.path.join(os.path.dirname(__file__), "versions.yaml")
+_vdata = {}
+if os.path.exists(_vfile):
+    with open(_vfile, encoding="utf-8") as _f:
+        _vdata = _yaml.safe_load(_f) or {}
+
+_releases   = _vdata.get("releases") or {}
+_current_ver = _vdata.get("current") or "latest"
+
+# URL version segment: tag builds use the tag, latest stays "latest"
+LINK_VER = PLATFORM_VERSION if PLATFORM_VERSION != "latest" else "latest"
+# Version shown in the badge: for "latest" build, show the current release
+SHOW_VER = PLATFORM_VERSION if PLATFORM_VERSION != "latest" else _current_ver
+
+# RTD project slugs (URL segment) for every subproject
+_RTD_SLUGS = {
+    "flaggems":               "FlagGems",
+    "flaggems_vllm":          "FlagGems-vllm",
+    "flaggems_sglang":        "FlagGems-sglang",
+    "flagcx":                 "FlagCX",
+    "flagtree":               "FlagTree",
+    "flagscale":              "FlagScale",
+    "flagrelease":            "FlagRelease",
+    "flagperf":               "FlagPerf",
+    "flagcicd":               "FlagCICD",
+    "flagdnn":                "FlagDNN",
+    "flagblas":               "FlagBLAS",
+    "flagfft":                "FlagFFT",
+    "flagsparse":             "FlagSparse",
+    "flagtensor":             "FlagTensor",
+    "flagattention":          "FlagAttention",
+    "flagaudio":              "FlagAudio",
+    "flagprism":              "FlagPrism",
+    "flagquantum":            "FlagQuantum",
+    "flagos_robo":            "FlagOS-Robo",
+    "kernelgenbench":         "kernelgenbench",
+    "kernelgen":              "kernelgen",
+    "onlinelaboratory":       "onlinelaboratory",
+    "vllm_plugin_fl":         "vllm-plugin-FL",
+    "megatron_lm_fl":         "Megatron-LM-FL",
+    "transformer_engine_fl":  "TransformerEngine-FL",
+    "verl_fl":                "verl-FL",
+    "verl_hardware_plugin":   "verl-hardware-plugin",
+    "torch_fl":               "torch-FL",
+    "sglang_plugin_fl":       "sglang-plugin-FL",
+    "flag_compressor":        "FlagOS-Compressor",
+    "ggml_flagos":            "ggml-flagos",
+}
+
+# Build myst_substitutions: one URL variable per subproject
+_subs = {}
+_rel_data = _releases.get(SHOW_VER, {})
+for _base, _slug in _RTD_SLUGS.items():
+    _comp_entry = _rel_data.get(_slug, {})
+    _is_external = _comp_entry.get("external", False)
+    if _is_external:
+        _ver_seg = _comp_entry.get("rtd_version", "latest")
+    else:
+        _ver_seg = LINK_VER
+    _lang = "zh-cn" if _slug == "FlagCICD" else "en"
+    _full_url = f"https://docs.flagos.io/projects/{_slug}/{_lang}/{_ver_seg}/"
+    _subs[f"{_base}_url"] = f"[View Documentation →]({_full_url}){{ .card-link-sd }}"
+
+myst_substitutions = _subs
+
+# Component version badge data for the current docset
+_docset_base = docset
+for _suf in ("_en", "_zh"):
+    if _docset_base.endswith(_suf):
+        _docset_base = _docset_base[: -len(_suf)]
+        break
+_this_slug      = _RTD_SLUGS.get(_docset_base, "")
+_this_comp_data = _rel_data.get(_this_slug, {})
+_component_version = _this_comp_data.get("component_version", "")
+_platform_version  = SHOW_VER
+
+# homepage main_site_url: point back to the versioned homepage
+_homepage_ver_url_en = f"https://docs.flagos.io/en/{LINK_VER}/"
+_homepage_ver_url_zh = f"https://docs.flagos.io/zh-cn/{LINK_VER}/"
+
 # Add project-specific _ext directory for custom extensions (FlagGems)
 if docset in ["flaggems_en", "flaggems_zh"]:
     project_ext_path = os.path.abspath(os.path.join(docset, "_ext"))
@@ -876,10 +972,10 @@ else:
     # current_repo_url = repository_urls.get(docset, "https://github.com/flagos-ai")
 
     if docset.endswith("_en"):
-        main_site_url = "https://docs.flagos.io/en/latest/"
+        main_site_url = _homepage_ver_url_en
         main_site_text = "Back to FlagOS Documentation"
     else:
-        main_site_url = "https://docs.flagos.io/zh-cn/latest/"
+        main_site_url = _homepage_ver_url_zh
         main_site_text = "返回 FlagOS 文档"
 
     templates_path = ["_templates"]
@@ -911,7 +1007,9 @@ else:
     html_context = {
         "main_site_url": main_site_url,
         "main_site_text": main_site_text,
-        "default_mode": "light"
+        "default_mode": "light",
+        "platform_version": _platform_version,
+        "component_version": _component_version,
     }
 
     # No html_sidebars for Sphinx Book Theme

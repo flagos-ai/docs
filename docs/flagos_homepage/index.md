@@ -1,4 +1,4 @@
----
+﻿---
 sd_hide_title: true
 ---
 
@@ -45,7 +45,7 @@ High-performance operator libraries optimized for diverse hardware backends.
 
 Triton-based general-purpose operator library.
 
-[View Documentation →](https://docs.flagos.io/projects/FlagGems/en/latest/)
+{{flaggems_url}}
 :::
 
 :::{div} operator-item
@@ -55,25 +55,25 @@ Triton-based general-purpose operator library.
 
 Optimized vLLM operators for multiple backends.
 
-[View Documentation →](https://docs.flagos.io/projects/FlagGems-vllm/en/latest/)
+{{flaggems_vllm_url}}
 
 **FlagGems-sglang**
 
 Optimized SGLang operators for multiple backends.
 
-[View Documentation →](https://docs.flagos.io/projects/FlagGems-sglang/en/latest/)
+{{flaggems_sglang_url}}
 :::
 
 :::{div} operator-item
 **Multi-Domain Operator Libraries**
 
-- **FlagDNN** — Deep learning operators. [View Documentation →](https://docs.flagos.io/projects/FlagDNN/en/latest/)
-- **FlagBLAS** — BLAS numerical library. [View Documentation →](https://docs.flagos.io/projects/FlagBLAS/en/latest/)
-- **FlagFFT** — GPU FFT library. [View Documentation →](https://docs.flagos.io/projects/FlagFFT/en/latest/)
-- **FlagSparse** — Sparse computation. [View Documentation →](https://docs.flagos.io/projects/FlagSparse/en/latest/)
-- **FlagTensor** — Tensor primitives. [View Documentation →](https://docs.flagos.io/projects/FlagTensor/en/latest/)
-- **FlagAttention** — Memory-efficient attention operators. [View Documentation →](https://docs.flagos.io/projects/FlagAttention/en/latest/)
-- **FlagAudio** — Audio processing. [View Documentation →](https://docs.flagos.io/projects/FlagAudio/en/latest/)
+- **FlagDNN** — Deep learning operators. {{flagdnn_url}}
+- **FlagBLAS** — BLAS numerical library. {{flagblas_url}}
+- **FlagFFT** — GPU FFT library. {{flagfft_url}}
+- **FlagSparse** — Sparse computation. {{flagsparse_url}}
+- **FlagTensor** — Tensor primitives. {{flagtensor_url}}
+- **FlagAttention** — Memory-efficient attention operators. {{flagattention_url}}
+- **FlagAudio** — Audio processing. {{flagaudio_url}}
 :::
 ```
 ````
@@ -90,7 +90,7 @@ Optimized SGLang operators for multiple backends.
 An open-source, unified compiler for multiple AI chips, advancing and expanding the Triton ecosystem across diverse hardware platforms.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagTree/en/latest/){ .card-link-sd }
+{{flagtree_url}}
 ```
 
 ```{grid-item-card} Training & Inference Framework
@@ -101,7 +101,7 @@ An open-source, unified compiler for multiple AI chips, advancing and expanding 
 A comprehensive toolkit designed to support the entire lifecycle of large models, from training to inference and deployment.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagScale/en/latest/){ .card-link-sd }
+{{flagscale_url}}
 ```
 
 ```{grid-item-card} Communication Library
@@ -112,7 +112,7 @@ A comprehensive toolkit designed to support the entire lifecycle of large models
 A scalable and adaptive unified communication library for cross-chip environments, delivering high-performance collective communication capabilities.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagCX/en/latest/){ .card-link-sd }
+{{flagcx_url}}
 ```
 ````
 
@@ -130,7 +130,7 @@ A scalable and adaptive unified communication library for cross-chip environment
 A plugin for the vLLM inference/serving framework, built on FlagOS's unified multi-chip backend.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/vllm-plugin-FL/en/latest/){ .card-link-sd }
+{{vllm_plugin_fl_url}}
 ```
 
 ```{grid-item-card} Megatron-LM-FL
@@ -139,7 +139,7 @@ A plugin for the vLLM inference/serving framework, built on FlagOS's unified mul
 A fork of Megatron-LM that introduces a plugin-based architecture for supporting diverse AI chips, built on top of FlagOS.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/Megatron-LM-FL/en/latest/){ .card-link-sd }
+{{megatron_lm_fl_url}}
 ```
 
 ```{grid-item-card} TransformerEngine-FL
@@ -148,7 +148,7 @@ A fork of Megatron-LM that introduces a plugin-based architecture for supporting
 A fork of TransformerEngine that introduces a plugin-based architecture for supporting diverse AI chips, built on top of FlagOS.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/TransformerEngine-FL/en/latest/){ .card-link-sd }
+{{transformer_engine_fl_url}}
 ```
 
 ```{grid-item-card} verl-FL
@@ -157,7 +157,7 @@ A fork of TransformerEngine that introduces a plugin-based architecture for supp
 A fork of veRL that extends the upstream library with multi-chip/multi-hardware support via the FlagOS ecosystem.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/verl-FL/en/latest/){ .card-link-sd }
+{{verl_fl_url}}
 ```
 
 ```{grid-item-card} Torch-FL
@@ -166,7 +166,7 @@ A fork of veRL that extends the upstream library with multi-chip/multi-hardware 
 A custom PyTorch device plugin that provides a unified `flagos` device across diverse AI chips.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/torch-FL/en/latest/){ .card-link-sd }
+{{torch_fl_url}}
 ```
 
 ```{grid-item-card} sglang-plugin-FL
@@ -175,7 +175,7 @@ A custom PyTorch device plugin that provides a unified `flagos` device across di
 An out-of-tree (OOT) plugin for SGLang, built on FlagOS's unified multi-chip backend, extending SGLang's inference capabilities across diverse hardware platforms.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/sglang-plugin-FL/en/latest/){ .card-link-sd }
+{{sglang_plugin_fl_url}}
 ```
 
 ```{grid-item-card} verl-hardware-plugin
@@ -184,7 +184,7 @@ An out-of-tree (OOT) plugin for SGLang, built on FlagOS's unified multi-chip bac
 Multi-chip hardware platform and engine plugins for upstream verl RL post-training workloads across NVIDIA, MetaX, Iluvatar, Cambricon MLU, Enflame, and Intel XPU hardware.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/verl-hardware-plugin/en/latest/){ .card-link-sd }
+{{verl_hardware_plugin_url}}
 ```
 ````
 
@@ -202,7 +202,7 @@ Multi-chip hardware platform and engine plugins for upstream verl RL post-traini
 An integrated training and inference framework for AI models used in robots, so-called Embodied Intelligence.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagOS-Robo/en/latest/){ .card-link-sd }
+{{flagos_robo_url}}
 ```
 
 ```{grid-item-card} FlagQuantum
@@ -211,7 +211,7 @@ An integrated training and inference framework for AI models used in robots, so-
 A high-performance distributed quantum statevector simulator built on PyTorch, enabling quantum circuit simulation across multiple GPUs.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagQuantum/en/latest/){ .card-link-sd }
+{{flagquantum_url}}
 ```
 ````
 
@@ -229,7 +229,7 @@ A high-performance distributed quantum statevector simulator built on PyTorch, e
 An operator auto-generation tool.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/kernelgen/en/latest/){ .card-link-sd }
+{{kernelgen_url}}
 ```
 
 ```{grid-item-card} KernelGenBench
@@ -238,7 +238,7 @@ An operator auto-generation tool.
 A benchmark framework for evaluating LLM and agent-based Triton kernel generation across multiple hardware platforms.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/kernelgenbench/en/latest/){ .card-link-sd }
+{{kernelgenbench_url}}
 ```
 
 ```{grid-item-card} FlagOS-Compressor
@@ -247,7 +247,7 @@ A benchmark framework for evaluating LLM and agent-based Triton kernel generatio
 A checkpoint conversion and quantization tool for local Hugging Face model directories.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagOS-Compressor/en/latest/){ .card-link-sd }
+{{flag_compressor_url}}
 ```
 
 ```{grid-item-card} FlagOS Skills
@@ -266,7 +266,7 @@ Compatible with Claude Code, Cursor, Codex, and any agent supporting the Agent S
 An online laboratory providing cloud-based development environments.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/onlinelaboratory/en/latest/){ .card-link-sd }
+{{onlinelaboratory_url}}
 ```
 
 ```{grid-item-card} FlagPrism
@@ -275,7 +275,7 @@ An online laboratory providing cloud-based development environments.
 A multi-backend debugging and performance-analysis toolkit for Triton programs.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagPrism/en/latest/){ .card-link-sd }
+{{flagprism_url}}
 ```
 ````
 
@@ -293,7 +293,7 @@ A multi-backend debugging and performance-analysis toolkit for Triton programs.
 An automated platform for the cross-chip migration and release of open-source large models.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagRelease/en/latest/){ .card-link-sd }
+{{flagrelease_url}}
 ```
 
 ```{grid-item-card} FlagPerf
@@ -302,17 +302,16 @@ An automated platform for the cross-chip migration and release of open-source la
 An integrated AI hardware evaluation engine.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagPerf/en/latest/){ .card-link-sd }
+{{flagperf_url}}
 ```
 
 ```{grid-item-card} FlagCICD
 :class-card: flagos-card-sd
-:link: https://docs.flagos.io/projects/FlagCICD/zh-cn/latest/
 
 A CI/CD toolchain that streamlines large-model development across diverse AI chips.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/FlagCICD/zh-cn/latest/){ .card-link-sd }
+{{flagcicd_url}}
 ```
 ````
 
