@@ -703,8 +703,9 @@ _RTD_SLUGS = {
 # Build myst_substitutions: one URL variable per subproject
 _subs = {}
 _rel_data = _releases.get(SHOW_VER, {})
+_rel_data_ci = {k.lower(): v for k, v in _rel_data.items()}
 for _base, _slug in _RTD_SLUGS.items():
-    _comp_entry = _rel_data.get(_slug, {})
+    _comp_entry = _rel_data_ci.get(_slug.lower(), {})
     _is_external = _comp_entry.get("external", False)
     if _is_external:
         _ver_seg = _comp_entry.get("rtd_version", "latest")
@@ -723,8 +724,9 @@ for _suf in ("_en", "_zh"):
         _docset_base = _docset_base[: -len(_suf)]
         break
 _this_slug      = _RTD_SLUGS.get(_docset_base, "")
-_this_comp_data = _rel_data.get(_this_slug, {})
+_this_comp_data = _rel_data_ci.get(_this_slug.lower(), {})
 _component_version = _this_comp_data.get("component_version", "")
+_component_name    = _this_slug  # RTD slug 即组件名，如 vllm-plugin-FL
 _platform_version  = SHOW_VER
 
 # homepage main_site_url: point back to the versioned homepage
@@ -1010,6 +1012,7 @@ else:
         "default_mode": "light",
         "platform_version": _platform_version,
         "component_version": _component_version,
+        "component_name": _component_name,
     }
 
     # No html_sidebars for Sphinx Book Theme
