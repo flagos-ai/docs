@@ -61,3 +61,22 @@ Total: 254 operators. See the [Operator List](../reference/operator_list.md) for
 - **C++ extensions optional** — If build dependencies are satisfied, C++ operators are compiled automatically; enable at runtime with `export USE_C_EXTENSION=1`.
 
 See the [Operator List](../reference/operator_list.md) for the full 254-operator inventory.
+
+## Relationship with FlagGems and vllm-plugin-fl
+
+The three repositories work together, each with a distinct role:
+
+- **FlagGems**: The general-purpose FlagGems operator library. It provides common PyTorch/Triton operator replacements and registers them into PyTorch dispatch via `flag_gems.enable()` / `flag_gems.use_gems()`.
+- **FlagGems-vllm**: This repository. It contains vLLM-scenario operator implementations plus tests and benchmarks, keeping implementations aligned with FlagGems for shared operators. Operators are exposed through the `flaggems_vllm` Python package — for example `flaggems_vllm.grouped_topk`, `flaggems_vllm.fused_experts_impl`, and `flaggems_vllm.moe_align_block_size`.
+- **vllm-plugin-fl**: The vLLM plugin layer. It imports FlagGems and calls `flag_gems.enable()` to use FlagGems as the global operator backend; for vLLM-specific fused kernels that are not enabled through PyTorch dispatch, it imports and calls operators from FlagGems-vLLM explicitly.
+
+The call flow in a typical vLLM plugin environment:
+
+```text
+vLLM
+    -> vllm-plugin-fl
+            -> flag_gems.enable()  registers general FlagGems operators
+            -> flaggems_vllm.<operator>()  calls vLLM-specific fused operators
+```
+
+`FlagGems` and `FlagGems-vllm` are complementary: `FlagGems` provides the general operator foundation, while `FlagGems-vllm` provides vLLM-oriented kernels and the compatibility tests/benchmarks consumed by `vllm-plugin-fl`.
