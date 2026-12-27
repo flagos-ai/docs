@@ -1,4 +1,4 @@
-# FlagTree 0.5.0 发布
+# FlagTree 0.5.0 发布说明
 
 - **新增特性**
   - 正式发布 TLE 特性，支持 TLE-Lite 和 TLE-Struct 共 31 个核心原语：

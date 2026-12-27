@@ -1,4 +1,4 @@
-# FlagTree 0.6.0 Release
+# FlagTree 0.6.0 Release Notes
 
 
 - **Added Features**

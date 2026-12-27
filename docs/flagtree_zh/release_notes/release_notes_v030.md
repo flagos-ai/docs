@@ -1,4 +1,4 @@
-# FlagTree 0.3.0 发布
+# FlagTree 0.3.0 发布说明
 
 ## 亮点
 

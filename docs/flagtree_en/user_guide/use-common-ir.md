@@ -73,8 +73,9 @@ On Ascend the shared `tle.dsa` surface is provided by the Common IR front end, w
 |`tle.dsa.tile_cube_launch`|`tile_cube_launch(a, b, acc, stage_a, stage_b, dst, transpose_a=False, transpose_b=False, init=False, mma="")`|
 |`tle.dsa.tile_cube_wait`|`tile_cube_wait()`|
 |`tle.dsa.workspace`|`workspace(base, capacity, shape, dtype, strides=None, stage_stride=None)`|
+|`tle.dsa.hint`|`hint(**kwargs)`|
 
-`tle.dsa.workspace` returns a `Workspace` over a caller-provided global-memory ring buffer; `slot(stage)` returns the pointer of one stage. The memory spaces are the Ascend ones (`tle.dsa.ascend.UB`, `L1`, `L0A`, `L0B`, `L0C`), and the pipe and event enumerations come from `tle.dsa.ascend.PIPE`.
+`with tle.dsa.hint(...)` declares hints that stay active until the end of the block. `tle.dsa.workspace` returns a `Workspace` over a caller-provided global-memory ring buffer; `slot(stage)` returns the pointer of one stage. The memory spaces are the Ascend ones (`tle.dsa.ascend.UB`, `L1`, `L0A`, `L0B`, `L0C`), and the pipe and event enumerations come from `tle.dsa.ascend.PIPE`.
 
 ## Verify a Common IR build
 

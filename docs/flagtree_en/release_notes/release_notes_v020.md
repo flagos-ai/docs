@@ -1,4 +1,4 @@
-# FlagTree 0.2.0 release
+# FlagTree 0.2.0 Release Notes
 
 ## Highlights
 

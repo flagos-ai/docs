@@ -8,10 +8,22 @@ You can use the following operations to manage the memory.
 
 ### tle.load
 
-`tle.load` loads a tensor asynchronously from GMEM. It supports asynchronously hint.
+- Signature: `tle.load(ptr, mask=None, other=None, is_async=False)`
+- It keeps `tl.load` semantics and adds an asynchronous scheduling hint.
+- Use `is_async=True` for global-memory reads whose results are reused in compute-heavy regions.
+- Keep `mask` and `other` explicit on boundary tiles so out-of-range lanes do not read undefined values.
 
 ```{code-block} python
-x = tle.load(..., is_async=True)
+offs = base + tl.arange(0, BLOCK)
+mask = offs < n_elements
+x = tle.load(x_ptr + offs, mask=mask, other=0.0, is_async=True)
+```
+
+```{code-block} python
+for k in tl.range(0, K, BK, num_stages=2):
+    a = tle.load(a_ptr + k * stride_a, is_async=True)
+    b = tle.load(b_ptr + k * stride_b, is_async=True)
+    acc = tl.dot(a, b, acc)
 ```
 
 ## Tensor slicing
@@ -44,6 +56,36 @@ Supports updates from registers and shared memory.
 z = x.insert_tile(y, index=[0, 0])
 ```
 
+### Tensor views
+
+Three view constructors describe a tile grid over a global-memory tensor, so a kernel selects tiles by index instead of computing addresses. `tle.tile_load(view, index)` loads the tile that `index` selects.
+
+- `tle.make_partition_view(ptr, shape, strides, tile, padding_value=...)`: a regular tiled view of a tensor with shape `shape` and element strides `strides`, cut into `tile`-shaped tiles; `padding_value` decides what out-of-range tiles read.
+- `tle.make_strided_view(ptr, shape, strides, tile, traversal_strides=...)`: a tiled view whose tile origin advances by `traversal_strides` instead of by the tile size.
+- `tle.make_gather_scatter_view(ptr, shape, strides, tile, sparse_dim=..., padding_value=..., bounds_check=...)`: a tiled view whose index along `sparse_dim` is supplied at each load, for gather and scatter patterns.
+
+```{code-block} python
+# Regular tiled view
+p_view = tle.make_partition_view(
+    x_ptr, shape=(M, N), strides=(N, 1), tile=(BM, BN), padding_value="zero"
+)
+tile = tle.tile_load(p_view, index=(pid_m, pid_n))
+
+# Strided-origin tiled view
+s_view = tle.make_strided_view(
+    x_ptr, shape=(M, N), strides=(N, 1),
+    tile=(BM, BN), traversal_strides=(SM, SN),
+)
+
+# Gather/scatter view on the row dimension
+gs_view = tle.make_gather_scatter_view(
+    x_ptr, shape=(M, N), strides=(N, 1),
+    tile=(BM, BN), sparse_dim=(0,),
+    padding_value="zero", bounds_check=True,
+)
+gathered = tle.tile_load(gs_view, index=(row_indices, pid_n))
+```
+
 ## Scan and sort Ops
 Scan and sort Ops provide partial tensor primitives such as prefix, rank, and selection, suitable for histogram-based top-k, stream compaction, and block-level sorting and bucketing scenarios.
 
@@ -72,6 +114,26 @@ inclusive = exclusive + x
 ```
 
 ## Pipeline
+
+### tle.range
+
+`tle.range` is the TLE loop range controller: it accepts the `range` and `tl.range` arguments and adds loop-scheduling hints.
+
+- Signature: `tle.range(arg1, arg2=None, step=None, num_stages=None, loop_unroll_factor=None, disallow_acc_multi_buffer=False, flatten=False, warp_specialize=False, disable_licm=False, reorder=False, loop_vectorize_factor=None)`
+- `num_stages`: software-pipeline depth of the loop.
+- `loop_unroll_factor`: unroll factor applied to the loop body.
+- `disallow_acc_multi_buffer`: forbids multi-buffering of the accumulator.
+- `flatten`: flattens the nested loops into one.
+- `warp_specialize`: enables warp-specialized execution of the loop.
+- `disable_licm`: disables loop-invariant code motion.
+- `reorder`: reorders the loop body at the given depth.
+- `loop_vectorize_factor`: vectorization factor applied to the loop.
+
+```{code-block} python
+for k in tle.range(0, K, BK, num_stages=2, loop_unroll_factor=4, reorder=1):
+    a = tl.load(a_ptr + k * stride_a)
+    acc += a
+```
 
 ### Pipe and stage
 

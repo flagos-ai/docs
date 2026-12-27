@@ -1,4 +1,4 @@
-# FlagTree 0.7.0 Release
+# FlagTree 0.7.0 Release Notes
 
 - **Added Features**
   - 3.6.x branch:

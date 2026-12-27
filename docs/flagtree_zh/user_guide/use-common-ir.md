@@ -75,7 +75,7 @@ buf.store(values)
 |`tle.dsa.workspace`|`workspace(base, capacity, shape, dtype, strides=None, stage_stride=None)`|
 |`tle.dsa.hint`|`hint(**kwargs)`|
 
-`tle.dsa.workspace` 返回一个基于调用方提供的全局内存环形缓冲区的 `Workspace`，`slot(stage)` 返回其中一个阶段的指针。存储空间使用昇腾的地址空间（`tle.dsa.ascend.UB`、`L1`、`L0A`、`L0B`、`L0C`），流水与事件枚举来自 `tle.dsa.ascend.PIPE`。
+`with tle.dsa.hint(...)` 在块内声明提示，块结束前一直有效。`tle.dsa.workspace` 返回一个基于调用方提供的全局内存环形缓冲区的 `Workspace`，`slot(stage)` 返回其中一个阶段的指针。存储空间使用昇腾的地址空间（`tle.dsa.ascend.UB`、`L1`、`L0A`、`L0B`、`L0C`），流水与事件枚举来自 `tle.dsa.ascend.PIPE`。
 
 ## 验证 Common IR 构建
 

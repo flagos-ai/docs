@@ -8,10 +8,22 @@
 
 ### tle.load
 
-`tle.load` 从 GMEM 异步加载张量。它支持异步提示。
+- 签名：`tle.load(ptr, mask=None, other=None, is_async=False)`
+- 保留 `tl.load` 的语义，并追加异步调度提示。
+- 对结果会在计算密集区域复用的全局内存读取，使用 `is_async=True`。
+- 边界瓦片上显式给出 `mask` 与 `other`，避免越界通道读到未定义值。
 
 ```{code-block} python
-x = tle.load(..., is_async=True)
+offs = base + tl.arange(0, BLOCK)
+mask = offs < n_elements
+x = tle.load(x_ptr + offs, mask=mask, other=0.0, is_async=True)
+```
+
+```{code-block} python
+for k in tl.range(0, K, BK, num_stages=2):
+    a = tle.load(a_ptr + k * stride_a, is_async=True)
+    b = tle.load(b_ptr + k * stride_b, is_async=True)
+    acc = tl.dot(a, b, acc)
 ```
 
 ## 张量切片
@@ -44,6 +56,36 @@ z = x.extract_tile(index=[0, 0], shape=[2, 2])
 z = x.insert_tile(y, index=[0, 0])
 ```
 
+### 张量视图
+
+三种视图构造函数在全局内存张量上描述瓦片网格，内核按索引选择瓦片，不必自己计算地址。`tle.tile_load(view, index)` 加载 `index` 选中的瓦片。
+
+- `tle.make_partition_view(ptr, shape, strides, tile, padding_value=...)`：常规分块视图，张量形状为 `shape`、元素步长为 `strides`，按 `tile` 切成瓦片；`padding_value` 决定越界瓦片读到什么值。
+- `tle.make_strided_view(ptr, shape, strides, tile, traversal_strides=...)`：分块视图，瓦片起点按 `traversal_strides` 推进，而不是按瓦片尺寸推进。
+- `tle.make_gather_scatter_view(ptr, shape, strides, tile, sparse_dim=..., padding_value=..., bounds_check=...)`：分块视图，沿 `sparse_dim` 的索引在每次加载时给出，用于收集与分散模式。
+
+```{code-block} python
+# 常规分块视图
+p_view = tle.make_partition_view(
+    x_ptr, shape=(M, N), strides=(N, 1), tile=(BM, BN), padding_value="zero"
+)
+tile = tle.tile_load(p_view, index=(pid_m, pid_n))
+
+# 起点按步长推进的分块视图
+s_view = tle.make_strided_view(
+    x_ptr, shape=(M, N), strides=(N, 1),
+    tile=(BM, BN), traversal_strides=(SM, SN),
+)
+
+# 行维度上的收集与分散视图
+gs_view = tle.make_gather_scatter_view(
+    x_ptr, shape=(M, N), strides=(N, 1),
+    tile=(BM, BN), sparse_dim=(0,),
+    padding_value="zero", bounds_check=True,
+)
+gathered = tle.tile_load(gs_view, index=(row_indices, pid_n))
+```
+
 ## 扫描和排序操作
 
 扫描和排序操作提供了部分张量原语，如前缀、排名和选择，适用于基于直方图的 top-k、流压缩以及块级排序和分桶场景。
@@ -73,6 +115,26 @@ inclusive = exclusive + x
 ```
 
 ## 流水线
+
+### tle.range
+
+`tle.range` 是 TLE 的循环范围控制器：接受 `range` 与 `tl.range` 的参数，并追加循环调度提示。
+
+- 签名：`tle.range(arg1, arg2=None, step=None, num_stages=None, loop_unroll_factor=None, disallow_acc_multi_buffer=False, flatten=False, warp_specialize=False, disable_licm=False, reorder=False, loop_vectorize_factor=None)`
+- `num_stages`：循环的软件流水级数。
+- `loop_unroll_factor`：作用于循环体的展开因子。
+- `disallow_acc_multi_buffer`：禁止累加器多缓冲。
+- `flatten`：把嵌套循环折叠为单个循环。
+- `warp_specialize`：为循环启用线程束专用化执行。
+- `disable_licm`：关闭循环不变量外提。
+- `reorder`：按给定深度重排循环体。
+- `loop_vectorize_factor`：作用于循环的向量化因子。
+
+```{code-block} python
+for k in tle.range(0, K, BK, num_stages=2, loop_unroll_factor=4, reorder=1):
+    a = tl.load(a_ptr + k * stride_a)
+    acc += a
+```
 
 ### 管道与阶段
 

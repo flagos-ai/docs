@@ -1,4 +1,4 @@
-# FlagTree 0.8.0 Release
+# FlagTree 0.8.0 Release Notes
 
 - Part of FlagOS 2.3.
 

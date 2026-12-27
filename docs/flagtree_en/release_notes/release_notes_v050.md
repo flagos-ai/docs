@@ -1,4 +1,4 @@
-# FlagTree 0.5.0 Release
+# FlagTree 0.5.0 Release Notes
 
 - **Added Features**
   - Officially released TLE feature, supporting 31 core primitives for TLE-Lite and TLE-Struct:

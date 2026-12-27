@@ -1,4 +1,4 @@
-# FlagTree 0.4.0 release
+# FlagTree 0.4.0 Release Notes
 
 - **Added Features**
   - Added new low-level DSL-tle
