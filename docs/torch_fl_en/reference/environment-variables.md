@@ -79,6 +79,7 @@ Import-time shims that adapt a vendor runtime or another framework to the `flago
 | `FLAGOS_DISABLE_APEX_COMPAT` | `0` | Disable the optional Apex multi-tensor compatibility layer |
 | `FLAGOS_DISABLE_QWENIMAGE_ROPE` | `0` | Leave `diffusers`' Qwen-Image rotary-embedding table alone, to measure the difference |
 | `FLAGOS_DISABLE_FLEX_ATTENTION_COMPAT` | `0` | Leave flex-attention's hard-coded `{cuda, cpu, xpu, hpu}` device gate in place |
+| `TORCH_DEVICE_BACKEND_AUTOLOAD` | set if unset | PyTorch's device-backend entry-point autoload (owned by PyTorch). torch_fl sets it to `0` on MUSA builds so vendor plugins such as `torch_musa` do not claim `PrivateUse1` during `import torch`; setting `0` yourself disables every backend entry point, so that process must `import torch_fl` explicitly |
 
 ## Assets, libraries and compilation
 
