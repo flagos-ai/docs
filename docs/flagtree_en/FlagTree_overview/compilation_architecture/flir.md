@@ -48,6 +48,15 @@ The MetaX layout surface is still proposed: `tle.gpu.set_layout` and the `@trito
 
 ## Common IR
 
-FLIR hosts the Common IR dialect itself: the dialect is named `tile`, its types are `!tile.buf` and `!tile.tensor`, and its operations cover allocation, sub-views, copies, loads and stores, Cube and Vector work, cross-engine synchronization and explicit layouts. FlagTree registers that dialect and the conversion pass only in a build that compiles Common IR support, and exposes a single capability query to Python through `triton._common_ir`, which reports `AVAILABLE` for the compiled-in capability and `ENABLED` for the effective switch after the run-time gate.
+The following diagram indicates the
+position of the Common IR in the compilation pipeline.
+
+![alt text](../../assets/images/commonir.png)
+
+The following diagram illustrates the Common IR details:
+
+![alt text](../../assets/images/commonir1.png)
+
+FLIR hosts the Common IR dialect itself: the dialect is named `tile`, its types are `!tile.buf` and `!tile.tensor`, and its operations cover allocation, sub-views, copies, loads and stores, Cube and Vector work, cross-engine ynchronization and explicit layouts. FlagTree registers that dialect and the conversion pass only in a build that compiles Common IR support, and exposes a single capability query to Python through `triton._common_ir`, which reports `AVAILABLE` for the compiled-in capability and `ENABLED` for the effective switch after the run-time gate.
 
 The conversion out of Common IR is per backend: `CommonIRToTTGIR` on GPU builds, `CommonIRToHIVM` on Ascend, and the Common IR layout and asynchronous-copy passes on MetaX. The dialect, the types and the operations are described in [TLE-Lite, TLE-Struct, and TLE-Raw](features-tle.md); the build-time and run-time switches are described in [Use Common IR](../../user_guide/use-common-ir.md).
