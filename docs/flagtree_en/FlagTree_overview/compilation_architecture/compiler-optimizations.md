@@ -4,45 +4,11 @@ FlagOS 2.3 extends FlagTree's compiler optimizations and FlagTune over key Qwen 
 
 ## FlagTune: model-guided autotuning
 
-FlagTune ranks the legal configurations of a kernel with a model of that kernel on that platform, and measures only the candidates the model keeps. On an adapted kernel it replaces `triton.autotune`:
+FlagTune ranks the legal configurations of a kernel with a model of that kernel on that platform, and measures only the candidates the model keeps. On an adapted kernel it replaces `triton.autotune`.
 
-```{code-block} python
-from triton.flagtune import flagtune
+A model bundle is identified by `(platform_key, op_id, variant, dtype_key)`. The bundle supplies the parameter space, input rules, safe feature expressions, version metadata and the XGBoost model, so no prior operator registration is required and model loading is lazy.
 
-@flagtune(
-    configs=[...],
-    key=["M", "N", "K"],
-    op_id="flaggems/mm",
-    variant="general_tma",
-    prune_configs_by={"perf_model": estimate_time, "top_k": 10},
-)
-@triton.jit
-def kernel(...):
-    ...
-```
-
-- `configs` and `key` keep the meaning they have in `triton.autotune`; they remain the baseline and the fallback configuration set.
-- `op_id` is a globally namespaced operator identifier and `variant` a single-segment implementation variant. The two must be supplied together.
-- A model bundle is identified by `(platform_key, op_id, variant, dtype_key)`. The bundle supplies the parameter space, input rules, safe feature expressions, version metadata and the XGBoost model, so no prior operator registration is required and model loading is lazy.
-- `prune_configs_by` keeps the standard Triton pruning keys; when the model is used, the pruned list is replaced by the predicted Top-K candidates.
-- `benchmark_mode` selects `replay` (the default) or `event` timing, and `benchmark_retries` splits the `rep` budget over timed replay samples. The other arguments keep their Triton autotuner meaning.
-
-FlagTune is enabled per process with `FLAGTUNE_ENABLE=1`; the value must be exactly `1` after whitespace stripping, and the switch is read once. With the switch unset, the decorator behaves exactly like Triton's autotuner and ordinary autotuning runs. Contract errors from an enabled model propagate to the caller, so an integration can apply its own fallback policy, and XGBoost is imported only when a model is actually requested.
-
-The model can also be driven directly:
-
-```{code-block} python
-from triton.flagtune import is_enabled, load_model_bundle, make_config_proposer
-
-proposer = make_config_proposer(
-    "flaggems/mm",
-    "general_tma",
-    platform_key="nvidia-h800-80gb-hbm3",
-    dtype_key="bf16-bf16-bf16",
-)
-```
-
-`make_config_proposer` resolves, compiles and validates the model bundle and returns the XGBoost/GA proposer, `load_model_bundle` returns the bundle itself, and `is_enabled()` reports the process switch. Predictor packages are distributed separately from the FlagTree wheel, so keep the matching package and child-model versions with the release artifacts. Report tuning cost and selected-kernel latency as two separate measurements; one does not replace the other.
+FlagTune is opt-in per process; when it is off, the decorator behaves exactly like Triton's autotuner. How to enable it, the decorator arguments, the direct proposer API and the packaging rules are described in [Use FlagTune](../../user_guide/use-flagtune.md).
 
 ## Layout conversion
 
