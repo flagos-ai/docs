@@ -47,6 +47,14 @@ MetaX 侧的布局能力仍处于**提议阶段**：`tle.gpu.set_layout` 与 `@t
 
 ## Common IR
 
+下图说明 Common IR 在编译流水线中的位置。
+
+![alt text](../../assets/images/commonir.png)
+
+下图说明 Common IR 的细节：
+
+![alt text](../../assets/images/commonir1.png)
+
 Common IR 方言本身由 FLIR 承载：方言名为 `tile`，类型为 `!tile.buf` 与 `!tile.tensor`，操作覆盖分配、子视图、拷贝、加载与存储、Cube 与 Vector 计算、跨单元同步以及显式布局。FlagTree 仅在编译了 Common IR 支持的构建中注册该方言与转换编译遍，并通过 `triton._common_ir` 向 Python 暴露统一的能力查询接口，其中 `AVAILABLE` 表示编译期能力，`ENABLED` 表示叠加运行期开关后的实际生效状态。
 
 从 Common IR 向外的转换按后端划分：GPU 构建使用 `CommonIRToTTGIR`，昇腾使用 `CommonIRToHIVM`，MetaX 使用 Common IR 的布局与异步拷贝编译遍。方言、类型与操作见[TLE-Lite、TLE-Struct 和 TLE-Raw](features-tle.md)；构建期与运行期开关见[使用 Common IR](../../user_guide/use-common-ir.md)。
