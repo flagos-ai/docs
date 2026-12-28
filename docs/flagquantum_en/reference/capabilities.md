@@ -97,3 +97,17 @@ does not use; their upstream counterparts are:
 | Qiskit, PennyLane, Cirq and CUDA-Q interoperability | Qiskit IR interoperability; PennyLane QuantumScript interoperability; Cirq circuit interoperability; CUDA-Q kernel export |
 | PennyLane Lightning, Cirq Simulator and Qiskit Aer bridges | PennyLane Lightning execution bridge; Cirq Simulator execution bridge; Qiskit Aer execution bridge |
 | Domestic single-card certification harness | No counterpart in the generated matrix; this row describes our own single-card certification flow |
+
+## Research capability services (0.3.1)
+
+The services layer is **not** part of the generated upstream capability matrix (`docs/generated/CAPABILITIES.md`, 433 rows); it ships as its own package surface in `flagquantum==0.3.1` under `flagquantum/services/`:
+
+- `preflight.py` — `preflight_deployment`, `preflight_execution`, `capabilities`, plus `DeploymentPreflightReport`, `ExecutionPreflightReport` and `ValidationReport`.
+- `research_capabilities.py` — `search_research_capabilities`, `describe_research_capability`, `estimate_research_capability`, `validate_research_capability_input`.
+- `research_execution.py` — `execute_research_capability`, `validate_research_evidence`, and `ResearchCapabilityEvidenceBundle`.
+- `research_options.py` — `ResearchExecutionOptions`.
+- `research_schemas.py` — `list_research_schemas`, `describe_research_schema`.
+- `ground_state.py` — `run_ground_state_vqe`, `validate_ground_state_vqe_request`, `ground_state_vqe_capability`, `energy_variance_reference`, `exact_sector_reference`.
+- `managed_simulator.py` — `managed_quafu_simulator_device`, `run_managed_quafu_simulator`.
+
+Boundaries of this layer: it does not construct molecular Hamiltonians from chemical specifications, it does not execute on quantum hardware, and it does not include an MCP server or an agent runtime; the MCP adapter is a separate package.

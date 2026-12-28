@@ -119,6 +119,11 @@ Provider support and credential behaviour vary, and no provider is
 release-certified by the capability catalog. Live provider access is required
 for remote paths and is not covered by local checks.
 
+Two different preflight paths exist and should not be conflated:
+
+- `flagquantum.services.preflight_deployment` (and `preflight_execution` in the same module) belongs to the **research capability services layer** shipped in `flagquantum==0.3.1`; it converts expected failures into structured blockers and reports whether a deployment package is approved for submission.
+- `flagquantum.runtime.planner.preflight` is the **runtime planning** path for a reusable multi-step preflight of an execution. A one-step operation should call its stable API directly (`fq.plan`, `fq.run`) rather than adding a service wrapper around it; edge adapters such as MCP, REST, CLI or Jupyter decode their request and invoke the same stable API.
+
 ## Boundaries
 
 - Keep credentials in the host environment; never put raw tokens, passwords or

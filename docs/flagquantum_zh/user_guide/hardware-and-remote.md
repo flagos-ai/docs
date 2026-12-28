@@ -84,6 +84,11 @@ if report.approved_for_submission:
 
 提供方的支持范围与凭据行为各不相同，能力目录中没有任何提供方获得发布认证。远程路径需要真实的提供方访问权限，本地检查并不覆盖它们。
 
+两条不同的 preflight 路径，不应混为一谈：
+
+- `flagquantum.services.preflight_deployment`（同模块还有 `preflight_execution`）属于 `flagquantum==0.3.1` 交付的**研究能力服务层**；它把预期内的失败转换成结构化阻塞项，并报告某个部署包是否被批准提交。
+- `flagquantum.runtime.planner.preflight` 是**运行时规划**路径，用于可复用的多步执行 preflight。单步操作应直接调用其稳定 API（`fq.plan`、`fq.run`），不要为它再加一层服务包装；MCP、REST、CLI 或 Jupyter 这类边缘适配器只解码各自的请求，然后调用同一套稳定 API。
+
 ## 边界
 
 - 凭据只保留在宿主环境中；不要把原始令牌、密码或 API key 放进扩展清单、错误、测量或序列化载荷。

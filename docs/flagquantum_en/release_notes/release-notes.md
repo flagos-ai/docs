@@ -1,5 +1,39 @@
 # Release Notes
 
+## v0.3.1
+
+**Release date**: 2026-10-16
+
+- **Added features**
+
+  - Discover and describe bounded research capabilities through `flagquantum.services`.
+
+  - Validate and estimate typed requests, execute supported local CPU operations, and validate structured evidence.
+
+  - The supplied two-qubit Pauli-sum ground-state VQE path and a versioned evidence bundle.
+
+- **Changed features**
+
+  - The 0.3.0 public API and Python 3.10–3.12 support are preserved.
+
+- **Known limitations**
+
+  - This release does not construct molecular Hamiltonians from chemical specifications, does not run on quantum hardware, and does not include an MCP server or agent runtime. The MCP adapter is a separate package and release.
+
+## v0.3.0
+
+**Release date**: 2026-10-16
+
+- **Added features**
+
+  - Stable ABI wheels for Python 3.10–3.12 on Linux x86_64, macOS arm64 and Windows amd64.
+
+  - PyTorch-first quantum simulation, training and remote execution.
+
+  - Recoverable Jiuding and Quafu jobs with opt-in receipts, plus ordered Quafu multi-circuit results.
+
+  - English and Chinese editions of the six-lesson FlagOS 2026 workshop.
+
 ## v0.2.0
 
 **Release date**: 2026-09-11
