@@ -22,14 +22,6 @@ TransformerEngine-FL adopts a three-layer plugin-based architecture that decoupl
 
 **Lower Layer** — Three backend types: FlagOS (default, Triton-based cross-platform), Vendor (hardware-specific optimized implementations, supports In-Tree and Out-of-Tree plugins), and Reference (pure PyTorch fallback for correctness guarantee).
 
-### TE-Plugin-FL Architecture (2.3 planned)
-
-TransformerEngine-FL 2.3 plans a structural upgrade to **TE-Plugin-FL**, following the merge of the TE plugin pull request into the NVIDIA upstream repository. In the target layout, generic capabilities — such as the operator API, the dispatch scaffolding, and hardware-agnostic kernels — converge upstream in NVIDIA TransformerEngine, and this repository keeps only the self-developed plugin code, such as the plugin manager, the backend registry, and the vendor backends.
-
-The three-layer model above stays the same from a user's point of view: the plugin system still selects FlagOS, Vendor, or Reference implementations at runtime, and model code does not change. What changes is where the code lives. Keeping generic parts upstream lowers long-term maintenance cost, narrows the gap to each upstream release, and lets plugin capabilities iterate on their own cadence.
-
-This subsection describes the 2.3 plan. The v0.3.0 release described elsewhere in this documentation still carries the generic operator code in this repository.
-
 ## Plugin System
 
 TransformerEngine-FL adds a plugin-based operator dispatch system in `transformer_engine/plugin/`. It allows alternative backend implementations to be registered and selected at runtime, enabling multi-chip support without modifying the core library.

@@ -30,7 +30,3 @@ notes for that platform.
 | KunLunXin | Supported |
 | Tsingmicro | Supported |
 | Biren | Supported |
-
-## 2.3 plan
-
-Megatron-LM-FL 2.3 targets three models — Qwen3.5-27B, Qwen3.5-35B-A3B and DeepSeek-V4-Flash-Base — on three vendor platforms: MetaX, Ascend and Hygon, with a published performance matrix. The same release coordinates with the TransformerEngine-FL architecture upgrade to TE-Plugin-FL and adds a ViT Colocated mode for multimodal training. See [Features](features.md) and the [release notes](../release_notes/release-notes.md) for details. These are 2.3 plans, not shipped behaviour.
