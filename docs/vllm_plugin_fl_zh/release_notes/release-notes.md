@@ -2,12 +2,9 @@
 
 本节包含 vllm-plugin-FL 的发布信息。
 
-## v0.5.0（未发布；`0.5.0-dev` 分支，vLLM 0.32.0）
+## v0.5.0（vLLM 0.32.0）
 
-vllm-plugin-FL v0.5.0 面向 [vllm v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0)，是 FlagOS 2.3
-计划中的主发布版本，在 [`0.5.0-dev`](https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev) 分支上开发，
-**尚未打 tag 发布**；`main` 分支继续对应 vLLM 0.24.0（v0.3.0）。v0.5.0 之前是 `0.4.0-dev`（对应 vLLM 0.28.0），
-同样是未发布的开发分支，不在本文档集覆盖范围内。
+vllm-plugin-FL v0.5.0 面向 [vllm v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0)，已发布为 `v0.5.0` tag。`main` 分支继续对应 vLLM 0.24.0（v0.3.0）。v0.5.0 之前是 `0.4.0-dev`（对应 vLLM 0.28.0），属开发分支，不在本文档集覆盖范围内。
 
 - **新增功能**
 
@@ -23,7 +20,7 @@ vllm-plugin-FL v0.5.0 面向 [vllm v0.32.0](https://github.com/vllm-project/vllm
   - ARM64 CPU 推理未记录在 vLLM 0.32.0 版本线上，继续保留在 vLLM 0.24.0 线上。
 
 ```{note}
-在同一 FlagOS 2.3 周期内，vLLM 0.24.0 版本线完成 Ascend、昆仑芯、燧原、清微与地平线
+在同一发布周期内，vLLM 0.24.0 版本线完成 Ascend、昆仑芯、燧原、清微与地平线
 的厂商适配，摩尔线程、T-Head、海光、沐曦与天数维持 2.2 基线（FEP 0140）。各版本线
 在仓库中有文档记录的硬件见[要求](../getting_started/requirements.md)。
 ```

@@ -18,7 +18,7 @@ Supports built-in vendor backends, external plugin packages via setuptools entry
 
 - **Two vLLM release lines**
 
-`main` tracks vLLM 0.24.0, and `0.5.0-dev` tracks vLLM 0.32.0, the primary target of FlagOS 2.3. Each platform has a deployment guide that pins the image and dependency set validated on that chip. See [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
+`main` tracks vLLM 0.24.0, and `0.5.0-dev` tracks vLLM 0.32.0, the primary target of vllm-plugin-FL v0.5.0. Each platform has a deployment guide that pins the image and dependency set validated on that chip. See [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
 
 - **Operator profiling**
 

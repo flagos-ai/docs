@@ -2,8 +2,6 @@
 
 ## v0.3.1
 
-**Release date**: 2026-10-16
-
 - **Added features**
 
   - Discover and describe bounded research capabilities through `flagquantum.services`.
@@ -22,8 +20,6 @@
 
 ## v0.3.0
 
-**Release date**: 2026-10-16
-
 - **Added features**
 
   - Stable ABI wheels for Python 3.10–3.12 on Linux x86_64, macOS arm64 and Windows amd64.
@@ -35,8 +31,6 @@
   - English and Chinese editions of the six-lesson FlagOS 2026 workshop.
 
 ## v0.2.0
-
-**Release date**: 2026-09-11
 
 - **Added features**
 
@@ -92,8 +86,6 @@
     product and is removed without a compatibility layer.
 
 ## v0.1.0
-
-**Release date**: 2026-06-24
 
 - Initial release of FlagQuantum as a distributed quantum statevector simulator
   built on PyTorch.

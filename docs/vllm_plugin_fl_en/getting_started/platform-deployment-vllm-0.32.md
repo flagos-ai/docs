@@ -1,6 +1,6 @@
 # Platform deployment guides for vLLM 0.32
 
-FlagOS 2.3 makes vLLM 0.32.0 the primary release target of vllm-plugin-FL. The
+vllm-plugin-FL v0.5.0 makes vLLM 0.32.0 its primary release target. The
 vLLM 0.32.0 adaptation lives on the `0.5.0-dev` branch of the plugin
 repository; the `main` branch continues to target vLLM 0.24.0. Each supported
 platform has a deployment guide on that branch, and the guide — not this page

@@ -1,6 +1,6 @@
 # vLLM 0.32 各平台部署指南
 
-FlagOS 2.3 将 vLLM 0.32.0 作为 vllm-plugin-FL 的主发布目标。vLLM 0.32.0
+vllm-plugin-FL v0.5.0 将 vLLM 0.32.0 作为自己的主发布目标。vLLM 0.32.0
 适配位于插件仓库的 `0.5.0-dev` 分支；`main` 分支继续对应 vLLM 0.24.0。每个受支持
 平台在该分支上都有一份部署指南，镜像、驱动、PyTorch、FlagTree、FlagGems、FlagCX
 和 vLLM 软件包的实际组合以该平台的部署指南为准，本页只做汇总。

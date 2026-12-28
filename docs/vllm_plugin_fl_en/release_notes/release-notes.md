@@ -2,9 +2,9 @@
 
 This section includes the vllm-plugin-FL release information.
 
-## v0.5.0 (unreleased; `0.5.0-dev` branch, vLLM 0.32.0)
+## v0.5.0 (vLLM 0.32.0)
 
-vllm-plugin-FL v0.5.0 targets [vllm v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) and is the planned main release of FlagOS 2.3. It is developed on the [`0.5.0-dev`](https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev) branch and has **not yet been tagged as a release**; `main` continues to target vLLM 0.24.0 (v0.3.0). v0.5.0 follows `0.4.0-dev`, which targets vLLM 0.28.0 and is also an unreleased development branch not covered by this documentation set.
+vllm-plugin-FL v0.5.0 targets [vllm v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) and is published as the `v0.5.0` tag. `main` continues to target vLLM 0.24.0 (v0.3.0). v0.5.0 follows `0.4.0-dev`, which targets vLLM 0.28.0 and is a development branch outside the scope of this docset.
 
 - **Added Features**
 
@@ -20,7 +20,7 @@ vllm-plugin-FL v0.5.0 targets [vllm v0.32.0](https://github.com/vllm-project/vll
   - ARM64 CPU inference is not documented on the vLLM 0.32.0 line and remains on vLLM 0.24.0.
 
 ```{note}
-In the same FlagOS 2.3 cycle, the vLLM 0.24.0 line completes vendor adaptation for
+In the same release cycle, the vLLM 0.24.0 line completes vendor adaptation for
 Ascend, Kunlunxin, Enflame, Tsingmicro and Horizon, while Moore Threads, T-Head,
 Hygon, MetaX and Iluvatar stay on the 2.2 baseline (FEP 0140). See
 [Requirements](../getting_started/requirements.md) for the hardware that the

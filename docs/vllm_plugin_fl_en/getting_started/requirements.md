@@ -25,7 +25,7 @@ continues to target vLLM 0.24.0 (v0.3.0). The `*-dev` branches below are
 | `release/0.2` | v0.20.2 | Released (v0.2.x) |
 | `main` | v0.24.0 | Released (v0.3.0) |
 | `0.4.0-dev` | v0.28.0 | Development branch, unreleased |
-| `0.5.0-dev` | v0.32.0 | Development branch, unreleased; FlagOS 2.3 primary target |
+| `0.5.0-dev` | v0.32.0 | Development branch, unreleased; v0.5.0 primary target |
 
 ### vLLM 0.28.0 development line (`0.4.0-dev`)
 
@@ -36,7 +36,7 @@ platform matrix for it; use the branch README when working from `0.4.0-dev`.
 
 ### vLLM 0.32.0 release line
 
-vLLM 0.32.0 is the primary release target of FlagOS 2.3 and is delivered on the
+vLLM 0.32.0 is the primary release target of vllm-plugin-FL v0.5.0 and is delivered on the
 `0.5.0-dev` branch of the plugin repository (**unreleased development branch**;
 not yet tagged as v0.5.0). Component versions are pinned per
 platform rather than across the whole line, because each platform image bundles
@@ -66,7 +66,7 @@ The plugin has two release lines. vLLM 0.32.0 is the primary target of FlagOS
 2.3; vLLM 0.24.0 remains the target of the `main` branch and is the line that
 covers ARM64 CPU hosts.
 
-### vLLM 0.32.0 (FlagOS 2.3 main release)
+### vLLM 0.32.0 (vllm-plugin-FL v0.5.0)
 
 | Platform | Documented hardware | Notes |
 |----------|---------------------|-------|
@@ -104,7 +104,7 @@ The following table summarizes supported hardware and their verification status:
 | Alibaba PPU | PPU | — | — | Supported | Empty-mode support; source build of the FlagTree PPU backend is still in progress |
 
 ```{note}
-Release scope for FlagOS 2.3, per FEP
+Release scope for vllm-plugin-FL v0.5.0, per FEP
 [0140](https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md):
 on the vLLM 0.24.0 line this cycle completes adaptation for Ascend, Kunlunxin,
 Enflame, Tsingmicro and Horizon, while Moore Threads, T-Head, Hygon, MetaX and
