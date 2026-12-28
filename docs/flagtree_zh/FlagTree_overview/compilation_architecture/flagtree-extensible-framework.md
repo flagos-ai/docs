@@ -1,6 +1,6 @@
 # FlagTree 可扩展框架
 
-FlagTree 可扩展框架专门设计用于支持多后端编译和三级编译器语言，如[特性](features.md)部分所述。
+FlagTree 可扩展框架专门设计用于支持多后端编译和三级编译器语言，如[特性](../features.md)部分所述。
 
 - **后端扩展**：FlagTree 遵循基于插件的架构，每个后端自包含在 `third_party/[backend_name]/` 中。每个后端实现 BaseBackend 接口，通过 `add_stages()` 定义其编译管线，并提供后端特定的优化和代码生成。这种设计允许在不修改核心 Triton 代码的情况下添加新的后端。
 
