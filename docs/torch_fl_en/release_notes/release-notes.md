@@ -2,6 +2,26 @@
 
 This section includes the release information for Torch-FL.
 
+## v2.10.1
+
+Patch release on top of v2.10.0, focused on vendor-specific operator correctness and the Native Host paths.
+
+- **Added features**
+
+  - `aten::convolution` bound to the FlagGems dispatcher.
+  - Native Host CUDA Graph C++ interface exposed.
+  - Dispatcher outcome recording with enforced vendor routes.
+
+- **Changed features**
+
+  - Hygon: DTK `rocBLAS` / `rocFFT` / `rocPRIM` paths for FP64 reductions, vector sort and Fourier transforms; host random ranges, prefix sums and mask compaction moved on device.
+  - Ascend: mean reductions compiled with imported device properties, two-rank FSDP compile parity, conjugate copies restored, Native Host locks initialized on the graph stream.
+  - MetaX: BF16 rotary and patch projection preserved under compilation, symbolic graphs skip expensive tiling analysis, disjoint strided copies allowed.
+  - Kunlunxin: addmm launch cache kept outside Dynamo tracing, FP32 attention chunk writes kept on device, tuple arguments preserved in Native Host launches.
+  - MUSA: boolean multiplication routed through FlagGems, eager Native Host L2 norm, strict CPU fallback in MuDNN kernels, CUDA alias opt-out honored.
+  - Apple: Metal event signals isolated when switching queues, non-finite softmax rows propagated.
+  - T-Head: pitched device copies; Enflame prebuilt Native Hosts adapted to TOPS 4 headers.
+
 ## v2.10.0
 
 Initial release of Torch-FL as part of FlagOS.

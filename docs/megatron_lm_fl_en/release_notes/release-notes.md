@@ -2,6 +2,25 @@
 
 This section includes the Megatron-LM-FL release information.
 
+## v0.4.0
+
+Megatron-LM-FL v0.4.0 stays aligned with upstream Megatron-LM v0.18.2.
+
+- **Added features**
+
+  - Biren SUPA platform backend.
+  - DeepSeek-V4 synchronization with upstream: DSA CP/THD support and the core cuDNN backend, mHC with expert-parallel overlap, packed THD context parallelism, and SBHD CSA with DSv4 hybrid attention in the fused kernels.
+  - Fused gated normalization (`rmsnorm` + `silu`).
+  - TransformerEngine fused cross-entropy through the TE-FL 2.17 backport.
+  - Full-scope wheel packaging, so platform builds ship the complete package set.
+  - Opt-in deterministic FLA flag.
+
+- **Changed features**
+
+  - Formatting aligned with `core_v0.18.2`, with platform adaptations refined.
+  - `jit_fuser` becomes a no-op on MetaX builds to avoid memory leaks.
+  - Supervised token projection and packed transformer training optimizations.
+
 ## v0.3.0
 
 Megatron-LM-FL v0.3.0 synchronizes with upstream Megatron-LM v0.18.2 and requires Python >= 3.12.

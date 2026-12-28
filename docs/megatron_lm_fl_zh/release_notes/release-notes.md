@@ -2,6 +2,25 @@
 
 本节包含 Megatron-LM-FL 的发布信息。
 
+## v0.4.0
+
+Megatron-LM-FL v0.4.0 继续与上游 Megatron-LM v0.18.2 对齐。
+
+- **新增特性**
+
+  - 新增壁仞（Biren）SUPA 平台后端。
+  - 与上游同步 DeepSeek-V4：DSA CP/THD 支持与 core cuDNN 后端、带专家并行重叠的 mHC、packed THD 上下文并行，以及融合内核中的 SBHD CSA 与 DSv4 混合注意力。
+  - 融合门控归一化（`rmsnorm` + `silu`）。
+  - 通过 TE-FL 2.17 backport 支持 TransformerEngine 融合 cross-entropy。
+  - 全量 wheel 打包，平台构建可交付完整包集合。
+  - 可选启用的确定性 FLA 开关。
+
+- **变更特性**
+
+  - 格式与 `core_v0.18.2` 对齐，平台适配细节同步收敛。
+  - MetaX 构建上 `jit_fuser` 改为 no-op，避免显存泄漏。
+  - 监督式 token 投影与 packed transformer 训练的优化。
+
 ## v0.3.0
 
 Megatron-LM-FL v0.3.0 已同步上游 Megatron-LM v0.18.2，要求 Python >= 3.12。
