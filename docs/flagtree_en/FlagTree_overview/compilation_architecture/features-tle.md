@@ -39,7 +39,7 @@ For how to use TLE, see [Use TLE-Lite](/user_guide/use-tle-lite.md), [Use TLE-St
   - `TLESemantic` in `semantic.py` runs alongside Triton’s semantic layer. It validates shapes, dtypes, and copy compatibility before lowering, providing early error messages and adapting constexpr inputs.
   - Semantic helpers call into custom builder hooks (exposed through the C++ bridge) to emit `LocalAllocOp`, `TMACopyOp`, and so on., ensuring Python APIs map 1:1 to TTIR constructs.
 - TLE-Raw and EDSL Layer
-  - TLE-Raw (raw) exposes a lightweight clang/LLVM-based EDSL (third-party programming language) for writing dialect-specific intrinsics directly. Decorators like `@dialect(name="mlir")` build LLVM IR from Python ASTs via `EdslMLIRJITFunction`, enabling backend developers to prototype kernels or helper ops outside the high-level Triton syntax.
+  - TLE-Raw (raw) exposes a lightweight clang/LLVM-based EDSL (third-party programming language) for writing dialect-specific intrinsics directly. Decorators such as `@dialect(name="cuda")` route through `CUDAJITFunction`, while `@dialect(name="mlir")` builds LLVM IR from Python ASTs via `EdslMLIRJITFunction`, enabling backend developers to prototype kernels or helper ops outside the high-level Triton syntax.
   - The TLE-Raw runtime (`call()` helper) materializes `tle::DSLRegionOp` nodes whose bodies are later inlined by passes.
 - C++ bridge and dialect
   - `triton_tle.cc` registers additional builder methods (creating encoding attributes, memdesc types, TMACopy ops, DSL regions) onto Triton’s `TritonOpBuilder`, and wires new passes plus raw IR helpers into Python through `pybind11`.
