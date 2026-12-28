@@ -1,4 +1,9 @@
 # FlagDNN Release Notes
+## v0.4.0
+
+- **Added features**
+
+  - This release corresponds to the upstream stable tag `v0.4.0`. See the upstream repository tag for the detailed change list.
 
 ## v0.3.0
 
