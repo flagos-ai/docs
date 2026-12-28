@@ -263,6 +263,8 @@ MLIR 路线分两个阶段编译：编译器先编译 TLE-Raw 内核并把生成
 
 函数参数必须带注解，分两类：`InOut` 表示参数可能在函数内被修改，`Input` 表示参数只读、不得修改。标注为 `InOut` 的参数会在生成的 MLIR 中被自动返回，以便用 SSA 分析 Triton 侧的值变化。注解需按 MLIR 文本格式给出 shape 与类型信息，该文本会被解析为 MLIR 类型，用于构建后续 LLVM 下降所需的函数签名。
 
+在 `DSLRegionOp` 的 region 内部，`SignaturePattern::apply` 插入协议操作（如 `ExtractOp`），把 Triton 侧操作数映射到 LLVM 被调用函数的签名，内核调用落成 `LLVM::CallOp`；返回值由 `ReturnPattern::apply` 转换回，并经 `tle::YieldOp` 传播到外层作用域。
+
 `ExtractOp` 在 `third_party/tle/dialect/lib/Conversion/TleToLLVM/ExtractOpToLLVM.cpp` 中按转换后的操作数形态（`MemDesc` 或 LLVM 值）下降，当前策略为：
 
 - `ExtractAllocatedPtrOp` 下降为共享内存分配的指针。

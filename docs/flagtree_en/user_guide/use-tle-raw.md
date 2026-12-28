@@ -263,6 +263,8 @@ The MLIR route compiles in two stages: the compiler compiles the TLE-Raw kernel 
 
 Function parameters require annotations and fall into two categories: `InOut`, which may be modified inside the function, and `Input`, which is read-only and must not be modified. A parameter annotated `InOut` is returned automatically in the generated MLIR, so that value changes on the Triton side can be analyzed with SSA. The annotations carry shape and type information in MLIR text format; that text is parsed as MLIR types and used to build the function signature for the subsequent LLVM lowering.
 
+Inside the `DSLRegionOp` body, `SignaturePattern::apply` inserts the protocol operations (such as `ExtractOp`) that map Triton-side operands onto the LLVM callee signature, and the kernel call is materialized as `LLVM::CallOp`. Return values are converted back by `ReturnPattern::apply` and propagated to the outer scope through `tle::YieldOp`.
+
 `ExtractOp` operations are lowered from the converted operand forms (`MemDesc` or LLVM values) in `third_party/tle/dialect/lib/Conversion/TleToLLVM/ExtractOpToLLVM.cpp`. The current strategies are:
 
 - `ExtractAllocatedPtrOp` is lowered to the pointer of the shared memory allocation.
