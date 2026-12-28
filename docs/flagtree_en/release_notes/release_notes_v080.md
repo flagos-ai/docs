@@ -3,8 +3,8 @@
 - **Added Features**
   - Backends:
     - Added the [intellifusion](https://github.com/flagos-ai/FlagTree/tree/triton_v3.8.x/third_party/intellifusion/) backend integration (Intellifusion, 云天励飞; based on Triton 3.8).
-    - Added the [evas](https://github.com/flagos-ai/FlagTree/tree/main/third_party/evas/) backend integration (EVAS Intelligence, 奕行智能; based on Triton 3.6). Ordinary `@triton.jit` kernels are lowered through FLIR to Linalg and the vendor SDK before the vendor compiler takes over.
-    - Upgraded the following backends to new hardware targets: NVIDIA B200 (SM100) on the [nvidia](/getting_started/multi-backend-prebuilt-docker-image-install/install-nv.md) backend, Iluvatar BI300 on [iluvatar](/getting_started/multi-backend-prebuilt-docker-image-install/install-iluvatar.md), T-Head 890 on [ppu](/getting_started/multi-backend-prebuilt-docker-image-install/install-ppu.md), HYGON BW1100 on [hcu](/getting_started/multi-backend-prebuilt-docker-image-install/install-hcu.md), and Huawei Ascend 950 on [ascend](/getting_started/multi-backend-prebuilt-docker-image-install/install-ascend.md).
+    - Added the [evas](https://github.com/flagos-ai/FlagTree/tree/main/third_party/evas/) backend integration (EVAS Intelligence, 奕行智能; based on Triton 3.6).
+    - Upgraded the following backends to new hardware targets: T-Head 890 on [ppu](/getting_started/multi-backend-prebuilt-docker-image-install/install-ppu.md), HYGON BW1100 on [hcu](/getting_started/multi-backend-prebuilt-docker-image-install/install-hcu.md).
   - Triton 3.7 interface compatibility:
     - Analyzed the Python API surface that has to be compatible, and added the Triton 3.7 interfaces required by the next plugin-fl release while keeping the Triton 3.6 interfaces in place.
     - Both interface sets stay available in the same release, so FlagGems operators run without implementation changes.

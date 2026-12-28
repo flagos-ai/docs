@@ -3,8 +3,8 @@
 - **新增特性**
   - 后端：
     - 新增 [intellifusion](https://github.com/flagos-ai/FlagTree/tree/triton_v3.8.x/third_party/intellifusion/) 后端集成（云天励飞，基于 Triton 3.8）。
-    - 新增 [evas](https://github.com/flagos-ai/FlagTree/tree/main/third_party/evas/) 后端集成（奕行智能，基于 Triton 3.6）。普通 `@triton.jit` kernel 经 FLIR 降到 Linalg 与厂商 SDK，再交由厂商编译器完成。
-    - 以下后端升级支持新硬件：[nvidia](/getting_started/multi-backend-prebuilt-docker-image-install/install-nv.md) 支持 NVIDIA B200（SM100）、[iluvatar](/getting_started/multi-backend-prebuilt-docker-image-install/install-iluvatar.md) 支持天数 BI300、[ppu](/getting_started/multi-backend-prebuilt-docker-image-install/install-ppu.md) 支持平头哥 890、[hcu](/getting_started/multi-backend-prebuilt-docker-image-install/install-hcu.md) 支持海光 BW1100、[ascend](/getting_started/multi-backend-prebuilt-docker-image-install/install-ascend.md) 支持华为 950。
+    - 新增 [evas](https://github.com/flagos-ai/FlagTree/tree/main/third_party/evas/) 后端集成（奕行智能，基于 Triton 3.6）。
+    - 以下后端升级支持新硬件：[ppu](/getting_started/multi-backend-prebuilt-docker-image-install/install-ppu.md) 支持平头哥 890、[hcu](/getting_started/multi-backend-prebuilt-docker-image-install/install-hcu.md) 支持海光 BW1100。
   - Triton 3.7 接口兼容：
     - 分析了需要兼容的 Python API 列表，新增 plugin-fl 下一版本所需的 Triton 3.7 接口，同时保留 Triton 3.6 的接口。
     - 两套接口在同一次发布中并存，FlagGems 的算子实现无需修改。
