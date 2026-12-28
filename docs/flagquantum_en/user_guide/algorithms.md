@@ -97,3 +97,15 @@ couplers and depth actually validated, and composition never infers cross-cell
 correlated noise or combines local bounds into a regional accuracy claim.
 Models, validation histories and submissions can be persisted and restored
 without credentials, and loading never submits or polls a task.
+
+## Hybrid classical-quantum models
+
+A hybrid model keeps the classical network in PyTorch and the quantum part in an `fq.Module`, so one optimizer updates both. The quantum layer is batched: it accepts a batch of inputs, returns a batch of expectations, and stays differentiable end to end.
+
+1. Define the quantum layer as a module with trainable parameters, and request an expectation output rather than a statevector.
+2. Write the forward pass as equations first, then place each equation next to the code that implements it, so a shape or ordering error is visible on the page.
+3. Check gradients before training: compare the autograd gradient against a parameter-shift or analytic value on a single rotation.
+4. Train the classical and quantum parameters with a single optimizer, and recompute the loss after the last update instead of printing a pre-update value.
+5. Read predictions, features and learned weights separately; the quantum layer's output is an expectation, not a probability unless it is converted.
+
+Batching, qubit ordering and the batch dimension follow [Result conventions](result-conventions.md), and training mechanics are covered in [Training with PyTorch](training-with-pytorch.md).

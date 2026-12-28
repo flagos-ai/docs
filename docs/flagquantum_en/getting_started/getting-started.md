@@ -9,6 +9,7 @@ through the installation process.
 
 requirements.md
 install.md
+accelerator-setup.md
 ```
 
 ## Your first quantum model

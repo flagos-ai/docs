@@ -8,6 +8,7 @@
 
 requirements.md
 install.md
+accelerator-setup.md
 ```
 
 ## 你的第一个量子模型

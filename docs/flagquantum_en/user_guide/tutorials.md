@@ -46,3 +46,16 @@ python examples/single_machine_quantum_ai/03_mps_training.py --steps 2 --n-qubit
 Examples report a correctness reference before speed: the VQE and MPS examples
 print an exact dense ground-state energy for the small Hamiltonian plus the
 final energy gap, and the classifier compares against teacher-generated data.
+
+## Reproducing a published result
+
+A paper-to-code run is a workflow, not a single notebook:
+
+1. Record the conventions the paper assumes (qubit significance, observable ordering, coefficient signs, and whether a rotation carries the `1/2` factor) before writing code.
+2. Build an equation-to-code map with one row per equation: the formula, the code that implements it, and the check that verifies it.
+3. Derive one rotation or one term first and check it numerically before expanding to the full model.
+4. Translate the state, the observables and the ansatz, then compile each Pauli exponential into gates and confirm the qubit order.
+5. Check the energy and the gradient against an independent minimum or an analytic derivative, and recompute the final value after the last optimizer step.
+6. State what the reproduction covers and what it does not: a small-scale rerun does not reproduce a published full-scale experiment.
+
+The VQE notebook in the tutorial series is the runnable starting point; [Reproducibility and benchmarks](reproducibility.md) covers the record that makes the run shareable.
