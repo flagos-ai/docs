@@ -9,9 +9,9 @@
     - Analyzed the Python API surface that has to be compatible, and added the Triton 3.7 interfaces required by the next plugin-fl release while keeping the Triton 3.6 interfaces in place.
     - Both interface sets stay available in the same release, so FlagGems operators run without implementation changes.
   - FlagMega v0.1, an end-to-end model-to-megakernel compiler (see [FlagMega](../../flagmega_en/index.html)):
-    - Compiles a full model into a single fused decode kernel, covering the mainstream Qwen3.8 and GLM5.3 Flash models.
+    - Compiles a full model into a single fused decode kernel, covering the mainstream Qwen3.8 and GLM-5.3 Flash models.
     - Targets the batch-one (`bs=1`) decode path and can be integrated into vLLM. Supported targets: NVIDIA, AMD, and Iluvatar (CoreX 5.0).
-    - Single-node multi-card is supported; on a 4-card H800 node running GLM5.3 Flash decode, the decode path is more than 5% faster than vLLM. This figure was measured internally by FlagOS on a 4-card H800 node and is not published in the upstream component repositories.
+    - Single-node multi-card is supported; on a 4-card H800 node running GLM-5.3 Flash decode, the decode path is more than 5% faster than vLLM. This figure was measured internally by FlagOS on a 4-card H800 node and is not published in the upstream component repositories.
   - TLE-Raw for domestic backends:
     - TLE-Raw primitives are supported on five domestic backends: Enflame GCU400, Iluvatar BI150, Huawei Ascend 910B, HYGON BW1000, and KLX P800. T-Head is also supported. See [Use TLE-Raw](/user_guide/use-tle-raw.md).
   - TLE distributed primitives:

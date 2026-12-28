@@ -8,7 +8,7 @@ FlagMega v0.1 ships with FlagOS 2.3 (GA 2026-12-30). It is the first public rele
 
 FlagMega compiles a model checkpoint end to end into a verified executable artifact — generated kernels, a manifest, and packed read-only weights — with a stop/resume point at every registered stage boundary.
 
-- Supported models: Qwen3.8 and GLM5.3 Flash.
+- Supported models: Qwen3.8 and GLM-5.3 Flash.
 - Execution mode: `bs=1` decode, ready to integrate into the vLLM serving stack.
 - The compiler pipeline registers 46 stages. Each stage reads a module at one state, verifies it, and writes a new state; input and output states are part of a stage's identity, so an edit cannot silently skip a boundary.
 - An emitted checkpoint at any boundary is editable and resumable: `flagmega stage`, `resume`, `replay`, `diff`, and `select` form a complete edit loop.
@@ -32,7 +32,7 @@ FlagMega compiles a model checkpoint end to end into a verified executable artif
 
 ### Performance
 
-On a single H800 node with 4 GPUs, GLM5.3 Flash decode shows more than 5% end-to-end speedup over vLLM. Performance numbers are measured; roofline estimates guide selection only — measure the selected artifact on the target device before reporting performance. The 5% figure was measured internally by FlagOS on a 4-card H800 node and is not published in the upstream component repositories.
+On a single H800 node with 4 GPUs, GLM-5.3 Flash decode shows more than 5% end-to-end speedup over vLLM. Performance numbers are measured; roofline estimates guide selection only — measure the selected artifact on the target device before reporting performance. The 5% figure was measured internally by FlagOS on a 4-card H800 node and is not published in the upstream component repositories.
 
 ### Examples
 
