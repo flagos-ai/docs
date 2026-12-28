@@ -83,8 +83,7 @@
   structured evidence.
 - **Ground-state path**: the supplied two-qubit Pauli-sum ground-state VQE path
   ships with a versioned evidence bundle.
-- **Stable ABI wheels**: Python 3.10–3.12 on Linux x86_64, macOS arm64 and
-  Windows amd64.
+- **Stable ABI wheels**: the 0.3.1 release publishes `cp310-abi3` wheels for Python 3.10–3.12 on macOS Apple Silicon (`macosx_11_0_arm64`), Linux x86-64 (`manylinux_2_24_x86_64.manylinux_2_28_x86_64`) and Windows x64 (`win_amd64`); macOS Intel, Linux ARM64, Windows ARM64, 32-bit and musl-based Linux have no matching wheel in this release.
 - **Recoverable remote jobs**: `fq.submit` returns a job that can be saved and
   resumed later, Jiuding and Quafu jobs support opt-in receipts, and Quafu
   multi-circuit results come back in order.
