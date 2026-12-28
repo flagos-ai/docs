@@ -98,6 +98,36 @@ current target snapshot proves the selection is valid and connected. One Pauli
 expectation can use the same remote entry point, with qubit-wise-commuting terms
 measured in separate sealed jobs under one physical mapping.
 
+## Resource discovery and job control
+
+Discover what a provider actually offers before submitting; a device name alone is
+not accepted as evidence of a capability.
+
+```{code-block} python
+from flagquantum.remote.qpu import QuafuProvider
+
+for device in QuafuProvider().list_devices():
+    print(device.name, device.is_simulator, device.n_qubits)
+```
+
+```{code-block} python
+from flagquantum.remote.compute import JiudingClient
+
+for resource in JiudingClient().list_resources():
+    print(resource)
+```
+
+Normalized job states are `queued`, `running`, `succeeded`, `failed`, `cancelled`
+and `unknown`. A provider `Transpiled` state maps to `queued`, never to a completed
+state, and an unknown state is never counted as success. `job.wait(timeout=...)`
+polls deliberately: a timeout leaves the task running and is neither cancellation
+nor resubmission. `job.cancel()` only requests cancellation — query `job.status()`
+afterwards to read the actual state — and closing a notebook or interrupting a cell
+does not cancel a remote task. Braket and Azure keep the same split: the offline
+preflight path runs against synthetic metadata objects with no SDK session,
+credentials or network, while SDK-backed execution is a separate path with its own
+per-provider adapter limits.
+
 ## Deployment packages
 
 `flagquantum.deployment.create_deployment_package` binds trained parameters,

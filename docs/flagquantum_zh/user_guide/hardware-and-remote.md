@@ -68,6 +68,26 @@ counts = result.measurement("counts").value[0]
 
 线路会被编译、封装、提交并等待，而稳定的 `fq.ExecutionResult` 返回类型不变。`target_qubits` 可选地按序把逻辑线号映射到物理比特；一旦提供，除非当前目标快照能证明该选择有效且连通，否则编译会失败。同一个远程入口也可以测量单个泡利期望值，量子位逐位对易的各项会在同一物理映射下分到不同的封装任务中测量。
 
+## 资源发现与任务控制
+
+提交前先查清提供方实际提供什么；仅有设备名不构成某项能力的证据。
+
+```{code-block} python
+from flagquantum.remote.qpu import QuafuProvider
+
+for device in QuafuProvider().list_devices():
+    print(device.name, device.is_simulator, device.n_qubits)
+```
+
+```{code-block} python
+from flagquantum.remote.compute import JiudingClient
+
+for resource in JiudingClient().list_resources():
+    print(resource)
+```
+
+规范化后的任务状态为 `queued`、`running`、`succeeded`、`failed`、`cancelled` 与 `unknown`。提供方返回的 `Transpiled` 映射为 `queued`，绝不算作已完成状态；`unknown` 也绝不计为成功。`job.wait(timeout=...)` 是刻意轮询：超时后任务仍在运行，既不是取消也不是重新提交。`job.cancel()` 只是请求取消——之后必须查 `job.status()` 才能读到实际状态——关闭 Notebook 或中断单元格都不会取消远程任务。Braket 与 Azure 遵循同样的分界：离线预检路径只对合成的元数据对象运行，不需要 SDK 会话、凭据或网络；而由 SDK 支撑的执行是另一条路径，各提供方的适配器限制单独说明。
+
 ## 部署包
 
 `flagquantum.deployment.create_deployment_package` 会绑定训练好的参数、面向目标编译，并封装出一个可审计的包，便于之后持久化、签名或提交。预检会把程序与目标做校验，并对确切的包做身份核验，而不联系提供方：
