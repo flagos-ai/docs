@@ -6,6 +6,8 @@ FlagTree retains Triton's core architecture but introduces an extensible framewo
 ```{toctree}
 common-architecture.md
 flagtree-extensible-framework.md
+backend-specialization.md
+triton-version-compatibility.md
 features-hints.md
 features-tle.md
 flir.md

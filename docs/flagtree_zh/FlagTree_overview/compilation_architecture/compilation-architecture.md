@@ -6,6 +6,8 @@ FlagTree 保留了 Triton 的核心架构，但引入了一个可扩展框架。
 ```{toctree}
 common-architecture.md
 flagtree-extensible-framework.md
+backend-specialization.md
+triton-version-compatibility.md
 features-hints.md
 features-tle.md
 flir.md
