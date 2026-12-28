@@ -99,3 +99,5 @@ services 层**不在**上游生成的能力矩阵里（`docs/generated/CAPABILIT
 - `managed_simulator.py` —— `managed_quafu_simulator_device`、`run_managed_quafu_simulator`。
 
 该层的边界：不从化学规格构造分子哈密顿量、不在量子硬件上执行、也不包含 MCP server 或 agent runtime；MCP 适配器是另一个包。
+
+上表列的是公开函数以及报告类与选项类。`flagquantum/services/__init__.py` 的 `__all__` 里其余导出名（请求、证据与结果类型）属于数据类型而非能力。生成式稳定 API 表（`docs/generated/STABLE_API.md`）只覆盖顶层 `fq.*` 接口面，并不逐一列出这些类型；完整集合请读包的 `__all__`。

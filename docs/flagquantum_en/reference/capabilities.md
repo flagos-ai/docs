@@ -111,3 +111,5 @@ The services layer is **not** part of the generated upstream capability matrix (
 - `managed_simulator.py` — `managed_quafu_simulator_device`, `run_managed_quafu_simulator`.
 
 Boundaries of this layer: it does not construct molecular Hamiltonians from chemical specifications, it does not execute on quantum hardware, and it does not include an MCP server or an agent runtime; the MCP adapter is a separate package.
+
+The list above covers the public functions and the report and option classes. The remaining exported names in `flagquantum/services/__init__.py`'s `__all__` (requests, evidence and result types) are data types rather than capabilities. The generated stable API table (`docs/generated/STABLE_API.md`) covers only the top-level `fq.*` surface and does not enumerate them; read the package `__all__` for the full set.
