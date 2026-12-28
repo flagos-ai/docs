@@ -389,6 +389,28 @@ Distribution-state conversion. This interface is still a reserved entry point in
 x_full = tle.reshard(x, spec=tle.sharding(mesh, split=[], partial=[]))
 ```
 
+#### tle.distributed_dot
+
+Distributed matrix multiplication inside the current Thread Block Cluster scope. On NVIDIA Hopper (H100) and newer architectures a group of CTAs can exchange data through DSMEM at high bandwidth and low latency; `tle.distributed_dot` is designed to use that capability, so a cross-block matrix multiplication can be written without handling DSMEM barriers and data movement by hand. The behaviour depends on the sharding specs of the input tensors `a` and `b` over the cluster mesh.
+
+```{code-block} python
+def distributed_dot(a, b, c=None):
+    """
+    Execute distributed matrix multiplication within the current
+    Thread Block Cluster scope.
+
+    Args:
+        a (Tensor): left operand with cluster-level sharding annotation.
+        b (Tensor): right operand with cluster-level sharding annotation.
+        c (Tensor, optional): accumulator.
+
+    Returns:
+        Tensor: result tensor with the distribution inferred from the inputs.
+    """
+```
+
+This interface is still a reserved entry point in the current version and is not implemented yet (calling it raises `NotImplementedError`).
+
 ### Target domains of remote access
 
 `tle.remote` obtains an access handle to a data shard on another device, corresponding to point-to-point communication or direct memory access (RDMA/NVLink Load). The current implementation distinguishes three target domains by `space`:

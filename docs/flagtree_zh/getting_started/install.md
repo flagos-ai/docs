@@ -131,6 +131,22 @@
 
 FlagTree 的历史版本可在 https://resource.flagos.net/#browse/search/pypi/=repository_name%3Dflagos-pypi-hosted%20AND%20name.raw%3Dflagtree 找到。
 
+## 构建 Common IR
+
+Common IR 支持在构建期决定。`enflame`、`hcu`、`iluvatar`、`metax`、`mthreads` 构建默认下载 [FLIR](https://github.com/flagos-ai/flir) 到 `third_party/flir` 并编译 Common IR 支持；`ascend` 与 `tsingmicro` 构建同样使用 FLIR。NVIDIA 与 AMD 构建默认不编译 Common IR；在 NVIDIA 上需在安装时显式开启：
+
+```{code-block} bash
+FLAGTREE_COMMON_IR=1 python3 -m pip install . --no-build-isolation -v
+```
+
+构建完成后，确认编译期能力与实际生效的开关：
+
+```{code-block} python
+python3 -c 'from triton._common_ir import AVAILABLE, ENABLED; print(AVAILABLE, ENABLED)'
+```
+
+含 Common IR 支持的构建默认走 Common IR 路径；在启动进程前导出 `FLAGTREE_COMMON_IR=0` 可回退到原生路径。开启或关闭编译支持需要重新构建 FlagTree，因为它不是逐内核的选项。使用方法见[使用 Common IR](/user_guide/use-common-ir.md)。
+
 ## 运行测试
 
 安装完成后，您通常可以运行以下测试。有关特定后端支持的测试，请参考对应分支中的 .github/workflow/${backend_name}-build-and-test.yml。

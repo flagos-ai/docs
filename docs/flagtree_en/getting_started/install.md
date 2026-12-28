@@ -25,7 +25,7 @@ For installing FlagTree on different backends from prebuilt Docker image, see th
 - [Tsingmicro](/getting_started/multi-backend-prebuilt-docker-image-install/install-tsingmicro.md)
 - [KLX](/getting_started/multi-backend-prebuilt-docker-image-install/install-xpu.md)
 
-Three further backends are integrated in the FlagTree repository for this release, and are built from source with the same procedure as the backends above: Intellifusion (云天励飞, `third_party/intellifusion`, based on Triton 3.8, branch `triton_v3.8.x`), EVAS Intelligence (奕行智能, `third_party/evas`, based on Triton 3.6, branch `main`) and DAMO ACADEMY (阿里达摩院, `third_party/thrive`, based on Triton 3.6, branch `main`). Their build prerequisites are documented in the `README` of each backend directory.
+Three further backends are integrated in the FlagTree repository for this release, and are built from source with the same procedure as the backends above: Intellifusion (`third_party/intellifusion`, based on Triton 3.8, branch `triton_v3.8.x`), EVAS Intelligence (`third_party/evas`, based on Triton 3.6, branch `main`) and DAMO ACADEMY (`third_party/thrive`, based on Triton 3.6, branch `main`). Their build prerequisites are documented in the `README` of each backend directory.
 
 ## Option 2: Install from source
 
@@ -130,6 +130,22 @@ If you do not wish to build from source, you can directly pull and install whl (
 Versions with an `a1` suffix (iluvatar `0.8.0a1`, tsingmicro `0.8.1a1`) are upstream alpha pre-releases: they are installable wheels, but not stable releases.
 
 Historical versions of flagtree can be found at https://resource.flagos.net/#browse/search/pypi/=repository_name%3Dflagos-pypi-hosted%20AND%20name.raw%3Dflagtree
+
+## Build with Common IR
+
+Common IR support is decided at build time. The `enflame`, `hcu`, `iluvatar`, `metax` and `mthreads` builds download [FLIR](https://github.com/flagos-ai/flir) into `third_party/flir` and compile Common IR support by default; the `ascend` and `tsingmicro` builds also use FLIR. The NVIDIA and AMD builds do not compile Common IR by default. To opt in on NVIDIA, enable it at install time:
+
+```{code-block} bash
+FLAGTREE_COMMON_IR=1 python3 -m pip install . --no-build-isolation -v
+```
+
+After the build, confirm the compiled-in capability and the effective switch:
+
+```{code-block} python
+python3 -c 'from triton._common_ir import AVAILABLE, ENABLED; print(AVAILABLE, ENABLED)'
+```
+
+A build that includes Common IR support uses the Common IR path by default; export `FLAGTREE_COMMON_IR=0` before starting the process to fall back to the native path. Turning compiled support on or off requires rebuilding FlagTree, because it is not a per-kernel option. For how to use it, see [Use Common IR](/user_guide/use-common-ir.md).
 
 ## Running tests
 

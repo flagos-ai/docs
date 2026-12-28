@@ -61,11 +61,12 @@ For how to use TLE, see [Use TLE-Lite](/user_guide/use-tle-lite.md), [Use TLE-St
 - Extending TLE
   - New APIs should mirror the established pattern: add Python surface ops with semantic validation → expose necessary builder hooks → create and extend dialect ops → add lowering passes and register them for backends.
   - Centralize layout and scope abstractions in `types.py` to enable toggling future hardware (for example, tensor memory) without touching users' code, and document any new passes in `Passes.td`.
+
 ## Common IR
 
 Common IR is the intermediate layer that FlagTree places between the Triton IR produced by the TLE front ends and the hardware dialect of each backend. TLE-Lite, TLE-Struct and TLE-Raw keep their buffer, view and pipeline semantics in Common IR instead of lowering them straight into one vendor dialect, so a backend receives the memory hierarchy, the engine binding and the synchronization intent explicitly.
 
-![alt text](../../assets/images/flagtree-common-ir-architecture.png)
+![Common IR architecture diagram](../../assets/images/flagtree-common-ir-architecture.png)
 
 The dialect is defined in [FLIR](https://github.com/flagos-ai/flir) under the name `tile`, and it encodes:
 
@@ -103,15 +104,15 @@ Each backend converts Common IR into its own dialect before its normal pipeline 
 
 |Backend|Conversion|
 |---|---|
-|GPU builds|`CommonIRToTTGIR` turns `tile.alloc` into `ttg.local_alloc` with a `!ttg.memdesc` result and resolves the temporary buffer bridges; see the "Optional GPU CommonIR lowering" section below.|
+|GPU builds|`CommonIRToTTGIR` turns `tile.alloc` into `ttg.local_alloc` with a `!ttg.memdesc` result and resolves the temporary buffer bridges; see the "Optional GPU Common IR lowering" section below.|
 |Ascend|`CommonIRToHIVM` rewrites `tile.alloc` to `memref.alloc`, `tile.copy` to `hivm.copy`, `tile.load` / `tile.store` to `hivm.load` / `hivm.store`, and the synchronization operations to HIVM synchronization.|
-|MetaX|CommonIR passes for explicit layouts, asynchronous-copy coalescing, asynchronous-group lowering and shared-layout optimization run before the TTGIR pipeline.|
+|MetaX|Common IR passes for explicit layouts, asynchronous-copy coalescing, asynchronous-group lowering and shared-layout optimization run before the TTGIR pipeline.|
 
 FEP-0095 is `Implemented` for the Ascend 910B/910C proof of concept on the Triton 3.5 line, which connects `tle.dsa` to Common IR, to linalg IR and to the NPU binary. It does not establish a production-quality unified DSA/GPGPU path. The Ascend and MetaX optimization work of FEP-0166 is `Provisional`; see [FLIR: Unified intermediate layer](flir.md). For how to enable Common IR and write kernels against it, see [Use Common IR](../../user_guide/use-common-ir.md).
 
-## Optional GPU CommonIR lowering
+## Optional GPU Common IR lowering
 
-Each backend decides at build time whether the TLE GPU lowering goes through CommonIR. In a CommonIR build the frontend first keeps structured buffer operations as CommonIR TileIR and then converts them to native TTGIR:
+Each backend decides at build time whether the TLE GPU lowering goes through Common IR. In a Common IR build the frontend first keeps structured buffer operations as Common IR TileIR and then converts them to native TTGIR:
 
 ```{code-block} text
 tle.gpu.* -> tile.* / !tile.buf -> CommonIRToTTGIR -> native TTGIR
@@ -119,20 +120,20 @@ tle.gpu.* -> tile.* / !tile.buf -> CommonIRToTTGIR -> native TTGIR
 
 This path makes frontend buffer semantics explicit without changing the IR contract the NVIDIA backend finally receives. The `CommonIRToTTGIR` pass must eliminate all `tile.*`, `!tile.buf`, and temporary buffer-to-memdesc bridges before entering the subsequent TTGIR pipeline.
 
-The `enflame`, `hcu`, `iluvatar`, `metax` and `mthreads` builds automatically download [FLIR](https://github.com/flagos-ai/flir) into `third_party/flir` and compile CommonIR support by default; the `ascend` and `tsingmicro` builds also use FLIR. The NVIDIA and AMD builds do not compile CommonIR by default. To opt in on NVIDIA, enable it at install time:
+The `enflame`, `hcu`, `iluvatar`, `metax` and `mthreads` builds automatically download [FLIR](https://github.com/flagos-ai/flir) into `third_party/flir` and compile Common IR support by default; the `ascend` and `tsingmicro` builds also use FLIR. The NVIDIA and AMD builds do not compile Common IR by default. To opt in on NVIDIA, enable it at install time:
 
 ```{code-block} bash
 FLAGTREE_COMMON_IR=1 python -m pip install -e . --no-build-isolation
 python test/CommonIR/native_matmul_gpu.py
 ```
 
-The `FLAGTREE_COMMON_IR` environment variable sets the internal CMake variable `FLAGTREE_COMMON_IR_ENABLED`. When enabled, the C++ build defines `__FLAGTREE_COMMON_IR__`, exposes a unified capability-query interface to Python, and registers the CommonIR dialect and conversion pass only in this build. Do not set `FLAGTREE_BACKEND` at the same time. The variable has both a build-time and a run-time effect. At build time, `FLAGTREE_COMMON_IR=0` skips compiling CommonIR support, which is already the default for NVIDIA and AMD. At run time, a build that includes CommonIR support uses the CommonIR path by default; export `FLAGTREE_COMMON_IR=0` before starting a process to fall back to the native TTGIR path. A build without CommonIR support always uses the native path and the variable has no effect. Turning compiled support on or off still requires rebuilding FlagTree, since it is not a per-kernel option. NVIDIA's CommonIR adaptation is still in progress and is not enabled by default.
+The `FLAGTREE_COMMON_IR` environment variable sets the internal CMake variable `FLAGTREE_COMMON_IR_ENABLED`. When enabled, the C++ build defines `__FLAGTREE_COMMON_IR__`, exposes a unified capability-query interface to Python, and registers the Common IR dialect and conversion pass only in this build. Do not set `FLAGTREE_BACKEND` at the same time. The variable has both a build-time and a run-time effect. At build time, `FLAGTREE_COMMON_IR=0` skips compiling Common IR support, which is already the default for NVIDIA and AMD. At run time, a build that includes Common IR support uses the Common IR path by default; export `FLAGTREE_COMMON_IR=0` before starting a process to fall back to the native TTGIR path. A build without Common IR support always uses the native path and the variable has no effect. Turning compiled support on or off still requires rebuilding FlagTree, since it is not a per-kernel option. NVIDIA's Common IR adaptation is still in progress and is not enabled by default.
 
 The supported GPU buffer forms are as follows:
 
-|TLE / frontend form|CommonIR form|Native TTGIR result|
+|TLE / front-end form|Common IR form|Native TTGIR result|
 |---|---|---|
-|`tle.gpu.alloc` (SMEM; alias is not supported by CommonIR)|`tile.alloc` / `!tile.buf<..., #shared>`|`ttg.local_alloc` / `!ttg.memdesc`|
+|`tle.gpu.alloc` (SMEM; alias is not supported by Common IR)|`tile.alloc` / `!tile.buf<..., #shared>`|`ttg.local_alloc` / `!ttg.memdesc`|
 |`tle.gpu.copy` (pointer copy of a whole buffer)|`tile.copy`|Synchronous or asynchronous TTGIR copy ops|
 |`buf.load()`|`tile.to_tensor`|`ttg.local_load`|
 |`buf.store(value)`|`tile.store_tensor`|`ttg.local_store`|
@@ -140,11 +141,11 @@ The supported GPU buffer forms are as follows:
 |`tle.gpu.local_ptr` on a local buffer|Temporary `!tile.buf` to `!ttg.memdesc` bridge|Existing TLE local-pointer ops|
 |Shared-memory operands of `tle.gpu.wgmma`, including transposes|buffer-to-memdesc bridge|Existing descriptor views and WGMMA lowering|
 
-`buf` is a `tle.gpu.buffered_tensor`; its `load()` / `store(value)` methods are written identically in native and CommonIR builds. The native build implements them through `tle.gpu.local_ptr` and `tl.load` / `tl.store`; the CommonIR build keeps whole-buffer TileIR operations until the conversion stage. The former experimental interfaces `tle.gpu.to_tensor(buf)` / `tle.gpu.store_tensor(value, buf)` have been replaced by these two methods, with no legacy aliases retained.
+`buf` is a `tle.gpu.buffered_tensor`; its `load()` / `store(value)` methods are written identically in native and Common IR builds. The native build implements them through `tle.gpu.local_ptr` and `tl.load` / `tl.store`; the Common IR build keeps whole-buffer TileIR operations until the conversion stage. The former experimental interfaces `tle.gpu.to_tensor(buf)` / `tle.gpu.store_tensor(value, buf)` have been replaced by these two methods, with no legacy aliases retained.
 
 TMA descriptor copies keep the existing TMA operations after the buffer-to-memdesc bridge. GM-to-shared TMA copies additionally preserve the user-provided completion barrier and expected byte count, and barrier argument validation follows the native path.
 
-The CommonIR build currently reports explicit frontend errors for the following forms instead of silently bypassing CommonIR:
+The Common IR build currently reports explicit frontend errors for the following forms instead of silently bypassing Common IR:
 
 - `tle.gpu.alloc` buffers with alias;
 - `tle.gpu.copy` with a mask, or completion barriers used outside GM-to-shared TMA copies;
@@ -161,4 +162,4 @@ python -m pytest -q python/test/tle/unit/test_tle_gpu_buffer_access.py
 lit -sv --filter='gpu-tileir' build/cmake.*/test
 ```
 
-The lit cases check both the intermediate TileIR contract and the absence of CommonIR operations or un-eliminated bridge casts in the final TTGIR.
+The lit cases check both the intermediate TileIR contract and the absence of Common IR operations or un-eliminated bridge casts in the final TTGIR.

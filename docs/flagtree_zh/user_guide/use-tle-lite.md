@@ -76,7 +76,7 @@ inclusive = exclusive + x
 
 ### 管道与阶段
 
-`tle.pipe` 描述了生产者与一个或多个消费者之间的显式数据流边。它同时记录持有逻辑块的共享内存阶段以及使该块对消费者可见所需的同步，使得 CTA 级别的加载/计算重叠和 warp 专用的生产者/消费者代码能够使用类型化描述符，而不是手动编写多个屏障。
+`tle.pipe` 描述了生产者与一个或多个消费者之间的显式数据流边。它同时记录持有逻辑块的共享内存阶段以及使该块对消费者可见所需的同步，使得 CTA 级别的加载/计算重叠和线程束专用的生产者/消费者代码能够使用类型化描述符，而不是手动编写多个屏障。
 
 - **签名**: `tle.pipe(*, capacity, scope="cta", name=None, readers=None, one_shot=False, **fields)`
 - **用途**: 创建一个类型化管道，用于显式描述 CTA 级别的生产者/消费者数据流、环形缓冲区阶段重用和同步边。
@@ -168,17 +168,17 @@ Triton 分布式 API 由四个核心部分组成：设备网格定义、分片�
 
 ### 跨后端的分布式原语
 
-由于 TLE-Lite 与 TLE-Struct 的分布式原语走 FlagCX 而不是某个厂商私有传输，同一份 kernel 源码可以同时到达 NVIDIA 与国产硬件。在 FlagOS 2.3 中，分布式原语集已支持至少四个国产后端。目标集合为天数智芯、海光、昆仑芯和达摩院；2.3 验证了天数智芯、海光与昆仑芯，因为验证环境中没有达摩院的机器。每个已验证后端覆盖至少三个通算融合算子，其性能与等价的 torch 实现对比测量，而不是对比理论峰值。
+由于 TLE-Lite 与 TLE-Struct 的分布式原语走 FlagCX 而不是某个厂商私有传输，同一份内核源码可以同时到达 NVIDIA 与国产硬件。在 FlagOS 2.3 中，分布式原语集已支持至少四个国产后端。目标集合为天数智芯、海光、昆仑芯和达摩院；2.3 验证了天数智芯、海光与昆仑芯，因为验证环境中没有达摩院的机器。每个已验证后端覆盖至少三个通算融合算子，其性能与等价的 PyTorch 实现对比测量，而不是对比理论峰值。
 
-构成这套能力的原语即下文所述的：`tle.device_mesh`（拓扑）、`tle.sharding`（分布状态）、`tle.remote`（点对点访问）、`tle.signal` / `tle.signal_wait`（信令）以及 `tle.distributed_barrier`（子网格同步）。实现了这些原语的后端，在 kernel 层面提供与 NVIDIA 相同的契约，只是底层硬件支持程度不同。
+构成这套能力的原语即下文所述的：`tle.device_mesh`（拓扑）、`tle.sharding`（分布状态）、`tle.remote`（点对点访问）、`tle.signal` / `tle.signal_wait`（信令）以及 `tle.distributed_barrier`（子网格同步）。实现了这些原语的后端，在内核层面提供与 NVIDIA 相同的契约，只是底层硬件支持程度不同。
 
-### 分布式 kernel 的 autotune
+### 分布式内核的自动调优
 
-分布式 kernel 也参与 autotune：搜索覆盖 kernel 的可调参数（block 与 tile 尺寸、流水深度、通信阶段的启动几何），并按 shape 记录最优配置。搜索既可由 graph 模式（`torch.compile` 下）触发，也可由 eager 模式触发，因此先在 eager 下运行、随后被编译的 kernel 会保留已调优的配置，而不会退回默认值。
+分布式内核也参与自动调优：搜索覆盖内核的可调参数（块与瓦片尺寸、流水深度、通信阶段的启动几何），并按形状记录最优配置。搜索既可由图模式（`torch.compile` 下）触发，也可由即时模式触发，因此先在即时模式下运行、随后被编译的内核会保留已调优的配置，而不会退回默认值。
 
-Autotune 按 kernel 选择启用：未配置 autotune 的 kernel 保持静态启动参数，这对配置已由外层调度固定的 kernel 是正确的选择。
+自动调优按内核选择启用：未配置自动调优的内核保持静态启动参数，这对配置已由外层调度固定的内核是正确的选择。
 
-autotune 本身由 `flagtree.tune.autotune` 提供。它包装一个 Python 函数，函数的关键字参数即可调参数，因此同一个包装器既覆盖单次 kernel 启动，也覆盖由多次启动组成的融合算子：
+自动调优本身由 `flagtree.tune.autotune` 提供。它包装一个 Python 函数，函数的关键字参数即可调参数，因此同一个包装器既覆盖单次内核启动，也覆盖由多次启动组成的融合算子：
 
 ```{code-block} python
 from flagtree.tune import autotune, to_hashable
@@ -193,21 +193,21 @@ def operation(x, block_size):
 ```
 
 - `config_space` 为候选配置，每个候选是一个关键字参数字典；每个字典都必须能作为被包装函数的一次调用。
-- `key_fn` 返回可哈希的 workload key，例如 `to_hashable(tensor)`，它返回 shape、stride 与 dtype。可调参数在算出 key 之后才注入。
-- `prune_fn` 为可选过滤器，用于剔除当前 workload 无法运行的候选。
+- `key_fn` 返回可哈希的工作负载键值，例如 `to_hashable(tensor)`，它返回形状、步长与数据类型。可调参数在算出键值之后才注入。
+- `prune_fn` 为可选过滤器，用于剔除当前工作负载无法运行的候选。
 - `cache_dir` / `cache_version` 指定调优缓存位置与失效键。缓存默认取 `FLAGTREE_AUTOTUNE_CACHE_DIR`（若已设置），否则为 `<Triton 缓存目录>/autotune`；拓扑变化时应修改 `cache_version`，避免复用上一拓扑的缓存条目。
 - 调用侧可传 `autotune=False` 表示不调优、直接运行第一个配置；传 `autotune_allow_arg_overwrite=True` 允许显式参数覆盖被调优的参数。
 
-分布式调优按调用通过 `autotune_pg` 选择，它是参与各 rank 共享的 `torch.distributed` 进程组：
+分布式调优按调用通过 `autotune_pg` 选择，它是参与各进程号共享的 `torch.distributed` 进程组：
 
 ```{code-block} python
 operation(x, autotune_pg=autotune_group)
 ```
 
-- 每个参与的 rank 都必须是 `autotune_pg` 的成员，且 `torch.distributed` 已初始化。
-- 各 rank 先各自裁剪候选，再只对交集按相同顺序调优，因此所有 rank 评估的是同一组候选。
-- 某候选的延迟取组内最大值，即最慢的 rank 决定选型。由组内 rank 0 查询缓存并广播选中的配置，调优结果由每个节点的本地 rank 0 写入调优缓存。
-- 所有 rank 必须使用相同的 `autotune` 设置。设置不一致、公共候选为空，或任一 rank 准备失败时，会在每个 rank 上抛出 `ValueError`，而不是让其他 rank 继续等待。
+- 每个参与的进程号都必须是 `autotune_pg` 的成员，且 `torch.distributed` 已初始化。
+- 各进程号先各自裁剪候选，再只对交集按相同顺序调优，因此所有进程号评估的是同一组候选。
+- 某候选的延迟取组内最大值，即最慢的进程号决定选型。由组内进程号 0 查询缓存并广播选中的配置，调优结果由每个节点的本地进程号 0 写入调优缓存。
+- 所有进程号必须使用相同的 `autotune` 设置。设置不一致、公共候选为空，或任一进程号准备失败时，会在每个进程号上抛出 `ValueError`，而不是让其他进程号继续等待。
 - 每个候选先跑 5 次预热，再跑 10 次计时，最后执行选中的配置以产生结果。
 
 
@@ -281,11 +281,11 @@ mesh = tle.device_mesh(topology=topology)
 
 ### 分片规范
 
-`tle.sharding` 用于声明张量在设备网格上的当前分布状态。splits 列表描述了张量的每个维度如何在网格上分区，而 partials 列表指示张量是否处于部分和状态。任何未显式提及的网格轴被视为广播（复制）。
+`tle.sharding` 用于声明张量在设备网格上的当前分布状态。分割列表描述了张量的每个维度如何在网格上分区，而部分和列表指示张量是否处于部分和状态。任何未显式提及的网格轴被视为广播（复制）。
 
-- tle.S(axis): 分割 — 表示张量维度沿指定的网格轴分区。
+- `tle.S(axis)`：分割——表示张量维度沿指定的网格轴分区。
 - tle.B: 广播/复制 — 表示张量维度沿任何未显式引用的网格轴完全复制（即不分割）。
-- tle.P(axis): 部分 — 表示张量仅持有部分值（例如部分和），必须沿指定的网格轴归约以获得完整结果。
+- `tle.P(axis)`：部分——表示张量仅持有部分值（例如部分和），必须沿指定的网格轴归约以获得完整结果。
 
 ```{code-block} python
 def sharding(tensor, splits, partials):
@@ -342,7 +342,7 @@ neighbor_vals = tl.load(remote_x)
 
 ### 远程访问
 
-`tle.remote` 用于获取位于另一设备上的张量的句柄。这对应于点对点通信或直接内存访问（例如 RDMA/NVLink Load）。它使内核能够显式地从特定分片访问数据。
+`tle.remote` 用于获取位于另一设备上的张量的句柄。这对应于点对点通信或直接内存访问（例如 RDMA/NVLink 加载）。它使内核能够显式地从特定分片访问数据。
 
 ```{code-block} python
 def remote(tensor, shard_id, scope):
@@ -372,9 +372,9 @@ neighbor_vals = tl.load(remote_x)
 #### tle.shard_id
 
 - 签名：`tle.shard_id(mesh, axis)`
-- 含义：返回当前 program 在指定 mesh 轴上的坐标。
+- 含义：返回当前程序在指定网格轴上的坐标。
 - `axis` 可以是轴名称（如 `"node"`、`"device"`、`"cluster_x"`）或轴序号。
-- 典型用途：构造 ring 交换、分阶段 all-reduce、cluster 协同计算中的对端 shard ID。
+- 典型用途：构造环交换、分阶段全规约、簇协同计算中的对端分片标识。
 
 ```{code-block} python
 mesh = tle.device_mesh({"node": 2, "device": 4})
@@ -384,15 +384,36 @@ device_rank = tle.shard_id(mesh, "device")  # 0..3
 
 #### tle.reshard
 
-分布状态转换。该接口在当前版本中仍为预留入口，尚未实现（调用会抛出 `NotImplementedError`）。推荐流程：用 `tle.device_mesh` 定义拓扑，用 `tle.sharding` 标注分布状态，用 `tle.reshard` 做分布状态转换，计算 kernel 始终保持逻辑 tensor 视角。
+分布状态转换。该接口在当前版本中仍为预留入口，尚未实现（调用会抛出 `NotImplementedError`）。推荐流程：用 `tle.device_mesh` 定义拓扑，用 `tle.sharding` 标注分布状态，用 `tle.reshard` 做分布状态转换，计算内核始终保持逻辑张量视角。
 
 ```{code-block} python
 x_full = tle.reshard(x, spec=tle.sharding(mesh, split=[], partial=[]))
 ```
 
+#### tle.distributed_dot
+
+在当前线程块簇范围内执行分布式矩阵乘。在 NVIDIA Hopper（H100）及更新架构上，一组 CTA 可以通过 DSMEM 进行高带宽、低延迟的数据交换；`tle.distributed_dot` 旨在利用该能力，使跨块矩阵乘无需手动处理 DSMEM 屏障与数据搬运。其行为取决于输入张量 `a` 与 `b` 在簇网格上的分片规格。
+
+```{code-block} python
+def distributed_dot(a, b, c=None):
+    """
+    在当前线程块簇范围内执行分布式矩阵乘。
+
+    参数：
+        a (Tensor)：左操作数，需带簇级分片标注。
+        b (Tensor)：右操作数，需带簇级分片标注。
+        c (Tensor，可选)：累加器。
+
+    返回：
+        Tensor：计算结果，分布状态由输入推导。
+    """
+```
+
+该接口在当前版本中仍为预留入口，尚未实现（调用会抛出 `NotImplementedError`）。
+
 ### 远程访问的目标域
 
-`tle.remote` 获取其他设备上数据分片的访问句柄，对应点对点通信或直接内存访问（RDMA/NVLink Load）。当前实现按 `space` 区分三种目标域：
+`tle.remote` 获取其他设备上数据分片的访问句柄，对应点对点通信或直接内存访问（RDMA/NVLink 加载）。当前实现按 `space` 区分三种目标域：
 
 ```{code-block} python
 def remote(tensor, shard_id, scope=None, space="cluster", dtype=None,
@@ -400,24 +421,24 @@ def remote(tensor, shard_id, scope=None, space="cluster", dtype=None,
     ...
 ```
 
-- `tensor`：必填。cluster 路径为 shared-memory 指针或 buffered_tensor；device / node 路径为 `tle.create_dist_tensor` 返回的 `DistributedRtContext`。
-- `shard_id`：必填。编译期 int 或运行时 int32 标量；cluster 路径为目标 Block id，device 路径为节点内 peer rank，node 路径为 world rank。编译期 mesh 坐标必须配合 `scope`。
-- `scope`：`device_mesh`；使用 mesh 坐标形式的 `shard_id` 时必填。
+- `tensor`：必填。簇路径为共享内存指针或 buffered_tensor；设备 / 节点路径为 `tle.create_dist_tensor` 返回的 `DistributedRtContext`。
+- `shard_id`：必填。编译期整数或运行期 32 位整数标量；簇路径为目标块标识，设备路径为节点内对端进程号，节点路径为全局进程号。编译期网格坐标必须配合 `scope`。
+- `scope`：`device_mesh`；使用网格坐标形式的 `shard_id` 时必填。
 - `space`：`"cluster"`（缺省）、`"device"` 或 `"node"`。
-- `dtype`：cluster 路径可选，省略时从输入推导；device / node 路径必填。
-- `offset`：device 路径必填；cluster / node 路径不支持。
-- `coopkind`：FlagCX put/get 可选，node 路径可用，device 路径在选用 copy 模式时也可用；取值为 `"thread"` / `"warp"` / `"block"` 或 `GroupKind`，缺省为 `GroupKind.BLOCK`。
-- `context_id`：FlagCX put/get 可选；选择预创建的 FlagCX 网络 context，必须是 `[0, INT32_MAX]` 范围内的编译期整数，缺省为 `0`。
-- `mode`：`"copy"` 为 device 路径显式选择 FlagCX put/get。
+- `dtype`：簇路径可选，省略时从输入推导；设备 / 节点路径必填。
+- `offset`：设备路径必填；簇 / 节点路径不支持。
+- `coopkind`：FlagCX 写入/读取可选，节点路径可用，设备路径在选用复制模式时也可用；取值为 `"thread"` / `"warp"` / `"block"` 或 `GroupKind`，缺省为 `GroupKind.BLOCK`。
+- `context_id`：FlagCX 写入/读取可选；选择预创建的 FlagCX 网络上下文，必须是 `[0, INT32_MAX]` 范围内的编译期整数，缺省为 `0`。
+- `mode`：`"copy"` 为设备路径显式选择 FlagCX 写入/读取。
 
-#### Cluster 路径（Cluster 内通信，DSMEM）
+#### 簇路径（簇内通信，DSMEM）
 
-面向同一线程块 cluster（CTA cluster）内跨 Block 的共享内存访问（Hopper 及以上架构的 DSMEM），`space` 缺省时即此路径。输入支持两种：
+面向同一线程块簇（CTA 簇）内跨块的共享内存访问（Hopper 及以上架构的 DSMEM），`space` 缺省时即此路径。输入支持两种：
 
-- shared-memory 指针（标量或 tensor）：直接返回 cluster 地址空间的远端指针，可参与 `tl.load` / `tl.store`，输入为 block tensor 时保留 shape；
-- tle buffered_tensor：返回 remote-marked buffer，再用 `tle.gpu.local_ptr(...)` 物化远端指针视图。
+- 共享内存指针（标量或张量）：直接返回簇地址空间的远端指针，可参与 `tl.load` / `tl.store`，输入为块张量时保留形状；
+- tle buffered_tensor：返回带远端标记的缓冲区，再用 `tle.gpu.local_ptr(...)` 物化远端指针视图。
 
-`shard_id` 是 cluster 内目标 Block 的 id；传 `scope` 时由 mesh 线性化坐标，并会按 mesh 推断 launch cluster 维度（要求 `num_ctas=1`，一个 program 映射一个 Block）。对已是 cluster-shared 空间的指针，`shard_id=0` 时直接返回本地访问。
+`shard_id` 是簇内目标块的标识；传 `scope` 时由网格线性化坐标，并会按网格推断启动簇维度（要求 `num_ctas=1`，一个程序映射一个块）。对已是簇内共享空间的指针，`shard_id=0` 时直接返回本地访问。
 
 ```{code-block} python
 # 此处 smem 是 buffered_tensor，例如由 tle.gpu.alloc 返回
@@ -426,11 +447,11 @@ remote_ptr = tle.gpu.local_ptr(remote_smem, (rows, cols))
 vals = tl.load(remote_ptr)
 ```
 
-#### Device 路径（节点内跨 GPU 通信，NVLink P2P）
+#### 设备路径（节点内跨 GPU 通信，NVLink 点对点传输）
 
-面向同一节点内 GPU 之间、经 FlagCX 注册窗口（对称内存）的直接内存访问（NVLink P2P）。与 node 路径类似，`tensor` 传 `create_dist_tensor` 返回的 `DistributedRtContext`，但返回的是普通全局地址空间的远端指针，`offset` 参数必填——指定远端窗口内的元素偏移（Python int 或标量整数 tensor，内部归一为 i64）。
+面向同一节点内 GPU 之间、经 FlagCX 注册窗口（对称内存）的直接内存访问（NVLink P2P）。与节点路径类似，`tensor` 传 `create_dist_tensor` 返回的 `DistributedRtContext`，但返回的是普通全局地址空间的远端指针，`offset` 参数必填——指定远端窗口内的元素偏移（Python 整数或标量整数张量，内部归一为 i64）。
 
-与 node 路径的关键区别：device 路径的远端指针就是普通全局指针，后续 `tl.load` / `tl.store` 支持任意的 tiled / 多维访存，没有"仅连续传输"的限制；偏移基准由 `offset` 一次固定，之后的指针运算按普通全局指针处理。
+与节点路径的关键区别：设备路径的远端指针就是普通全局指针，后续 `tl.load` / `tl.store` 支持任意的分块 / 多维访存，没有"仅连续传输"的限制；偏移基准由 `offset` 一次固定，之后的指针运算按普通全局指针处理。
 
 ```{code-block} python
 remote_base = tle.remote(scatter_ctx, space="device",
@@ -442,15 +463,15 @@ scatter_ptrs = (remote_base +
 tl.store(scatter_ptrs, values, mask=scatter_row_mask & col_mask)
 ```
 
-在 NVIDIA 后端，设置 `FLAGCX_LOAD=ON` 或显式传入 `mode="copy"`，可将 `space="device"` 上配对的 `tl.load` / `tl.store` 编译为节点内 FlagCX put/get。此时 `shard_id` 使用节点内 rank，元素偏移加在返回的指针上；该拷贝遵循下文 node 路径的连续区间和 load/store 配对约束。
+在 NVIDIA 后端，设置 `FLAGCX_LOAD=ON` 或显式传入 `mode="copy"`，可将 `space="device"` 上配对的 `tl.load` / `tl.store` 编译为节点内 FlagCX 写入/读取。此时 `shard_id` 使用节点内进程号，元素偏移加在返回的指针上；该拷贝遵循下文节点路径的连续区间和加载/存储配对约束。
 
-两条 device 路径中，整数 `shard_id` 都表示节点内 rank，元组则是 `scope` 中的坐标。例如 host 侧创建 `scope=tle.device_mesh({"device": 4})[2:4]` 时，`shard_id=(0,)` 选中本地 rank 2，而 `shard_id=0` 仍选中本地 rank 0。
+两条设备路径中，整数 `shard_id` 都表示节点内进程号，元组则是 `scope` 中的坐标。例如主机侧创建 `scope=tle.device_mesh({"device": 4})[2:4]` 时，`shard_id=(0,)` 选中本地进程号 2，而 `shard_id=0` 仍选中本地进程号 0。
 
-#### Node 路径（节点间通信，FlagCX/RDMA）
+#### 节点路径（节点间通信，FlagCX/RDMA）
 
 面向跨节点点对点传输，数据面基于 FlagCX 注册内存（对称窗口）。
 
-**HCU 后端：通信接口选择与环境连通性。** 在 HCU 后端使用 FlagCX/RDMA 通信时，应确保各 rank 所选的 SHCA 接口之间具备任务所需的网络连通性。在采用网络平面隔离的部署环境中，仅按 GPU 就近选择通信接口，可能选到无法互通的 SHCA，从而导致通信失败。遇到此类问题时，应先核实实际所选接口之间的连通性，再调整接口选择或检查网络配置；接口编号与分组必须以实际环境为准，这种分组是特定部署的行为，并非 HCU 后端的通用限制。
+**HCU 后端：通信接口选择与环境连通性。** 在 HCU 后端使用 FlagCX/RDMA 通信时，应确保各进程号所选的 SHCA 接口之间具备任务所需的网络连通性。在采用网络平面隔离的部署环境中，仅按 GPU 就近选择通信接口，可能选到无法互通的 SHCA，从而导致通信失败。遇到此类问题时，应先核实实际所选接口之间的连通性，再调整接口选择或检查网络配置；接口编号与分组必须以实际环境为准，这种分组是特定部署的行为，并非 HCU 后端的通用限制。
 
 例如，在配置了网络隔离的本地测试环境中，`{shca_0, shca_3}` 与 `{shca_1, shca_2}` 各自组内互通、组间不通。下表行为发送方、列为接收方（`PASS`：可达；`FAIL`：不可达）。
 
@@ -463,19 +484,19 @@ tl.store(scatter_ptrs, values, mask=scatter_row_mask & col_mask)
 
 当前版本仅支持连续数据传输，使用前请注意：
 
-- Host 侧必须先用 `tle.create_dist_tensor(comm_buf)` 把通信 buffer 注册到 FlagCX 对称内存窗口，返回的 `DistributedRtContext` 作为 kernel 参数传入；device 间 scatter 与 node 间 P2P 可共用同一注册窗口。本地侧使用的 buffer 必须是该 context 所注册的同一个 buffer，并作为全局指针参数直接传给 kernel。
+- 主机侧必须先用 `tle.create_dist_tensor(comm_buf)` 把通信缓冲区注册到 FlagCX 对称内存窗口，返回的 `DistributedRtContext` 作为内核参数传入；设备间分散写入与节点间点对点传输可共用同一注册窗口。本地侧使用的缓冲区必须是该上下文所注册的同一个缓冲区，并作为全局指针参数直接传给内核。
 - `dtype` 必填；不支持 `offset` 参数——偏移要加在返回的指针上。
-- 传输形状受限：标量拷贝一次传一个元素；tensor 拷贝两侧必须复用同一个连续区间 `tl.arange(0, N)`，mask 只支持无 mask 或复用同一个共享前缀 mask `offsets < valid_n`（`1 <= valid_n <= N`）。
-- 单次传输的数据量受编译器 tensor 大小限制：一次传输的元素个数 N 必须是 2 的幂且不超过 `33554432`（2^25），超出会在编译期直接报错。要传输更多数据，需要把数据拆成多块，用循环多次调用 load/store，每次传输一块。
-- load 的结果必须直接且仅供配对的 store 使用；二者必须位于同一 basic block，load 在前、store 在后，期间不能插入访存、原子操作、barrier 或其他通信操作；并且恰好一侧使用 node remote pointer。
-- 不支持稀疏访问、多维 tiled load/store、strided 访问、非零起点区间、两侧范围不一致——编译期直接拒绝，动态违规则触发 device assert。
-- `coopkind` 支持 `thread` / `warp` / `block`，默认 `block`（整个 CTA 收敛地发出一次传输）；`context_id` 选择预创建的 FlagCX 网络 context，其用户层含义与 `tle.distributed_barrier` 中的 `context_id` 相同：它既不是 peer rank，也不是传输/barrier 序号，而是以 `i32` 操作属性而非运行时操作数发出；编译器校验它是 `[0, INT32_MAX]` 范围内的编译期整数，所选 context 还必须存在于运行时通信组中，且对应 peer 必须使用兼容的 context 分配，缺省为 context `0`。
-- device 侧没有 `rank()` / `num_ranks()`，拓扑由 host 以 constexpr 传入 kernel；`shard_id` 推荐直接传 host 预计算的 world rank int，也可以传 mesh 坐标 tuple + `scope`（经 `physical_ids` 解析为 world rank）。node 路径下 `scope` 不影响 launch 配置。
+- 传输形状受限：标量拷贝一次传一个元素；张量拷贝两侧必须复用同一个连续区间 `tl.arange(0, N)`，掩码只支持无掩码或复用同一个共享前缀掩码 `offsets < valid_n`（`1 <= valid_n <= N`）。
+- 单次传输的数据量受编译器张量大小限制：一次传输的元素个数 N 必须是 2 的幂且不超过 `33554432`（2^25），超出会在编译期直接报错。要传输更多数据，需要把数据拆成多块，用循环多次调用加载/存储，每次传输一块。
+- 加载的结果必须直接且仅供配对的存储使用；二者必须位于同一基本块，加载在前、存储在后，期间不能插入访存、原子操作、屏障或其他通信操作；并且恰好一侧使用节点远端指针。
+- 不支持稀疏访问、多维分块加载/存储、带步长访问、非零起点区间、两侧范围不一致——编译期直接拒绝，动态违规则触发设备断言。
+- `coopkind` 支持 `thread` / `warp` / `block`，默认 `block`（整个 CTA 收敛地发出一次传输）；`context_id` 选择预创建的 FlagCX 网络上下文，其用户层含义与 `tle.distributed_barrier` 中的 `context_id` 相同：它既不是对端进程号，也不是传输/屏障序号，而是以 `i32` 操作属性而非运行时操作数发出；编译器校验它是 `[0, INT32_MAX]` 范围内的编译期整数，所选上下文还必须存在于运行时通信组中，且对应对端必须使用兼容的上下文分配，缺省为上下文 `0`。
+- 设备侧没有 `rank()` / `num_ranks()`，拓扑由主机以编译期常量传入内核；`shard_id` 推荐直接传主机预计算的全局进程号整数，也可以传网格坐标元组 + `scope`（经 `physical_ids` 解析为全局进程号）。节点路径下 `scope` 不影响启动配置。
 
-使用方式：先用 `tle.remote` 拿到指向对端节点的远端指针，再用一对 load/store 完成传输，传输方向由 load/store 的位置决定：
+使用方式：先用 `tle.remote` 拿到指向对端节点的远端指针，再用一对加载/存储完成传输，传输方向由加载/存储的位置决定：
 
-- **PUT（本地 → 远程）**：先从本地 buffer load，再 store 到远端指针，数据即从本节点写入远程节点。
-- **GET（远程 → 本地）**：写法与 PUT 完全对称，方向相反——从远端指针 load，再 store 进本地 buffer，数据即从远程节点读回本地。
+- **PUT（本地 → 远程）**：先从本地缓冲区加载，再存储到远端指针，数据即从本节点写入远程节点。
+- **GET（远程 → 本地）**：写法与 PUT 完全对称，方向相反——从远端指针加载，再存储进本地缓冲区，数据即从远程节点读回本地。
 
 ```{code-block} python
 # PUT：本地 load + 远端 store
@@ -515,7 +536,7 @@ tl.store(remote + tl.arange(0, M), vals, mask=mask2)  # 拒绝
 
 #### tle.signal
 
-`tle.signal` 原子更新远端 peer 的同步 slot。该原语仅发送信号，不传输数据，也不在接收端等待完成。
+`tle.signal` 原子更新远端对端的同步槽位。该原语仅发送信号，不传输数据，也不在接收端等待完成。
 
 ```{code-block} python
 def signal(device_dptr, peer, slot_id, value=None, op="inc",
@@ -524,11 +545,11 @@ def signal(device_dptr, peer, slot_id, value=None, op="inc",
     ...
 ```
 
-`op="inc"` 将目标信号 slot 加一；`op="add"` 将 `value` 加到目标信号 slot，此时必须提供 `value`，前者必须省略。`space` 选择通信范围（`intra_node`、`inter_node` 或 `world`），`peer` 是该范围内的 rank。`context_idx` 选择预分配的网络上下文。`scope` 控制信号操作对节点上线程的可见性：`"system"` 表示对所有设备上的所有线程可见，`"device"` 表示仅对当前设备上的线程可见；`"device"` 仅在单节点场景下有意义，大多数情况下 `"system"` 是正确选择。`group_kind="block"`（默认）时，CTA 内所有线程必须收敛执行该操作；整个 group 集合发出一次远端更新。
+`op="inc"` 将目标信号槽位加一；`op="add"` 将 `value` 加到目标信号槽位，此时必须提供 `value`，前者必须省略。`space` 选择通信范围（`intra_node`、`inter_node` 或 `world`），`peer` 是该范围内的进程号。`context_idx` 选择预分配的网络上下文。`scope` 控制信号操作对节点上线程的可见性：`"system"` 表示对所有设备上的所有线程可见，`"device"` 表示仅对当前设备上的线程可见；`"device"` 仅在单节点场景下有意义，大多数情况下 `"system"` 是正确选择。`group_kind="block"`（默认）时，CTA 内所有线程必须收敛执行该操作；整个组集合发出一次远端更新。
 
 #### tle.signal_wait
 
-`tle.signal_wait` 等待本地同步 slot 达到目标值。
+`tle.signal_wait` 等待本地同步槽位达到目标值。
 
 ```{code-block} python
 def signal_wait(device_dptr, slot_id, wait_kind, target=None,
@@ -536,13 +557,13 @@ def signal_wait(device_dptr, slot_id, wait_kind, target=None,
     ...
 ```
 
-`wait_kind` 选择等待模式：`"signal"` 等待 slot 值达到 `target`；`"counter"` 等待 slot 中的计数器达到 `target`；`"shadow"` 从运行时本地维护的 shadow buffer 读取目标值，因此必须省略 `target`。`slot_id` 与 `tle.signal` 共享同一信号 slot 命名空间。`group_kind` 和 `context_idx` 的语义与 `tle.signal` 一致。`order` 约束等待操作的内存序，由于 `tle.signal_wait` 是读取操作，仅允许 `"relaxed"` 和 `"acquire"`，大多数情况下默认值 `"acquire"` 是正确的选择。
+`wait_kind` 选择等待模式：`"signal"` 等待槽位值达到 `target`；`"counter"` 等待槽位中的计数器达到 `target`；`"shadow"` 从运行时本地维护的影子缓冲区读取目标值，因此必须省略 `target`。`slot_id` 与 `tle.signal` 共享同一信号槽位命名空间。`group_kind` 和 `context_idx` 的语义与 `tle.signal` 一致。`order` 约束等待操作的内存序，由于 `tle.signal_wait` 是读取操作，仅允许 `"relaxed"` 和 `"acquire"`，大多数情况下默认值 `"acquire"` 是正确的选择。
 
 ### 组合示例
 
 #### 异步过滤与压缩
 
-组合 `tle.load` 和 `tle.cumsum`：先用带 mask 的异步加载读入一个 tile，再根据 predicate 生成 active flags，最后用 `tle.cumsum` 生成紧凑写回 offset 和当前 block 的 active 总数。
+组合 `tle.load` 和 `tle.cumsum`：先用带掩码的异步加载读入一个瓦片，再根据谓词生成有效标志，最后用 `tle.cumsum` 生成紧凑写回偏移和当前块的有效总数。
 
 ```{code-block} python
 pid = tl.program_id(0)
@@ -560,9 +581,9 @@ tl.store(out_ptr + block_base + write_offsets, x, mask=keep)
 tl.store(block_counts_ptr + pid, active_total)
 ```
 
-#### 流水化 tile 后处理
+#### 流水化瓦片后处理
 
-组合 `tle.pipe`、shared-memory pointer view 和 tensor slicing。producer 把 global tile 分阶段写入 shared memory；consumer 读取 ready stage，对其中一个子 tile 做局部变换，再把更新后的完整 tile 写回输出。
+组合 `tle.pipe`、共享内存指针视图和张量切片。生产者把全局瓦片分阶段写入共享内存；消费者读取就绪阶段，对其中一个子瓦片做局部变换，再把更新后的完整瓦片写回输出。
 
 ```{code-block} python
 tile_buf = tle.gpu.alloc([2, BM, BN], dtype=tl.float32, scope=tle.gpu.smem)
@@ -589,9 +610,9 @@ for t in tl.range(0, n_tiles):
     reader.release(t)
 ```
 
-#### 多字段 Pipe 与选择性 Reader
+#### 多字段管道与选择性读取器
 
-组合多字段 pipe payload 和 reader field subset。一条 pipe slot 同时承载 TMA 产生的 tile 和本地写入的 scale vector；MMA reader 只订阅 tile，epilogue reader 同时消费 tile 和 scale。
+组合多字段管道负载和读取器字段子集。一条管道槽位同时承载 TMA 产生的瓦片和本地写入的缩放向量；矩阵乘读取器只订阅瓦片，尾声读取器同时消费瓦片和缩放。
 
 ```{code-block} python
 q = tle.gpu.alloc([PIPE_CAPACITY, BM, BK], dtype=tl.float16, scope=tle.gpu.smem)
@@ -632,7 +653,7 @@ epilogue_reader.release(k)
 
 #### 分布式交换与重分片
 
-组合 `tle.device_mesh`、`tle.sharding`、`tle.shard_id`、`tle.remote`、`tle.distributed_barrier` 和 `tle.reshard`。当前 shard 读取相邻设备的 tile 完成 ring 风格交换，然后构造 replicated view 进入本地计算。
+组合 `tle.device_mesh`、`tle.sharding`、`tle.shard_id`、`tle.remote`、`tle.distributed_barrier` 和 `tle.reshard`。当前分片读取相邻设备的瓦片完成环风格交换，然后构造复制的视图进入本地计算。
 
 ```{code-block} python
 mesh = tle.device_mesh({"node": 2, "device": 4})
@@ -651,7 +672,7 @@ x_full = tle.reshard(x, spec=tle.sharding(mesh, split=[], partial=[]))
 acc = local_compute(x_full, neighbor_vals)
 ```
 
-## 与 local_ptr 交互的原语
+## 与 `tle.gpu.local_ptr` 交互的原语
 
 以下 API 与 `tle.gpu.local_ptr` 一起使用。更多信息请参见 [使用 TLE-Struct](use-tle-struct.md)。
 
