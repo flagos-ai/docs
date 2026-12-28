@@ -2,6 +2,23 @@
 
 This section includes the release information for FlagGems-vLLM.
 
+## v0.3.0
+
+- **Added features**:
+
+  - EVAS backend: a dedicated FlagGems-vLLM backend with optimized attention and MoE paths.
+  - Kunlunxin Runner V2 sampling and grammar operators.
+  - Ascend `hc_split_sinkhorn` as a 3D tiled kernel, and a single-kernel `MegaGate` for 910B.
+  - Flash Linear Attention: `chunk_kda_fwd` on six vendor backends, `fused_kda_gate` / `fused_kda_gate_beta`, and a packed-decode fused-recurrent variant.
+  - Fused norm and RoPE operator; tensorview pack/unpack; `marlin_gemm` for BW1000; `dsv41_o_proj` for MTT S5000.
+
+- **Changed features**:
+
+  - MetaX fused MoE rejects invalid routes safely.
+  - `moe_align_block_size` ignores invalid padding expert IDs.
+  - T-Head sparse QSA skips unselected tiles with a retuned PPU launch, and the Qwen4 HC combine norm is optimized.
+  - Hygon `build_flashinfer_mixed_sparse` gets tuned `@libentry` dispatch and tile configurations.
+
 ## v0.2.0
 
 - **Operator coverage**: 254 registered operators in `conf/operators.yaml` (up from 109 in v0.1.0), covering MoE, Flash Attention (standard, varlen, MLA, sparse, NSA), Flash Linear Attention (FLA/KDA), DSA/deep-sparse attention, quantization (FP8, FP4, INT8, W8A8, MXFP4), fused normalization/RoPE, activation fusions, linear algebra, and model-specific kernels for Qwen4, DeepSeek-v4, RWKV, and MiniMax M3.

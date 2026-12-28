@@ -2,6 +2,20 @@
 
 This section includes the release information for FlagGems-sglang.
 
+## v0.2.0
+
+**Added features**:
+
+- `get_last_loc_triton_safe` for Hygon and Ascend, and `kpool_build_ragged_layout`.
+- AMD `gfx942` backend, with six operators fixed on that architecture.
+
+**Changed features**:
+
+- 94 Ascend operators optimized past the native baseline; Ascend kernels moved into the vendor backend with shared FP8 cast helpers.
+- `next_power_of_2` calls hoisted out of JIT bodies.
+- Vectorized `chunk_gated_delta_rule_fwd` reference over (B, H).
+- RNG generator factory refactor.
+
 ## v0.1.0
 
 **Added features**:

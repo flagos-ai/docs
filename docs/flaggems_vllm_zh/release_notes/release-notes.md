@@ -2,6 +2,23 @@
 
 本节包含 FlagGems-vLLM 的发布信息。
 
+## v0.3.0
+
+- **新增特性**：
+
+  - 新增 EVAS 后端：专用的 FlagGems-vLLM 后端，注意力与 MoE 路径均已优化。
+  - 昆仑芯 Runner V2 的采样与语法算子。
+  - 昇腾 `hc_split_sinkhorn`（3D 分块内核），以及 910B 上的单内核 `MegaGate`。
+  - Flash Linear Attention：六个厂商后端上的 `chunk_kda_fwd`、`fused_kda_gate` / `fused_kda_gate_beta`，以及 packed decode 的融合循环变体。
+  - 融合 norm 与 RoPE 算子；tensorview 打包/解包；BW1000 上的 `marlin_gemm`；MTT S5000 上的 `dsv41_o_proj`。
+
+- **变更特性**：
+
+  - MetaX 融合 MoE 对非法路由做安全拒绝。
+  - `moe_align_block_size` 忽略非法的 padding expert id。
+  - 平头哥稀疏 QSA 跳过未选中的 tile 并重新调优 PPU 启动参数，Qwen4 的 HC combine norm 得到优化。
+  - 海光 `build_flashinfer_mixed_sparse` 的 `@libentry` 调度与 tile 配置完成调优。
+
 ## v0.2.0
 
 - **算子覆盖**:`conf/operators.yaml` 中注册 **254 个算子**(相比 v0.1.0 的 109 个),覆盖 MoE、Flash Attention(标准、变长、MLA、稀疏、NSA)、Flash Linear Attention(FLA/KDA)、DSA/深度稀疏注意力、量化(FP8、FP4、INT8、W8A8、MXFP4)、融合归一化/RoPE、激活融合、线性代数,以及 Qwen4、DeepSeek-v4、RWKV、MiniMax M3 的模型专用内核。
