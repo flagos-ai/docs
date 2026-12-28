@@ -10,6 +10,7 @@ use-tle-lite.md
 use-tle-struct.md
 use-tle-raw.md
 use-tle-cpu.md
+use-common-ir.md
 examples.md
 
 ```

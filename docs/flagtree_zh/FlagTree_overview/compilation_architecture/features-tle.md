@@ -61,6 +61,54 @@ Hints、TLE-Lite 和 TLE-Struct 最终将通过 FLIR（即 FlagTree IR）lowerin
 - 扩展 TLE
   - 新的 API 应遵循既定的模式：添加带有语义验证的 Python 表面操作 → 暴露必要的 builder 钩子 → 创建和扩展方言操作 → 添加 lowering Pass 并为后端注册。
   - 将布局和作用域抽象集中在 `types.py` 中，以便在不触及用户代码的情况下切换未来的硬件（例如张量内存），并在 `Passes.td` 中记录任何新的 Pass。
+## Common IR
+
+Common IR 是 FlagTree 置于 TLE 前端产出的 Triton IR 与各后端硬件方言之间的中间层。TLE-Lite、TLE-Struct 与 TLE-Raw 把 buffer、view 与流水线语义保留在 Common IR 中，而不是直接 lowering 到某一家厂商方言，因此后端可以显式拿到存储层次、计算单元绑定与同步意图。
+
+![alt text](../../assets/images/flagtree-common-ir-architecture.png)
+
+该方言在 [FLIR](https://github.com/flagos-ai/flir) 中定义，名称为 `tile`，它编码：
+
+- **存储层次**：DSA 上的 GM、L1、L0A、L0B、L0C 与 UB，以及 GPU 上的 global、shared、local 与 register 空间。
+- **计算单元绑定**：Cube、Vector、MTE2 与 MTE3。
+- **数据布局**：ND 与 NZ fractal。
+- **Buffer 策略**：单 buffer 与双 buffer。
+- **跨单元同步**：`tile.set_flag`、`tile.wait_flag` 与 `tile.pipe_barrier`。
+- **异步计算**：`tile.cube_launch` 与 `tile.cube_wait`。
+
+数据由两种类型承载：
+
+|类型|含义|
+|---|---|
+|`!tile.buf<[shape], dtype, space>`|在特定存储空间中分配的可变 buffer。|
+|`!tile.tensor<[shape], dtype, space>`|某个存储空间中数据的不可变视图，通常是 `tile.to_tensor` 或 `tile.load` 的结果。|
+
+该方言包含以下操作：
+
+|操作|用途|
+|---|---|
+|`tile.alloc`|在特定存储空间中分配 buffer。|
+|`tile.subview`|从 buffer 中取出子视图。|
+|`tile.gm_offset`|按多维步长计算全局内存偏移。|
+|`tile.copy`|在内存区域之间拷贝，可选布局转换。|
+|`tile.load` / `tile.store`|从全局内存加载到本地内存，以及写回。|
+|`tile.to_tensor` / `tile.store_tensor`|把 buffer 转换为 ranked tensor 值，以及把 tensor 值写入 buffer。|
+|`tile.vec_fill`|在 Vector 单元上用标量填充 buffer。|
+|`tile.cube_launch` / `tile.cube_wait`|在 Cube 单元上发起异步矩阵乘，并等待其完成。|
+|`tile.reduce` / `tile.elemwise` / `tile.broadcast` / `tile.cast`|按轴归约、逐元素运算、广播与类型转换。|
+|`tile.set_flag` / `tile.wait_flag` / `tile.pipe_barrier`|跨单元标志与单元内流水屏障。|
+|`tile.set_layout`|为 tensor 值指定布局。|
+
+各后端在自身管线继续之前，把 Common IR 转换为自己的方言：
+
+|后端|转换|
+|---|---|
+|GPU 构建|`CommonIRToTTGIR` 把 `tile.alloc` 转为 `ttg.local_alloc`（结果为 `!ttg.memdesc`），并消解临时的 buffer 桥接；见下文「可选的 GPU CommonIR Lowering」一节。|
+|昇腾|`CommonIRToHIVM` 把 `tile.alloc` 改写为 `memref.alloc`、`tile.copy` 改写为 `hivm.copy`、`tile.load` / `tile.store` 改写为 `hivm.load` / `hivm.store`，同步操作改写为 HIVM 同步。|
+|MetaX|在进入 TTGIR 管线前运行 CommonIR pass，处理显式布局、异步拷贝合并、异步组 lowering 与共享内存布局优化。|
+
+FEP-0095 的 `Implemented` 范围是 Triton 3.5 线上的昇腾 910B/910C 概念验证，即 `tle.dsa` → Common IR → linalg IR → NPU 二进制；它并不构成生产级的 DSA/GPGPU 统一路径。FEP-0166 的昇腾与 MetaX 优化工作状态为 `Provisional`，见[FLIR：统一中间层](flir.md)。关于如何启用 Common IR 并据此编写 kernel，见[使用 Common IR](../../user_guide/use-common-ir.md)。
+
 ## 可选的 GPU CommonIR Lowering
 
 各后端在编译期决定 TLE GPU Lowering 是否经过 CommonIR。CommonIR 构建中，前端先将结构化 buffer 操作保留为 CommonIR TileIR，再转换为原生 TTGIR：

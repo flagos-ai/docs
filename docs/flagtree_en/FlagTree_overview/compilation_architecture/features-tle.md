@@ -61,6 +61,54 @@ For how to use TLE, see [Use TLE-Lite](/user_guide/use-tle-lite.md), [Use TLE-St
 - Extending TLE
   - New APIs should mirror the established pattern: add Python surface ops with semantic validation → expose necessary builder hooks → create and extend dialect ops → add lowering passes and register them for backends.
   - Centralize layout and scope abstractions in `types.py` to enable toggling future hardware (for example, tensor memory) without touching users' code, and document any new passes in `Passes.td`.
+## Common IR
+
+Common IR is the intermediate layer that FlagTree places between the Triton IR produced by the TLE front ends and the hardware dialect of each backend. TLE-Lite, TLE-Struct and TLE-Raw keep their buffer, view and pipeline semantics in Common IR instead of lowering them straight into one vendor dialect, so a backend receives the memory hierarchy, the engine binding and the synchronization intent explicitly.
+
+![alt text](../../assets/images/flagtree-common-ir-architecture.png)
+
+The dialect is defined in [FLIR](https://github.com/flagos-ai/flir) under the name `tile`, and it encodes:
+
+- **Memory hierarchy**: GM, L1, L0A, L0B, L0C and UB on DSA, plus the global, shared, local and register spaces on GPU.
+- **Engine binding**: Cube, Vector, MTE2 and MTE3.
+- **Data layout**: ND and NZ fractal.
+- **Buffer policy**: single and double buffer.
+- **Cross-engine synchronization**: `tile.set_flag`, `tile.wait_flag` and `tile.pipe_barrier`.
+- **Asynchronous compute**: `tile.cube_launch` and `tile.cube_wait`.
+
+Two types carry the data:
+
+|Type|Meaning|
+|---|---|
+|`!tile.buf<[shape], dtype, space>`|A mutable buffer allocated in a specific memory space.|
+|`!tile.tensor<[shape], dtype, space>`|An immutable view of data in a memory space, typically the result of `tile.to_tensor` or `tile.load`.|
+
+The dialect carries the following operations:
+
+|Operation|Purpose|
+|---|---|
+|`tile.alloc`|Allocate a buffer in a specific memory space.|
+|`tile.subview`|Extract a sub-view from a buffer.|
+|`tile.gm_offset`|Compute a global-memory offset with multi-dimensional strides.|
+|`tile.copy`|Copy between memory regions, with optional layout conversion.|
+|`tile.load` / `tile.store`|Load from global memory to local memory, and store back.|
+|`tile.to_tensor` / `tile.store_tensor`|Convert a buffer to a ranked tensor value, and store a tensor value into a buffer.|
+|`tile.vec_fill`|Fill a buffer with a scalar value on the Vector engine.|
+|`tile.cube_launch` / `tile.cube_wait`|Launch an asynchronous matrix multiply on the Cube engine, and wait for it.|
+|`tile.reduce` / `tile.elemwise` / `tile.broadcast` / `tile.cast`|Reduce along an axis, element-wise math, broadcast and type conversion.|
+|`tile.set_flag` / `tile.wait_flag` / `tile.pipe_barrier`|Cross-engine flags and the intra-engine pipeline barrier.|
+|`tile.set_layout`|Require a layout for a tensor value.|
+
+Each backend converts Common IR into its own dialect before its normal pipeline continues:
+
+|Backend|Conversion|
+|---|---|
+|GPU builds|`CommonIRToTTGIR` turns `tile.alloc` into `ttg.local_alloc` with a `!ttg.memdesc` result and resolves the temporary buffer bridges; see the "Optional GPU CommonIR lowering" section below.|
+|Ascend|`CommonIRToHIVM` rewrites `tile.alloc` to `memref.alloc`, `tile.copy` to `hivm.copy`, `tile.load` / `tile.store` to `hivm.load` / `hivm.store`, and the synchronization operations to HIVM synchronization.|
+|MetaX|CommonIR passes for explicit layouts, asynchronous-copy coalescing, asynchronous-group lowering and shared-layout optimization run before the TTGIR pipeline.|
+
+FEP-0095 is `Implemented` for the Ascend 910B/910C proof of concept on the Triton 3.5 line, which connects `tle.dsa` to Common IR, to linalg IR and to the NPU binary. It does not establish a production-quality unified DSA/GPGPU path. The Ascend and MetaX optimization work of FEP-0166 is `Provisional`; see [FLIR: Unified intermediate layer](flir.md). For how to enable Common IR and write kernels against it, see [Use Common IR](../../user_guide/use-common-ir.md).
+
 ## Optional GPU CommonIR lowering
 
 Each backend decides at build time whether the TLE GPU lowering goes through CommonIR. In a CommonIR build the frontend first keeps structured buffer operations as CommonIR TileIR and then converts them to native TTGIR:

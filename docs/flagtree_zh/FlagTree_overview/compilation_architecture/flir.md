@@ -44,3 +44,9 @@ FLIR 是一个多后端统一的中间层，作为将 Triton 扩展中间表示�
 - 评估自动调优候选项时保留 `commonir-candidates.json`；同时计时多个候选项时再保留 `commonir-autolayout.json`。layout 方案只有连同它被选出时的候选项一起才可复现。
 
 MetaX 侧的 layout 能力仍处于**提议阶段**：`tle.gpu.set_layout` 与 `@triton.layout_tune()` 的集成尚未定稿，layout 代价模型、L1 Reuse 模型与 Warp 集成用例同样待定（FEP-0166 状态为 `Provisional`）。在这些能力落地之前，上面的开关只说明现有 pass 如何被观察，不构成受支持的调优接口。
+
+## Common IR
+
+Common IR 方言本身由 FLIR 承载：方言名为 `tile`，类型为 `!tile.buf` 与 `!tile.tensor`，操作覆盖分配、子视图、拷贝、加载与存储、Cube 与 Vector 计算、跨单元同步以及显式布局。FlagTree 仅在编译了 Common IR 支持的构建中注册该方言与转换 pass，并通过 `triton._common_ir` 向 Python 暴露统一的能力查询接口，其中 `AVAILABLE` 表示编译期能力，`ENABLED` 表示叠加运行期开关后的实际生效状态。
+
+从 Common IR 向外的转换按后端划分：GPU 构建使用 `CommonIRToTTGIR`，昇腾使用 `CommonIRToHIVM`，MetaX 使用 CommonIR 的布局与异步拷贝 pass。方言、类型与操作见[TLE-Lite、TLE-Struct 和 TLE-Raw](features-tle.md)；构建期与运行期开关见[使用 Common IR](../../user_guide/use-common-ir.md)。
