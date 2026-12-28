@@ -61,7 +61,7 @@ Two codegen backends consume the same package descriptor: Triton (default, `--co
 
 ## Release status
 
-FlagMega v0.1 ships with FlagOS 2.3 (GA 2026-12-30). See [Release notes](../release_notes/release-notes.md).
+FlagMega v0.1 ships as the `v0.1.0` tag. See [Release notes](../release_notes/release-notes.md).
 
 ## Next
 

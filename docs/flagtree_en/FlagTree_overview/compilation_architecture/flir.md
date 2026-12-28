@@ -20,7 +20,7 @@ position of the FLIR in the compilation pipeline.
 | **Tensor Calculation** | NPU and DSA backend classified specializations, such as different algorithmic implementations of multivariate reductions. |
 | **Hardware Ecosystem Support** | - Fully backend-specialized, such as expanding buffer-assisted synchronization and transmitting hardware-specific information.<br>- Officially supports AIPU, Huawei Ascend, and Tsingmicro, with standardized backend registration via `third_party/[backend]/backend/compiler.py`. |
 
-## Platform upgrades in FlagOS 2.3
+## Platform upgrades in FlagTree 0.8.0
 
 The 2.3 work on FLIR goes in two directions: deepening the Ascend path, and giving domestic GPGPU platforms the layout and warp-level machinery that used to live only in vendor compilers. Both are dialect and pass additions inside FLIR, so they are used through the existing Hints and TLE front ends and do not change the user-facing kernel source.
 
@@ -39,7 +39,7 @@ The 2.3 work on FLIR goes in two directions: deepening the Ascend path, and givi
 
 ### Inspecting layout and vectorization decisions
 
-Two compiler-side switches make the 2.3 optimizations observable on a real kernel:
+Two compiler-side switches make the 0.8.0 optimizations observable on a real kernel:
 
 - `MLIR_ENABLE_DUMP=1` dumps the MLIR of every pass, and `TRITON_ALWAYS_COMPILE=1` forces a recompilation so a dump is never served from cache. Set both to compare the IR before lane vectorization with the IR before the following pass, and check that eligible operations were packed along the leading lane dimension.
 - When an autotuning candidate is being evaluated, keep `commonir-candidates.json`; when several candidates are timed, keep `commonir-autolayout.json` as well. A layout plan is only reproducible together with the candidates it was selected from.

@@ -61,7 +61,7 @@ FlagMega 是面向 FlagTree 的分阶段模型编译器与运行时。它把模�
 
 ## 发布状态
 
-FlagMega v0.1 随 FlagOS 2.3 发布（GA 2026-12-30）。见[发布说明](../release_notes/release-notes.md)。
+FlagMega v0.1 以 `v0.1.0` 标签发布。见[发布说明](../release_notes/release-notes.md)。
 
 ## 下一步
 

@@ -2,7 +2,7 @@
 
 ## v0.1
 
-FlagMega v0.1 ships with FlagOS 2.3 (GA 2026-12-30). It is the first public release of the staged model compiler and runtime, delivering end-to-end compilation from a model checkpoint to a verified executable artifact with stop/edit/resume at every stage boundary.
+FlagMega v0.1 ships as the `v0.1.0` tag. It is the first public release of the staged model compiler and runtime, delivering end-to-end compilation from a model checkpoint to a verified executable artifact with stop/edit/resume at every stage boundary.
 
 ### End-to-end megakernel compilation
 

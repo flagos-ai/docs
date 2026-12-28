@@ -2,7 +2,7 @@
 
 This section includes the release information for FlagGems-vLLM.
 
-## v0.2.0 (FlagOS 2.3)
+## v0.2.0
 
 - **Operator coverage**: 254 registered operators in `conf/operators.yaml` (up from 109 in v0.1.0), covering MoE, Flash Attention (standard, varlen, MLA, sparse, NSA), Flash Linear Attention (FLA/KDA), DSA/deep-sparse attention, quantization (FP8, FP4, INT8, W8A8, MXFP4), fused normalization/RoPE, activation fusions, linear algebra, and model-specific kernels for Qwen4, DeepSeek-v4, RWKV, and MiniMax M3.
 - **Hardware backends**: 17 hardware backends supported — NVIDIA, AMD, Ascend, Hygon, MetaX, Moore Threads, Iluvatar, Cambricon, Enflame, Kunlunxin, T-Head, Tsingmicro, Biren, SpacemiT, Sunrise, AIPU, ARM. Driven by the `src/flaggems_vllm/backends.yaml` registry with 21 setup profiles. EVAS/EPOCH100 is **planned (FEP-0218, Provisional)** and is not yet available.

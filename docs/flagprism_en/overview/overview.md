@@ -25,7 +25,7 @@ The following matrix describes Debugger and Profiler integration, not the availa
 | Kunlunxin | Not available yet | FlagPrism-enabled XPU builds are not yet accepted by the build allowlist. |
 | T-Head | Not available yet | FlagPrism-enabled PPU builds are not yet accepted by the build allowlist. |
 
-FlagOS 2.3 ships the v0.1.0 tool set; the XPU and PPU adapters belong to the v0.2 scope and are not part of this release.
+This release ships the v0.1.0 tool set; the XPU and PPU adapters belong to the v0.2 scope and are not part of this release.
 
 The Debugger dynamic collection and hidden-argument launch path is validated on Ascend/CANN9, Tianshu/CoreX 4.4 (LLVM 22), MUSA/mthreads 4.3.5, and NVIDIA CUDA.
 

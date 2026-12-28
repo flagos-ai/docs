@@ -2,7 +2,7 @@
 
 本节包含 FlagGems-vLLM 的发布信息。
 
-## v0.2.0(FlagOS 2.3)
+## v0.2.0
 
 - **算子覆盖**:`conf/operators.yaml` 中注册 **254 个算子**(相比 v0.1.0 的 109 个),覆盖 MoE、Flash Attention(标准、变长、MLA、稀疏、NSA)、Flash Linear Attention(FLA/KDA)、DSA/深度稀疏注意力、量化(FP8、FP4、INT8、W8A8、MXFP4)、融合归一化/RoPE、激活融合、线性代数,以及 Qwen4、DeepSeek-v4、RWKV、MiniMax M3 的模型专用内核。
 - **硬件后端**:支持 **17 种硬件后端** —— NVIDIA、AMD、昇腾、海光、沐曦、摩尔线程、天数智芯、寒武纪、燧原、昆仑芯、平头哥、清微、壁仞、进迭时空、日出、AIPU、ARM。由 `src/flaggems_vllm/backends.yaml` 注册表驱动,共 21 个 setup profile。EVAS/EPOCH100 **规划中(FEP-0218,Provisional)**,当前不可用。

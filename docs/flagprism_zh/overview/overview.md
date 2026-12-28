@@ -25,7 +25,7 @@ FlagPrism 是面向 Triton 程序的多后端调试与性能分析工具，为 N
 | 昆仑芯 | 暂不可用 | 启用 FlagPrism 的 XPU 构建尚未被当前构建白名单接受。 |
 | 平头哥 | 暂不可用 | 启用 FlagPrism 的 PPU 构建尚未被当前构建白名单接受。 |
 
-FlagOS 2.3 交付的是 v0.1.0 工具集；XPU 与 PPU 适配器属于 v0.2 范围，不在本次发布内。
+本次发布交付的是 v0.1.0 工具集；XPU 与 PPU 适配器属于 v0.2 范围，不在本次发布内。
 
 Debugger 动态采集与 hidden-argument launch 路径已在昇腾/CANN9、天数/CoreX 4.4（LLVM 22）、MUSA/mthreads 4.3.5 与 NVIDIA CUDA 上验证。
 

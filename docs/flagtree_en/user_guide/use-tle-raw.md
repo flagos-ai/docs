@@ -6,7 +6,7 @@ TLE Raw provides a low-level extension interface for Triton, allowing users to f
 
 ## Supported backends
 
-FlagOS 2.3 completes TLE-Raw primitive support on five domestic backends, and T-Head also carries TLE-Raw on the Triton 3.6 branch. The vendor compiler stays in charge of the final code generation; TLE-Raw only supplies the inline region and the parameter bridging described below.
+FlagTree 0.8.0 completes TLE-Raw primitive support on five domestic backends, and T-Head also carries TLE-Raw on the Triton 3.6 branch. The vendor compiler stays in charge of the final code generation; TLE-Raw only supplies the inline region and the parameter bridging described below.
 
 |Backend|Vendor|Device support in 2.3|
 |:------|:-----|:--------------------|
@@ -34,7 +34,7 @@ Each backend exposes Raw through its own interface, and the scope differs per ba
 
 ## Verified backends and test entry points
 
-The following table records what the 2.3 TLE-Raw tests actually run on each backend, with the branch or CI workflow the test needs and the entry script to start from.
+The following table records what the 0.8.0 TLE-Raw tests actually run on each backend, with the branch or CI workflow the test needs and the entry script to start from.
 
 |Backend|Device|Branch / CI workflow|Test entry|
 |:------|:-----|:-------------------|:---------|

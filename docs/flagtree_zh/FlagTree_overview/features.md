@@ -4,7 +4,7 @@ FlagTree 包含以下主要特性：
 
 - **多后端支持**
   FlagTree 支持广泛的硬件平台，并已在不同硬件配置下进行了大量测试。更多信息请参见[支持的硬件平台](/getting_started/requirements.md#supported-hardware-platforms)。
-  在 FlagOS 2.3 中，已集成的后端包括 NVIDIA（最高支持 B200）、AMD、天数智芯、海光、平头哥、燧原、摩尔线程、沐曦、曦望、昆仑芯、进迭时空、清微、辉羲、奕行智能、云天励飞、达摩院，以及 ARM64 与 x86 CPU。
+  在 FlagTree 0.8.0 中，已集成的后端包括 NVIDIA（最高支持 B200）、AMD、天数智芯、海光、平头哥、燧原、摩尔线程、沐曦、曦望、昆仑芯、进迭时空、清微、辉羲、奕行智能、云天励飞、达摩院，以及 ARM64 与 x86 CPU。
 - **Triton 3.6 与 3.7 接口兼容**
   FlagTree 保留了多数后端分支所基于的 Triton 3.6 接口集，同时新增 plugin-fl 下一版本所需的 Triton 3.7 接口。两套接口在同一次发布中并存，FlagGems 等算子库无需修改实现即可运行。
 - **三级编译器语言**
