@@ -2,6 +2,31 @@
 
 This section includes the TransformerEngine-FL release information.
 
+## v0.4.0
+
+TransformerEngine-FL v0.4.0 continues the upstream TransformerEngine synchronization and expands vendor coverage and CI infrastructure.
+
+- **Added Features**
+
+  - Biren SUPA vendor backend.
+  - NPU vendor implementations for LayerNorm and `multi_tensor_adam`.
+  - Enflame backend modules resolved through a migration provider.
+  - MetaX support for the vanilla (>=2.13) TE package layout through `TE_METAX_TE_HOME`.
+  - Hygon support for both multi-tensor scale interfaces.
+  - Reference fallback for THD partition indices.
+  - PPU unit and integration test support.
+
+- **Changed Features**
+
+  - Unified FlagCICD entry with L0–L4 test levels and plan-driven execution, plus platform matrix filtering, a CI-complete gate, bounded retries and a `/ci` run command.
+  - Triton dispatch and portability fixes across Triton, NPU and FlagOS backends, driven by the full plugin test suite.
+  - MetaX TP overlap compatibility with legacy native Userbuffers.
+  - Third-party submodules reverted to the upstream v2.17 baseline.
+
+- **Fixed Issues**
+
+  - Fused cross-entropy precision and memory usage.
+
 ## v0.3.0
 
 TransformerEngine-FL v0.3.0 synchronizes with upstream NVIDIA TransformerEngine v2.17.

@@ -2,6 +2,31 @@
 
 本节包含 TransformerEngine-FL 的发布信息。
 
+## v0.4.0
+
+TransformerEngine-FL v0.4.0 继续同步上游 TransformerEngine，并扩展厂商覆盖与 CI 基础设施。
+
+- **新增特性**
+
+  - 新增壁仞 SUPA 厂商后端。
+  - 为 NPU 增加 LayerNorm 与 `multi_tensor_adam` 的厂商实现。
+  - 燧原后端模块通过迁移 provider 解析。
+  - 沐曦支持 vanilla（>=2.13）TE 包布局，通过 `TE_METAX_TE_HOME` 指定。
+  - 海光同时支持两种多张量缩放接口。
+  - THD 分区索引的参考回退实现。
+  - 支持 PPU 单元测试与集成测试。
+
+- **变更特性**
+
+  - 统一 FlagCICD 入口，支持 L0–L4 测试层级与按计划执行，并加入平台矩阵过滤、CI 完成门禁、有界重试与 `/ci` 触发命令。
+  - Triton dispatch 调整，并依据完整插件测试套件修复 Triton、NPU 与 FlagOS 后端的可移植性问题。
+  - 修复沐曦 TP overlap 与旧版原生 Userbuffers 的兼容性。
+  - 第三方子模块回退到上游 v2.17 基线。
+
+- **修复问题**
+
+  - 融合 cross-entropy 的精度与显存占用。
+
 ## v0.3.0
 
 TransformerEngine-FL v0.3.0 已同步上游 NVIDIA TransformerEngine v2.17。
