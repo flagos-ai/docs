@@ -717,7 +717,10 @@ _link_text = "查看文档 →" if _is_zh_build else "View Documentation →"
 for _base, _slug in _RTD_SLUGS.items():
     _comp_entry = _rel_data_ci.get(_slug.lower(), {})
     _is_external = _comp_entry.get("external", False)
-    if _is_external:
+    if PLATFORM_VERSION == "latest":
+        # The rolling homepage must always link to the rolling external docs.
+        _ver_seg = "latest"
+    elif _is_external:
         _ver_seg = _comp_entry.get("rtd_version", "latest")
     else:
         _ver_seg = LINK_VER
@@ -741,7 +744,7 @@ for _suf in ("_en", "_zh"):
         break
 _this_slug      = _RTD_SLUGS.get(_docset_base, "")
 _this_comp_data = _rel_data_ci.get(_this_slug.lower(), {})
-_component_version = _this_comp_data.get("component_version", "")
+_component_version = _this_comp_data.get("component_version", "") if PLATFORM_VERSION != "latest" else ""
 _component_name    = _this_slug  # RTD slug 即组件名，如 vllm-plugin-FL
 _platform_version  = SHOW_VER
 
