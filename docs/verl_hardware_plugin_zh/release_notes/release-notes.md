@@ -22,6 +22,7 @@
   - CUDA 兼容设备的基于 SMI 的硬件探测（`nvidia-smi`、`mx-smi`），用于自动检测时区分厂商。
   - 专用 FlagOS 引擎（`FSDPFlagOSEngineWithLMHead`/`WithValueHead`、`MegatronFlagOSEngineWithLMHead`），透明注入 FlagGems 加速。
   - 寒武纪 CNCL 与 CNI XL checkpoint 引擎。
+  - 寒武纪 MLU 的 `torch.profiler` 支持与 Megatron value model 注册。
   - 各平台用户指南与 GSM8K GRPO 验收基线脚本。
   - 已验证平台 —— Qwen3-0.6B 在 GSM8K 上的端到端 GRPO 训练已在沐曦 MetaX 与天数智芯 Iluvatar 完成；其余平台以参考实现形式提供。
 

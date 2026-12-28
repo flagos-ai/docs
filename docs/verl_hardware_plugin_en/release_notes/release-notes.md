@@ -22,6 +22,7 @@ This section includes the verl-hardware-plugin release information.
   - SMI-based hardware detection for CUDA-compatible devices (`nvidia-smi`, `mx-smi`) to disambiguate vendors during auto-detection.
   - Dedicated FlagOS engines (`FSDPFlagOSEngineWithLMHead`/`WithValueHead`, `MegatronFlagOSEngineWithLMHead`) that transparently inject FlagGems acceleration.
   - Cambricon CNCL and CNI XL checkpoint engines.
+  - Cambricon MLU `torch.profiler` support and Megatron value-model registration.
   - Per-platform user guides and the GSM8K GRPO acceptance baseline script.
   - Validated platforms — the end-to-end GRPO run on GSM8K with Qwen3-0.6B has been completed on MetaX and Iluvatar; the remaining platforms ship as reference implementations.
 
