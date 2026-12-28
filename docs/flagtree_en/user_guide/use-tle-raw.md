@@ -256,3 +256,67 @@ Full examples are in `python/tutorials/tle/raw/nvshmem/`:
 | Pointer parameter | `tt.ptr<T>` | Passed directly or extracted as LLVM ptr | `attribute((address_space(N))) T*` |
 | Tensor input | `tensor<...>` | Converted to `ttg.memdesc` / `dsl_region` operand | Expanded to allocated/aligned/offset/sizes/strides |
 | Tensor output | `tensor<...>` | `dsl_region` result + `tle.pack`/yield | LLVM struct or multi-return fields, then repacked |
+
+## TLE-Raw kernel contract and code generation
+
+The MLIR route compiles in two stages: the compiler compiles the TLE-Raw kernel and extracts the generated code as a string, and a separate pipeline injects that string into the original Triton IR. The entry point that triggers kernel compilation is the `dialect` function in `python/triton/experimental/tle/raw/runtime.py`, which constructs an `MLIRJITFunction` that stores the kernel metadata and compilation state. `MLIRCodeGenerator`, defined in `python/triton/experimental/tle/raw/mlir/codegen.py`, specifies the frontend parsing rules and how Python code is lowered to the corresponding MLIR; the result is MLIR largely based on the `LLVM Dialect`, extracted as a string for the injection stage.
+
+Function parameters require annotations and fall into two categories: `InOut`, which may be modified inside the function, and `Input`, which is read-only and must not be modified. A parameter annotated `InOut` is returned automatically in the generated MLIR, so that value changes on the Triton side can be analyzed with SSA. The annotations carry shape and type information in MLIR text format; that text is parsed as MLIR types and used to build the function signature for the subsequent LLVM lowering.
+
+`ExtractOp` operations are lowered from the converted operand forms (`MemDesc` or LLVM values) in `third_party/tle/dialect/lib/Conversion/TleToLLVM/ExtractOpToLLVM.cpp`. The current strategies are:
+
+- `ExtractAllocatedPtrOp` is lowered to the pointer of the shared memory allocation.
+- `ExtractAlignedPtrOp` is lowered to the pointer of the shared memory allocation.
+- `ExtractOffsetOp` is lowered to a constant zero.
+- `ExtractSizesOp` is lowered to constants derived from the memdesc shape.
+- `ExtractStridesOp` computes per-dimension strides from the memdesc shape and memory order.
+
+## Setup: LLVM with Python bindings
+
+The MLIR route depends on a customized `llvm-project` build that provides Python bindings. The development build is still unstable, so install it inside a virtual environment to avoid affecting your system setup. Two routes are available.
+
+### Route A: build llvm-project from source
+
+```bash
+git clone https://github.com/flagos-ai/llvm-project.git
+git checkout triton_3.6.x
+```
+
+Then build it, with the dependencies required to compile `llvm-project` already installed:
+
+```bash
+cmake -G Ninja -B build -S llvm -DLLVM_ENABLE_PROJECTS="mlir;llvm;lld" -DLLVM_TARGETS_TO_BUILD="host;NVPTX;AMDGPU" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DLLVM_ENABLE_LLD=ON -DMLIR_ENABLE_BINDINGS_PYTHON=ON
+cmake --build build
+```
+
+The Python artifacts land in `build/tools/mlir/python_packages/mlir_core/mlir/`. Make them visible to the interpreter either through an environment variable, or by linking them into site-packages when you are confident it will not affect the host environment:
+
+```bash
+export PYTHONPATH=<LLVM_PROJECT_PREFIX_PATH>/build/tools/mlir/python_packages/mlir_core/mlir/:${PYTHONPATH}
+ln -s <LLVM_PROJECT_PREFIX_PATH>/build/tools/mlir/python_packages/mlir_core/mlir/ <PYTHON_PREFIX_PATH>/lib64/python3.10/site-packages/mlir
+```
+
+### Route B: build the LLVM wheel
+
+```bash
+apt install clang
+git clone --recursive https://github.com/flagos-ai/flagtree_mlir.git
+cd llvm-wheel
+python -m build -w
+pip install ./dist/llvm_wheel-0.1.0-cp{}-cp{}-linux_x86_64.whl --force-reinstall
+```
+
+The wheel builder packages the matching LLVM version; the default LLVM source is `https://github.com/flagos-ai/llvm-project/tree/triton_v3.6.x`. Once the wheel is installed, build FlagTree itself:
+
+```bash
+git clone --branch triton_v3.6.x https://github.com/flagos-ai/flagtree.git
+cd flagtree
+apt install zlib1g zlib1g-dev libxml2 libxml2-dev  # Ubuntu
+cd python
+python3 -m pip install -r requirements.txt
+```
+
+```bash
+cd flagtree
+python3 -m pip install . --no-build-isolation -v
+```

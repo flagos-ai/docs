@@ -256,3 +256,67 @@ NVSHMEM 相关的 host 侧准备工作由 `triton.experimental.tle.raw.nvshmem.u
 | 指针参数 | `tt.ptr<T>` | 直接传递或提取为 LLVM ptr | `attribute((address_space(N))) T*` |
 | 张量输入 | `tensor<...>` | 转换为 `ttg.memdesc` / `dsl_region` 操作数 | 展开为 allocated/aligned/offset/sizes/strides |
 | 张量输出 | `tensor<...>` | `dsl_region` 结果 + `tle.pack`/yield | LLVM 结构体或多返回字段，然后重新打包 |
+
+## TLE-Raw 内核契约与代码生成
+
+MLIR 路线分两个阶段编译：编译器先编译 TLE-Raw 内核并把生成的代码提取为字符串，再由一条独立的流水线把该字符串注入原始的 Triton IR。触发内核编译的入口是 `python/triton/experimental/tle/raw/runtime.py` 中的 `dialect` 函数，它构造一个 `MLIRJITFunction` 对象来保存内核元数据与编译状态。`MLIRCodeGenerator` 定义在 `python/triton/experimental/tle/raw/mlir/codegen.py` 中，规定前端解析规则以及如何把 Python 代码下降为对应的 MLIR；产物是「大体基于 `LLVM Dialect`」的 MLIR，被提取为字符串交给注入阶段。
+
+函数参数必须带注解，分两类：`InOut` 表示参数可能在函数内被修改，`Input` 表示参数只读、不得修改。标注为 `InOut` 的参数会在生成的 MLIR 中被自动返回，以便用 SSA 分析 Triton 侧的值变化。注解需按 MLIR 文本格式给出 shape 与类型信息，该文本会被解析为 MLIR 类型，用于构建后续 LLVM 下降所需的函数签名。
+
+`ExtractOp` 在 `third_party/tle/dialect/lib/Conversion/TleToLLVM/ExtractOpToLLVM.cpp` 中按转换后的操作数形态（`MemDesc` 或 LLVM 值）下降，当前策略为：
+
+- `ExtractAllocatedPtrOp` 下降为共享内存分配的指针。
+- `ExtractAlignedPtrOp` 下降为共享内存分配的指针。
+- `ExtractOffsetOp` 下降为常量 0。
+- `ExtractSizesOp` 下降为由 memdesc shape 导出的常量。
+- `ExtractStridesOp` 按 memdesc shape 与内存序计算逐维 stride。
+
+## 环境准备：带 Python 绑定的 LLVM
+
+MLIR 路线依赖一份提供 Python 绑定的定制 `llvm-project` 构建。开发版本仍不稳定，建议装在虚拟环境里以免影响系统环境。有两条路径。
+
+### 路径 A：从源码构建 llvm-project
+
+```bash
+git clone https://github.com/flagos-ai/llvm-project.git
+git checkout triton_3.6.x
+```
+
+在已装好编译 `llvm-project` 所需依赖的前提下构建：
+
+```bash
+cmake -G Ninja -B build -S llvm -DLLVM_ENABLE_PROJECTS="mlir;llvm;lld" -DLLVM_TARGETS_TO_BUILD="host;NVPTX;AMDGPU" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DLLVM_ENABLE_LLD=ON -DMLIR_ENABLE_BINDINGS_PYTHON=ON
+cmake --build build
+```
+
+Python 产物落在 `build/tools/mlir/python_packages/mlir_core/mlir/`。让解释器找到它有两种方式：设置环境变量，或在确认不影响宿主环境后软链进 site-packages：
+
+```bash
+export PYTHONPATH=<LLVM_PROJECT_PREFIX_PATH>/build/tools/mlir/python_packages/mlir_core/mlir/:${PYTHONPATH}
+ln -s <LLVM_PROJECT_PREFIX_PATH>/build/tools/mlir/python_packages/mlir_core/mlir/ <PYTHON_PREFIX_PATH>/lib64/python3.10/site-packages/mlir
+```
+
+### 路径 B：构建 LLVM wheel
+
+```bash
+apt install clang
+git clone --recursive https://github.com/flagos-ai/flagtree_mlir.git
+cd llvm-wheel
+python -m build -w
+pip install ./dist/llvm_wheel-0.1.0-cp{}-cp{}-linux_x86_64.whl --force-reinstall
+```
+
+该 wheel 构建器把对应版本的 LLVM 打包，默认 LLVM 源为 `https://github.com/flagos-ai/llvm-project/tree/triton_v3.6.x`。装好 wheel 后再构建 FlagTree 自身：
+
+```bash
+git clone --branch triton_v3.6.x https://github.com/flagos-ai/flagtree.git
+cd flagtree
+apt install zlib1g zlib1g-dev libxml2 libxml2-dev  # Ubuntu
+cd python
+python3 -m pip install -r requirements.txt
+```
+
+```bash
+cd flagtree
+python3 -m pip install . --no-build-isolation -v
+```
