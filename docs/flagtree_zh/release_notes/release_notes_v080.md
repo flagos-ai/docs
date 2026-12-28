@@ -11,7 +11,7 @@
   - FlagMega v0.1，端到端模型到 megakernel 编译器（参见 [FlagMega](../../flagmega_zh/index.html)）：
     - 支持将完整模型编译为单个融合的 decode kernel，覆盖主流的 Qwen3.8 与 GLM5.3 Flash 模型。
     - 面向 batch-one（`bs=1`）decode 场景，可集成到 vLLM。支持的后端为 NVIDIA、AMD 和天数（CoreX 5.0）。
-    - 支持单机多卡；在 4 卡 H800 节点上运行 GLM5.3 Flash decode，decode 路径相比 vLLM 提升 5% 以上。
+    - 支持单机多卡；在 4 卡 H800 节点上运行 GLM5.3 Flash decode，decode 路径相比 vLLM 提升 5% 以上。该数字为 FlagOS 在 4 卡 H800 节点上的内部实测值，未在上游组件仓库中发布。
   - 国产后端的 TLE-Raw：
     - TLE-Raw 原语已支持五个国产后端：燧原 GCU400、天数 BI150、华为昇腾 910B、海光 BW1000、昆仑芯 P800，此外也支持平头哥。参见 [使用 TLE-Raw](/user_guide/use-tle-raw.md)。
   - TLE 分布式原语：

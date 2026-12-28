@@ -32,7 +32,7 @@ FlagMega compiles a model checkpoint end to end into a verified executable artif
 
 ### Performance
 
-On a single H800 node with 4 GPUs, GLM5.3 Flash decode shows more than 5% end-to-end speedup over vLLM. Performance numbers are measured; roofline estimates guide selection only — measure the selected artifact on the target device before reporting performance.
+On a single H800 node with 4 GPUs, GLM5.3 Flash decode shows more than 5% end-to-end speedup over vLLM. Performance numbers are measured; roofline estimates guide selection only — measure the selected artifact on the target device before reporting performance. The 5% figure was measured internally by FlagOS on a 4-card H800 node and is not published in the upstream component repositories.
 
 ### Examples
 
