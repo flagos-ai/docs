@@ -29,7 +29,7 @@ repository documents on each line.
 
 - **FlagOS 2.3 release status**
 
-  - The GA manifest pins `v0.3.1` for the FlagOS 2.3 release. `v0.3.1` adds the five remaining vLLM 0.24 backends; `v0.5.0` releases 0.32 on the full matrix of ten vendors plus NVIDIA and AMD. Both tags ship operator profiling.
+  - The GA manifest carries two entries: `vllm-plugin-fl` at `v0.3.1` for the vLLM 0.24.0 line and `vllm-plugin-fl-vllm0.32` at `v0.5.0` for the vLLM 0.32.0 line. `v0.3.1` adds the five remaining vLLM 0.24 backends; `v0.5.0` releases 0.32 on the full matrix of ten vendors plus NVIDIA and AMD. Both tags ship operator profiling.
   - The profiling exporter records kernel call counts and durations and maps the available shape and dtype metadata, so a run can be compared with a native vLLM baseline.
   - The deployment requirements page additionally lists EVAS E100/E200 through the vendor LPU backend, which is outside the twelve-vendor matrix tracked by this release.
 
