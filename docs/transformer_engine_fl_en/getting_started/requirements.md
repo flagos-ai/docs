@@ -25,8 +25,8 @@ The complete FlagOS stack used with TransformerEngine-FL, with the validated tag
 
 | Component | Role | MetaX | Hygon | Ascend | T-Head PPU |
 |-----------|------|-------|-------|--------|------------|
-| TransformerEngine-FL | Transformer operator layer (this component) | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| Megatron-LM-FL | Training engine | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
+| TransformerEngine-FL | Transformer operator layer (this component) | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| Megatron-LM-FL | Training engine | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | FlagScale | Orchestration and configuration layer | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
 | FlagTree | FlagOS compiler (replaces Triton) | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | Triton-based operator library | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |

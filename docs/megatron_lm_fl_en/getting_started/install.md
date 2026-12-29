@@ -69,8 +69,8 @@ The tags validated on each platform (FlagTree tracks a different Triton version 
 
 | Component | MetaX | Hygon | Ascend | T-Head PPU |
 |-----------|-------|-------|--------|------------|
-| Megatron-LM-FL | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| TransformerEngine-FL | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
+| Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
@@ -79,7 +79,7 @@ The tags validated on each platform (FlagTree tracks a different Triton version 
 
 ```bash
 cd /workspace/Megatron-LM-FL
-git checkout 0.3.0
+git checkout v0.4.0
 pip install . --no-build-isolation --root-user-action=ignore
 
 # Verify
@@ -88,7 +88,7 @@ megatron-core                            0.18.2+e15cb6928
 megatron-energon                         6.0.1
 ```
 
-Megatron-LM-FL v0.3.0 synchronizes with upstream Megatron-LM v0.18.2.
+Megatron-LM-FL v0.4.0 stays aligned with upstream Megatron-LM v0.18.2.
 
 ### 4.2 Install FlagScale
 
@@ -109,7 +109,7 @@ pip install wandb aiohttp
 
 ```bash
 cd /workspace/TransformerEngine-FL
-git checkout 0.3.0
+git checkout v0.4.0
 git submodule update --init --recursive
 TE_FL_SKIP_CUDA=1 MAX_JOBS=64 pip install -v . --no-build-isolation --root-user-action=ignore
 ```

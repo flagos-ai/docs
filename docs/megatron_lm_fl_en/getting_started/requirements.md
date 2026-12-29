@@ -19,6 +19,12 @@ Training and inference have additionally been validated end to end on the follow
 | Ascend | `npu-smi info` | `ASCEND_RT_VISIBLE_DEVICES` | `ascend` |
 | T-Head PPU | `ppu-smi` | `CUDA_VISIBLE_DEVICES` | `ppu` |
 
+The upstream `README.md` at `v0.4.0` lists eleven supported chip vendors: NVIDIA, Ascend, Moore Threads, T-Head, Enflame, Hygon, MetaX, Iluvatar, KunLunXin, Tsingmicro and Biren. The table above records only the platforms this docset documents an end-to-end install path for; per-platform validation status is tracked in the [release notes](../release_notes/release-notes.md).
+
+```{note}
+Upstream Megatron-LM raised its Python floor to 3.12 with the 0.17.0 release and dropped Python 3.10 support; Megatron-LM-FL v0.4.0 follows the same floor.
+```
+
 For the step-by-step procedure, see [Install](../getting_started/install.md).
 
 ## Operating system
@@ -31,9 +37,9 @@ The complete FlagOS stack used with Megatron-LM-FL, with the validated version o
 
 | Component | Role | MetaX | Hygon | Ascend | T-Head PPU |
 |-----------|------|-------|-------|--------|------------|
-| Megatron-LM-FL | Training engine (this component) | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| TransformerEngine-FL | Transformer operator layer | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| FlagScale | Orchestration and configuration layer | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| Megatron-LM-FL | Training engine (this component) | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| TransformerEngine-FL | Transformer operator layer | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| FlagScale | Orchestration and configuration layer | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | FlagTree | FlagOS compiler (replaces Triton) | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | Triton-based operator library | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
 
