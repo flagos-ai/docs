@@ -3,7 +3,7 @@
 
 - **Added features**
 
-  - Equivalent-performance reference data for Hygon, Ascend, Moore Threads, T-Head, Iluvatar and T-Head PPU, with NVIDIA measurements as the comparison baseline, so per-platform throughput can be checked against a fixed standard instead of an ad-hoc run.
+  - Equivalent-performance reference data for Hygon, Ascend, Moore Threads, T-Head (including PPU), and Iluvatar, with NVIDIA measurements as the comparison baseline, so per-platform throughput can be checked against a fixed standard instead of an ad-hoc run.
 
 - **Changed features**
 

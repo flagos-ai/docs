@@ -2,7 +2,7 @@
 
 This section introduces how to use TLE-Raw. TLE-Raw is available on the `triton_v3.6.x` branch; the Ascend backend currently runs it on `triton_v3.5.x`.
 
-TLE Raw provides a low-level extension interface for Triton, allowing users to fill capability gaps and gain fine-grained control via third-party dialects and languages (for example, using CUDA for thread-level scheduling, synchronization, and memory access). Users can choose between portability and composable optimization (via MLIR dialect integration) and maximum fine-grained control (via CUDA  integration) based on the target hardware and toolchain maturity.
+TLE Raw provides a low-level extension interface for Triton, letting users fill capability gaps and gain fine-grained control by registering their own dialect: a vendor can expose thread-level scheduling, synchronization, and memory access from its own GPU dialect. Users can choose between portability and composable optimization (via MLIR dialect integration) and maximum fine-grained control (via a vendor-specific dialect) based on the target hardware and toolchain maturity.
 
 ## Supported backends
 
@@ -51,7 +51,7 @@ On KLX P800 the check runs as a FlagGems operator test against the FlagTree whee
 A vendor that wants TLE-Raw in its own backend follows the same four steps as the NVIDIA integration:
 
 1. Register the vendor language name in `@dialect(name=..., file=..., extern_func_name=...)`, and keep the LLVM struct parameter declarations one-to-one with the Triton pointer conversion.
-2. Provide a compiler that emits LLVM IR as text (clang for CUDA, or the vendor's own front end), so `make_llvm()` can produce a module that is plugged into the Triton builder.
+2. Provide a compiler that emits LLVM IR as text (the vendor's own front end), so `make_llvm()` can produce a module that is plugged into the Triton builder.
 3. Reuse or adapt the TTGIR and LLIR passes: `TleConvertArgToMemDesc` for tensor operands and results, and `TleDSLRegionInline` for splicing the region back into the control flow.
 4. Implement the backend hooks under `third_party/<backend>/backend/compiler.py` so the passes above are inserted at the right stage of that backend's pipeline.
 
@@ -140,19 +140,19 @@ TLE-raw consists of the following parts:
   - Invocation: tle_raw.call(vector_add_tile, args=[x, y, output])
   - Explanation: This line invokes the declared MLIR function (vector_add_tile) from within the high-level Triton kernel (add_kernel). It passes the input tensors x, y, and the output buffer. Crucially, it provides hardware mapping hints (defining the number of threads) and memory layout specifications (defining the tensors as residing in "shared" memory with a specific order). This allows the compiler to bridge the gap between the high-level tl.load/tl.store operations and the low-level MLIR IR generation.
 
-## Integrate CUDA into LLVM for maximum fine-grained control
+## Integrate a vendor GPU dialect into LLVM for maximum fine-grained control
 
-This section only covers how to integrate CUDA kernel into LLVM inline path. Integrating other vendors into LLVM inline path can follow similar steps.
+The NVIDIA CUDA dialect is used below as the reference implementation; other vendors follow the same steps with their own dialect name and front end.
 
-TLE-Raw supports CUDA kernel integration via the LLVM inline path. Vendors integrating TLE-Raw on the CUDA side should evaluate:
+TLE-Raw supports a vendor GPU kernel through the LLVM inline path. Vendors integrating TLE-Raw should evaluate:
 
-- Whether clang can generate LLVM IR and serialize it as text
+- Whether the vendor front end can generate LLVM IR and serialize it as text
 - Whether TTGIR-related pass operations can be reused or adapted
 
 
 ### LLVM route
 
-Basic flow: use clang to translate CUDA code into LLVM IR, then apply the existing LLVM inline pass.
+Basic flow: translate the vendor kernel source into LLVM IR, then apply the existing LLVM inline pass.
 
 ![alt text](../assets/images/cuda-to-vllm-line-pass.png)
 
