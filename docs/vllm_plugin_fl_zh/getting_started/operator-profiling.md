@@ -9,7 +9,7 @@
 - 每一行的 kernel 耗时及其在总运行时间中的占比。
 
 工具位于插件仓库的
-[`tools/operator_profile`](https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev/tools/operator_profile)。
+[`tools/operator_profile`](https://github.com/flagos-ai/vllm-plugin-FL/tree/v0.5.0/tools/operator_profile)。
 它们封装 vLLM 原生的 torch profiler，因此一次运行即可对比 plugin 部署与原生 vLLM
 基线，且不改变 vLLM 的 rank 策略：所有 rank 都正常 profiling，离线解析只读取
 rank 0。

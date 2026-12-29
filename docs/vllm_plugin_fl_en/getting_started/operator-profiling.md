@@ -9,7 +9,7 @@ profiling run exports, for a fixed serving workload:
 - the kernel time of each row and its share of total runtime.
 
 The tools live in
-[`tools/operator_profile`](https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev/tools/operator_profile)
+[`tools/operator_profile`](https://github.com/flagos-ai/vllm-plugin-FL/tree/v0.5.0/tools/operator_profile)
 of the plugin repository. They wrap vLLM's native torch profiler, so a run
 compares a plugin deployment with a native vLLM baseline without changing
 vLLM's rank policy: every rank profiles normally, and the offline extractor

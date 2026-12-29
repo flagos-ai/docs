@@ -26,18 +26,18 @@ vllm-plugin-FL v0.5.0 将 vLLM 0.32.0 作为自己的主发布目标。vLLM 0.32
 
 | 平台 | 文档中的硬件 | 说明 | 指南 |
 |----------|---------------------|-------|-------|
-| NVIDIA | CUDA GPU，包含 A100 与 H20 | 官方 vLLM 0.32 CUDA 完整发行版；上游 V1、V2 runner | [NVIDIA](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/nvidia.md) |
-| Ascend | 910C | CANN 9.0.0 与 HCCL；固定镜像中使用 V2 runner | [Ascend](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/ascend.md) |
-| MetaX | C550 | | [MetaX](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/metax.md) |
-| T-Head | PPU ZW810E | | [T-Head](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/thead.md) |
-| Iluvatar | CoreX BI-V150 | | [Iluvatar](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/iluvatar.md) |
-| 燧原 | S60 | GCU 后端（`gcu`） | [Enflame](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/enflame.md) |
-| 摩尔线程 | MUSA S5000 | | [MUSA](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/musa.md) |
-| 海光 | BW1000 | | [Hygon](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/hygon.md) |
-| 昆仑芯 | P800 | 厂商 vLLM 软件包 `0.32.0+flagos` | [Kunlunxin](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/kunlunxin.md) |
-| AMD | Radeon PRO W7900D（gfx1100） | | [AMD](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/amd.md) |
-| 曦望 | PTPU | | [Sunrise](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/sunrise.md) |
-| 清微智能 | TX8110 / TXDA 81 | 仅支持 eager 执行 | [Tsingmicro](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/tsingmicro.md) |
+| NVIDIA | CUDA GPU，包含 A100 与 H20 | 官方 vLLM 0.32 CUDA 完整发行版；上游 V1、V2 runner | [NVIDIA](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/nvidia.md) |
+| Ascend | 910C | CANN 9.0.0 与 HCCL；固定镜像中使用 V2 runner | [Ascend](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/ascend.md) |
+| MetaX | C550 | | [MetaX](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/metax.md) |
+| T-Head | PPU ZW810E | | [T-Head](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/thead.md) |
+| Iluvatar | CoreX BI-V150 | | [Iluvatar](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/iluvatar.md) |
+| 燧原 | S60 | GCU 后端（`gcu`） | [Enflame](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/enflame.md) |
+| 摩尔线程 | MUSA S5000 | | [MUSA](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/musa.md) |
+| 海光 | BW1000 | | [Hygon](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/hygon.md) |
+| 昆仑芯 | P800 | 厂商 vLLM 软件包 `0.32.0+flagos` | [Kunlunxin](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/kunlunxin.md) |
+| AMD | Radeon PRO W7900D（gfx1100） | | [AMD](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/amd.md) |
+| 曦望 | PTPU | | [Sunrise](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/sunrise.md) |
+| 清微智能 | TX8110 / TXDA 81 | 仅支持 eager 执行 | [Tsingmicro](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/tsingmicro.md) |
 
 表中的支持范围以各指南记录的硬件、模型、执行模式和软件栈为限，不代表上游所有
 模型或所有 graph 配置在每个平台上都可用。
