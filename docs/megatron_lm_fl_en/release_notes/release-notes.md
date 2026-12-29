@@ -25,16 +25,70 @@ Megatron-LM-FL v0.4.0 stays aligned with upstream Megatron-LM v0.18.2.
 
 Megatron-LM-FL v0.3.0 synchronizes with upstream Megatron-LM v0.18.2 and requires Python >= 3.12.
 
-- **Added Features**
+- **Added features**
 
-  - New platform backends: Enflame, KunlunXin, and MUSA.
-  - DSA structure support for the `GLM5` / `GLM5.1` / `GLM5.2` model family.
+  - Upgrade to upstream Megatron-LM v0.18.2.
+  - `flag_gems` paged-attention fallback for CUDA-facing accelerator builds, with the paged-attention branch selected by capability rather than device name.
+  - Non-CUDA accelerator runtimes supported through the platform abstraction layer.
+  - Full-scope wheel packaging restored on the `0.3.0` release-candidate line.
+
+- **Changed features**
+
+  - Platform and device detection prefer the native accelerator instead of a CUDA-specific path.
+  - Expert data parallelism uses the process-group world size.
+  - Pipeline P2P communicator stage properties are no longer duplicated.
+  - Plugin platform and device names corrected; the rerun state machine uses the platform device.
+  - `jit_fuser` kept as a no-op on MetaX builds to avoid memory leaks.
+  - RL path: restored `NullTokenizer` BOS and the local-implementation `packed_seq` guard.
+
+## v0.2.3
+
+- **Added features**
+
+  - Sunrise PT-PU platform support.
+  - Cambricon MLU platform registration.
+  - Ascend NPU: paged attention and platform convergence for inference and RL.
+  - Full-scope wheel packaging across all four build scenarios, with top-level entry modules.
+  - Training and RL runtime extras declared with verified pins; `psutil` declared as a runtime dependency.
+
+- **Changed features**
+
+  - Paged-attention branch picked by capability rather than device name, with non-FlashAttention platforms opting in explicitly.
+  - RL hardened for non-NVIDIA platforms; single-sequence `packed_seq_params` built only when RL CUDA graphs are enabled; RL enabled on local-attention (non-TE) backends.
+  - Raw `torch.cuda` calls platformized for non-CUDA backends.
+  - `jit_fuser` turned into a lazy decorator so `--disable-jit-fuser` takes effect.
+  - TXDA reports the true graph-capture state so optimizers can step.
+  - Startup timestamp synchronization uses float32, since ECCL rejects fp64/int64 `all_reduce`.
+  - `persist_layer_norm` degrades gracefully when unsupported.
+
+## v0.2.2
+
+- **Added features**
+
   - Chunked cross-entropy to reduce memory usage.
-  - Ascend native integration of the MegatronAdaptor module.
+  - Incremental TransformerEngine-FL build and runtime integration in CI.
 
-- **Improved Features**
+- **Changed features**
+
+  - Enflame unit-test CI support, retry handling for the TE-FL prepare checkout step, and refreshed platform test images and runner labels.
+
+## v0.2.1
+
+- **Added features**
+
+  - DSA structure support for the `GLM5` / `GLM5.1` / `GLM5.2` model family.
+  - Fused DSA kernel for SM90.
+  - KunLunXin platform support, with the remaining XME core patches migrated into KunLunXin and Megatron-LM-FL overrides.
+  - Enflame backend.
+  - Native integration of the MegatronAdaptor module on Ascend.
+  - Tsingmicro TXDA platform upgraded to Megatron v0.17.0.
+  - Engram sequence parallelism, and compatibility between MoE 1F1B overlap and MHC.
+  - Triton MHC fused kernel.
+
+- **Changed features**
 
   - Override mechanism upgrade.
+  - Fixes: Megatron-FSDP cherry-pick, Engram `sequence_parallel` flag, MoE activation and MHC precision against upstream Megatron-LM, `dualpipev` and DSv4, shared storage path, device-type detection, and undefined `tp_cp_size`.
 
 ## v0.2.0
 

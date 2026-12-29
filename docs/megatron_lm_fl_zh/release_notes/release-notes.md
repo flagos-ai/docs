@@ -27,14 +27,68 @@ Megatron-LM-FL v0.3.0 已同步上游 Megatron-LM v0.18.2，要求 Python >= 3.1
 
 - **新增特性**
 
-  - 新增平台后端：燧原（Enflame）、昆仑芯（KunlunXin）与 MUSA。
-  - 支持 `GLM5` / `GLM5.1` / `GLM5.2` 系列的 DSA 结构。
-  - 支持分块 cross-entropy 以降低显存占用。
-  - MegatronAdaptor 模块的昇腾原生集成。
+  - 升级到上游 Megatron-LM v0.18.2。
+  - 面向 CUDA 类加速器构建的 `flag_gems` paged attention 回退路径，分页注意力分支按设备能力而非设备名选择。
+  - 通过平台抽象层支持非 CUDA 加速器运行时。
+  - 在 `0.3.0` 候选版本线恢复全量 wheel 打包。
 
-- **改进特性**
+- **变更特性**
+
+  - 平台与设备探测改为优先使用原生加速器，不再走 CUDA 专用路径。
+  - 专家数据并行使用进程组 world size。
+  - 流水线 P2P 通信器的 stage 属性不再重复。
+  - 修正插件平台名与设备名；重跑状态机使用平台设备。
+  - MetaX 构建上 `jit_fuser` 保持 no-op，避免显存泄漏。
+  - RL 路径：恢复 `NullTokenizer` 的 BOS 与本地实现的 `packed_seq` 保护。
+
+## v0.2.3
+
+- **新增特性**
+
+  - 支持曦望（Sunrise）PT-PU 平台。
+  - 新增寒武纪（Cambricon）MLU 平台注册。
+  - 昇腾 NPU：推理与 RL 场景的分页注意力与平台收敛。
+  - 四类构建场景全量 wheel 打包，并提供顶层入口模块。
+  - 以已验证版本声明训练与 RL 运行时依赖；将 `psutil` 声明为运行时依赖。
+
+- **变更特性**
+
+  - 分页注意力分支按设备能力选择而非设备名，非 FlashAttention 平台显式选择加入。
+  - RL 面向非 NVIDIA 平台加固；仅在开启 RL CUDA Graph 时构建单序列 `packed_seq_params`；在 local-attention（非 TE）后端启用 RL。
+  - 面向非 CUDA 后端，将裸 `torch.cuda` 调用平台化。
+  - `jit_fuser` 改为惰性装饰器，使 `--disable-jit-fuser` 生效。
+  - TXDA 上报真实的 graph-capture 状态，使优化器可正常 step。
+  - 启动时间戳同步改用 float32（ECCL 拒绝 fp64/int64 的 `all_reduce`）。
+  - `persist_layer_norm` 在不受支持时优雅降级。
+
+## v0.2.2
+
+- **新增特性**
+
+  - 支持分块 cross-entropy 以降低显存占用。
+  - CI 中增量构建并集成 TransformerEngine-FL 运行时。
+
+- **变更特性**
+
+  - 增加燧原（Enflame）单元测试 CI；TE-FL prepare checkout 步骤加入重试；刷新平台测试镜像与 runner 标签。
+
+## v0.2.1
+
+- **新增特性**
+
+  - 支持 `GLM5` / `GLM5.1` / `GLM5.2` 系列的 DSA 结构。
+  - 面向 SM90 的融合 DSA 内核。
+  - 支持昆仑芯（KunLunXin）平台，并将其余 XME 核心补丁迁入昆仑芯与 Megatron-LM-FL override。
+  - 新增燧原（Enflame）后端。
+  - MegatronAdaptor 模块的昇腾原生集成。
+  - 天垓（Tsingmicro）TXDA 平台升级至 Megatron v0.17.0。
+  - 支持 Engram 序列并行，以及 MoE 1F1B 重叠与 MHC 的兼容。
+  - Triton MHC 融合内核。
+
+- **变更特性**
 
   - Override 机制升级。
+  - 修复：Megatron-FSDP cherry-pick、Engram `sequence_parallel` 标志、相对上游 Megatron-LM 的 MoE 激活与 MHC 精度、`dualpipev` 与 DSv4、共享存储路径、设备类型探测、未定义的 `tp_cp_size`。
 
 ## v0.2.0
 
