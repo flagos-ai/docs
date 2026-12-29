@@ -65,7 +65,6 @@
 - 改进多后端 autotune 覆盖。
 - 性能数据库集成。
 - 增强调试工具。
-- EVAS/EPOCH100 后端支持(FEP-0218,Provisional)。
 
 ## 版本号
 
@@ -74,4 +73,4 @@ FlagGems-vLLM 使用语义化版本:
 - **次版本**(0.x.0):新算子、新特性、向后兼容变更。
 - **修订版本**(0.0.x):缺陷修复、性能改进。
 
-发布与 **FlagGems**(上游依赖,当前 `flag-gems==5.4.0`)和 **vllm-plugin-fl**(下游消费者)协同。
+发布与 **FlagGems**(上游依赖;包内声明 `flag-gems` 未固定版本,FlagOS 2.3 GA 清单钉住 `v5.5.0`)和 **vllm-plugin-fl**(下游消费者)协同。
