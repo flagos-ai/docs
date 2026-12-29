@@ -13,14 +13,14 @@ Platform-specific plugin installation is documented in the plugin guides:
 
 | Component | Version | Repository |
 |-----------|---------|------------|
-| FlagScale | v2.1.0 | [flagos-ai/FlagScale](https://github.com/flagos-ai/FlagScale) |
-| Megatron-LM-FL | v0.3.0 | [flagos-ai/Megatron-LM-FL](https://github.com/flagos-ai/Megatron-LM-FL) |
-| TransformerEngine-FL | v0.3.0 | [flagos-ai/TransformerEngine-FL](https://github.com/flagos-ai/TransformerEngine-FL) |
+| FlagScale | v2.2.0 | [flagos-ai/FlagScale](https://github.com/flagos-ai/FlagScale) |
+| Megatron-LM-FL | v0.4.0 | [flagos-ai/Megatron-LM-FL](https://github.com/flagos-ai/Megatron-LM-FL) |
+| TransformerEngine-FL | v0.4.0 | [flagos-ai/TransformerEngine-FL](https://github.com/flagos-ai/TransformerEngine-FL) |
 | FlagTree | 0.7.0 | [flagos-ai/FlagTree](https://github.com/flagos-ai/FlagTree) |
 | FlagGems | v5.4.0 | [flagos-ai/FlagGems](https://github.com/flagos-ai/FlagGems) |
 
 ```{note}
-All five components above are required together; the versions listed are the combination this page was validated with. Each component's latest tag is recorded in its own release notes (FlagScale v2.2.0, Megatron-LM-FL v0.4.0, TransformerEngine-FL v0.4.0).
+All five components above are required together. FlagScale, Megatron-LM-FL and TransformerEngine-FL carry each component's own latest tag; FlagGems is pinned to v5.4.0, whose latest stable tag is v5.5.0.
 ```
 
 ---
@@ -48,7 +48,7 @@ T-Head PPU keeps the `CUDA_VISIBLE_DEVICES` name; there is no `PPU_VISIBLE_DEVIC
 
 ```bash
 cd /workspace/FlagScale
-git checkout v2.1.0
+git checkout v2.2.0
 pip install . --no-build-isolation
 ```
 
