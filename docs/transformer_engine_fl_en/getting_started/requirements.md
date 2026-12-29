@@ -31,6 +31,6 @@ The complete FlagOS stack used with TransformerEngine-FL, with the validated tag
 | FlagTree | FlagOS compiler (replaces Triton) | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | Triton-based operator library | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
 
-The FlagScale row stays on the `v2.1.0` line the end-to-end validation was completed with; FlagScale's own latest tag is `v2.2.0`, recorded in its release notes.
+The FlagScale row stays on the `v2.1.0` line the end-to-end validation was completed with; FlagScale's own latest tag is `v2.2.0`, recorded in its release notes. FlagGems is pinned to `v5.4.0`; its latest stable tag is `v5.5.0`.
 
 FlagTree and FlagGems are only required for the FlagOS operator tier (`te_fl_prefer: flagos`). The vendor operator tier needs neither.
