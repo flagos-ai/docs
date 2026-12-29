@@ -1,5 +1,7 @@
 # FlagScale v2.2.0 Release Notes
 
+This page is compiled from the `v2.1.0...v2.2.0` commit set: no feature-proposal document covers this version, and the release manifest for this line pins FlagScale at `v2.2.0`.
+
 ## Added features
 
 - **Offline training operator profiling** — profile the operators a training run executes without a live serving path (#1310).
