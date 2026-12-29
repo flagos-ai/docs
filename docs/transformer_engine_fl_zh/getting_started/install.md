@@ -102,19 +102,19 @@ git clone https://github.com/flagos-ai/Megatron-LM-FL.git
 
 | 组件 | 沐曦 MetaX | 海光 Hygon | 昇腾 Ascend | 平头哥 PPU |
 |------|-----------|-----------|------------|-----------|
-| FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| FlagScale | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
 
-FlagScale 一行保留在端到端验证完成时的 `v2.1.0` 线；FlagScale 自身最新 tag 为 `v2.2.0`，见其发布说明。 FlagGems 固定为 `v5.4.0`，其最新稳定 tag 为 `v5.5.0`。
+FlagScale、Megatron-LM-FL 与 TransformerEngine-FL 三行取各组件自身最新 tag；FlagGems 固定为 `v5.4.0`，其最新稳定 tag 为 `v5.5.0`。
 
 ### 5.1 安装 FlagScale
 
 ```bash
 cd /workspace/FlagScale
-git checkout 2.1.0
+git checkout v2.2.0
 pip install .
 
 # 确认版本

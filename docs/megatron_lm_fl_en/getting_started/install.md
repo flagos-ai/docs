@@ -71,11 +71,11 @@ The tags used by the steps on this page (FlagTree tracks a different Triton vers
 |-----------|-------|-------|--------|------------|
 | Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
-| FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| FlagScale | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
 
-The FlagScale row stays on the `v2.1.0` line the end-to-end validation was completed with; FlagScale's own latest tag is `v2.2.0`, recorded in its release notes. FlagGems is pinned to `v5.4.0`; its latest stable tag is `v5.5.0`.
+FlagScale, Megatron-LM-FL and TransformerEngine-FL rows carry each component's own latest tag. FlagGems is pinned to `v5.4.0`; its latest stable tag is `v5.5.0`.
 
 ### 4.1 Install Megatron-LM-FL
 
@@ -96,7 +96,7 @@ Megatron-LM-FL v0.4.0 stays aligned with upstream Megatron-LM v0.18.2.
 
 ```bash
 cd /workspace/FlagScale
-git checkout 2.1.0
+git checkout v2.2.0
 pip install .
 
 # Verify
