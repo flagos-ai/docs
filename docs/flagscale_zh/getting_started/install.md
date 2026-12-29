@@ -113,4 +113,8 @@ cd /workspace/FlagScale && git checkout v2.1.0 && pip install . --no-build-isola
 在非 NVIDIA 平台上 `TE_FL_SKIP_CUDA=1` 是必须的——否则构建会尝试编译 CUDA kernel 并失败。
 ```
 
+```{note}
+以上 pin 为本页验证时使用的组合：FlagScale v2.1.0、Megatron-LM-FL v0.3.0、TransformerEngine-FL v0.3.0。各组件最新 tag 见其各自发布说明（FlagScale v2.2.0、Megatron-LM-FL v0.4.0、TransformerEngine-FL v0.4.0）。
+```
+
 完整流程（含 FlagTree 与 FlagGems 算子栈、各平台问题排查）请参见[多平台训练与测试](multi-platform-training.md)。

@@ -113,4 +113,8 @@ cd /workspace/FlagScale && git checkout v2.1.0 && pip install . --no-build-isola
 `TE_FL_SKIP_CUDA=1` is mandatory on non-NVIDIA platforms — without it the build tries to compile the CUDA kernels and fails.
 ```
 
+```{note}
+The pins above are the combination this page was validated with: FlagScale v2.1.0, Megatron-LM-FL v0.3.0 and TransformerEngine-FL v0.3.0. Each component's latest tag is recorded in its own release notes (FlagScale v2.2.0, Megatron-LM-FL v0.4.0, TransformerEngine-FL v0.4.0).
+```
+
 For the full procedure, including the FlagTree and FlagGems operator stack and the platform-specific issues, see [Multi-Platform Training and Testing](multi-platform-training.md).

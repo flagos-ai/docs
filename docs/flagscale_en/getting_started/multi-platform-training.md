@@ -20,7 +20,7 @@ Platform-specific plugin installation is documented in the plugin guides:
 | FlagGems | v5.4.0 | [flagos-ai/FlagGems](https://github.com/flagos-ai/FlagGems) |
 
 ```{note}
-All five components above are required together for the FlagOS 2.2 stack.
+All five components above are required together; the versions listed are the combination this page was validated with. Each component's latest tag is recorded in its own release notes (FlagScale v2.2.0, Megatron-LM-FL v0.4.0, TransformerEngine-FL v0.4.0).
 ```
 
 ---

@@ -20,7 +20,7 @@ FlagScale 本身没有硬件平台要求——它通过 FlagOS 插件来编排�
 | FlagGems | v5.4.0 | [flagos-ai/FlagGems](https://github.com/flagos-ai/FlagGems) |
 
 ```{note}
-以上五个组件是 FlagOS 2.2 软件栈的配套版本，需一起使用。
+以上五个组件需一起使用；表中版本为本页验证时使用的组合。各组件最新 tag 见其各自发布说明（FlagScale v2.2.0、Megatron-LM-FL v0.4.0、TransformerEngine-FL v0.4.0）。
 ```
 
 ---
