@@ -30,3 +30,9 @@ notes for that platform.
 | KunLunXin | Supported |
 | Tsingmicro | Supported |
 | Biren | Supported |
+
+## Performance and scaling
+
+Upstream Megatron-LM publishes the scaling results that this fork inherits, measured on NVIDIA H100 clusters with a 131,072-token vocabulary and 4,096-token sequences: MFU rises from 41% for the smallest model to 47–48% for the largest, a 462B-parameter run was benchmarked on 6,144 H100 GPUs, and strong scaling of the 175B GPT-3 model from 96 to 4,608 GPUs reduces MFU from 47% to 42% as communication becomes exposed.
+
+These are upstream NVIDIA measurements reported in the repository `README.md`, not vendor-platform results on FlagOS chips; per-platform throughput has to be measured on the platform itself. The upstream summary is at the [Megatron Bridge performance page](https://docs.nvidia.com/nemo/megatron-bridge/latest/performance-summary.html).

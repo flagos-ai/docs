@@ -12,6 +12,13 @@ vllm-plugin-FL is installed from a Docker image and then integrates vLLM with th
 
 The plugin ships two release lines. `main` targets vLLM 0.24.0; `0.5.0-dev` targets vLLM 0.32.0, which is the primary release target of vllm-plugin-FL v0.5.0. On the vLLM 0.32.0 line, start from the deployment guide for your chip in [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
 
+
+## Runtime compatibility hooks
+
+The plugin installs its runtime compatibility hooks through vLLM's plugin entry points (`vllm.platform_plugins` and `vllm.general_plugins`) without modifying the installed vLLM package. Model configs and classes that are native to vLLM 0.32.0 and Transformers 5 are not duplicated in the plugin.
+
+Operator adapters run through the plugin dispatch manager, so backend selection, fallback, per-operator policy, operator-list recording and I/O diagnostics keep following the common FlagOS controls described in [Operator dispatch mechanism](operator-dispatch-mechanism.md).
+
 ```{toctree}
 :maxdepth: 2
 
