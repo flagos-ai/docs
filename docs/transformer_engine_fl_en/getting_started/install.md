@@ -102,7 +102,7 @@ The validated tag differs slightly per platform. Use the tag matching your platf
 
 | Component | MetaX | Hygon | Ascend | T-Head PPU |
 |-----------|-------|-------|---------|------------|
-| FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| FlagScale | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |

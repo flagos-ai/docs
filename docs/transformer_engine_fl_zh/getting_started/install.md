@@ -102,7 +102,7 @@ git clone https://github.com/flagos-ai/Megatron-LM-FL.git
 
 | 组件 | 沐曦 MetaX | 海光 Hygon | 昇腾 Ascend | 平头哥 PPU |
 |------|-----------|-----------|------------|-----------|
-| FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| FlagScale | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
