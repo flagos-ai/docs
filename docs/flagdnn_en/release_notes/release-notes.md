@@ -3,7 +3,14 @@
 
 - **Added features**
 
-  - This release corresponds to the upstream stable tag `v0.4.0`. See the upstream repository tag for the detailed change list.
+  - Equivalent-performance reference data for Hygon, Ascend, Moore Threads, T-Head, Iluvatar and T-Head PPU, with NVIDIA measurements as the comparison baseline, so per-platform throughput can be checked against a fixed standard instead of an ad-hoc run.
+
+- **Changed features**
+
+  - The NVIDIA build can be configured without an importable torch or triton.
+  - Packaging points the build images at the published FlagOS repositories instead of the previous fallback source.
+
+- Source: upstream tag compare `v0.3.0...v0.4.0` (29 commits). No FEP in the release FEP set covers FlagDNN.
 
 ## v0.3.0
 
