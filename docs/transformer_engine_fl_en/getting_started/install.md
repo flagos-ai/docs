@@ -102,11 +102,13 @@ The validated tag differs slightly per platform. Use the tag matching your platf
 
 | Component | MetaX | Hygon | Ascend | T-Head PPU |
 |-----------|-------|-------|---------|------------|
-| FlagScale | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
+| FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
 | Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
+
+The FlagScale row stays on the `v2.1.0` line the end-to-end validation was completed with; FlagScale's own latest tag is `v2.2.0`, recorded in its release notes.
 
 ### 5.1 Install FlagScale
 

@@ -39,8 +39,10 @@ Linux（官方），WSL2（有限支持）
 |------|------|-----------|-----------|------------|-----------|
 | Megatron-LM-FL | 训练引擎（本组件） | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
 | TransformerEngine-FL | Transformer 算子层 | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
-| FlagScale | 编排与配置层 | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
+| FlagScale | 编排与配置层 | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
 | FlagTree | FlagOS 编译器（替换 Triton） | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | 基于 Triton 的算子库 | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
+
+FlagScale 一行保留在端到端验证完成时的 `v2.1.0` 线；FlagScale 自身最新 tag 为 `v2.2.0`，见其发布说明。
 
 FlagTree 与 FlagGems 仅在 FlagOS 算子层（`te_fl_prefer: flagos`）下需要；厂商算子层不需要二者。
