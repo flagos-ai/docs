@@ -19,6 +19,12 @@
   - 平头哥稀疏 QSA 跳过未选中的 tile 并重新调优 PPU 启动参数，Qwen4 的 HC combine norm 得到优化。
   - 海光 `build_flashinfer_mixed_sparse` 的 `@libentry` 调度与 tile 配置完成调优。
 
+- **FlagOS 2.3 发布状态**
+  - G1–G4 已实现。FlagGems 导出 295 个默认算子、3 个条件 copy override 与 17 个兼容算子；FlagGems-vLLM 导出 79 个算子，每个后端 73 条调优条目。
+  - EPOCH100 报告覆盖 23 个兼容用例与 36 个推理用例。
+- **已知问题**
+  - G5 缺少匹配的 EPOCH100 wheel 哈希与完整 CPU 参考结果。
+
 ## v0.2.0
 
 - **算子覆盖**:`conf/operators.yaml` 中注册 **254 个算子**(相比 v0.1.0 的 109 个),覆盖 MoE、Flash Attention(标准、变长、MLA、稀疏、NSA)、Flash Linear Attention(FLA/KDA)、DSA/深度稀疏注意力、量化(FP8、FP4、INT8、W8A8、MXFP4)、融合归一化/RoPE、激活融合、线性代数,以及 Qwen4、DeepSeek-v4、RWKV、MiniMax M3 的模型专用内核。

@@ -53,6 +53,12 @@ v0.1.0 is built for agent driving at the API level: every command returns a stab
 - The C++ backend is validated on BI-V150; coverage on other targets is expanding.
 - Automatic fusion on the PyFTT path currently covers unary casts/activations around elementwise and scalar-axis softmax kernels; other families need explicit boundary-emitter support.
 
+- **FlagOS 2.3 release status**
+  - Ships the Qwen3.8-27B IQ4_XS examples for NVIDIA and AMD.
+- **Known issues**
+  - Full-model validation on Iluvatar CoreX 5.0 is missing.
+  - The four-H800 GLM5.3 Flash `bs=1` comparison against vLLM, measured against the >5% throughput target, is missing.
+
 ## Next
 
 - [Quickstart](../getting_started/quickstart.md) — compile and run your first model.

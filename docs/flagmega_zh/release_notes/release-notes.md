@@ -53,6 +53,12 @@ v0.1.0 从 API 层面为 agent 驱动做好准备：每条命令返回稳定的 
 - C++ 后端在 BI-V150 上完成验证；其他 target 的覆盖正在扩展。
 - PyFTT 路径上的自动融合目前覆盖逐元素和标量轴 softmax kernel 周边的一元 cast 与激活；其他算子族需要显式的边界发射器支持。
 
+- **FlagOS 2.3 发布状态**
+  - 交付 NVIDIA 与 AMD 上的 Qwen3.8-27B IQ4_XS 示例。
+- **已知问题**
+  - 缺少天数 CoreX 5.0 上的全模型验证。
+  - 缺少四卡 H800 上 GLM5.3 Flash `bs=1` 与 vLLM 的对比结果（对标 >5% 吞吐目标）。
+
 ## 下一步
 
 - [快速开始](../getting_started/quickstart.md) — 编译并运行你的第一个模型。

@@ -24,3 +24,18 @@
     - FlagTune 用该平台上该 kernel 的模型对已适配 kernel 的合法配置排序，只测量保留的候选：在已适配 kernel 上用 `triton.flagtune.flagtune` 替代 `triton.autotune`，通过 `FLAGTUNE_ENABLE=1` 启用；调优成本与选中 kernel 的延迟作为两项独立测量分别报告。参见[编译器优化与 FlagTune](/FlagTree_overview/compilation_architecture/compiler-optimizations.md)。
     - NVIDIA 上增强的冗余 Layout 转换去除，由 `FLAGTREE_RLC_ENHANCE` 控制（默认开启）；另有 warp 特化任务的显式 barrier 控制、所选国产加速器上的指令重排与融合、低精度格式与累加器复用，以及冗余 barrier 与等待的去除。
     - 这些优化累计覆盖二十个算子/设备组合，涉及 NVIDIA、平头哥 PPU、海光、沐曦与摩尔线程，每个组合只计一次。
+
+- **FlagOS 2.3 发布状态**
+  - GA 清单钉住 `0.8.0+triton3.5`、`0.8.0+triton3.6` 与 `0.8.0+triton3.7` 三条线；TLE Raw 路径覆盖全部五个目标，3.6 tag 含海光分布式原语与跨 rank 自动调优。
+  - FLIR 交付昇腾 TensorView lowering 与 lane 向量化，以及沐曦 CommonIR 注册。
+  - 编译优化覆盖交付 FlagTune 模型包，以及 layout 与调度 pass。
+  - 设备使能交付 EVAS（Triton 3.6 线）。
+  - 开发工具集成经 FlagPrism `v0.1.0` 覆盖燧原、沐曦与海光。
+- **已知问题**
+  - XPU overlay 依赖 `runtime`、`merge`、`source_store` 三个导入，但其实现在已打 tag 的 overlay 中缺失；提供这三个导入的 P800 wheel 依赖尚未确认。
+  - DAMO ACADEMY 的通信与同步仍未验证；四后端 TLE 矩阵缺少正确性结果与每后端两个融合算子的 PyTorch 配对计时。
+  - 沐曦 layout cost model 与 Tile Op → Warp Op → TTGIR 路径仍未验证；昇腾与沐曦的匹配算子计时缺失。
+  - 地瓜机器人 S600 与天数 BI300 的打包与设备执行仍未验证。
+  - 昆仑芯与平头哥缺少源码关联的 debugger 结果与设备 profiler 计时。
+- **下一版本**
+  - 云天励飞按其目标 Triton 3.8 线接入；2.3 清单只发 3.5、3.6、3.7 三条线。
