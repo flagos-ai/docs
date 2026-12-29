@@ -22,7 +22,7 @@ This section includes the release information for FlagGems-vLLM.
 ## v0.2.0
 
 - **Operator coverage**: 254 registered operators in `conf/operators.yaml` (up from 109 in v0.1.0), covering MoE, Flash Attention (standard, varlen, MLA, sparse, NSA), Flash Linear Attention (FLA/KDA), DSA/deep-sparse attention, quantization (FP8, FP4, INT8, W8A8, MXFP4), fused normalization/RoPE, activation fusions, linear algebra, and model-specific kernels for Qwen4, DeepSeek-v4, RWKV, and MiniMax M3.
-- **Hardware backends**: 17 hardware backends supported — NVIDIA, AMD, Ascend, Hygon, MetaX, Moore Threads, Iluvatar, Cambricon, Enflame, Kunlunxin, T-Head, Tsingmicro, Biren, SpacemiT, Sunrise, AIPU, ARM. Driven by the `src/flaggems_vllm/backends.yaml` registry with 21 setup profiles. EVAS/EPOCH100 is **planned (FEP-0218, Provisional)** and is not yet available.
+- **Hardware backends**: 17 hardware backends supported — NVIDIA, AMD, Ascend, Hygon, MetaX, Moore Threads, Iluvatar, Cambricon, Enflame, Kunlunxin, T-Head, Tsingmicro, Biren, SpacemiT, Sunrise, AIPU, ARM. Driven by the `src/flaggems_vllm/backends.yaml` registry with 21 setup profiles. EVAS/EPOCH100 was **planned at v0.2.0 (FEP-0218, Provisional)** and is delivered in v0.3.0.
 - **Installation**: `tools/setup.sh` rewritten to be registry-driven; adds `--no-venv` mode for vendor images, `--list`, `--dry-run`, `--skip-vllm`, `--skip-compiler`, `--skip-smoke`; splits CUDA-only `cupy-cuda12x` into `[test-nvidia]` extra; accepts both `DNN_VENDOR` and `FLAGGEMS_VENDOR`.
 - **Compiler support**: OpenAI Triton for NVIDIA/AMD; FlagTree for all 17 backends with TLE (warp-specialization) fast paths.
 - **DeepSeek V4 operators**: Mega-MoE input staging, fused Q-norm/RoPE/KV-RoPE/quantize/insert, fused KV compress/norm/RoPE/insert sparse attention (cutedsl), fused Q/KV RMSNorm.
@@ -64,7 +64,6 @@ This section includes the release information for FlagGems-vLLM.
 - Improved multi-backend autotune coverage.
 - Performance database integration.
 - Enhanced debugging tools.
-- EVAS/EPOCH100 backend support (FEP-0218, Provisional).
 
 ## Versioning
 
@@ -73,4 +72,4 @@ FlagGems-vLLM follows semantic versioning:
 - **Minor** (0.x.0): New operators, features, backward-compatible changes.
 - **Patch** (0.0.x): Bug fixes, performance improvements.
 
-Releases are coordinated with **FlagGems** (upstream dependency, currently `flag-gems==5.4.0`) and **vllm-plugin-fl** (downstream consumer).
+Releases are coordinated with **FlagGems** (upstream dependency; the package declares `flag-gems` without a version pin, and the FlagOS 2.3 GA manifest pins `v5.5.0`) and **vllm-plugin-fl** (downstream consumer).
