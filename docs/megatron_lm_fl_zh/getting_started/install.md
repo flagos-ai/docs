@@ -75,7 +75,7 @@ git clone https://github.com/flagos-ai/Megatron-LM-FL.git
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
 
-FlagScale 一行保留在端到端验证完成时的 `v2.1.0` 线；FlagScale 自身最新 tag 为 `v2.2.0`，见其发布说明。
+FlagScale 一行保留在端到端验证完成时的 `v2.1.0` 线；FlagScale 自身最新 tag 为 `v2.2.0`，见其发布说明。 FlagGems 固定为 `v5.4.0`，其最新稳定 tag 为 `v5.5.0`。
 
 ### 4.1 安装 Megatron-LM-FL
 
