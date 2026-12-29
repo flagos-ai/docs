@@ -15,7 +15,7 @@ The following matrix describes Debugger and Profiler integration, not the availa
 
 | Vendor | Status | Notes |
 | --- | --- | --- |
-| NVIDIA | Supported | Debugger validated on NVIDIA CUDA; Profiler `nvidia`/`cupti` with instruction sampling and hardware counters. |
+| NVIDIA | Supported | Debugger validated on NVIDIA CUDA; Profiler `nvidia`/`cupti` with instruction sampling and hardware counters. The upstream roadmap table still lists the NVIDIA integration as in progress. |
 | Huawei Ascend | Supported | Debugger validated on Ascend/CANN9; Profiler `cann` with Detail and hardware counters. |
 | ILUVATAR | Supported | Debugger validated on Tianshu/CoreX 4.4 (LLVM 22); Profiler `tianshu` with the `--ixkn` vendor-metrics path. |
 | HYGON | Supported | Profiler `hcu` collects DTK ROCtracer device timing, occupancy and memory/API activities, and `--rocprof` per-dispatch counters; instruction-timeline clock calibration is still open. |
@@ -25,7 +25,7 @@ The following matrix describes Debugger and Profiler integration, not the availa
 | Kunlunxin | Not available yet | FlagPrism-enabled XPU builds are not yet accepted by the build allowlist. |
 | T-Head | Not available yet | FlagPrism-enabled PPU builds are not yet accepted by the build allowlist. |
 
-This release ships the v0.1.0 tool set; the XPU and PPU adapters belong to the v0.2 scope and are not part of this release.
+This release ships the v0.1.0 tool set. The upstream roadmap table at v0.1.0 covers eight platforms: Ascend, Hygon, MetaX and ILUVATAR are enabled, NVIDIA and Enflame are in progress, Moore Threads is merging, and T-Head is not available. The table above records what the Debugger and Profiler actually collect on each backend, which is why NVIDIA reads as supported here while the upstream roadmap still lists the integration as in progress.
 
 The Debugger dynamic collection and hidden-argument launch path is validated on Ascend/CANN9, Tianshu/CoreX 4.4 (LLVM 22), MUSA/mthreads 4.3.5, and NVIDIA CUDA.
 

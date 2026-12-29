@@ -15,7 +15,7 @@ FlagPrism 是面向 Triton 程序的多后端调试与性能分析工具，为 N
 
 | 厂商 | 状态 | 说明 |
 | --- | --- | --- |
-| NVIDIA | 已支持 | Debugger 已在 NVIDIA CUDA 上验证；Profiler 提供 `nvidia`/`cupti` 后端，含指令采样与硬件计数器。 |
+| NVIDIA | 已支持 | Debugger 已在 NVIDIA CUDA 上验证；Profiler 提供 `nvidia`/`cupti` 后端，含指令采样与硬件计数器。上游路线图表仍把该集成列为进行中。 |
 | 华为昇腾 | 已支持 | Debugger 已在昇腾/CANN9 上验证；Profiler 提供 `cann` 后端，支持 Detail 与硬件计数器。 |
 | 天数智芯 | 已支持 | Debugger 已在天数/CoreX 4.4（LLVM 22）上验证；Profiler 提供 `tianshu` 后端及 `--ixkn` 厂商指标路径。 |
 | 海光 | 已支持 | Profiler `hcu` 采集 DTK ROCtracer 设备计时、占用率与访存/API 活动，并可用 `--rocprof` 采集每次 dispatch 的计数器；指令时间线的时钟校准仍在处理中。 |
@@ -25,7 +25,7 @@ FlagPrism 是面向 Triton 程序的多后端调试与性能分析工具，为 N
 | 昆仑芯 | 暂不可用 | 启用 FlagPrism 的 XPU 构建尚未被当前构建白名单接受。 |
 | 平头哥 | 暂不可用 | 启用 FlagPrism 的 PPU 构建尚未被当前构建白名单接受。 |
 
-本次发布交付的是 v0.1.0 工具集；XPU 与 PPU 适配器属于 v0.2 范围，不在本次发布内。
+本次发布交付的是 v0.1.0 工具集。上游 v0.1.0 的路线图表覆盖八个平台：昇腾、海光、沐曦与天数智芯已启用，NVIDIA 与燧原为进行中，摩尔线程合并中，平头哥不可用。上表记录的是 Debugger 与 Profiler 在各后端实际能采集到的内容，因此 NVIDIA 在此为「已支持」，而上游路线图表仍把该集成列为进行中。
 
 Debugger 动态采集与 hidden-argument launch 路径已在昇腾/CANN9、天数/CoreX 4.4（LLVM 22）、MUSA/mthreads 4.3.5 与 NVIDIA CUDA 上验证。
 

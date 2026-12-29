@@ -12,4 +12,6 @@ FlagPrism 是 FlagTree 面向 Triton 程序的调试与性能分析工具套件�
 
 ### 范围
 
-- v0.1.0 是该工具集的第一个版本；XPU 与 PPU 适配器属于 v0.2 范围，不在本版本内。
+- v0.1.0 是该工具集的第一个版本。
+- 上游 v0.1.0 的路线图表覆盖八个平台：昇腾、海光、沐曦与天数智芯已启用，NVIDIA 与燧原进行中，摩尔线程合并中，平头哥不可用。
+- Profiler 提供 CUDA/nsys、roctracer/instrumentation、CANN、mthreads 与 tianshu 采集路径；上游路线图表仍把 NVIDIA 集成列为进行中。

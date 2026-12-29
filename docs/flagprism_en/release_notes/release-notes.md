@@ -12,4 +12,6 @@ FlagPrism is FlagTree's debugging and profiling tool suite for Triton programs. 
 
 ### Scope
 
-- v0.1.0 is the first release of the tool set; the XPU and PPU adapters belong to the v0.2 scope and are not part of this release.
+- v0.1.0 is the first release of the tool set.
+- The upstream roadmap table at v0.1.0 covers eight platforms: Ascend, Hygon, MetaX and ILUVATAR enabled, NVIDIA and Enflame in progress, Moore Threads merging, T-Head not available.
+- The Profiler ships CUDA/nsys, roctracer/instrumentation, CANN, mthreads and tianshu collection paths; the upstream roadmap still lists the NVIDIA integration as in progress.
