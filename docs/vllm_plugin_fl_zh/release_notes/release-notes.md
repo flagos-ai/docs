@@ -8,7 +8,7 @@ vllm-plugin-FL v0.5.0 面向 [vLLM 0.32.0](https://github.com/vllm-project/vllm/
 
 - **新增功能**
 
-  - 在十三个平台上支持 vLLM 0.32.0：NVIDIA、Ascend 910C、MetaX C550、T-Head PPU ZW810E、天数智芯 Iluvatar CoreX BI-V150、燧原 S60、摩尔线程 MUSA S5000、海光 BW1000、昆仑芯 P800、AMD Radeon PRO W7900D（gfx1100）、曦望 PTPU，以及清微智能 TX8110 / TXDA 81（仅 eager 模式）。每个平台都有一份部署指南，固定其镜像、驱动、PyTorch、FlagTree、FlagGems、FlagCX 与 vLLM 软件包；参见 [vLLM 0.32 各平台部署指南](../getting_started/platform-deployment-vllm-0.32.md)。
+  - 在十二个平台上支持 vLLM 0.32.0：NVIDIA、Ascend 910C、MetaX C550、T-Head PPU ZW810E、天数智芯 Iluvatar CoreX BI-V150、燧原 S60、摩尔线程 MUSA S5000、海光 BW1000、昆仑芯 P800、AMD Radeon PRO W7900D（gfx1100）、曦望 PTPU，以及清微智能 TX8110 / TXDA 81（仅 eager 模式）。每个平台都有一份部署指南，固定其镜像、驱动、PyTorch、FlagTree、FlagGems、FlagCX 与 vLLM 软件包；参见 [vLLM 0.32 各平台部署指南](../getting_started/platform-deployment-vllm-0.32.md)。
   - 算子 profiling 工具：一次 profiling 运行即可导出模型服务所执行的算子与 kernel 清单、每个 kernel 的 input shape 与 dtype、调用次数和 kernel 耗时，并可与原生 vLLM 基线对比。参见[算子 profiling](../getting_started/operator-profiling.md)。
   - 支持 DeepSeek-V4-Flash，Ascend TP8 上使用 ModelSlim W8A8 权重。
   - 可选的 FlagCX `0.14.1` 设备集合通信（张量并行），包含 Ascend 的 wheel 布局以及 graph 捕获所需的 stream 处理。
@@ -25,6 +25,15 @@ vllm-plugin-FL v0.5.0 面向 [vLLM 0.32.0](https://github.com/vllm-project/vllm/
 在仓库中有文档记录的硬件见[要求](../getting_started/requirements.md)。
 ```
 
+- **FlagOS 2.3 发布状态**
+
+  - GA 清单在 FlagOS 2.3 中钉住 `v0.3.1`。`v0.3.1` 补齐 vLLM 0.24 剩余五家后端；`v0.5.0` 在十家厂商加 NVIDIA 与 AMD 的全矩阵上发布 0.32 版本。两个 tag 均包含算子 profiling。
+  - profiling 导出器记录 kernel 调用次数与耗时，并映射可获得的 shape 与 dtype 元数据，可与原生 vLLM 基线对比。
+  - 部署需求页另列 EVAS E100/E200（经厂商 LPU 后端），不在本次发布跟踪的十二家厂商矩阵内。
+
+- **已知问题**
+
+  - 12 月 28 日快照中昇腾与清微共八项精度与性能用例的逐用例结果仍缺失（community #239、#240）。
 ## v0.3.1
 
 vllm-plugin-FL v0.3.1 是 vLLM 0.24.0 版本线的收尾发布：在 `v0.3.0` 之后有 47 个提交，tag 打在 `main` 上。

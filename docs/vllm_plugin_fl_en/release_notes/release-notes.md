@@ -8,7 +8,7 @@ vllm-plugin-FL v0.5.0 targets [vLLM 0.32.0](https://github.com/vllm-project/vllm
 
 - **Added Features**
 
-  - Support for vLLM 0.32.0 on thirteen platforms: NVIDIA, Ascend 910C, MetaX C550, T-Head PPU ZW810E, Iluvatar CoreX BI-V150, Enflame S60, Moore Threads MUSA S5000, Hygon BW1000, Kunlunxin P800, AMD Radeon PRO W7900D (gfx1100), Sunrise PTPU, and Tsingmicro TX8110 / TXDA 81 in eager mode. Each platform has a deployment guide that pins its image, driver, PyTorch, FlagTree, FlagGems, FlagCX and vLLM package; see [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
+  - Support for vLLM 0.32.0 on twelve platforms: NVIDIA, Ascend 910C, MetaX C550, T-Head PPU ZW810E, Iluvatar CoreX BI-V150, Enflame S60, Moore Threads MUSA S5000, Hygon BW1000, Kunlunxin P800, AMD Radeon PRO W7900D (gfx1100), Sunrise PTPU, and Tsingmicro TX8110 / TXDA 81 in eager mode. Each platform has a deployment guide that pins its image, driver, PyTorch, FlagTree, FlagGems, FlagCX and vLLM package; see [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
   - Operator profiling tools: one profiling run exports the operator and kernel inventory executed by a served model, the input shape and dtype of each kernel, call counts, and kernel time, and can compare the result against a native vLLM baseline. See [Operator profiling](../getting_started/operator-profiling.md).
   - DeepSeek-V4-Flash support with ModelSlim W8A8 weights on Ascend TP8.
   - Optional FlagCX `0.14.1` device collectives for tensor parallelism, including an Ascend wheel layout and the stream handling used for graph capture.
@@ -27,6 +27,15 @@ Hygon, MetaX and Iluvatar stay on the 2.2 baseline (FEP 0140). See
 repository documents on each line.
 ```
 
+- **FlagOS 2.3 release status**
+
+  - The GA manifest pins `v0.3.1` for the FlagOS 2.3 release. `v0.3.1` adds the five remaining vLLM 0.24 backends; `v0.5.0` releases 0.32 on the full matrix of ten vendors plus NVIDIA and AMD. Both tags ship operator profiling.
+  - The profiling exporter records kernel call counts and durations and maps the available shape and dtype metadata, so a run can be compared with a native vLLM baseline.
+  - The deployment requirements page additionally lists EVAS E100/E200 through the vendor LPU backend, which is outside the twelve-vendor matrix tracked by this release.
+
+- **Known issues**
+
+  - Per-case results for the eight Ascend and Tsingmicro accuracy and performance checks are still missing from the December 28 snapshot (community #239, #240).
 ## v0.3.1
 
 vllm-plugin-FL v0.3.1 is the final release of the vLLM 0.24.0 line: 47 commits after `v0.3.0`, tagged on `main`.
