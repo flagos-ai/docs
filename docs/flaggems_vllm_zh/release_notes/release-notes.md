@@ -19,9 +19,10 @@
   - 平头哥稀疏 QSA 跳过未选中的 tile 并重新调优 PPU 启动参数，Qwen4 的 HC combine norm 得到优化。
   - 海光 `build_flashinfer_mixed_sparse` 的 `@libentry` 调度与 tile 配置完成调优。
 
-- **FlagOS 2.3 发布状态**
+- **发布状态（发布清单）**
   - G1–G4 已实现。FlagGems 导出 295 个默认算子、3 个条件 copy override 与 17 个兼容算子；FlagGems-vLLM 导出 79 个算子，每个后端 73 条调优条目。
   - EPOCH100 报告覆盖 23 个兼容用例与 36 个推理用例。
+- 来源：`release/2.3/release-2.3.yaml` 与 FEP-0218。
 - **已知问题**
   - G5 缺少匹配的 EPOCH100 wheel 哈希与完整 CPU 参考结果。
 
@@ -79,4 +80,4 @@ FlagGems-vLLM 使用语义化版本:
 - **次版本**(0.x.0):新算子、新特性、向后兼容变更。
 - **修订版本**(0.0.x):缺陷修复、性能改进。
 
-发布与 **FlagGems**(上游依赖;包内声明 `flag-gems` 未固定版本,FlagOS 2.3 GA 清单钉住 `v5.5.0`)和 **vllm-plugin-fl**(下游消费者)协同。
+发布与 **FlagGems**(上游依赖;包内声明 `flag-gems` 未固定版本,发布清单钉住 `v5.5.0`)和 **vllm-plugin-fl**(下游消费者)协同。

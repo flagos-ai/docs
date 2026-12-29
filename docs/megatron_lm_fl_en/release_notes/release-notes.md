@@ -21,12 +21,13 @@ Megatron-LM-FL v0.4.0 stays aligned with upstream Megatron-LM v0.18.2.
   - `jit_fuser` becomes a no-op on MetaX builds to avoid memory leaks.
   - Supervised token projection and packed transformer training optimizations.
 
-- **FlagOS 2.3 release status**
+- **Release status (release manifest)**
 
   - The GA manifest pins `v0.4.0`; FlagScale `v2.2.0` carries the training recipes for this release: Qwen3.5-27B, Qwen3.5-35B-A3B and a DeepSeek-V4-Flash smoke configuration. The Enflame Flash throughput recipe uses eight layers.
   - The December 28 Megatron-LM-FL and TransformerEngine-FL tally records 60/60 component checks complete, including tensor-parallel training, checkpoint conversion and checkpoint resume.
   - The tag includes DSA and CSA attention.
 
+- Source: `release/2.3/release-2.3.yaml` and FEP-0144, FEP-0145.
 - **Known issues**
 
   - The nine full-model training and checkpoint-resume results still lack a complete model/platform mapping with recipes, throughput, step time and peak memory (community #240).

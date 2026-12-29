@@ -25,12 +25,13 @@
     - NVIDIA 上增强的冗余 Layout 转换去除，由 `FLAGTREE_RLC_ENHANCE` 控制（默认开启）；另有 warp 特化任务的显式 barrier 控制、所选国产加速器上的指令重排与融合、低精度格式与累加器复用，以及冗余 barrier 与等待的去除。
     - 这些优化累计覆盖二十个算子/设备组合，涉及 NVIDIA、平头哥 PPU、海光、沐曦与摩尔线程，每个组合只计一次。
 
-- **FlagOS 2.3 发布状态**
+- **发布状态（发布清单）**
   - GA 清单钉住 `0.8.0+triton3.5`、`0.8.0+triton3.6` 与 `0.8.0+triton3.7` 三条线；TLE Raw 路径覆盖全部五个目标，3.6 tag 含海光分布式原语与跨 rank 自动调优。
   - FLIR 交付昇腾 TensorView lowering 与 lane 向量化，以及沐曦 CommonIR 注册。
   - 编译优化覆盖交付 FlagTune 模型包，以及 layout 与调度 pass。
   - 设备使能交付 EVAS（Triton 3.6 线）。
   - 开发工具集成经 FlagPrism `v0.1.0` 覆盖燧原、沐曦与海光。
+- 来源：`release/2.3/release-2.3.yaml` 与 FEP-0164, FEP-0165, FEP-0166, FEP-0167, FEP-0168, FEP-0170。
 - **已知问题**
   - XPU overlay 依赖 `runtime`、`merge`、`source_store` 三个导入，但其实现在已打 tag 的 overlay 中缺失；提供这三个导入的 P800 wheel 依赖尚未确认。
   - DAMO ACADEMY 的通信与同步仍未验证；四后端 TLE 矩阵缺少正确性结果与每后端两个融合算子的 PyTorch 配对计时。

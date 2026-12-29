@@ -25,12 +25,13 @@ vllm-plugin-FL v0.5.0 面向 [vLLM 0.32.0](https://github.com/vllm-project/vllm/
 在仓库中有文档记录的硬件见[要求](../getting_started/requirements.md)。
 ```
 
-- **FlagOS 2.3 发布状态**
+- **发布状态（发布清单）**
 
   - GA 清单并列两条：`vllm-plugin-fl` 为 `v0.3.1`（vLLM 0.24.0 线），`vllm-plugin-fl-vllm0.32` 为 `v0.5.0`（vLLM 0.32.0 线）。`v0.3.1` 补齐 vLLM 0.24 剩余五家后端；`v0.5.0` 在十家厂商加 NVIDIA 与 AMD 的全矩阵上发布 0.32 版本。两个 tag 均包含算子 profiling。
   - profiling 导出器记录 kernel 调用次数与耗时，并映射可获得的 shape 与 dtype 元数据，可与原生 vLLM 基线对比。
   - 部署需求页另列 EVAS E100/E200（经厂商 LPU 后端），不在本次发布跟踪的十二家厂商矩阵内。
 
+- 来源：`release/2.3/release-2.3.yaml` 与 FEP-0140。
 - **已知问题**
 
   - 12 月 28 日快照中昇腾与清微共八项精度与性能用例的逐用例结果仍缺失（community #239、#240）。

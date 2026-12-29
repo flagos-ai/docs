@@ -32,8 +32,9 @@ The plugin is explicit that the following are not yet established by the reposit
 
 Any of these can change the effective performance of the backend without changing its API, which is why the version is 0.1.0 and the README calls the repository a skeleton.
 
-- **FlagOS 2.3 release status**
+- **Release status (release manifest)**
   - The plugin ships Wan T2V configurations and attention, normalization and RoPE dispatch.
+- Source: `release/2.3/release-2.3.yaml` and FEP-0143.
 - **Known issues**
   - The release record lacks the Qwen-Image-2.1 recipe and device-level quality and generation-time comparisons.
 - **Next release**

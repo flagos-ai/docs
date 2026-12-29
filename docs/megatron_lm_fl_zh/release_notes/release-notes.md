@@ -21,12 +21,13 @@ Megatron-LM-FL v0.4.0 继续与上游 Megatron-LM v0.18.2 对齐。
   - MetaX 构建上 `jit_fuser` 改为 no-op，避免显存泄漏。
   - 监督式 token 投影与 packed transformer 训练的优化。
 
-- **FlagOS 2.3 发布状态**
+- **发布状态（发布清单）**
 
   - GA 清单钉住 `v0.4.0`；FlagScale `v2.2.0` 提供本次发布的训练 recipe：Qwen3.5-27B、Qwen3.5-35B-A3B 与 DeepSeek-V4-Flash 冒烟配置。燧原 Flash 吞吐 recipe 使用八层。
   - 12 月 28 日 Megatron-LM-FL 与 TransformerEngine-FL 的统计为 60/60 组件检查完成，含张量并行训练、权重转换与断点续训。
   - 该 tag 包含 DSA 与 CSA attention。
 
+- 来源：`release/2.3/release-2.3.yaml` 与 FEP-0144, FEP-0145。
 - **已知问题**
 
   - 九项全模型训练与断点续训结果仍缺少完整的模型/平台对应关系，含 recipe、吞吐、单步耗时与峰值显存（community #240）。

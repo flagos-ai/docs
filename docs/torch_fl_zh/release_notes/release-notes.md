@@ -22,9 +22,10 @@
   - Apple：切换队列时隔离 Metal 事件信号，传播非有限 softmax 行。
   - 平头哥：设备侧 pitched 拷贝；燧原预编译 Native Host 适配 TOPS 4 头文件。
 
-- **FlagOS 2.3 发布状态**
+- **发布状态（发布清单）**
   - 该 tag 含软件 FP8 GEMM 与沐曦 FSDP2 回归；12 月 28 日 Torch-FL 统计为 56/56 组件检查完成。
   - BI-V150 运行时、厂商 dispatch 与 wheel 构建随该 tag 交付；Qwen 训练冒烟测试检查 loss 与梯度是否有限，厂商对比需在该后端使用 Native Host wheel。
+- 来源：`release/2.3/release-2.3.yaml` 与 FEP-0148, FEP-0149。
 - **已知问题**
   - 七平台 Hugging Face 覆盖矩阵，以及沐曦与海光上配对的 Qwen3-30B FSDP2 结果不完整。
   - 标准 BI-V150 wheel 的独立推理、梯度与优化器更新对比缺失。

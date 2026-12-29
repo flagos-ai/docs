@@ -22,9 +22,10 @@ Patch release on top of v2.10.0, focused on vendor-specific operator correctness
   - Apple: Metal event signals isolated when switching queues, non-finite softmax rows propagated.
   - T-Head: pitched device copies; Enflame prebuilt Native Hosts adapted to TOPS 4 headers.
 
-- **FlagOS 2.3 release status**
+- **Release status (release manifest)**
   - The tag includes software FP8 GEMM and the MetaX FSDP2 regressions; the December 28 Torch-FL tally records 56/56 component checks complete.
   - The BI-V150 runtime, vendor dispatch and wheel build ship with the tag; the Qwen training smoke test checks finite losses and gradients, while the vendor comparison needs a Native Host wheel on that backend.
+- Source: `release/2.3/release-2.3.yaml` and FEP-0148, FEP-0149.
 - **Known issues**
   - The seven-platform Hugging Face coverage matrix and the paired Qwen3-30B FSDP2 results on MetaX and Hygon are incomplete.
   - Independent inference, gradient and optimizer-update comparisons for the standard BI-V150 wheel are missing.

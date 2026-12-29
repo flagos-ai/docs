@@ -32,8 +32,9 @@ lightx2v-plugin-FL 的首个版本。按其 README 的定位，这是一个 **MV
 
 以上任何一项都可能在不改变 API 的情况下改变后端的实际性能，这也是版本号停在 0.1.0、README 称仓库为骨架的原因。
 
-- **FlagOS 2.3 发布状态**
+- **发布状态（发布清单）**
   - 插件交付 Wan T2V 配置，以及注意力、归一化与 RoPE 的 dispatch。
+- 来源：`release/2.3/release-2.3.yaml` 与 FEP-0143。
 - **已知问题**
   - 发布记录缺少 Qwen-Image-2.1 recipe，以及设备级质量与生成耗时对比。
 - **下一版本**
