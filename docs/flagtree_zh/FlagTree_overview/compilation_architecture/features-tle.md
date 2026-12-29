@@ -39,7 +39,7 @@ Hints、TLE-Lite 和 TLE-Struct 最终将通过 FLIR（即 FlagTree IR）下沉�
   - `semantic.py` 中的 `TLESemantic` 与 Triton 的语义层并行运行。它在下沉之前验证形状、数据类型和拷贝兼容性，提供早期错误消息并适配编译期常量输入。
   - 语义辅助函数调用自定义构建器钩子（通过 C++ 桥接暴露），以生成 `LocalAllocOp`、`TMACopyOp` 等，确保 Python API 与 TTIR 构造一一映射。
 - TLE-Raw 和 EDSL 层
-  - TLE-Raw（`raw`）暴露了一个轻量级的基于 clang/llvm 的 EDSL（第三方编程语言），用于直接编写方言特定的内建函数。像 `@dialect(name="cuda")` 这样的装饰器走 `CUDAJITFunction`，而 `@dialect(name="mlir")` 则通过 `EdslMLIRJITFunction` 从 Python AST 构建 LLVM IR，使后端开发者能够在高层 Triton 语法之外原型化内核或辅助操作。
+  - TLE-Raw（`raw`）暴露了一个轻量级的 EDSL（嵌入式 DSL），用于直接编写方言特定的内建函数。像 `@dialect(name="cuda")` 这样的装饰器走 `CUDAJITFunction`，而 `@dialect(name="mlir")` 则通过 `EdslMLIRJITFunction` 从 Python AST 构建 LLVM IR，使后端开发者能够在高层 Triton 语法之外原型化内核或辅助操作。
   - TLE-Raw 运行时（`call()` 辅助函数）物化 `tle::DSLRegionOp` 节点，其主体随后由编译遍内联。
 - C++ 桥接和方言
   - `triton_tle.cc` 在 Triton 的 `TritonOpBuilder` 上注册了额外的构建器方法（创建编码属性、memdesc 类型、TMACopy 操作、DSL 区域），并通过 `pybind11` 将新的编译遍和原始 IR 辅助函数连接到 Python。

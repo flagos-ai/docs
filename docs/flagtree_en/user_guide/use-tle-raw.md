@@ -160,11 +160,11 @@ Basic flow: translate the vendor kernel source into LLVM IR, then apply the exis
 
 - Reference: `python/tutorials/tle/raw/cuda/01-vector-add.py`
 
-- Triton side: provide the CUDA file path and function declaration. Other vendors could register your own language name as the value of the `name` parameter.
+- Triton side: provide the kernel source path and function declaration. Other vendors could register their own language name as the value of the `name` parameter.
  ![alt text](../assets/images/triton-side.png)
 
 
-- CUDA side: implement the CUDA kernel. LLVM struct parameter declarations are still retained (because subsequent inlining requires handling the Triton ptr-to-LLVM conversion, which is currently left to the user for one-to-one mapping). Other vendors should customize the mapping based on your own language. 
+- Kernel side: implement the vendor kernel. LLVM struct parameter declarations are still retained (because subsequent inlining requires handling the Triton ptr-to-LLVM conversion, which is currently left to the user for one-to-one mapping). Other vendors should customize the mapping based on their own language. 
 
  ![alt text](../assets/images/cuda-side.PNG)
 
@@ -173,7 +173,7 @@ Basic flow: translate the vendor kernel source into LLVM IR, then apply the exis
 
 NVSHMEM is NVIDIA's PGAS (Partitioned Global Address Space) communication library for multi-GPU and multi-node programs. It gives every rank a unified address space: a region of memory on each GPU (symmetric memory) is reachable both from the local GPU and directly from other GPUs, so cross-GPU communication can be expressed with ordinary load/store or put/get semantics instead of hand-written point-to-point send/receive logic. It provides both host-side and device-side APIs, and the device-side interfaces can be called from inside a kernel, which makes it a natural fit for all-gather, all-reduce, and fused GEMM-plus-communication patterns. NVSHMEM is used only for NVIDIA GPUs; the distributed primitives of TLE-Lite and TLE-Struct use FlagCX instead of NVSHMEM.
 
-On top of the CUDA integration, `@dialect` adds the `library` and `compiler` parameters so that NVSHMEM device-side interfaces can be inlined directly into a TLE-Raw kernel:
+`@dialect` extends that integration with the `library` and `compiler` parameters so that NVSHMEM device-side interfaces can be inlined directly into a TLE-Raw kernel:
 
 ```{code-block} python
 @dialect(
@@ -189,9 +189,9 @@ def simple_shift(*args, **kwargs):
 
 - `library="nvshmem"`: enables linking of the NVSHMEM device bitcode (`libnvshmem_device.bc`; for NVSHMEM 3.7 and later with per-SM bitcode the matching `.bc` is selected automatically) and registers the NVSHMEM cumodule init hook on the kernel so that device-side NVSHMEM calls initialize correctly.
 - `compiler="clang"`: compiles the `.cu` source given by `file` with clang using `--cuda-device-only`.
-- `file` / `extern_func_name`: the same as in the CUDA integration — the device-side source file and the function symbol inside it.
+- `file` / `extern_func_name`: the same as in the integration above — the device-side source file and the function symbol inside it.
 
-Calling follows the CUDA integration, using `tle_raw.call` from a Triton kernel:
+Calling follows the same pattern, using `tle_raw.call` from a Triton kernel:
 
 ```{code-block} python
 @triton.jit
@@ -222,13 +222,13 @@ Full examples are in `python/tutorials/tle/raw/nvshmem/`:
 
 ### Processing flow
 
-#### Frontend: CUDA-LLVM integration into Triton frontend and runtime
+#### Frontend: vendor kernel to LLVM integration in the Triton frontend and runtime
 
 | Step | Module | Key Pass Development |
 |---|---|---|
 | Dialect registration entry (dialect decorator) | `python/triton/experimental/tle/raw/runtime.py` | - Maintains `registry = {"cuda": CUDAJITFunction, "mlir": MLIRJITFunction}`.<br>- `dialect(name="cuda", ...)` constructs a `CUDAJITFunction` object. |
 | TTIR extension: `Tle_DSLRegionOp` | `FlagTree/third_party/tle/dialect/include/IR/TleOps.td` | - Accepts Triton parameters;<br>- Wraps LLVM IR into the region field. |
-| CUDA runtime: where clang is actually invoked | `python/triton/experimental/tle/raw/cuda/runtime.py` | - `CUDAJITFunction` reads the `.cu` source text at initialization.<br>- `make_llvm()` directly calls `subprocess.run(clang ...)` to produce LLVM IR.<br>- `parse_llvm_ir(...)` converts the text into a module that can be plugged into the Triton builder.<br>![alt text](../assets/images/make_llvm.PNG) |
+| Kernel runtime: where the compiler is actually invoked | `python/triton/experimental/tle/raw/cuda/runtime.py` | - `CUDAJITFunction` reads the `.cu` source text at initialization.<br>- `make_llvm()` directly calls `subprocess.run(clang ...)` to produce LLVM IR.<br>- `parse_llvm_ir(...)` converts the text into a module that can be plugged into the Triton builder.<br>![alt text](../assets/images/make_llvm.PNG) |
 
 
 #### Middle-End: Python to C++, MLIR pass relationship and pass inheritance
@@ -239,7 +239,7 @@ Full examples are in `python/tutorials/tle/raw/nvshmem/`:
 | C++ bridge: IR injection and type bridging | `third_party/tle/triton_tle.cc` | - `third_party/tle/triton_tle.cc` exposes Python bindings for `create_tle_raw_region_by_llvm_func` and raw passes.<br>- `third_party/tle/triton_tle_raw.cc` implements `createTLERawRegionByLLVMFunc`: parses the function, clones it into the current module, performs parameter/return type mapping, and creates `tle::DSLRegionOp` + `tle::YieldOp`. |
 
 
-#### Backend: CUDA-LLVM IR conversion — parameter handling and Triton/TLE-Raw data bridging
+#### Backend: LLVM IR conversion — parameter handling and Triton/TLE-Raw data bridging
 
 | Step | Module | Key Pass Development |
 |---|---|---|
@@ -259,11 +259,37 @@ Full examples are in `python/tutorials/tle/raw/nvshmem/`:
 
 ## TLE-Raw kernel contract and code generation
 
-The MLIR route compiles in two stages: the compiler compiles the TLE-Raw kernel and extracts the generated code as a string, and a separate pipeline injects that string into the original Triton IR. The entry point that triggers kernel compilation is the `dialect` function in `python/triton/experimental/tle/raw/runtime.py`, which constructs an `MLIRJITFunction` that stores the kernel metadata and compilation state. `MLIRCodeGenerator`, defined in `python/triton/experimental/tle/raw/mlir/codegen.py`, specifies the frontend parsing rules and how Python code is lowered to the corresponding MLIR; the result is MLIR largely based on the `LLVM Dialect`, extracted as a string for the injection stage.
+The MLIR backend is the experimental implementation of TLE-Raw.
+
+### Design and structure
+
+The main compilation pipeline of TLE-Raw is divided into two parts: the compiler compiles the TLE-Raw kernel and extracts the generated code as a string, and a separate pipeline injects that string into the original Triton IR. The entry point that triggers kernel compilation is the `dialect` function in `python/triton/experimental/tle/raw/runtime.py`, which constructs an `MLIRJITFunction` that stores the kernel metadata and compilation state. `MLIRCodeGenerator`, defined in `python/triton/experimental/tle/raw/mlir/codegen.py`, specifies the frontend parsing rules and how Python code is lowered to the corresponding MLIR; `MLIRJITFunction` then applies a predefined compilation pipeline, and the result is MLIR largely based on the `LLVM Dialect`, extracted as a string for the injection stage.
+
+#### Function argument types
 
 Function parameters require annotations and fall into two categories: `InOut`, which may be modified inside the function, and `Input`, which is read-only and must not be modified. A parameter annotated `InOut` is returned automatically in the generated MLIR, so that value changes on the Triton side can be analyzed with SSA. The annotations carry shape and type information in MLIR text format; that text is parsed as MLIR types and used to build the function signature for the subsequent LLVM lowering.
 
+#### Triton kernel invocation
+
+In Triton kernels, TLE-Raw kernels are invoked through `tle_raw.call`, implemented in `python/triton/experimental/tle/language/raw/core.py`. The API takes three arguments: the kernel object being invoked, the output list, and the input list. The output list and the input list are concatenated in order to form the operands of `DSLRegionOp`, and the types of the output list define the result types.
+
 Inside the `DSLRegionOp` body, `SignaturePattern::apply` inserts the protocol operations (such as `ExtractOp`) that map Triton-side operands onto the LLVM callee signature, and the kernel call is materialized as `LLVM::CallOp`. Return values are converted back by `ReturnPattern::apply` and propagated to the outer scope through `tle::YieldOp`.
+
+### Lowering
+
+The key components of the lowering are implemented in `third_party/tle/dialect/lib/Conversion/TleToLLVM` and `third_party/tle/dialect/lib/Transforms`. Three aspects matter most: the tensor operands and results of `DSLRegionOp` are converted to `MemDesc` in the `TritonGPU` dialect; `DSLRegionOp` is lowered and eliminated through the TLE passes and conversions; and conversion rules are defined for lowering `ExtractOp`s and `PackOp`.
+
+#### Shared memory allocation
+
+In Triton, tensors are often allocated in registers, which prevents different threads inside a TLE-Raw kernel from accessing arbitrary elements of a tensor. Before entering `DSLRegionOp`, tensor operands are therefore converted to shared-memory `MemDesc` by allocating local memory and storing the tensor values into it; after `DSLRegionOp`, the data is loaded back into tensors and used to replace subsequent references. The implementation is in `third_party/tle/dialect/lib/Transforms/ConvertArgToMemDesc.cpp`.
+
+For each tensor operand a shared-memory region is allocated with `LocalAllocOp`, populated by `LocalStoreOp`, and released with `LocalDeallocOp`; for tensor results, `LocalLoadOp` is inserted after `DSLRegionOp`. A block-level `NVVM::Barrier0Op` is inserted before the region. For layout, shared-memory descriptors disable swizzling (using `(1, 1, 1)` parameters) while preserving the tensor order from the Triton encoding.
+
+#### `DSLRegionOp` elimination
+
+In `third_party/tle/dialect/lib/Transforms/DSLRegionInline.cpp`, `DSLRegionOp` is inlined by rewriting the region control flow into explicit LLVM branches (`LLVM::BrOp`) and replacing `tle::YieldOp` with branches to continuation blocks. In the later LLVM conversion, `DSLRegionOp` is also handled by `third_party/tle/dialect/lib/Conversion/TleToLLVM/DSLRegionOpToLLVM.cpp`.
+
+#### `ExtractOp` lowering
 
 `ExtractOp` operations are lowered from the converted operand forms (`MemDesc` or LLVM values) in `third_party/tle/dialect/lib/Conversion/TleToLLVM/ExtractOpToLLVM.cpp`. The current strategies are:
 
