@@ -1,6 +1,6 @@
 # 发布说明
 
-- **[TODO: 确认日期]** 发布 [v0.15.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.15.0):
+- **[2026/12]** 发布 [v0.15.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.15.0):
 
   - 将 Device API 扩展至 PPU、MUSA（5.2）、MetaX、Ascend、Enflame 和 KunlunXin 平台，各平台均包含 Default 后端和设备 bitcode 支持。
   - 添加基于 XPU NetIO GDA 的节点间 Device API（`USE_XPUNETIO=1`），支持 MLX5 提供者；将 `FLAGCX_DEVNET_ENABLE` 重命名为 `FLAGCX_GDA_ENABLE`（破坏性重命名，无兼容别名），并删除 `FLAGCX_DEVNET_TYPE`。

@@ -1,6 +1,6 @@
 # Release Notes
 
-- **[TODO: confirm date]** Released [v0.15.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.15.0):
+- **[2026/12]** Released [v0.15.0](https://github.com/flagos-ai/FlagCX/releases/tag/v0.15.0):
 
   - Extends Device API to PPU, MUSA (5.2), MetaX, Ascend, Enflame, and KunlunXin platforms, including Default backend and device bitcode support on each.
   - Adds XPU NetIO GDA inter-node Device API (`USE_XPUNETIO=1`) with MLX5 provider support; replaces `FLAGCX_DEVNET_ENABLE` with `FLAGCX_GDA_ENABLE` (breaking rename — no alias) and removes `FLAGCX_DEVNET_TYPE`.
