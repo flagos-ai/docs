@@ -24,7 +24,7 @@ FlagOSTune 通过**性能预测与智能搜索**，在更大的配置空间中�
 python - <<'PY'
 import flag_gems, numpy, sklearn, torch, xgboost, yaml
 from triton.flagtune import __version__
-print("FlagOSTune", __version__, "device", flag_gems.device)
+print("FlagTune", __version__, "device", flag_gems.device)
 PY
 ```
 

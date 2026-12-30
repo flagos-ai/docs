@@ -24,7 +24,7 @@ The example below uses an NVIDIA H20 with BF16 scalar multiplication. Run it in 
 python - <<'PY'
 import flag_gems, numpy, sklearn, torch, xgboost, yaml
 from triton.flagtune import __version__
-print("FlagOSTune", __version__, "device", flag_gems.device)
+print("FlagTune", __version__, "device", flag_gems.device)
 PY
 ```
 
