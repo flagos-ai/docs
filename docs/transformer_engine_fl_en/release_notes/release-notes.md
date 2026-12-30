@@ -22,10 +22,7 @@ TransformerEngine-FL v0.4.0 continues the upstream TransformerEngine synchroniza
 - Triton dispatch and portability fixes across Triton, NPU and FlagOS backends, driven by the full plugin test suite.
 - MetaX TP overlap compatibility with legacy native Userbuffers.
 - Third-party submodules reverted to the upstream v2.17 baseline.
-
-- **Fixed Issues**
-
-  - Fused cross-entropy precision and memory usage.
+- Fused cross-entropy precision and memory usage fixes.
 
 ## v0.3.0
 
