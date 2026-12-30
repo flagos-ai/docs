@@ -1041,9 +1041,24 @@ if html_theme == "pydata_sphinx_theme":
         "footer_end": [],
         "show_sphinx": False,
         "navbar_align": "content",
-        "navbar_center": [],
-        "navbar_end": ["navbar-icon-links"]
+        "navbar_center": ["navbar-nav"],
+        "navbar_end": ["navbar-icon-links"],
+        "header_links_before_dropdown": 4,
     }
+
+    # llms.txt announcement strip — language-aware, set at build time.
+    if CURRENT_LANGUAGE in ["zh_CN", "zh", "zh-cn"]:
+        html_theme_options["announcement"] = (
+            'FlagOS 文档已提供 <code>llms.txt</code>，供 AI 编码助手使用 — '
+            '<code class="flagos-llms-url"></code>'
+            '<button class="flagos-copy-btn" type="button">复制 URL</button>'
+        )
+    else:
+        html_theme_options["announcement"] = (
+            'FlagOS docs include <code>llms.txt</code> for AI coding assistants — '
+            '<code class="flagos-llms-url"></code>'
+            '<button class="flagos-copy-btn" type="button">Copy URL</button>'
+        )
     
     # Keep the FlagOS homepage clean while enabling page-local TOC elsewhere.
     
