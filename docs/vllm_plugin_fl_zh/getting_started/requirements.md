@@ -95,17 +95,6 @@ vLLM 0.32.0 版本线未记录 ARM64 CPU 推理。仅 CPU 主机请使用 vLLM 0
 | 燧原 | S60 | — | — | 支持 | 燧原 GCU 后端（`gcu`）；容器环境配置参见安装指南 |
 | 阿里 PPU | PPU | — | — | 支持 | empty-mode 支持；FlagTree PPU backend 源码编译仍在进行中 |
 
-```{note}
-vllm-plugin-FL v0.5.0 的发布范围，依据 FEP
-[0140](https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md)：
-在 vLLM 0.24.0 版本线上，本轮完成 Ascend、昆仑芯、燧原、清微与地平线的适配，
-摩尔线程、T-Head、海光、沐曦与天数维持 2.2 基线；vLLM 0.32.0 覆盖十家 2.2 周期
-厂商加 NVIDIA 与 AMD；上表另列象帝先 EVAS E100/E200，插件 vLLM 0.32.0 分支已文档化其支持，因此共十三平台。
-
-地平线在 FEP 中列为本轮 0.24.0 线的适配对象，但 vllm-plugin-FL 仓库目前尚无
-对应的厂商后端、分支或部署指南，因此未列入上述任一表格。
-```
-
 ## 支持的模型
 
 理论上，如果不涉及不支持的算子，vllm-plugin-FL 可以支持 vLLM 中所有可用的模型。以下模型已经过端到端验证：

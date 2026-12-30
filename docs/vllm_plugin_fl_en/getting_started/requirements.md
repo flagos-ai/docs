@@ -101,20 +101,6 @@ The following table summarizes supported hardware and their verification status:
 | Enflame | S60 | — | — | Supported | Enflame GCU backend (`gcu`); see the installation guide for the container setup |
 | Alibaba PPU | PPU | — | — | Supported | Empty-mode support; source build of the FlagTree PPU backend is still in progress |
 
-```{note}
-Release scope for vllm-plugin-FL v0.5.0, per FEP
-[0140](https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md):
-on the vLLM 0.24.0 line this cycle completes adaptation for Ascend, Kunlunxin,
-Enflame, Tsingmicro and Horizon, while Moore Threads, T-Head, Hygon, MetaX and
-Iluvatar stay on the 2.2 baseline; vLLM 0.32.0 is released across the ten
-2.2-cycle vendors plus NVIDIA and AMD; the table above also lists EVAS E100/E200, which the plugin's vLLM 0.32.0 branch documents as supported, making thirteen platforms in
-the table above.
-
-Horizon is named in the FEP as part of the 0.24.0-line adaptation scope; the
-vllm-plugin-FL repository has no vendor backend, branch or deployment guide for
-it yet, so it does not appear in either table.
-```
-
 ## Supported models
 
 In theory, vllm-plugin-FL can support all models available in vLLM if no unsupported operators are involved. The following models have been end-to-end verified:
