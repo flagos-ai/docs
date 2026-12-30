@@ -3,6 +3,8 @@
 <!-- NEW in v0.2.0 -->
 ## v0.2.0
 
+## New features
+
 This release expands sglang-plugin-FL's dispatch, platform configuration, and runtime configuration surface for `v0.1.0 → v0.2.0`.
 
 - Added features
@@ -19,6 +21,7 @@ This release expands sglang-plugin-FL's dispatch, platform configuration, and ru
 
 ## v0.1.0
 
+## New features
 
 Initial release of sglang-plugin-FL.
 

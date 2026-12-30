@@ -2,6 +2,8 @@
 
 ## v0.1.0
 
+## 新特性
+
 FlagRAND 的首个发布版本，版本号 `0.1.0`。
 
 ### 生成器族
@@ -39,9 +41,3 @@ FlagRAND 的首个发布版本，版本号 `0.1.0`。
 
 - MRG32K3A FP64 lookahead 的输出改用 `aclrtMemcpyAsync` 拷贝，并在外部读取状态或切换模式
   之前按需同步状态。
-
-### 本版本的状态
-
-七个 Philox 分布 API 登记为 `stable: '0.1'`。XORWOW、MRG32K3A、MTGP32 的分布条目与四个
-Poisson 条目登记为 `alpha: '0.2'`，仍在按设备做性能迭代；使用它们需要在 runner 上显式给出
-算子列表。各生成器的状态语义与当前状态的证据见 [RNG 生成器族](../overview/rng-families.md)。

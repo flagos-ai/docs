@@ -1,9 +1,5 @@
 # FlagTree 0.2.0 Release Notes
 
-## Highlights
-
-FlagTree inherits capabilities from the previous version, continuously integrates new backends, expands support for Triton versions, and provides hardware-aware optimization capabilities. The project is currently in its early stages, aiming to be compatible with existing adaptation solutions for various AI chip backends, unify the code repository, build a code co-construction platform, and quickly implement multi-backend support in a single repository.
-
 ## New features
 
 * Added multi-backend Support

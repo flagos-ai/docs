@@ -4,22 +4,24 @@ This section includes the release information for FlagGems-vLLM.
 
 ## v0.3.0
 
-- **Added features**:
+## New features
 
-  - EVAS backend: a dedicated FlagGems-vLLM backend with optimized attention and MoE paths.
-  - Kunlunxin Runner V2 sampling and grammar operators.
-  - Ascend `hc_split_sinkhorn` as a 3D tiled kernel, and a single-kernel `MegaGate` for 910B.
-  - Flash Linear Attention: `chunk_kda_fwd` on six vendor backends, `fused_kda_gate` / `fused_kda_gate_beta`, and a packed-decode fused-recurrent variant.
-  - Fused norm and RoPE operator; tensorview pack/unpack; `marlin_gemm` for BW1000; `dsv41_o_proj` for MTT S5000.
+- EVAS backend: a dedicated FlagGems-vLLM backend with optimized attention and MoE paths.
+- Kunlunxin Runner V2 sampling and grammar operators.
+- Ascend `hc_split_sinkhorn` as a 3D tiled kernel, and a single-kernel `MegaGate` for 910B.
+- Flash Linear Attention: `chunk_kda_fwd` on six vendor backends, `fused_kda_gate` / `fused_kda_gate_beta`, and a packed-decode fused-recurrent variant.
+- Fused norm and RoPE operator; tensorview pack/unpack; `marlin_gemm` for BW1000; `dsv41_o_proj` for MTT S5000.
 
-- **Changed features**:
+## Changed features
 
-  - MetaX fused MoE rejects invalid routes safely.
-  - `moe_align_block_size` ignores invalid padding expert IDs.
-  - T-Head sparse QSA skips unselected tiles with a retuned PPU launch, and the Qwen4 HC combine norm is optimized.
-  - Hygon `build_flashinfer_mixed_sparse` gets tuned `@libentry` dispatch and tile configurations.
+- MetaX fused MoE rejects invalid routes safely.
+- `moe_align_block_size` ignores invalid padding expert IDs.
+- T-Head sparse QSA skips unselected tiles with a retuned PPU launch, and the Qwen4 HC combine norm is optimized.
+- Hygon `build_flashinfer_mixed_sparse` gets tuned `@libentry` dispatch and tile configurations.
 
 ## v0.2.0
+
+## New features
 
 - **Operator coverage**: 254 registered operators in `conf/operators.yaml` (up from 109 in v0.1.0), covering MoE, Flash Attention (standard, varlen, MLA, sparse, NSA), Flash Linear Attention (FLA/KDA), DSA/deep-sparse attention, quantization (FP8, FP4, INT8, W8A8, MXFP4), fused normalization/RoPE, activation fusions, linear algebra, and model-specific kernels for Qwen4, DeepSeek-v4, RWKV, and MiniMax M3.
 - **Hardware backends**: 17 hardware backends supported — NVIDIA, AMD, Ascend, Hygon, MetaX, Moore Threads, Iluvatar, Cambricon, Enflame, Kunlunxin, T-Head, Tsingmicro, Biren, SpacemiT, Sunrise, AIPU, ARM. Driven by the `src/flaggems_vllm/backends.yaml` registry with 21 setup profiles. EVAS/EPOCH100 was **planned at v0.2.0 (FEP-0218, Provisional)** and is delivered in v0.3.0.
@@ -38,38 +40,17 @@ This section includes the release information for FlagGems-vLLM.
 
 ## v0.1.0
 
-- **Added features**:
-  - Initial release of FlagGems-vLLM as part of FlagOS.
-  - 105 operators (157 exported ops) optimized for vLLM inference scenarios.
-  - 17 backend vendors supported (NVIDIA, AMD, Ascend, Hygon, Iluvatar, and more).
-  - MoE operators: `moe_align_block_size`, `grouped_topk`, `fused_experts_impl`, `moe_sum`.
-  - Flash Attention: `flash_attention_forward`, `flash_attn_varlen_func`, `flash_mla`, `triton_unified_attention`.
-  - Quantization: FP8, INT8, FP4 operators for activation and weight quantization.
-  - Fused kernels: RMS norm, RoPE, attention, activation functions.
-  - Model-specific operators: Qwen4, DeepSeek-v4, RWKV.
+## New features
+- Initial release of FlagGems-vLLM as part of FlagOS.
+- 105 operators (157 exported ops) optimized for vLLM inference scenarios.
+- 17 backend vendors supported (NVIDIA, AMD, Ascend, Hygon, Iluvatar, and more).
+- MoE operators: `moe_align_block_size`, `grouped_topk`, `fused_experts_impl`, `moe_sum`.
+- Flash Attention: `flash_attention_forward`, `flash_attn_varlen_func`, `flash_mla`, `triton_unified_attention`.
+- Quantization: FP8, INT8, FP4 operators for activation and weight quantization.
+- Fused kernels: RMS norm, RoPE, attention, activation functions.
+- Model-specific operators: Qwen4, DeepSeek-v4, RWKV.
 - **Architecture**:
   - Triton-based operator implementations with FlagTree compiler support.
   - Pre-tuned autotune configs for NVIDIA Ampere/Hopper.
   - C++ extension support via pybind11 (optional).
   - Direct invocation interface designed for seamless vLLM plugin integration.
-- **Known issues**:
-  - Some operators in alpha/beta stage (see [Operator List](../reference/operator_list.md)).
-  - Non-NVIDIA backends have less mature autotune configs.
-  - C++ extension build requires manual `USE_C_EXTENSION=1` flag.
-
-## Upcoming (planned)
-
-- Additional MoE optimizations.
-- Expanded Flash Attention variants.
-- Improved multi-backend autotune coverage.
-- Performance database integration.
-- Enhanced debugging tools.
-
-## Versioning
-
-FlagGems-vLLM follows semantic versioning:
-- **Major** (x.0.0): Breaking API changes.
-- **Minor** (0.x.0): New operators, features, backward-compatible changes.
-- **Patch** (0.0.x): Bug fixes, performance improvements.
-
-Releases are coordinated with **FlagGems** (upstream dependency; the package declares `flag-gems` without a version pin) and **vllm-plugin-fl** (downstream consumer).

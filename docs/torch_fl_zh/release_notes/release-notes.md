@@ -6,23 +6,25 @@
 
 在 v2.10.0 之上的补丁版本，重点是各厂商算子的正确性与 Native Host 路径。
 
-- **新增特性**
+## 新特性
 
-  - `aten::convolution` 绑定到 FlagGems 调度器。
-  - 暴露 Native Host 的 CUDA Graph C++ 接口。
-  - 记录调度结果并强制厂商路由。
+- `aten::convolution` 绑定到 FlagGems 调度器。
+- 暴露 Native Host 的 CUDA Graph C++ 接口。
+- 记录调度结果并强制厂商路由。
 
-- **变更特性**
+## 变更特性
 
-  - 海光：FP64 归约、向量排序与傅里叶变换走 DTK `rocBLAS` / `rocFFT` / `rocPRIM`；host 随机范围、前缀和与 mask 压缩改到设备侧执行。
-  - 昇腾：mean 归约使用导入的设备属性编译，双 rank FSDP 编译一致性，恢复共轭拷贝，Native Host 锁在图流上初始化。
-  - MetaX：编译下保留 BF16 rotary 与 patch projection，符号图跳过昂贵的 tiling 分析，允许不连续的跨步拷贝。
-  - 昆仑芯：addmm 启动缓存移出 Dynamo tracing，FP32 注意力分块写入留在设备侧，Native Host 启动保留元组参数。
-  - MUSA：布尔乘法走 FlagGems，eager Native Host L2 norm，MuDNN 内核强制 CPU 回退，遵循 CUDA alias 关闭选项。
-  - Apple：切换队列时隔离 Metal 事件信号，传播非有限 softmax 行。
-  - 平头哥：设备侧 pitched 拷贝；燧原预编译 Native Host 适配 TOPS 4 头文件。
+- 海光：FP64 归约、向量排序与傅里叶变换走 DTK `rocBLAS` / `rocFFT` / `rocPRIM`；host 随机范围、前缀和与 mask 压缩改到设备侧执行。
+- 昇腾：mean 归约使用导入的设备属性编译，双 rank FSDP 编译一致性，恢复共轭拷贝，Native Host 锁在图流上初始化。
+- MetaX：编译下保留 BF16 rotary 与 patch projection，符号图跳过昂贵的 tiling 分析，允许不连续的跨步拷贝。
+- 昆仑芯：addmm 启动缓存移出 Dynamo tracing，FP32 注意力分块写入留在设备侧，Native Host 启动保留元组参数。
+- MUSA：布尔乘法走 FlagGems，eager Native Host L2 norm，MuDNN 内核强制 CPU 回退，遵循 CUDA alias 关闭选项。
+- Apple：切换队列时隔离 Metal 事件信号，传播非有限 softmax 行。
+- 平头哥：设备侧 pitched 拷贝；燧原预编译 Native Host 适配 TOPS 4 头文件。
 
 ## v2.10.0
+
+## 新特性
 
 Torch-FL 作为 FlagOS 一部分的初始版本。
 

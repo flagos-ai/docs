@@ -4,6 +4,8 @@
 
 ## v0.2.0
 
+## 新特性
+
 **新增特性**：
 
 - 海光与昇腾的 `get_last_loc_triton_safe`，以及 `kpool_build_ragged_layout`。
@@ -17,6 +19,8 @@
 - RNG 生成器工厂重构。
 
 ## v0.1.0
+
+## 新特性
 
 **新增特性**：
 

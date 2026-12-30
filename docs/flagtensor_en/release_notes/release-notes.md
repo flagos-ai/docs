@@ -1,22 +1,21 @@
 # FlagTensor Release Notes
 ## v0.4.0
 
-- **Added features**
+## New features
 
-  - This release corresponds to the upstream stable tag `v0.4.0`. See the upstream repository tag for the detailed change list.
+- This release corresponds to the upstream stable tag `v0.4.0`. See the upstream repository tag for the detailed change list.
 
 ## v0.2.0
 
+## New features
 
-- **Added Features**
-
-  - **Unary Operators** — abs, acos, acosh, asin, asinh, atan, atanh, ceil, conj, cos, cosh, exp, floor, identity, log, mish, neg, rcp, relu, sigmoid, sin, sinh, soft_plus, soft_sign, sqrt, swish, tan, tanh (28 operators).
-  - **Binary Operators** — add, max, min, mul.
-  - **Contraction Operators** — contraction, contraction_trinary, elementwise_trinary.
-  - **Sparse Operators** — block_sparse_contraction.
-  - **Operator Registry** — Added `conf/operators.yaml` with full operator metadata.
-  - **Multi-GPU Test Runner** — `tools/run_tests.py` with live progress display and YAML-driven operator selection.
-  - **CI/CD Pipeline** — Quality gates (lint/format), correctness and performance pipelines.
+- **Unary Operators** — abs, acos, acosh, asin, asinh, atan, atanh, ceil, conj, cos, cosh, exp, floor, identity, log, mish, neg, rcp, relu, sigmoid, sin, sinh, soft_plus, soft_sign, sqrt, swish, tan, tanh (28 operators).
+- **Binary Operators** — add, max, min, mul.
+- **Contraction Operators** — contraction, contraction_trinary, elementwise_trinary.
+- **Sparse Operators** — block_sparse_contraction.
+- **Operator Registry** — Added `conf/operators.yaml` with full operator metadata.
+- **Multi-GPU Test Runner** — `tools/run_tests.py` with live progress display and YAML-driven operator selection.
+- **CI/CD Pipeline** — Quality gates (lint/format), correctness and performance pipelines.
 
 - **Enhanced Features**
 
@@ -29,10 +28,10 @@
 
 Initial release of FlagTensor.
 
-- **Added Features**
+## New features
 
-  - Tensor-primitive library with multi-backend support.
-  - Unary operations (ReLU and others).
-  - Binary operations for element-wise tensor arithmetic.
-  - Contraction operations for multi-dimensional reductions.
-  - Correctness and performance comparison against cuTensor baselines.
+- Tensor-primitive library with multi-backend support.
+- Unary operations (ReLU and others).
+- Binary operations for element-wise tensor arithmetic.
+- Contraction operations for multi-dimensional reductions.
+- Correctness and performance comparison against cuTensor baselines.

@@ -2,6 +2,8 @@
 
 ## Version 0.2.0
 
+## New features
+
 FlagCV 0.2.0 is the release described by this documentation set. It provides a Triton-based computer vision operator library with C++ APIs, per-backend plugins and an out-of-process kernel compiler.
 
 ### Operator library

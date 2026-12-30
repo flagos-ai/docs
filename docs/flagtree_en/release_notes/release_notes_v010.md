@@ -1,9 +1,5 @@
 # FlagTree 0.1.0 Release Notes
 
-## Highlights
-
-FlagTree's initial release is built on Triton 3.1, introducing support for diverse AI chip backends. In its early stage, the project aims to maintain compatibility with existing backend adaptation solutions while unifying the codebase to enable rapid single-version multi-backend support.
-
 ## New features
 
 * Multi-Backend Support
@@ -29,7 +25,3 @@ FlagTree's initial release is built on Triton 3.1, introducing support for diver
 * Quality Management Framework
 
     Beyond CI/CD coverage for multiple backend chips, FlagTree implements quality and compliance assurance mechanisms including Contributor License Agreement (CLA) signing and security compliance scanning.
-
-## Known issues
-
-* Current lack of support for triton-opt, proton, and related tools.

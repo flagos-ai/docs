@@ -4,7 +4,7 @@
 
 First version of lightx2v-plugin-FL, described in its own README as an **MVP skeleton**: the wiring, the registration surface and the torch fallbacks are complete and the FlagGems calls are used wherever the FlagGems API exposes the needed symbol.
 
-### Implemented
+## New features
 
 - **`flagos` meta-platform** — one `PLATFORM` backend covering every chip FlagOS supports, registered as `flagos` with `fl` as an alias, in place of a per-chip operator directory.
 - **FlagOS delegation** — compute is delegated to FlagGems (Triton kernels, vendor auto-detected) and collectives to FlagCX (`flagcx` `ProcessGroup` backend), with a torch-only path when either is absent.
@@ -18,16 +18,3 @@ First version of lightx2v-plugin-FL, described in its own README as an **MVP ske
 - **Reference build recipe** — `Dockerfile_ppu_flagos` for PPU-ZW810E, with pinned LightX2V and optional FlagGems/FlagCX steps.
 - **CPU smoke tests** — device registration, all seven op keys, attention fallback against `scaled_dot_product_attention` (`atol=1e-4`), RMSNorm fallback shape.
 - **Upstream design note** — the entry-point hook proposal for `ModelTC/LightX2V`, including the timing constraint and test plan.
-
-### Still to validate on real hardware
-
-The plugin is explicit that the following are not yet established by the repository's own tests, which run on CPU and exercise wiring rather than kernels:
-
-- **Per-chip kernel selection.** Which FlagGems symbol resolves for each op family, and whether it is the vendor's best kernel, varies with the installed FlagGems build. The attention module resolves its symbol once at import and probes three different shapes of API; only hardware runs show which one is taken.
-- **fp8 / int8 numerical alignment.** The quantised templates dequantise per channel and compute in `float16` before the GEMM. Numerical agreement with the reference quantised path — per-tensor vs per-channel scaling error, `float16` accumulation limits — needs measurement against the vendor implementations.
-- **Varlen attention performance.** The varlen path issues one kernel launch per sequence rather than a packed call, so throughput on multi-sequence batches is unmeasured.
-- **Multi-rank communication.** The `flagcx` path (`cpu:gloo,<dev>:flagcx`) and the vendor-CCL fallback have not been benchmarked or stress-tested at scale.
-- **Global aten patch coverage.** Which generic ops benefit, and which need to be listed in `LIGHTX2V_FL_GEMS_UNUSED`, is model- and chip-dependent.
-- **`is_available()` behaviour** across chips whose FlagGems builds differ in what they export (`device`, `vendor_name`, `rms_norm`, `layer_norm`, `apply_rotary_pos_emb`, `ops.attention`).
-
-Any of these can change the effective performance of the backend without changing its API, which is why the version is 0.1.0 and the README calls the repository a skeleton.

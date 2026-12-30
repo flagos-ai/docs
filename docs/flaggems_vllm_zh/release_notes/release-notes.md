@@ -4,22 +4,24 @@
 
 ## v0.3.0
 
-- **新增特性**：
+## 新特性
 
-  - 新增 EVAS 后端：专用的 FlagGems-vLLM 后端，注意力与 MoE 路径均已优化。
-  - 昆仑芯 Runner V2 的采样与语法算子。
-  - 昇腾 `hc_split_sinkhorn`（3D 分块内核），以及 910B 上的单内核 `MegaGate`。
-  - Flash Linear Attention：六个厂商后端上的 `chunk_kda_fwd`、`fused_kda_gate` / `fused_kda_gate_beta`，以及 packed decode 的融合循环变体。
-  - 融合 norm 与 RoPE 算子；tensorview 打包/解包；BW1000 上的 `marlin_gemm`；MTT S5000 上的 `dsv41_o_proj`。
+- 新增 EVAS 后端：专用的 FlagGems-vLLM 后端，注意力与 MoE 路径均已优化。
+- 昆仑芯 Runner V2 的采样与语法算子。
+- 昇腾 `hc_split_sinkhorn`（3D 分块内核），以及 910B 上的单内核 `MegaGate`。
+- Flash Linear Attention：六个厂商后端上的 `chunk_kda_fwd`、`fused_kda_gate` / `fused_kda_gate_beta`，以及 packed decode 的融合循环变体。
+- 融合 norm 与 RoPE 算子；tensorview 打包/解包；BW1000 上的 `marlin_gemm`；MTT S5000 上的 `dsv41_o_proj`。
 
-- **变更特性**：
+## 变更特性
 
-  - MetaX 融合 MoE 对非法路由做安全拒绝。
-  - `moe_align_block_size` 忽略非法的 padding expert id。
-  - 平头哥稀疏 QSA 跳过未选中的 tile 并重新调优 PPU 启动参数，Qwen4 的 HC combine norm 得到优化。
-  - 海光 `build_flashinfer_mixed_sparse` 的 `@libentry` 调度与 tile 配置完成调优。
+- MetaX 融合 MoE 对非法路由做安全拒绝。
+- `moe_align_block_size` 忽略非法的 padding expert id。
+- 平头哥稀疏 QSA 跳过未选中的 tile 并重新调优 PPU 启动参数，Qwen4 的 HC combine norm 得到优化。
+- 海光 `build_flashinfer_mixed_sparse` 的 `@libentry` 调度与 tile 配置完成调优。
 
 ## v0.2.0
+
+## 新特性
 
 - **算子覆盖**:`conf/operators.yaml` 中注册 **254 个算子**(相比 v0.1.0 的 109 个),覆盖 MoE、Flash Attention(标准、变长、MLA、稀疏、NSA)、Flash Linear Attention(FLA/KDA)、DSA/深度稀疏注意力、量化(FP8、FP4、INT8、W8A8、MXFP4)、融合归一化/RoPE、激活融合、线性代数,以及 Qwen4、DeepSeek-v4、RWKV、MiniMax M3 的模型专用内核。
 - **硬件后端**:支持 **17 种硬件后端** —— NVIDIA、AMD、昇腾、海光、沐曦、摩尔线程、天数智芯、寒武纪、燧原、昆仑芯、平头哥、清微、壁仞、进迭时空、日出、AIPU、ARM。由 `src/flaggems_vllm/backends.yaml` 注册表驱动,共 21 个 setup profile。EVAS/EPOCH100 在 v0.2.0 时为**规划中(FEP-0218,Provisional)**,已在 v0.3.0 交付。
@@ -39,38 +41,17 @@
 
 ## v0.1.0
 
-- **新增特性**:
-  - FlagGems-vLLM 作为 FlagOS 一部分首次发布。
-  - 105 个算子(157 个导出 op),面向 vLLM 推理场景优化。
-  - 支持 17 个后端厂商(NVIDIA、AMD、昇腾、海光、天数智芯等)。
-  - MoE 算子:`moe_align_block_size`、`grouped_topk`、`fused_experts_impl`、`moe_sum`。
-  - Flash Attention:`flash_attention_forward`、`flash_attn_varlen_func`、`flash_mla`、`triton_unified_attention`。
-  - 量化:FP8、INT8、FP4 算子,用于激活与权重量化。
-  - 融合内核:RMS norm、RoPE、注意力、激活函数。
-  - 模型专用算子:Qwen4、DeepSeek-v4、RWKV。
+## 新特性
+- FlagGems-vLLM 作为 FlagOS 一部分首次发布。
+- 105 个算子(157 个导出 op),面向 vLLM 推理场景优化。
+- 支持 17 个后端厂商(NVIDIA、AMD、昇腾、海光、天数智芯等)。
+- MoE 算子:`moe_align_block_size`、`grouped_topk`、`fused_experts_impl`、`moe_sum`。
+- Flash Attention:`flash_attention_forward`、`flash_attn_varlen_func`、`flash_mla`、`triton_unified_attention`。
+- 量化:FP8、INT8、FP4 算子,用于激活与权重量化。
+- 融合内核:RMS norm、RoPE、注意力、激活函数。
+- 模型专用算子:Qwen4、DeepSeek-v4、RWKV。
 - **架构**:
   - 基于 Triton 的算子实现,支持 FlagTree 编译器。
   - NVIDIA Ampere/Hopper 预置 autotune 配置。
   - 通过 pybind11 支持 C++ 扩展(可选)。
   - 面向 vLLM 插件无缝集成的直接调用接口。
-- **已知问题**:
-  - 部分算子处于 alpha/beta 阶段(见[算子列表](../reference/operator_list.md))。
-  - 非 NVIDIA 后端 autotune 配置尚不成熟。
-  - C++ 扩展构建需要手动设置 `USE_C_EXTENSION=1`。
-
-## 规划中
-
-- 更多 MoE 优化。
-- 扩展 Flash Attention 变体。
-- 改进多后端 autotune 覆盖。
-- 性能数据库集成。
-- 增强调试工具。
-
-## 版本号
-
-FlagGems-vLLM 使用语义化版本:
-- **主版本**(x.0.0):破坏性 API 变更。
-- **次版本**(0.x.0):新算子、新特性、向后兼容变更。
-- **修订版本**(0.0.x):缺陷修复、性能改进。
-
-发布与 **FlagGems**(上游依赖;包内声明 `flag-gems` 未固定版本)和 **vllm-plugin-fl**(下游消费者)协同。

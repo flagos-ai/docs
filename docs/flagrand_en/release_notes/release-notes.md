@@ -2,6 +2,8 @@
 
 ## v0.1.0
 
+## New features
+
 The initial release of FlagRAND, version `0.1.0`.
 
 ### Generator families
@@ -47,12 +49,3 @@ The initial release of FlagRAND, version `0.1.0`.
 - MRG32K3A FP64 lookahead outputs are copied with `aclrtMemcpyAsync`, with
   on-demand state synchronization before external state reads or mode
   transitions.
-
-### Status in this release
-
-The seven Philox distribution APIs are registered at stage `stable: '0.1'`. The
-XORWOW, MRG32K3A and MTGP32 distribution entries and the four Poisson entries are
-registered at stage `alpha: '0.2'` and remain under device-specific performance
-iteration; selecting them requires an explicit operator list on the runner. See
-[RNG families](../overview/rng-families.md) for per-generator state semantics and
-the evidence behind the current status.

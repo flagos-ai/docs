@@ -4,6 +4,8 @@ This section includes the release information for FlagGems-sglang.
 
 ## v0.2.0
 
+## New features
+
 **Added features**:
 
 - `get_last_loc_triton_safe` for Hygon and Ascend, and `kpool_build_ragged_layout`.
@@ -17,6 +19,8 @@ This section includes the release information for FlagGems-sglang.
 - RNG generator factory refactor.
 
 ## v0.1.0
+
+## New features
 
 **Added features**:
 

@@ -2,7 +2,7 @@
 
 This page is compiled from the `v2.1.0...v2.2.0` commit set: no feature-proposal document covers this version, and the release manifest for this line pins FlagScale at `v2.2.0`.
 
-## Added features
+## New features
 
 - **Offline training operator profiling** — profile the operators a training run executes without a live serving path (#1310).
 - **Packed SFT through contiguous context parallelism** — DeepSeek V4 packed SFT runs through contiguous CP (#1343), with step-local pack ordering and per-stage recompute (#1349).

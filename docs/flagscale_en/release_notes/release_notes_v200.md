@@ -1,6 +1,6 @@
 # FlagScale v2.0.0 Release Notes
 
-## Highlights
+## New features
 
 - **DeepSeek V4 & Qwen3.5 support** — DeepSeek V4 training support with Engram optimization, and the new Qwen35 model.
 - **Megatron-LM Core 0.17.0 upgrade** — FlagScale Train synchronized with upstream Megatron-LM Core 0.17.0, with a new `--mg-fl-prefer` argument for Megatron-LM-FL vendor selection.

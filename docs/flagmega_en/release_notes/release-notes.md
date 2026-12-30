@@ -2,6 +2,8 @@
 
 ## v0.1.0
 
+## New features
+
 FlagMega ships as the `v0.1.0` tag. It is the first public release of the staged model compiler and runtime, delivering end-to-end compilation from a model checkpoint to a verified executable artifact with stop/edit/resume at every stage boundary.
 
 ### End-to-end megakernel compilation
@@ -46,15 +48,3 @@ On a single H800 node with 4 GPUs, GLM-5.3 Flash decode shows more than 5% end-t
 ### Agent-ready by construction
 
 v0.1.0 is built for agent driving at the API level: every command returns a stable `flagmega.cli/v1` JSON envelope and typed exit codes; `AGENTS.md` and `llms.txt` give an agent a short contract; `flagmega opt` enforces the optimization workflow in code. See the Agent guide chapter for details.
-
-### Known limitations
-
-- v0.1.0 focuses on `bs=1` decode; prefill, denoise-step, and training paths are not covered.
-- The C++ backend is validated on BI-V150; coverage on other targets is expanding.
-- Automatic fusion on the PyFTT path currently covers unary casts/activations around elementwise and scalar-axis softmax kernels; other families need explicit boundary-emitter support.
-
-## Next
-
-- [Quickstart](../getting_started/quickstart.md) — compile and run your first model.
-- [Targets](../user_guide/targets.md) — the supported target matrix and policies.
-- [CLI reference](../references/cli.md) — every command and option.
