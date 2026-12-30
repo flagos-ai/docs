@@ -14,7 +14,7 @@ FlagOSTune 通过**性能预测与智能搜索**，在更大的配置空间中�
 
 如果目标平台和算子已有匹配的模型，可以跳过图中的离线训练阶段，直接启用在线调优。下面以 FlagGems 为例，介绍如何加载已发布的模型并验证调优是否生效。
 
-![FlagOSTune\_architecture\.png](图片和附件/FlagOSTune_architecture.png)
+![FlagOSTune\_architecture\.png](../assets/images/flagostune-architecture.png)
 
 # 启用 FlagTune 并运行在线推理
 
