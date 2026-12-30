@@ -755,10 +755,10 @@ _RTD_SLUGS = {
     "sglang_plugin_fl":       "sglang-plugin-FL",
     "flag_compressor":        "FlagOS-Compressor",
     "ggml_flagos":            "ggml-flagos",
-    "flagcv":                 "FlagCV",
-    "flagrand":               "FlagRAND",
-    "flagmega":               "FlagMega",
-    "lightx2v_plugin_fl":     "lightx2v-plugin-FL",
+    "flagcv":                 "flagcv",
+    "flagrand":               "flagrand",
+    "flagmega":               "flagmega",
+    "lightx2v_plugin_fl":     "lightx2v-plugin-fl",
     "ggml_fl":                "ggml-fl",
 }
 
