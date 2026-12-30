@@ -37,7 +37,7 @@ vLLM 0.32.0 是 vllm-plugin-FL v0.5.0 的主发布目标，通过插件仓库的
 Triton 提供方。下表汇总各平台软件栈共有的取值；你所用芯片的
 [平台部署指南](platform-deployment-vllm-0.32.md)才具有最终效力。
 
-| 要求 | `v0.5.0`（vLLM 0.32.0） | 备注 |
+| 要求 | [`v0.5.0`](https://docs.flagos.io/projects/vllm-plugin-FL/zh-cn/latest/getting_started/platform-deployment-vllm-0.32.html)（vLLM 0.32.0） | 备注 |
 |-------------|----------------------|-------|
 | Python | 3.10 - 3.13 | 由平台镜像提供，例如昆仑芯 P800 为 3.10、Ascend 910C 为 3.11 |
 | PyTorch | >= 2.9.0 | 由平台镜像提供，例如昆仑芯 P800 为 `2.9.0+cu129`、Ascend 910C 为 `2.10.0+cpu` 配 torch-npu `2.10.0` |

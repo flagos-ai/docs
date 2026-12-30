@@ -43,7 +43,7 @@ shared by the documented platform stacks; the
 [platform deployment guide](platform-deployment-vllm-0.32.md) for your chip is
 authoritative.
 
-| Requirement | `v0.5.0` (vLLM 0.32.0) | Notes |
+| Requirement | [`v0.5.0`](https://docs.flagos.io/projects/vllm-plugin-FL/en/latest/getting_started/platform-deployment-vllm-0.32.html) (vLLM 0.32.0) | Notes |
 |-------------|----------------------|-------|
 | Python | 3.10 - 3.13 | Supplied by the platform image, for example 3.10 on Kunlunxin P800 and 3.11 on Ascend 910C |
 | PyTorch | >= 2.9.0 | Supplied by the platform image, for example `2.9.0+cu129` on Kunlunxin P800 and `2.10.0+cpu` with torch-npu `2.10.0` on Ascend 910C |
