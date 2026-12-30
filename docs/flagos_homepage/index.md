@@ -21,6 +21,7 @@ A unified, open-source system software stack designed for a variety of AI chips
 :hidden:
 
 whats_new.md
+edge_inference/index.md
 chip_adaptation_guide/cloud_adaptation_guide_index.md
 chip_adaptation_guide/edge_adaptation_guide_index.md
 ```
@@ -366,17 +367,37 @@ A CI/CD toolchain that streamlines large-model development across diverse AI chi
 
 ## FlagOS Edge AI
 
+Run large models locally on edge hardware — no discrete GPU required. Two routes, sharing the FlagGems operator ecosystem.
+
 ````{grid} 1 1 3 3
 :gutter: 3
 :class: flagos-grid-sd
 
-```{grid-item-card} ggml-fl
+```{grid-item-card} Edge AI Overview
 :class-card: flagos-card-sd
 
-An out-of-tree backend that builds against unmodified `llama.cpp`, bringing llama.cpp inference to diverse AI chips on FlagOS's unified multi-chip stack.
+Understand the two deployment routes, their trade-offs, and how to pick one based on your device ISA, serving requirements, and resource constraints.
 
 +++
-{{ggml_fl_url}}
+[Read the overview](edge_inference/index.md){ .card-link-sd }
+```
+
+```{grid-item-card} llama.cpp + ggml-fl
+:class-card: flagos-card-sd
+
+Out-of-tree ggml backend for llama.cpp targeting RISC-V and non-mainstream ISAs. No Python, no JIT — kernels are AOT-precompiled FlagGems binaries.
+
++++
+[ggml-fl documentation](edge_inference/ggml-fl.md){ .card-link-sd }
+```
+
+```{grid-item-card} vLLM on Arm64
+:class-card: flagos-card-sd
+
+Standard vLLM HTTP service with W8A8/W4A8-G128 quantized models on Armv9-A CPUs, powered by vllm-plugin-FL, FlagGems, and FlagTree-CPU.
+
++++
+[vLLM Arm64 guide](edge_inference/vllm-arm64.md){ .card-link-sd }
 ```
 ````
 
