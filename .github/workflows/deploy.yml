@@ -117,20 +117,12 @@ jobs:
               done
             fi
           else
-            # push：从 git diff 提取改动的子项目，只增量构建它们（含其另一种语言版本）
-            BEFORE="${{ github.event.before }}"
-            if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-              BEFORE="HEAD~1"
-            fi
-            CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}" -- 'docs/*' || true)
-            declare -A SEEN=()
-            while IFS= read -r f; do
-              proj=$(echo "$f" | sed -n 's#^docs/\([^/]*\)/.*#\1#p')
-              if [ -n "$proj" ] && [ -n "${VALID[$proj]:-}" ] && [ -z "${SEEN[$proj]:-}" ]; then
-                SEEN[$proj]=1
-                SELECTED="$SELECTED $(expand "$proj")"
-              fi
-            done <<< "$CHANGED"
+            # push：全量构建。原来的 git-diff 增量方案会漏掉「从未构建过」的
+            # docset——着陆页按 conf.py 全量白名单生成，但目标目录不存在，
+            # 点进去就是 404（FlagCV / FlagRAND / LightX2V 就是这么缺的）。
+            # 全量一次约 3–5 分钟，换来落地页与产物永不脱节。
+            SELECTED="$ALL_VALID"
+            MODE="full"
           fi
 
           # 去重
@@ -172,6 +164,19 @@ jobs:
             exit 1
           fi
 
+      - name: Landing page
+        run: |
+          # 全量白名单（不是本次构建子集），增量部署时 keep_files 保留旧目录，
+          # 着陆页必须仍然列出全部文档集。
+          python docs/scripts/gen_landing.py docs/_build/html \
+            "${{ steps.select.outputs.all_valid }}" "${{ steps.select.outputs.failed }}"
+          # 组件架构图是普通静态目录（不在 html_static_path 里），手动放到站点根
+          rm -rf docs/_build/html/atlas
+          cp -r docs/atlas docs/_build/html/atlas
+          # 英文版架构图（docs/atlas_en/）：英文文档集的 Overview 页内嵌它
+          rm -rf docs/_build/html/atlas_en
+          if [ -d docs/atlas_en ]; then cp -r docs/atlas_en docs/_build/html/atlas_en; fi
+
       - name: Post-process (landing page, preview banner, language switch)
         run: |
           OUT="docs/_build/html"
@@ -195,33 +200,9 @@ jobs:
               if base:
                   groups.setdefault(base, {})[lang] = p
 
-          # ---- 着陆页：列出全部子项目，中英并排 ----
-          rows = []
-          for base in sorted(groups):
-              links = []
-              for lang, label in (("en", "English"), ("zh", "中文")):
-                  p = groups[base].get(lang)
-                  if not p:
-                      continue
-                  href = "./%s/index.html" % p
-                  if lang in ("en", "zh") and p in failed:
-                      links.append('<a href="%s">%s</a> <em>(build failed)</em>' % (href, label))
-                  else:
-                      links.append('<a href="%s">%s</a>' % (href, label))
-              rows.append("<li><strong>%s</strong> — %s</li>" % (base, " | ".join(links)))
-
-          landing = (
-              '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-              '<title>Docs Preview</title>'
-              '<style>body{font-family:sans-serif;max-width:720px;margin:3rem auto;padding:0 1rem}'
-              'li{margin:.4rem 0}a{margin-right:.4rem}</style>'
-              '</head><body><h1>FlagOS Docs Preview</h1>'
-              '<p>Preview of the documentation site. Each subproject is built in English and Chinese; '
-              'use the language button at the bottom-right of any page to switch.</p><ul>'
-              + "".join(rows) +
-              '</ul></body></html>'
-          )
-          (root / "index.html").write_text(landing, encoding="utf-8")
+          # ---- 着陆页 ----
+          # 已抽到 docs/scripts/gen_landing.py（上一步生成），这里只做 banner
+          # 与中英切换按钮的注入；着陆页本身不再在此处拼装。
 
           # ---- 注入：顶部 PREVIEW 横幅 + 右下角中英切换按钮 ----
           BAR_H = "36px"
@@ -247,7 +228,13 @@ jobs:
 
           for f in root.rglob("*.html"):
               rel = f.relative_to(root)
+              # 组件架构图是独立主题（深色），既不加 PREVIEW 横幅，也不加语言切换按钮：
+              # 语言切换由文档页面右下角的按钮完成，英文文档集的 Overview 内嵌 atlas_en，
+              # 图随页面语言自动切换。
+              if rel.parts and rel.parts[0] in ("atlas", "atlas_en"):
+                  continue
               html = f.read_text(encoding="utf-8", errors="ignore")
+
               changed = False
 
               if "<!--preview-badge-->" not in html:

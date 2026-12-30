@@ -1,6 +1,6 @@
 # 使用 TLE-Struct
 
-本节介绍如何使用 TLE-Struct。TLE-Struct 在 trition_3.6.x 分支上可用。
+本节介绍如何使用 TLE-Struct。TLE-Struct 在 `triton_v3.6.x` 分支上可用。
 
 ## GPU 内存管理
 
@@ -78,6 +78,25 @@ stage = tl.program_id(0) % 2
 tile = staged.slot(stage)
 tile_ptrs = tle.gpu.local_ptr(tile)
 tile_values = tl.load(tile_ptrs)
+```
+
+### tle.gpu.buffered_tensor.subslice
+
+沿某一维取共享内存的连续子视图。与 `slot` 不同，它保留源缓冲区的秩与共享布局。
+
+- 签名：`tle.gpu.buffered_tensor.subslice(start, length, dim=-1) -> tle.gpu.buffered_tensor`
+- `start`、`length` 与 `dim` 必须是编译期整数；`start` 与 `length` 也可以按维给出元组形式的偏移与尺寸。
+- 仅支持共享内存缓冲区。
+- `load(writable=True, target_shape=None) -> tl.tensor` 把整个缓冲区加载为寄存器张量，原生路径与 Common IR 路径写法相同。
+- `store(value: tl.tensor) -> None` 把寄存器张量写回整个缓冲区。
+
+```{code-block} python
+ring = tle.gpu.alloc([2, BM, BK], dtype=tl.float16, scope=tle.gpu.smem)
+stage0 = ring.slot(0)
+left_half = stage0.subslice(0, BK // 2, dim=1)
+reg_tile = left_half.load()
+reg_tile = reg_tile * 2.0
+left_half.store(reg_tile)
 ```
 
 ### tle.gpu.buffered_tensor.reshape

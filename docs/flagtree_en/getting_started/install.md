@@ -25,6 +25,8 @@ For installing FlagTree on different backends from prebuilt Docker image, see th
 - [Tsingmicro](/getting_started/multi-backend-prebuilt-docker-image-install/install-tsingmicro.md)
 - [KLX](/getting_started/multi-backend-prebuilt-docker-image-install/install-xpu.md)
 
+Three further backends are integrated in the FlagTree repository for this release, and are built from source with the same procedure as the backends above: Intellifusion (`third_party/intellifusion`, based on Triton 3.8, branch `triton_v3.8.x`), EVAS Intelligence (`third_party/evas`, based on Triton 3.6, branch `main`) and DAMO ACADEMY (`third_party/thrive`, based on Triton 3.6, branch `main`). Their build prerequisites are documented in the `README` of each backend directory.
+
 ## Option 2: Install from source
 
 1. Clone FlagTree and enter the FlagTree directory.
@@ -110,32 +112,40 @@ If you do not wish to build from source, you can directly pull and install whl (
     |:---------|:---------|:---------|:---------|
     |nvidia    |python3.12 -m pip install flagtree===0.7.0 $RES                 |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |tileir    |python3.12 -m pip install flagtree===0.7.0+tileir3.6 $RES       |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |amd       |python3.12 -m pip install flagtree===0.7.0+amd3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |amd       |python3.12 -m pip install flagtree===0.7.1+amd3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |aipu      |python3.10 -m pip install flagtree===0.5.0+aipu3.3 $RES         |3.3|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |ascend    |python3.11 -m pip install flagtree===0.7.0+ascend3.5 $RES       |3.5|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |ascend    |python3.11 -m pip install flagtree===0.6.0+ascend3.2 $RES       |3.2|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |enflame   |python3.12 -m pip install flagtree===0.7.0+enflame3.6 $RES      |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |enflame   |python3.12 -m pip install flagtree===0.5.0+enflame3.5 $RES      |3.5|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |enflame   |python3.10 -m pip install flagtree===0.4.0+enflame3.3 $RES      |3.3|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |hcu       |python3.10 -m pip install flagtree===0.7.0+hcu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |hcu       |python3.10 -m pip install flagtree===0.5.1+hcu3.1 $RES          |3.1|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |iluvatar  |python3.12 -m pip install flagtree===0.7.0+iluvatar3.6 $RES     |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |iluvatar  |python3.12 -m pip install flagtree===0.5.1+iluvatar3.1 $RES     |3.1|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |iluvatar  |python3.10 -m pip install flagtree===0.5.1+iluvatar3.1 $RES     |3.1|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |ascend    |python3.12 -m pip install flagtree===0.7.2+ascend3.5 $RES       |3.5|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |ascend    |python3.11 -m pip install flagtree===0.7.2+ascend3.5 $RES       |3.5|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |enflame   |python3.12 -m pip install flagtree===0.7.1+enflame3.6 $RES      |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |hcu       |python3.10 -m pip install flagtree===0.7.1+hcu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |iluvatar  |python3.12 -m pip install flagtree===0.8.0a1+iluvatar3.6 $RES   |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |metax     |python3.12 -m pip install flagtree===0.7.0+metax3.6 $RES        |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |metax     |python3.12 -m pip install flagtree===0.5.1+metax3.0 $RES        |3.0|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |mthreads  |python3.10 -m pip install flagtree===0.7.0+mthreads3.6 $RES     |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |mthreads  |python3.10 -m pip install flagtree===0.5.1+mthreads3.2 $RES     |3.2|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |mthreads  |python3.10 -m pip install flagtree===0.5.1+mthreads3.1 $RES     |3.1|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |ppu       |python3.12 -m pip install flagtree===0.7.0+ppu3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |mthreads  |python3.10 -m pip install flagtree===0.7.1+mthreads3.6 $RES     |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |ppu       |python3.12 -m pip install flagtree===0.7.1+ppu3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |sunrise   |python3.10 -m pip install flagtree===0.7.0+sunrise3.6 $RES      |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |sunrise   |python3.10 -m pip install flagtree===0.4.0+sunrise3.4 $RES      |3.4|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |tsingmicro|python3.10 -m pip install flagtree===0.7.0+tsingmicro3.6 $RES   |3.6|GLIBC_2.30<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
-    |tsingmicro|python3.10 -m pip install flagtree===0.7.0+tsingmicro3.3 $RES   |3.3|GLIBC_2.30<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
-    |xpu       |python3.10 -m pip install flagtree===0.7.0+xpu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |xpu       |python3.10 -m pip install flagtree===0.5.1+xpu3.0 $RES          |3.0|GLIBC_2.31<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
+    |tsingmicro|python3.12 -m pip install flagtree===0.8.1a1+tsingmicro3.7 $RES |3.7|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |tsingmicro|python3.10 -m pip install flagtree===0.7.1+tsingmicro3.6 $RES   |3.6|GLIBC_2.30<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
+    |xpu       |python3.10 -m pip install flagtree===0.7.2+xpu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+
+Versions with an `a1` suffix (iluvatar `0.8.0a1`, tsingmicro `0.8.1a1`) are upstream alpha pre-releases: they are installable wheels, but not stable releases.
 
 Historical versions of flagtree can be found at https://resource.flagos.net/#browse/search/pypi/=repository_name%3Dflagos-pypi-hosted%20AND%20name.raw%3Dflagtree
+
+## Build with Common IR
+
+Common IR support is decided at build time. The `enflame`, `hcu`, `iluvatar`, `metax` and `mthreads` builds download [FLIR](https://github.com/flagos-ai/flir) into `third_party/flir` and compile Common IR support by default; the `ascend` and `tsingmicro` builds also use FLIR. The NVIDIA and AMD builds do not compile Common IR by default. To opt in on NVIDIA, enable it at install time:
+
+```{code-block} bash
+FLAGTREE_COMMON_IR=1 python3 -m pip install . --no-build-isolation -v
+```
+
+After the build, confirm the compiled-in capability and the effective switch:
+
+```{code-block} python
+python3 -c 'from triton._common_ir import AVAILABLE, ENABLED; print(AVAILABLE, ENABLED)'
+```
+
+A build that includes Common IR support uses the Common IR path by default; export `FLAGTREE_COMMON_IR=0` before starting the process to fall back to the native path. Turning compiled support on or off requires rebuilding FlagTree, because it is not a per-kernel option. For how to use it, see [Use Common IR](/user_guide/use-common-ir.md).
 
 ## Running tests
 

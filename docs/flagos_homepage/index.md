@@ -12,17 +12,7 @@ sd_hide_title: true
 A unified, open-source system software stack designed for a variety of AI chips
 
 [FlagOS Overview](overview.md){ .flagos-outline-btn }
-[Cloud Chip Adaptation Guide](chip_adaptation_guide/cloud_adaptation_guide_index.md){ .flagos-outline-btn }
-[Edge Chip Adaptation Guide](chip_adaptation_guide/edge_adaptation_guide_index.md){ .flagos-outline-btn }
 :::
-
-```{toctree}
-:maxdepth: 1
-:class: flagos-guide-root-toctree
-
-chip_adaptation_guide/cloud_adaptation_guide_index.md
-chip_adaptation_guide/edge_adaptation_guide_index.md
-```
 
 ## FlagOS Core Libraries
 
@@ -151,13 +141,13 @@ A fork of veRL that extends the upstream library with multi-chip/multi-hardware 
 [View Documentation →](https://docs.flagos.io/projects/verl-FL/en/latest/){ .card-link-sd }
 ```
 
-```{grid-item-card} Torch-FL
+```{grid-item-card} PyTorch-Plugin-FL
 :class-card: flagos-card-sd
 
 A custom PyTorch device plugin based on the PrivateUse1 extension mechanism, registering FlagGems high-performance Triton operators as the flagos device backend.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/torch-FL/en/latest/){ .card-link-sd }
+[View Documentation →](https://docs.flagos.io/projects/PyTorch-Plugin-FL/en/latest/){ .card-link-sd }
 ```
 
 ```{grid-item-card} sglang-plugin-FL
@@ -240,15 +230,6 @@ An online laboratory providing cloud-based development environments.
 
 +++
 [View Documentation →](https://docs.flagos.io/projects/onlinelaboratory/en/latest/){ .card-link-sd }
-```
-
-```{grid-item-card} FlagPrism
-:class-card: flagos-card-sd
-
-A multi-backend debugging and performance-analysis toolkit for Triton programs.
-
-+++
-[View Documentation →](https://docs.flagos.io/projects/FlagPrism/en/latest/){ .card-link-sd }
 ```
 ````
 

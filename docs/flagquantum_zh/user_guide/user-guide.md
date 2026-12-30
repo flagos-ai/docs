@@ -115,10 +115,13 @@ basic-usage.md
 circuits-and-ir.md
 training-with-pytorch.md
 measurement-and-noise.md
+result-conventions.md
 simulation-representations.md
 distributed-execution.md
 hardware-and-remote.md
 algorithms.md
 tutorials.md
+reproducibility.md
 run-tests.md
+troubleshooting.md
 ```

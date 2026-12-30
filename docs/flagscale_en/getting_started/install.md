@@ -103,14 +103,18 @@ On MetaX, Hygon, Ascend, and T-Head PPU, select the platform image from the [Fla
 | T-Head PPU | `ppu` | `CUDA_VISIBLE_DEVICES` |
 
 ```{code-block} shell
-cd /workspace/Megatron-LM-FL && git checkout v0.3.0 && pip install . --no-build-isolation --root-user-action=ignore
-cd /workspace/TransformerEngine-FL && git checkout v0.3.0
+cd /workspace/Megatron-LM-FL && git checkout v0.4.0 && pip install . --no-build-isolation --root-user-action=ignore
+cd /workspace/TransformerEngine-FL && git checkout v0.4.0
 TE_FL_SKIP_CUDA=1 MAX_JOBS=64 pip install -v . --no-build-isolation --root-user-action=ignore
-cd /workspace/FlagScale && git checkout v2.1.0 && pip install . --no-build-isolation
+cd /workspace/FlagScale && git checkout v2.2.0 && pip install . --no-build-isolation
 ```
 
 ```{note}
 `TE_FL_SKIP_CUDA=1` is mandatory on non-NVIDIA platforms — without it the build tries to compile the CUDA kernels and fails.
+```
+
+```{note}
+The steps above carry each component's own latest tag: FlagScale v2.2.0, Megatron-LM-FL v0.4.0 and TransformerEngine-FL v0.4.0. FlagGems stays pinned at v5.4.0; its latest stable tag is v5.5.0.
 ```
 
 For the full procedure, including the FlagTree and FlagGems operator stack and the platform-specific issues, see [Multi-Platform Training and Testing](multi-platform-training.md).

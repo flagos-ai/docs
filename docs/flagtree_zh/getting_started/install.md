@@ -25,6 +25,8 @@
 - [清微智能](/getting_started/multi-backend-prebuilt-docker-image-install/install-tsingmicro.md)
 - [KLX](/getting_started/multi-backend-prebuilt-docker-image-install/install-xpu.md)
 
+本次发布还在 FlagTree 仓库中集成了另外三个后端，可按上述后端的相同流程从源码构建：云天励飞（Intellifusion，`third_party/intellifusion`，基于 Triton 3.8，分支 `triton_v3.8.x`）、奕行智能（EVAS Intelligence，`third_party/evas`，基于 Triton 3.6，分支 `main`）与阿里达摩院（DAMO ACADEMY，`third_party/thrive`，基于 Triton 3.6，分支 `main`）。三者的构建前置条件记录在各自后端目录的 `README` 中。
+
 ## 方式二：从源码安装
 
 1. 克隆 FlagTree 并进入 FlagTree 目录。
@@ -110,32 +112,40 @@
     |:---------|:---------|:---------|:---------|
     |nvidia    |python3.12 -m pip install flagtree===0.7.0 $RES                 |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |tileir    |python3.12 -m pip install flagtree===0.7.0+tileir3.6 $RES       |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |amd       |python3.12 -m pip install flagtree===0.7.0+amd3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |amd       |python3.12 -m pip install flagtree===0.7.1+amd3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |aipu      |python3.10 -m pip install flagtree===0.5.0+aipu3.3 $RES         |3.3|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |ascend    |python3.11 -m pip install flagtree===0.7.0+ascend3.5 $RES       |3.5|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |ascend    |python3.11 -m pip install flagtree===0.6.0+ascend3.2 $RES       |3.2|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |enflame   |python3.12 -m pip install flagtree===0.7.0+enflame3.6 $RES      |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |enflame   |python3.12 -m pip install flagtree===0.5.0+enflame3.5 $RES      |3.5|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |enflame   |python3.10 -m pip install flagtree===0.4.0+enflame3.3 $RES      |3.3|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |hcu       |python3.10 -m pip install flagtree===0.7.0+hcu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |hcu       |python3.10 -m pip install flagtree===0.5.1+hcu3.1 $RES          |3.1|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |iluvatar  |python3.12 -m pip install flagtree===0.7.0+iluvatar3.6 $RES     |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |iluvatar  |python3.12 -m pip install flagtree===0.5.1+iluvatar3.1 $RES     |3.1|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |iluvatar  |python3.10 -m pip install flagtree===0.5.1+iluvatar3.1 $RES     |3.1|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |ascend    |python3.12 -m pip install flagtree===0.7.2+ascend3.5 $RES       |3.5|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |ascend    |python3.11 -m pip install flagtree===0.7.2+ascend3.5 $RES       |3.5|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |enflame   |python3.12 -m pip install flagtree===0.7.1+enflame3.6 $RES      |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |hcu       |python3.10 -m pip install flagtree===0.7.1+hcu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |iluvatar  |python3.12 -m pip install flagtree===0.8.0a1+iluvatar3.6 $RES   |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |metax     |python3.12 -m pip install flagtree===0.7.0+metax3.6 $RES        |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |metax     |python3.12 -m pip install flagtree===0.5.1+metax3.0 $RES        |3.0|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |mthreads  |python3.10 -m pip install flagtree===0.7.0+mthreads3.6 $RES     |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |mthreads  |python3.10 -m pip install flagtree===0.5.1+mthreads3.2 $RES     |3.2|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |mthreads  |python3.10 -m pip install flagtree===0.5.1+mthreads3.1 $RES     |3.1|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |ppu       |python3.12 -m pip install flagtree===0.7.0+ppu3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |mthreads  |python3.10 -m pip install flagtree===0.7.1+mthreads3.6 $RES     |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+    |ppu       |python3.12 -m pip install flagtree===0.7.1+ppu3.6 $RES          |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
     |sunrise   |python3.10 -m pip install flagtree===0.7.0+sunrise3.6 $RES      |3.6|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |sunrise   |python3.10 -m pip install flagtree===0.4.0+sunrise3.4 $RES      |3.4|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
-    |tsingmicro|python3.10 -m pip install flagtree===0.7.0+tsingmicro3.6 $RES   |3.6|GLIBC_2.30<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
-    |tsingmicro|python3.10 -m pip install flagtree===0.7.0+tsingmicro3.3 $RES   |3.3|GLIBC_2.30<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
-    |xpu       |python3.10 -m pip install flagtree===0.7.0+xpu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
-    |xpu       |python3.10 -m pip install flagtree===0.5.1+xpu3.0 $RES          |3.0|GLIBC_2.31<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
+    |tsingmicro|python3.12 -m pip install flagtree===0.8.1a1+tsingmicro3.7 $RES |3.7|GLIBC_2.39<br>GLIBCXX_3.4.33<br>CXXABI_1.3.15|
+    |tsingmicro|python3.10 -m pip install flagtree===0.7.1+tsingmicro3.6 $RES   |3.6|GLIBC_2.30<br>GLIBCXX_3.4.28<br>CXXABI_1.3.12|
+    |xpu       |python3.10 -m pip install flagtree===0.7.2+xpu3.6 $RES          |3.6|GLIBC_2.35<br>GLIBCXX_3.4.30<br>CXXABI_1.3.13|
+
+带 `a1` 后缀的版本（iluvatar `0.8.0a1`、tsingmicro `0.8.1a1`）为上游 alpha 预发布：可以安装，但不是稳定版。
 
 FlagTree 的历史版本可在 https://resource.flagos.net/#browse/search/pypi/=repository_name%3Dflagos-pypi-hosted%20AND%20name.raw%3Dflagtree 找到。
+
+## 构建 Common IR
+
+Common IR 支持在构建期决定。`enflame`、`hcu`、`iluvatar`、`metax`、`mthreads` 构建默认下载 [FLIR](https://github.com/flagos-ai/flir) 到 `third_party/flir` 并编译 Common IR 支持；`ascend` 与 `tsingmicro` 构建同样使用 FLIR。NVIDIA 与 AMD 构建默认不编译 Common IR；在 NVIDIA 上需在安装时显式开启：
+
+```{code-block} bash
+FLAGTREE_COMMON_IR=1 python3 -m pip install . --no-build-isolation -v
+```
+
+构建完成后，确认编译期能力与实际生效的开关：
+
+```{code-block} python
+python3 -c 'from triton._common_ir import AVAILABLE, ENABLED; print(AVAILABLE, ENABLED)'
+```
+
+含 Common IR 支持的构建默认走 Common IR 路径；在启动进程前导出 `FLAGTREE_COMMON_IR=0` 可回退到原生路径。开启或关闭编译支持需要重新构建 FlagTree，因为它不是逐内核的选项。使用方法见[使用 Common IR](/user_guide/use-common-ir.md)。
 
 ## 运行测试
 

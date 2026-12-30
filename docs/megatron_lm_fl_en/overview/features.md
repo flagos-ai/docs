@@ -17,6 +17,8 @@ Hardware abstraction via `PlatformBase` with implementations for multiple platfo
 - **Moore Threads** — MUSA GPUs
 - **TXDA** — Tsingmicro GPUs
 - **NPU** — Ascend NPU
+- **Enflame** — Enflame GCU (added in v0.3.0)
+- **KunlunXin** — Baidu Kunlun XPU (added in v0.3.0)
 
 ## DeepSeek V4 Support
 
@@ -25,7 +27,7 @@ Full training support for DeepSeek V4 architecture (CSA/HCA, Hash Router, mHC, E
 ## Upstream Compatibility
 
 - Full upstream Megatron-LM features preserved
-- Core 0.17.0 synchronization with FlagScale-specific patches (engram, hetero pipeline, platform plugin)
+- Core 0.18.2 synchronization with FlagScale-specific patches (engram, hetero pipeline, platform plugin)
 - Advanced parallelism strategies: TP, PP, DP, EP, CP
 - Mixed precision: FP16, BF16, FP8
 - GPU-optimized kernels

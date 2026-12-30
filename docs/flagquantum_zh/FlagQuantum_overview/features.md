@@ -42,3 +42,12 @@
 - **QPU 数字孪生**：以标定数据为条件的设备模型，可预测测量分布，并附带明确的证据边界。
 - **算法单元**：Grover 搜索、振幅估计、量子 PCA、量子 k-medians、量子核估计与核岭分类、以 QUBO 形式表述的特征选择，以及 QUBO 到 Ising 的映射。
 - **线路可视化**：面向终端的文本绘制，以及用于论文插图的 Matplotlib 绘制。
+
+## 研究能力服务
+
+- **有界研究能力**：`flagquantum.services` 可以发现并描述有界的研究能力，校验并估算类型化请求，执行受支持的本地 CPU 操作，并校验结构化证据。
+- **基态路径**：随附两比特 Pauli-sum 基态 VQE 路径，以及一份版本化证据包。
+- **稳定 ABI wheels**：0.3.1 发布 `cp310-abi3` wheels，覆盖 Python 3.10–3.12 的 macOS Apple Silicon（`macosx_11_0_arm64`）、Linux x86-64（`manylinux_2_24_x86_64.manylinux_2_28_x86_64`）与 Windows x64（`win_amd64`）；macOS Intel、Linux ARM64、Windows ARM64、32 位系统与 musl 版 Linux 在本版本没有匹配的 wheel。
+- **可恢复的远程任务**：`fq.submit` 返回可保存、稍后恢复的任务；九鼎与 Quafu 任务支持 opt-in receipt；Quafu 多电路结果按顺序返回。
+- **workshop 材料**：六课 FlagOS 2026 workshop 提供中英双语版。
+- **边界**：services 层不从化学规格构造分子哈密顿量、不在量子硬件上运行，也不包含 MCP server 或 agent runtime；MCP 适配器是另一个包。

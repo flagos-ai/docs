@@ -1,5 +1,11 @@
 # FlagSparse 概览
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas/embed/flagsparse.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagSparse 是 [FlagOS](https://flagos.io/) 的组成部分。FlagSparse 是一个面向多芯片后端的稀疏矩阵运算库，定义了 SpMV、SpMM、SpGEMM、SDDMM 等核心稀疏操作，支持科学计算、工程仿真、机器学习和人工智能等领域的高性能计算。
 
 FlagSparse 是使用 OpenAI 推出的 [Triton 编程语言](https://github.com/triton-lang/triton) 实现的高性能稀疏算子库。

@@ -63,7 +63,9 @@ Torch-FL 实现四类算子执行策略，同一平台可以组合多种。这�
 - `convert`、`FormatSpec`、`LowPrecisionFormat`、`get_format_spec`、`normalize_format`、`supported_formats`
 - `SoftLowpLinear` — 在矩阵乘之前解码低精度权重的线性层
 
-在 DCU 与 MetaX 共用的 CUDA boxing 路径上，软件低精度矩阵路径（`soft_lowp`）为 `mm`、`bmm`、`addmm` 提供标量 FP8 格式（`float8_e4m3fn`、`float8_e5m2`、`float8_e4m3fnuz`、`float8_e5m2fnuz`、`float8_e8m0fnu`）与 packed FP4（`float4_e2m1fn_x2`）支持。数值以 BF16 解码并累加：未指定输出 dtype 时默认 BF16，显式指定时遵循指定值。块缩放元数据格式（MXFP4、NVFP4、block FP4）与 `_scaled_mm` 系列不在该路径范围内。
+在 DCU 与 MetaX 共用的 CUDA boxing 路径上，软件低精度矩阵路径（`soft_lowp`）为 `mm`、`bmm`、`addmm` 提供标量 FP8 格式（`float8_e4m3fn`、`float8_e5m2`、`float8_e4m3fnuz`、`float8_e5m2fnuz`、`float8_e8m0fnu`）与 packed FP4（`float4_e2m1fn_x2`）支持。数值以 BF16 解码并累加：未指定输出 dtype 时默认 BF16，显式指定时遵循指定值。块缩放元数据格式（MXFP4、NVFP4、block FP4）不在该路径范围内。
+
+海光与 MetaX 的 FlagGems 构建另外提供软件实现的 `torch._scaled_mm` 及其 `out=` 变体：两个 `float8_e4m3fn` 输入、每个输入一个设备端 FP32 scale，经由 FlagTree 提供的 Triton TLE 内核写出 FP8、FP16、BF16 或 FP32 输出。这是软件路径，并非硬件原生 FP8 GEMM，详见 {doc}`数据类型支持 <../reference/dtype-support>`。
 
 ## 框架与生态兼容
 
@@ -83,6 +85,8 @@ Torch-FL 实现四类算子执行策略，同一平台可以组合多种。这�
 
 ## 硬件支持
 
+torch-fl 已适配 **13 个加速器平台**，其中地平线 BPU 仅支持图编译。
+
 | 平台 | 执行路径 | 已验证能力 | 状态 |
 |---|---|---|---|
 | NVIDIA CUDA | 基于外部 `libtorch_cuda.so` 的 CUDA boxing | Eager、autograd、分布式（FlagCX/NCCL）、profiler（CUPTI）、FlagGems（Python + C++） | 稳定 |
@@ -90,9 +94,13 @@ Torch-FL 实现四类算子执行策略，同一平台可以组合多种。这�
 | Ascend | 原生 ACLNN 后端，通过 FlagTree（Triton 3.5）使用 FlagGems | Eager、autograd、RNG 套件、profiler（MSPTI） | Beta |
 | PPU | 针对 PPU CUDA 13 兼容 SDK 的 CUDA boxing | Eager、autograd、AMP | 实验性 |
 | 海光 DCU | 基于 hipify 的 DTK torch 的 CUDA boxing | Eager、autograd、FP16/BF16 AMP、profiler | Beta |
+| 昆仑芯 Kunlunxin（P800） | 基于厂商 xdnn 算子库的原生 XPU 后端 | Eager、autograd | 实验性 |
 | 燧原 GCU | 原生 topsaten 后端，未路由及 int64/float64 算子使用 CPU 回退 | Eager、AMP | Beta |
 | 摩尔线程 MUSA | FlagGems 优先的 Triton 内核，原生 mudnn 回退，未路由算子使用 CPU 回退 | Eager、FP16/BF16 AMP | 实验性 |
 | 地平线 BPU | 无 eager 内核；通过 hbdk4 使用 `torch.compile` 图执行路径 | 仅图编译 | 仅运行时 |
 | 清微智能 | 已提供运行时构建选择器 | 尚无逐算子内核集合 | 仅运行时 |
+| 天数智芯 BI-V150 | FlagGems 优先，辅以 CoreX 原生内核 | Eager | 实验性 |
+| 寒武纪 MLU | FlagGems 优先，辅以 CNNL 原生内核 | 暂无公开验证结果 | 实验性 |
+| Apple Silicon (MPS) | Metal / MPSGraph | 部分 Eager 算子 | 实验性 |
 
 包括 `torch.compile`、分布式与 profiler 在内的逐项能力状态，请参阅 {doc}`兼容性矩阵 <../reference/compatibility>`。

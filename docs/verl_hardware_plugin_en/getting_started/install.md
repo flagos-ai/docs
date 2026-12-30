@@ -6,7 +6,7 @@ verl-hardware-plugin is installed as a Python package and discovered by verl aut
 
 - Linux
 - Python >= 3.10
-- [verl](https://github.com/verl-project/verl) >= 0.7.0 (the plugin registry mechanism is provided by [verl#6086](https://github.com/verl-project/verl/pull/6086); for Iluvatar, verl > 0.8.0 is used)
+- [verl](https://github.com/verl-project/verl) >= 0.9.0 (the package declares this as its minimum dependency; some backends need APIs introduced after that release, and the plugin registry mechanism itself comes from [verl#6086](https://github.com/verl-project/verl/pull/6086))
 - The vendor software stack for your target hardware (driver, `torch` extension such as `torch_mlu`, and the communication library such as CNCL/MCCL/IXCCL)
 - (Optional, for the FlagOS engine) [FlagCX](https://github.com/flagos-ai/FlagCX) and [FlagGems](https://github.com/flagos-ai/FlagGems)
 
@@ -55,14 +55,18 @@ Each hardware platform has its own base image, driver mounts, and environment re
 
 | Platform | Base image / stack | Platform env | Communication | Guide |
 |----------|--------------------|--------------|---------------|-------|
-| NVIDIA (FlagOS) | `harbor.baai.ac.cn/flagscale/flagscale-rl:dev-cu128-py3.12-*` | `VERL_ENGINE_VENDOR=flagos` | NCCL / FlagCX | [nvidia guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_flagos/nvidia) |
-| MetaX | MetaX Docker Hub image, e.g. `verl:0.7.1-maca.ai3.5.3.3-torch2.8-py312-ubuntu22.04-amd64` | `VERL_PLATFORM=metax` | MCCL | [metax guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_metax) |
-| Iluvatar | `harbor.baai.ac.cn/flagos21-base/iluvatarcorex-4.4.0-ubuntu24-py312-base:*` | auto / `iluvatar` | IXCCL | [iluvatar guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_iluvatar) |
-| Cambricon MLU | Cambricon release image (contact Cambricon), `pytorch_infer` env | auto / `cambricon` | CNCL | [mlu guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_mlu) |
-| Enflame GCU | Vendor image | auto | ECCL / FlagCX | [enflame guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_enflame) |
-| Intel XPU | oneAPI environment (`source /opt/intel/oneapi/setvars.sh`) | `VERL_PLATFORM=intel` | xccl (oneCCL) | [xpu guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_xpu) |
+| NVIDIA (FlagOS) | `harbor.baai.ac.cn/flagscale/flagscale-rl:dev-cu128-py3.12-*` | `VERL_ENGINE_VENDOR=flagos` | NCCL / FlagCX | [nvidia guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/integrations/flagos/nvidia) |
+| MetaX | MetaX Docker Hub image, e.g. `verl:0.7.1-maca.ai3.5.3.3-torch2.8-py312-ubuntu22.04-amd64` | `VERL_PLATFORM=metax` | MCCL | [metax guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/metax) |
+| Iluvatar | `harbor.baai.ac.cn/flagos21-base/iluvatarcorex-4.4.0-ubuntu24-py312-base:*` | auto / `iluvatar` | IXCCL | [iluvatar guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/iluvatar) |
+| Cambricon MLU | Cambricon release image (contact Cambricon), `pytorch_infer` env | auto / `cambricon` | CNCL | [mlu guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/mlu) |
+| Enflame GCU | Vendor image | auto | ECCL / FlagCX | [enflame guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/enflame) |
+| Intel XPU | oneAPI environment (`source /opt/intel/oneapi/setvars.sh`) | `VERL_PLATFORM=intel` | xccl (oneCCL) | [xpu guide](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/xpu) |
 
 For Cambricon MLU, install the additional packages `numpy<2` and `TransferQueue` inside the container. For MetaX and Iluvatar, `mx-smi` / the CoreX stack must be available inside the container for hardware auto-detection.
+
+Further backends — Moore Threads MUSA, Google TPU, AWS Trainium, Biren SUPA and AMD ROCm — ship their own guides under `docs/accelerators/<backend>/` in the upstream repository; follow the guide of your accelerator before installing.
+
+For backends that track **verl main**, use the revision tested by the checkout's compatibility workflow: the pinned commit is recorded in `compat/verl-release.json` in the plugin repository, and the guide of that backend states whether it needs it.
 
 ## Preparing Data and Models
 

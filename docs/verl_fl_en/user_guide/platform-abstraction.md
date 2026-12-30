@@ -194,3 +194,24 @@ Both sides print allreduce results that match, and `example.py` (from the FlagCX
 4. Replace any remaining hardware-specific call in the business logic with the platform API.
 
 See `verl/plugin/platform/README.md` in the repository for a fully annotated template.
+
+## Training and rollout engines
+
+verl-FL keeps the upstream verl engine split and replaces the hardware-facing parts with FlagOS components.
+
+| Role | Engines | In verl-FL |
+|---|---|---|
+| Training | FSDP, FSDP2, Megatron-LM | Megatron-LM-FL and TransformerEngine-FL supply the Megatron path; FSDP and FSDP2 run through the platform abstraction layer |
+| Rollout | vLLM, SGLang, Hugging Face Transformers | vLLM runs through vllm-plugin-FL; SGLang and HF Transformers are supported rollout engines |
+| Communication | NCCL or FlagCX | FlagCX carries the heterogeneous paths described above |
+
+## Hardware paths
+
+| Platform | Path |
+|---|---|
+| NVIDIA | Default CUDA path with the upstream engines |
+| AMD | ROCm kernel path; the upstream verl project maintains the ROCm build and tuning documents |
+| Ascend | Documented through the upstream Ascend tutorial |
+| FlagOS vendor chips | Through the platform abstraction layer and the FlagOS component stack |
+
+The upstream project publishes the [performance tuning guide](https://verl.readthedocs.io/en/latest/perf/perf_tuning.html) for on-policy RL runs; it applies to this fork as long as the engines come from the table above.

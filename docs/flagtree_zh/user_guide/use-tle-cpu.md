@@ -1,6 +1,6 @@
 # 使用 TLE-CPU
 
-本节介绍如何使用 TLE-CPU。TLE-CPU 在 trition_3.3.x 分支上可用。
+本节介绍如何使用 TLE-CPU。TLE-CPU 在 `triton_v3.3.x` 分支上可用。
 
 TLE-CPU 提供统一的编程范式，覆盖多样化的边缘端 CPU 算力。将 TLE "在 `@triton.jit` 之上分层硬件深度优化"的理念扩展到 CPU。针对边缘 AI 碎片化的 CPU 生态（Arm64 / RISC-V / x86，多种 ISA 并存），使用相同的 Triton 编程模型和集成框架来支持不同的 ISA：编程模型和正确性跨 ISA 共享（普通 Triton 通过 LLVM 落到任意 ISA），而每个 ISA 的高性能实现（intrinsic / C 运行时）则分别贡献。模型代码通过算子库（FlagGems）的 vendor 分发路由到对应的 ISA 实现，无需感知具体 ISA。CPU 与 GPU 的差异决定了它需要一个独立的扩展面：
 

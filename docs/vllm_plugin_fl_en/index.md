@@ -26,7 +26,7 @@ Have a quick view of vllm-plugin-FL, and also some basic concepts.
 :link: getting_started/getting-started
 :link-type: doc
 
-Outlines the installation requirements for vllm-plugin-FL and provides step-by-step instructions from running an inference.
+Outlines the installation requirements for vllm-plugin-FL and provides step-by-step instructions from running an inference, including the per-platform deployment guides for the vLLM 0.32 main release and the operator profiling workflow.
 
 +++
 [Learn more »](getting_started/getting-started.md)

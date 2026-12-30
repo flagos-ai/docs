@@ -12,7 +12,7 @@ The dispatch system (`OpRegistry`, `OpManager`, `SelectionPolicy`) automatically
 
 ## Multi-Vendor Hardware Support
 
-TransformerEngine-FL supports FP8 training and inference across multiple hardware vendors through the plugin system. New vendor backends can be added through the plugin discovery mechanism without modifying core code.
+TransformerEngine-FL supports FP8 training and inference across multiple hardware vendors through the plugin system. New vendor backends can be added through the plugin discovery mechanism without modifying core code. v0.4.0 adds a Biren SUPA vendor backend, NPU implementations for LayerNorm and `multi_tensor_adam`, Enflame backend modules resolved through a migration provider, and MetaX support for the vanilla (>=2.13) TE package layout through `TE_METAX_TE_HOME`.
 
 ## FP8 Training & Inference
 

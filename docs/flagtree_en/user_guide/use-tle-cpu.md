@@ -1,6 +1,6 @@
 # Use TLE-CPU
 
-This section introduces how to use TLE-CPU. TLE-CPU is available on trition_3.3.x branch.
+This section introduces how to use TLE-CPU. TLE-CPU is available on `triton_v3.3.x` branch.
 
 TLE-CPU allows a unified programming paradigm covering diverse edge-side CPU compute power. Extends TLE's philosophy of "layering hardware deep optimizations on top of `@triton.jit`" to CPUs. Targeting the fragmented CPU ecosystem for edge AI (Arm64 / RISC-V / x86 with multiple coexisting ISAs), it uses the same Triton programming model and integration framework to support diverse ISAs: programming model and correctness are shared across ISAs (plain Triton lands on any ISA via LLVM), while each ISA's high-performance implementation (intrinsic / C runtime) is contributed separately. Model code is routed to the corresponding ISA implementation through the operator library (FlagGems) vendor dispatch, eliminating the need to be aware of the specific ISA. The differences between CPU and GPU dictate that it requires an independent extension surface:
 
