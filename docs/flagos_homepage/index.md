@@ -43,18 +43,27 @@ Triton-based general-purpose operator library.
 
 Optimized vLLM operators for multiple backends.
 
-[View Documentation →](https://docs.flagos.io/projects/FlagGems-vllm/en/latest/)
+{{flaggems_vllm_url}}
+
+**FlagGems-sglang**
+
+Optimized SGLang operators for multiple backends.
+
+{{flaggems_sglang_url}}
 :::
 
 :::{div} operator-item
 **Multi-Domain Operator Libraries**
 
-- **FlagDNN** — Deep learning operators. [View Documentation →](https://docs.flagos.io/projects/FlagDNN/en/latest/)
-- **FlagBLAS** — BLAS numerical library. [View Documentation →](https://docs.flagos.io/projects/FlagBLAS/en/latest/)
-- **FlagFFT** — GPU FFT library. [View Documentation →](https://docs.flagos.io/projects/FlagFFT/en/latest/)
-- **FlagSparse** — Sparse computation. [View Documentation →](https://docs.flagos.io/projects/FlagSparse/en/latest/)
-- **FlagTensor** — Tensor primitives. [View Documentation →](https://docs.flagos.io/projects/FlagTensor/en/latest/)
-- **FlagAudio** — Audio processing. [View Documentation →](https://docs.flagos.io/projects/FlagAudio/en/latest/)
+- **FlagDNN** — Deep learning operators. {{flagdnn_url}}
+- **FlagBLAS** — BLAS numerical library. {{flagblas_url}}
+- **FlagFFT** — GPU FFT library. {{flagfft_url}}
+- **FlagSparse** — Sparse computation. {{flagsparse_url}}
+- **FlagTensor** — Tensor primitives. {{flagtensor_url}}
+- **FlagAttention** — Memory-efficient attention operators. {{flagattention_url}}
+- **FlagAudio** — Audio processing. {{flagaudio_url}}
+- **FlagCV** — Computer-vision operators. {{flagcv_url}}
+- **FlagRAND** — Random-number generation. {{flagrand_url}}
 :::
 ```
 ````
@@ -141,13 +150,13 @@ A fork of veRL that extends the upstream library with multi-chip/multi-hardware 
 {{verl_fl_url}}
 ```
 
-```{grid-item-card} PyTorch-Plugin-FL
+```{grid-item-card} Torch-FL
 :class-card: flagos-card-sd
 
 A custom PyTorch device plugin based on the PrivateUse1 extension mechanism, registering FlagGems high-performance Triton operators as the flagos device backend.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/PyTorch-Plugin-FL/en/latest/){ .card-link-sd }
+{{torch_fl_url}}
 ```
 
 ```{grid-item-card} sglang-plugin-FL
@@ -157,6 +166,24 @@ An out-of-tree (OOT) plugin for SGLang, built on FlagOS's unified multi-chip bac
 
 +++
 {{sglang_plugin_fl_url}}
+```
+
+```{grid-item-card} lightx2v-plugin-FL
+:class-card: flagos-card-sd
+
+A plugin for the LightX2V video-generation inference engine, exposing a `flagos` meta-platform backend on FlagOS's unified multi-chip stack.
+
++++
+{{lightx2v_plugin_fl_url}}
+```
+
+```{grid-item-card} verl-hardware-plugin
+:class-card: flagos-card-sd
+
+Multi-chip hardware platform and engine plugins for upstream verl RL post-training workloads across NVIDIA, MetaX, Iluvatar, Cambricon MLU, Enflame, and Intel XPU hardware.
+
++++
+{{verl_hardware_plugin_url}}
 ```
 ````
 
@@ -231,6 +258,33 @@ An online laboratory providing cloud-based development environments.
 +++
 {{onlinelaboratory_url}}
 ```
+
+```{grid-item-card} FlagMega
+:class-card: flagos-card-sd
+
+A staged model compiler and runtime for FlagTree — an agent-driven, multi-backend AI compiler from model to optimized megakernels.
+
++++
+{{flagmega_url}}
+```
+
+```{grid-item-card} FlagPrism
+:class-card: flagos-card-sd
+
+A multi-backend debugging and performance-analysis toolkit for Triton programs.
+
++++
+{{flagprism_url}}
+```
+
+```{grid-item-card} FlagOS-Compressor
+:class-card: flagos-card-sd
+
+A checkpoint conversion and quantization tool for local Hugging Face model directories.
+
++++
+{{flag_compressor_url}}
+```
 ````
 
 ---
@@ -266,6 +320,24 @@ A CI/CD toolchain that streamlines large-model development across diverse AI chi
 
 +++
 {{flagcicd_url}}
+```
+````
+
+---
+
+## FlagOS Edge AI
+
+````{grid} 1 1 3 3
+:gutter: 3
+:class: flagos-grid-sd
+
+```{grid-item-card} ggml-fl
+:class-card: flagos-card-sd
+
+An out-of-tree backend that builds against unmodified `llama.cpp`, bringing llama.cpp inference to diverse AI chips on FlagOS's unified multi-chip stack.
+
++++
+{{ggml_fl_url}}
 ```
 ````
 
