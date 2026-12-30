@@ -12,17 +12,7 @@ sd_hide_title: true
 A unified, open-source system software stack designed for a variety of AI chips
 
 [FlagOS Overview](overview.md){ .flagos-outline-btn }
-[Cloud Chip Adaptation Guide](chip_adaptation_guide/cloud_adaptation_guide_index.md){ .flagos-outline-btn }
-[Edge Chip Adaptation Guide](chip_adaptation_guide/edge_adaptation_guide_index.md){ .flagos-outline-btn }
 :::
-
-```{toctree}
-:maxdepth: 1
-:class: flagos-guide-root-toctree
-
-chip_adaptation_guide/cloud_adaptation_guide_index.md
-chip_adaptation_guide/edge_adaptation_guide_index.md
-```
 
 ## FlagOS Core Libraries
 
@@ -65,8 +55,6 @@ Optimized vLLM operators for multiple backends.
 - **FlagSparse** — Sparse computation. [View Documentation →](https://docs.flagos.io/projects/FlagSparse/en/latest/)
 - **FlagTensor** — Tensor primitives. [View Documentation →](https://docs.flagos.io/projects/FlagTensor/en/latest/)
 - **FlagAudio** — Audio processing. [View Documentation →](https://docs.flagos.io/projects/FlagAudio/en/latest/)
-- **FlagCV** — Computer vision operators. [View Documentation →](https://docs.flagos.io/projects/FlagCV/en/latest/)
-- **FlagRAND** — Random number generation. [View Documentation →](https://docs.flagos.io/projects/FlagRAND/en/latest/)
 :::
 ```
 ````
@@ -84,17 +72,6 @@ An open-source, unified compiler for multiple AI chips, advancing and expanding 
 
 +++
 [View Documentation →](https://docs.flagos.io/projects/FlagTree/en/latest/){ .card-link-sd }
-```
-
-```{grid-item-card} Compiler · Megakernel
-:class-card: flagos-card-sd
-
-**FlagMega**
-
-A staged, agent-driven AI compiler that turns a model checkpoint into optimized megakernels — with an IR you can stop, edit, and resume at every stage boundary.
-
-+++
-[View Documentation →](https://docs.flagos.io/projects/FlagMega/en/latest/){ .card-link-sd }
 ```
 
 ```{grid-item-card} Training & Inference Framework
@@ -164,13 +141,13 @@ A fork of veRL that extends the upstream library with multi-chip/multi-hardware 
 [View Documentation →](https://docs.flagos.io/projects/verl-FL/en/latest/){ .card-link-sd }
 ```
 
-```{grid-item-card} Torch-FL
+```{grid-item-card} PyTorch-Plugin-FL
 :class-card: flagos-card-sd
 
 A custom PyTorch device plugin based on the PrivateUse1 extension mechanism, registering FlagGems high-performance Triton operators as the flagos device backend.
 
 +++
-[View Documentation →](https://docs.flagos.io/projects/torch-FL/en/latest/){ .card-link-sd }
+[View Documentation →](https://docs.flagos.io/projects/PyTorch-Plugin-FL/en/latest/){ .card-link-sd }
 ```
 
 ```{grid-item-card} sglang-plugin-FL
@@ -180,15 +157,6 @@ An out-of-tree (OOT) plugin for SGLang, built on FlagOS's unified multi-chip bac
 
 +++
 [View Documentation →](https://docs.flagos.io/projects/sglang-plugin-FL/en/latest/){ .card-link-sd }
-```
-
-```{grid-item-card} LightX2V-plugin-FL
-:class-card: flagos-card-sd
-
-A pluggable LightX2V backend built on FlagOS's unified multi-chip stack: one `flagos` meta-platform covering every chip FlagOS supports, with compute delegated to FlagGems and communication to FlagCX.
-
-+++
-[View Documentation →](https://docs.flagos.io/projects/LightX2V-plugin-FL/en/latest/){ .card-link-sd }
 ```
 ````
 
@@ -262,15 +230,6 @@ An online laboratory providing cloud-based development environments.
 
 +++
 [View Documentation →](https://docs.flagos.io/projects/onlinelaboratory/en/latest/){ .card-link-sd }
-```
-
-```{grid-item-card} FlagPrism
-:class-card: flagos-card-sd
-
-A multi-backend debugging and performance-analysis toolkit for Triton programs.
-
-+++
-[View Documentation →](https://docs.flagos.io/projects/FlagPrism/en/latest/){ .card-link-sd }
 ```
 ````
 
