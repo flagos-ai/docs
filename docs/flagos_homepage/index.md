@@ -13,6 +13,8 @@ A unified, open-source system software stack designed for a variety of AI chips
 
 [FlagOS Overview](overview.md){ .flagos-outline-btn }
 [What's New in FlagOS 2.3](whats_new.md){ .flagos-outline-btn }
+[Cloud Chip Adaptation Guide](chip_adaptation_guide/cloud_adaptation_guide_index.md){ .flagos-outline-btn }
+[Edge Chip Adaptation Guide](chip_adaptation_guide/edge_adaptation_guide_index.md){ .flagos-outline-btn }
 :::
 
 ```{toctree}
@@ -30,25 +32,7 @@ chip_adaptation_guide/edge_adaptation_guide_index.md
 
 ## FlagOS 2.3 Day 0 Supported Models
 
-FlagOS 2.3 provides Day 0 adaptation support for the following 31 models across diverse AI chips:
-
-:::{div} day0-model-list
-[MiniCPM-o4.5]{.model-tag} [MiniMax M2.7]{.model-tag} [Qwen3.6-35B-A3B]{.model-tag} [DeepSeek-V4]{.model-tag} [MiniCPM5-1B]{.model-tag} [Hy-MT2-30A3]{.model-tag} [Hy-MT2-1.8B]{.model-tag} [Hy-MT2-7B]{.model-tag} [MiniMax M3]{.model-tag} [GLM-5.2]{.model-tag} [Hy3]{.model-tag} [Qwen3.8-2.4T-A95B]{.model-tag} [Qwen3.8-27B]{.model-tag} [Qwen3.8-Flash-Next]{.model-tag} [GLM-5.3-Flash]{.model-tag} [Hy4 preview]{.model-tag} [MiniCPM5-2B]{.model-tag} [Xing4.0-29B-A4B]{.model-tag} [Qwen-Image-2.1]{.model-tag} [MiniCPM-V4.7-1B]{.model-tag} [MiniCPM-V4.7-35B-A3B]{.model-tag} [MiniMax-M3.1-Flash]{.model-tag} [MiniCPM-OCR]{.model-tag} [MiniCPM-OCR-Jev]{.model-tag} [Hy4 flash]{.model-tag} [Hy4]{.model-tag} [Xing4.1-Preview]{.model-tag} [Innata-0]{.model-tag} [MiniCPM5-15B-A2.5B]{.model-tag} [Qwen4-35B-A3B]{.model-tag} [streamDLM]{.model-tag}
-:::
-
-````{grid} 1 1 1 1
-:gutter: 3
-:class: flagos-grid-sd
-
-```{grid-item-card} FlagRelease Model Catalog
-:class-card: flagos-card-sd
-
-Discover models already migrated and validated across diverse AI chips, with download links from Hugging Face, ModelScope, and Aihuanxin.
-
-+++
-[View Model List →](https://docs.flagos.io/projects/FlagRelease/en/latest/model_list/model-list-modelscope.html){ .card-link-sd }
-```
-````
+[View Day 0 Supported Models](overview.md#day-0-supported-models){ .flagos-outline-btn }
 
 ---
 
@@ -358,33 +342,6 @@ A CI/CD toolchain that streamlines large-model development across diverse AI chi
 
 +++
 {{flagcicd_url}}
-```
-````
-
----
-
-## FlagOS Chip Adaptation Guides
-
-````{grid} 1 1 2 2
-:gutter: 3
-:class: flagos-grid-sd
-
-```{grid-item-card} Cloud Chip Adaptation Guide
-:class-card: flagos-card-sd
-
-Complete path for integrating cloud AI chips with FlagOS — covering cooperation levels, hardware resources, compiler and operator adaptation, communication and framework adaptation, compatibility certification, and distribution validation.
-
-+++
-[View Guide →](chip_adaptation_guide/cloud_adaptation_guide_index.md){ .card-link-sd }
-```
-
-```{grid-item-card} Edge Chip Adaptation Guide
-:class-card: flagos-card-sd
-
-Complete path for integrating edge AI chips with FlagOS — covering cooperation levels, device investment, the FlagTree compiler, FlagGems operators, compatibility certification, and distribution validation for single-node and resource-constrained environments.
-
-+++
-[View Guide →](chip_adaptation_guide/edge_adaptation_guide_index.md){ .card-link-sd }
 ```
 ````
 
