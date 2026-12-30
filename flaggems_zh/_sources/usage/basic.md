@@ -70,7 +70,7 @@ c = ops.mm(a, b)
 ```python
 import torch
 import flag_gems
-from flag_gems.fused.moe_align_block_size import moe_align_block_size
+from flag_gems.deprecated.moe_align_block_size import moe_align_block_size
 
 # moe_align_block_size 的使用示例
 num_tokens = 4096

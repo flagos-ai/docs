@@ -73,7 +73,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/testing/unittest.3688c86c-8046-456c-99d3-4592e5ef26b9.js"></script>
+    <script defer="defer" src="../_static/tippy/testing/unittest.091c50f6-d378-4346-8b51-99ce7824a972.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'testing/unittest';</script>
@@ -416,6 +416,7 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../getting-started/install.html">Installing FlagGems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/build-options.html">Build and Configuration Options Reference</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Overview</span></p>
 <ul class="nav bd-sidenav">
@@ -449,6 +450,11 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Testing Python Operators</a></li>
 <li class="toctree-l1"><a class="reference internal" href="coverage.html">Unit-test coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmark-cases.html">Benchmark Case API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dynamic-override.html">Testing with Dynamic Operator Override</a></li>
+<li class="toctree-l1"><a class="reference internal" href="external-baseline.html">External NVIDIA Performance Baselines</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qa-acceptance.html">QA Acceptance Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ref-as-candidate.html">Reference as Candidate</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">References</span></p>
 <ul class="nav bd-sidenav">
@@ -488,11 +494,20 @@
 </ul>
 </details></li>
 </ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../optimization/index.html">Backend Hardware Optimization Guides</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../optimization/ascend.html">Huawei Ascend Backend Optimization Guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../optimization/hygon.html">Hygon DCU Backend Optimization Guide</a></li>
+</ul>
+</details></li>
+</ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contribution</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../contribution/overview.html">Overview</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contribution/backend.html">Adding a New Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contribution/cpp-wrapper.html">Add a C++ Wrapped Operator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribution/device-visibility.html">Selecting Visible Devices</a></li>
 </ul>
 
     </div>
@@ -647,6 +662,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-tests-for-operators">1. Accuracy tests for operators</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-in-the-context-of-models">2. Accuracy in the context of models</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#test-operator-performance">3. Test operator performance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#command-line-options-supported-by-the-test-suite">4. Command-line options supported by the test suite</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#marker-based-filtering">5. Marker-based filtering</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reporting-and-coverage-integration">6. Reporting and coverage integration</a></li>
 </ul>
             </nav>
         </div>
@@ -689,6 +707,71 @@ It  leverages Triton’s <code class="docutils literal notranslate"><span class=
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>benchmark/test_foo.py<span class="w"> </span>-s<span class="w"> </span>--ref<span class="w"> </span>cpu
 </pre></div>
 </div>
+</section>
+<section id="command-line-options-supported-by-the-test-suite">
+<span id="4-command-line-options-supported-by-the-test-suite"></span><h2>4. Command-line options supported by the test suite<a class="headerlink" href="#command-line-options-supported-by-the-test-suite" title="Link to this heading">#</a></h2>
+<p>Besides the built-in <code class="docutils literal notranslate"><span class="pre">pytest</span></code> options (such as <code class="docutils literal notranslate"><span class="pre">-k</span></code> for keyword filtering,
+<code class="docutils literal notranslate"><span class="pre">-m</span></code> for marker-based filtering, and <code class="docutils literal notranslate"><span class="pre">-x</span></code> for stopping at the first failure),
+<code class="docutils literal notranslate"><span class="pre">tests/conftest.py</span></code> registers a few <em>FlagGems</em>-specific options that give you
+finer control over how accuracy tests run.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Values</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--ref</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;device&gt;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">cpu</span></code></p></td>
+<td><p>Device used to compute the reference result the <em>FlagGems</em> output is compared against.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--quick</span></code></p></td>
+<td><p>flag</p></td>
+<td><p>Shrink the shape/dtype combinations used by <code class="docutils literal notranslate"><span class="pre">tests/accuracy_utils.py</span></code>, for faster smoke runs.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--record</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">none</span></code> (default), <code class="docutils literal notranslate"><span class="pre">log</span></code>, <code class="docutils literal notranslate"><span class="pre">json</span></code></p></td>
+<td><p>Record test execution details to a log file or a JSON report.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--output</span></code></p></td>
+<td><p>path</p></td>
+<td><p>Destination file when <code class="docutils literal notranslate"><span class="pre">--record</span> <span class="pre">json</span></code> is used. Defaults to <code class="docutils literal notranslate"><span class="pre">accuracy_result.json</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--collect-marks</span></code></p></td>
+<td><p>path</p></td>
+<td><p>Instead of running the tests, dump every collected test’s markers to the given YAML file.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For example, to quickly sanity-check an operator on CPU and keep a JSON report:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>tests/test_softmax.py<span class="w"> </span>--ref<span class="w"> </span>cpu<span class="w"> </span>--quick<span class="w"> </span>--record<span class="w"> </span>json<span class="w"> </span>--output<span class="w"> </span>softmax_result.json
+</pre></div>
+</div>
+</section>
+<section id="marker-based-filtering">
+<span id="5-marker-based-filtering"></span><h2>5. Marker-based filtering<a class="headerlink" href="#marker-based-filtering" title="Link to this heading">#</a></h2>
+<p>Every accuracy test is tagged with a marker named after the operator it
+covers, for example <code class="docutils literal notranslate"><span class="pre">&#64;pytest.mark.fliplr</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/test_fliplr.py</span></code>. This lets
+you run tests for one or more operators regardless of which file they live
+in:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>tests/<span class="w"> </span>-m<span class="w"> </span><span class="s2">"fliplr or rms_norm"</span>
+</pre></div>
+</div>
+</section>
+<section id="reporting-and-coverage-integration">
+<span id="6-reporting-and-coverage-integration"></span><h2>6. Reporting and coverage integration<a class="headerlink" href="#reporting-and-coverage-integration" title="Link to this heading">#</a></h2>
+<p><em>FlagGems</em> CI uses the <a class="reference external" href="https://pypi.org/project/pytest-md-report/"><code class="docutils literal notranslate"><span class="pre">pytest-md-report</span></code></a>
+plugin to turn a test run into a Markdown summary, and wraps the whole
+invocation with <a class="reference external" href="https://coverage.readthedocs.io/"><code class="docutils literal notranslate"><span class="pre">coverage</span></code></a> to collect
+unit-test coverage:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>coverage<span class="w"> </span>run<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-s<span class="w"> </span>tests/test_foo.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--md-report<span class="w"> </span>--md-report-verbose<span class="o">=</span><span class="m">1</span><span class="w"> </span>--md-report-output<span class="o">=</span>summary.md
+coverage<span class="w"> </span>html
+</pre></div>
+</div>
+<p>See <a class="reference internal" href="coverage.html"><span class="doc std std-doc">Unit-test coverage</span></a> for more details on the coverage report.</p>
 </section>
 </section>
 
@@ -742,6 +825,9 @@ It  leverages Triton’s <code class="docutils literal notranslate"><span class=
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-tests-for-operators">1. Accuracy tests for operators</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-in-the-context-of-models">2. Accuracy in the context of models</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#test-operator-performance">3. Test operator performance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#command-line-options-supported-by-the-test-suite">4. Command-line options supported by the test suite</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#marker-based-filtering">5. Marker-based filtering</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reporting-and-coverage-integration">6. Reporting and coverage integration</a></li>
 </ul>
   </nav></div>
 

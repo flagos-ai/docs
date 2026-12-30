@@ -1,0 +1,1100 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="华为昇腾后端优化指南" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="optimization/ascend.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="1. 硬件架构与存储层级: 昇腾 AI Core 采用异构计算流水线： Cube 路径 执行矩阵乘法， Vector 路径 处理逐元素操作与归约， Scalar 路径 管理地址计算和循环控制。 数据通过存储传输引擎（MTE）从全局存储（GM，通常为 HBM）移入片上缓冲区。 Cube 单元专用访问 L1、L0A、L0B 和 L0C 缓冲区；Vector 单元在统一缓冲区（UB）中运行。[!IMPORTANT] UB 和 L0 是完全独立的物理存储空间 ； L1 是 Cube 专用的片上缓冲区 ， 而非跨核共享的 L2 缓存。 将 tl.dot 与 Vector 收尾（epilogue）组..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="1. 硬件架构与存储层级: 昇腾 AI Core 采用异构计算流水线： Cube 路径 执行矩阵乘法， Vector 路径 处理逐元素操作与归约， Scalar 路径 管理地址计算和循环控制。 数据通过存储传输引擎（MTE）从全局存储（GM，通常为 HBM）移入片上缓冲区。 Cube 单元专用访问 L1、L0A、L0B 和 L0C 缓冲区；Vector 单元在统一缓冲区（UB）中运行。[!IMPORTANT] UB 和 L0 是完全独立的物理存储空间 ； L1 是 Cube 专用的片上缓冲区 ， 而非跨核共享的 L2 缓存。 将 tl.dot 与 Vector 收尾（epilogue）组..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>华为昇腾后端优化指南 &#8212; FlagGems 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=bd3843ac" />
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/tabulator-tables@5.5.2/dist/css/tabulator.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=2f47175f"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/tabulator.min.js?v=52b524e6"></script>
+    <script src="../_static/js/benchmark.js?v=bfe1f9a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/optimization/ascend.291d22f0-a1df-458c-9237-0f1959f48603.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'optimization/ascend';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/optimization/ascend.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="海光 DCU 后端优化指南" href="hygon.html" />
+    <link rel="prev" title="后端硬件优化指南" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="12月 30, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagGems 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagGems 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagGems 简介
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">快速开始</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/install.html">安装 FlagGems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/build-options.html">构建与配置选项参考</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">概览</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../overview/features.html">功能特性概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/platforms.html">支持的硬件平台</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/pointwise-dynamic.html">关于逐点动态算子</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">使用指南</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../usage/overview.html">概述</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/basic.html">基本用法</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/selective.html">选择性启用算子</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/debugging.html">启用调试日志</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/experimental.html">使用实验性质的算子</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/non-nvidia.html">在非英伟达（NVIDIA）硬件上使用 FlagGems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/distributed.html">多 GPU 与分布式环境</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/frameworks.html">与常用框架的集成</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/modules.html">使用 FlagGems 模块构造自己的模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/tuning.html">基于预优化实现 FlagGems 的更好性能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/cpp.html">使用 C++ 封装的算子获得更好的性能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/precision.html">精度检查（实验性功能）</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">性能测试与优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../performance/overview.html">性能测试概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../performance/benchmark.html">FlagGems 中的性能基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../performance/results.html">性能测试结果</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../performance/database.html">性能数据库后端</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">测试</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../testing/unittest.html">测试 Python 算子</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing/coverage.html">单元测试覆盖率</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing/benchmark-cases.html">Benchmark Case API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing/dynamic-override.html">使用动态算子覆盖进行测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing/external-baseline.html">外部 NVIDIA 性能基线</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing/qa-acceptance.html">QA 验收测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing/ref-as-candidate.html">参考实现即候选</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考信息</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../references/operators.html">算子列表</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/operators-search.html">算子搜索</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/changelog.html">变更历史</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/experimental.html">FlagGems 实验性算子</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/project_structure.html">项目源码结构</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references/release.html">关于打包与发布</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../references/test/index.html">测试报告</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../references/test/coverage/index.html">单元测试覆盖率</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../references/test/unit/index.html">单元测试摘要</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260609-summary.html">Test Results - 20260609-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260604-summary.html">Test Results - 20260604-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260603-summary.html">Test Results - 20260603-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260526-summary.html">Test Results - 20260526-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260525-summary.html">Test Results - 20260525-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260505-summary.html">Test Results - 20260505-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260329-summary.html">Test Results - 20260329-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260328-summary.html">Test Results - 20260328-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260327-summary.html">Test Results - 20260327-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260326-summary.html">Test Results - 20260326-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260325-summary.html">Test Results - 20260325-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260324-summary.html">Test Results - 20260324-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260323-summary.html">Test Results - 20260323-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260322-summary.html">Test Results - 20260322-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260321-summary.html">Test Results - 20260321-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260320-summary.html">Test Results - 20260320-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260319-summary.html">Test Results - 20260319-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260318-summary.html">Test Results - 20260318-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260317-summary.html">Test Results - 20260317-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260316-summary.html">Test Results - 20260316-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260315-summary.html">Test Results - 20260315-summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../references/test/unit/summaries/20260314-summary.html">Test Results - 20260314-summary</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">优化指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">后端硬件优化指南</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">华为昇腾后端优化指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hygon.html">海光 DCU 后端优化指南</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参与项目</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../contribution/overview.html">概述</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribution/backend.html">添加一种新的后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribution/cpp-wrapper.html">添加 C++ 封装的算子</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribution/device-visibility.html">选择可见设备</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="源码库"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/optimization/ascend.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="全屏模式"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>华为昇腾后端优化指南</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> 目录 </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 硬件架构与存储层级</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grid">1.1 核心数量与 Grid 映射</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1.2 分块容量与内存对齐</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#c-950dt">1.3 910C 与 950DT 硬件规格</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#triton">2. Triton 编译器与启动选项</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 常见性能瓶颈与排查方法</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">4. 推荐优化流程</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">5. 参考资料</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="id1">
+<span id="华为昇腾后端优化指南"></span><h1>华为昇腾后端优化指南<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<section id="id2">
+<span id="1-硬件架构与存储层级"></span><h2>1. 硬件架构与存储层级<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>昇腾 AI Core 采用异构计算流水线：<strong>Cube 路径</strong>执行矩阵乘法，
+<strong>Vector 路径</strong>处理逐元素操作与归约，<strong>Scalar 路径</strong>管理地址计算和循环控制。
+数据通过存储传输引擎（MTE）从全局存储（GM，通常为 HBM）移入片上缓冲区。
+Cube 单元专用访问 L1、L0A、L0B 和 L0C 缓冲区；Vector 单元在统一缓冲区（UB）中运行。</p>
+<blockquote>
+<div><p>[!IMPORTANT]
+<strong>UB 和 L0 是完全独立的物理存储空间</strong>；<strong>L1 是 Cube 专用的片上缓冲区</strong>，
+而非跨核共享的 L2 缓存。
+将 <code class="docutils literal notranslate"><span class="pre">tl.dot</span></code> 与 Vector 收尾（epilogue）组合的复合内核通常需要中间数据传输和跨路径同步。</p>
+</div></blockquote>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>存储空间</p></th>
+<th class="head text-left"><p>IR 标识符</p></th>
+<th class="head text-left"><p>910B / 910_93</p></th>
+<th class="head text-left"><p>910_95 / 950 系列</p></th>
+<th class="head text-left"><p>主要用途与对齐要求</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>GM</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gm</span></code></p></td>
+<td class="text-left"><p>设备相关</p></td>
+<td class="text-left"><p>设备相关</p></td>
+<td class="text-left"><p>全局存储，经 L2 缓存</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>L1</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cbuf</span></code></p></td>
+<td class="text-left"><p>512 KiB</p></td>
+<td class="text-left"><p>512 KiB</p></td>
+<td class="text-left"><p>Cube 输入缓冲区；建议 32 B 对齐</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>L0A / L0B</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ca</span></code> / <code class="docutils literal notranslate"><span class="pre">cb</span></code></p></td>
+<td class="text-left"><p>各 64 KiB</p></td>
+<td class="text-left"><p>各 64 KiB</p></td>
+<td class="text-left"><p>矩阵 A/B 操作数片上输入缓冲区</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>L0C</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cc</span></code></p></td>
+<td class="text-left"><p>128 KiB</p></td>
+<td class="text-left"><p>256 KiB</p></td>
+<td class="text-left"><p>矩阵累加输出；传输建议 512 B 对齐</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>UB</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ub</span></code></p></td>
+<td class="text-left"><p>192 KiB</p></td>
+<td class="text-left"><p>可用 248 KiB（标称 256 KiB，保留 8 KiB）</p></td>
+<td class="text-left"><p>Vector 工作空间；建议 32 B 对齐</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BT / FP 缓冲区</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>1 / 7 KiB</p></td>
+<td class="text-left"><p>1 / 7 KiB</p></td>
+<td class="text-left"><p>偏置表 / FixPipe 中间缓冲区</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>典型 Cube 数据流</strong>：<code class="docutils literal notranslate"><span class="pre">GM</span> <span class="pre">→</span> <span class="pre">L1</span> <span class="pre">→</span> <span class="pre">L0A/L0B</span> <span class="pre">→</span> <span class="pre">L0C</span> <span class="pre">→</span> <span class="pre">GM</span></code></p></li>
+<li><p><strong>典型 Vector 数据流</strong>：<code class="docutils literal notranslate"><span class="pre">GM</span> <span class="pre">→</span> <span class="pre">UB</span> <span class="pre">→</span> <span class="pre">GM</span></code></p></li>
+</ul>
+<section id="grid">
+<span id="11-核心数量与-grid-映射"></span><h3>1.1 核心数量与 Grid 映射<a class="headerlink" href="#grid" title="Link to this heading">#</a></h3>
+<p>典型规格：</p>
+<ul class="simple">
+<li><p><strong>910B1 / 910B2</strong>：24 Cube / 48 Vector</p></li>
+<li><p><strong>910B3 / 910B4</strong>：20 Cube / 40 Vector</p></li>
+<li><p><strong>910_95 系列</strong>：按 SKU 动态配置</p></li>
+</ul>
+<blockquote>
+<div><p>[!WARNING]
+请勿将 Cube 核心数与 Vector 核心数相加来配置单个内核的启动网格。</p>
+</div></blockquote>
+<p><em>FlagGems</em> 对 Vector 内核查询 <code class="docutils literal notranslate"><span class="pre">num_vectorcore</span></code>，对矩阵内核查询 <code class="docutils literal notranslate"><span class="pre">num_aicore</span></code>：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch_npu</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">triton.runtime.driver</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">driver</span>
+
+<span class="n">device_index</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">npu</span><span class="o">.</span><span class="n">current_device</span><span class="p">()</span>
+<span class="n">props</span> <span class="o">=</span> <span class="n">driver</span><span class="o">.</span><span class="n">active</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">get_device_properties</span><span class="p">(</span><span class="n">device_index</span><span class="p">)</span>
+<span class="n">vector_cores</span> <span class="o">=</span> <span class="n">props</span><span class="p">[</span><span class="s2">"num_vectorcore"</span><span class="p">]</span>
+<span class="n">cube_cores</span> <span class="o">=</span> <span class="n">props</span><span class="p">[</span><span class="s2">"num_aicore"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>在 Triton-Ascend 中，<code class="docutils literal notranslate"><span class="pre">coreDim</span> <span class="pre">=</span> <span class="pre">x</span> <span class="pre">*</span> <span class="pre">y</span> <span class="pre">*</span> <span class="pre">z</span></code> 不得超过 <strong>65535</strong>。
+对于大张量形状，应将网格限制为物理核心数并使用 grid-stride 循环：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">triton</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">triton.language</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tl</span>
+
+<span class="nd">@triton</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">kernel</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">:</span> <span class="n">tl</span><span class="o">.</span><span class="n">constexpr</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span>
+        <span class="n">tl</span><span class="o">.</span><span class="n">program_id</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">tl</span><span class="o">.</span><span class="n">cdiv</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">),</span> <span class="n">tl</span><span class="o">.</span><span class="n">num_programs</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="n">offsets</span> <span class="o">=</span> <span class="n">block</span> <span class="o">*</span> <span class="n">BLOCK_SIZE</span> <span class="o">+</span> <span class="n">tl</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">offsets</span> <span class="o">&lt;</span> <span class="n">N</span><span class="p">,</span> <span class="n">other</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">tl</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">offsets</span> <span class="o">&lt;</span> <span class="n">N</span><span class="p">)</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">triton</span><span class="o">.</span><span class="n">cdiv</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">),</span> <span class="n">vector_cores</span><span class="p">),)</span>
+<span class="n">kernel</span><span class="p">[</span><span class="n">grid</span><span class="p">](</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<span id="12-分块容量与内存对齐"></span><h3>1.2 分块容量与内存对齐<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>UB 预算</strong>：若单个分块占满 910B 的 192 KiB UB，其理论容量为 98,304 个 FP16/BF16 元素
+或 49,152 个 FP32 元素。实际使用中，同时存活的输入、输出、临时变量、对齐填充和多缓冲
+均会消耗空间。如果出现 <code class="docutils literal notranslate"><span class="pre">ub</span> <span class="pre">overflow</span></code> 编译报错，请减小 <code class="docutils literal notranslate"><span class="pre">BLOCK_*</span></code> 或使用内部的
+<code class="docutils literal notranslate"><span class="pre">BLOCK_SIZE_SUB</span></code> 循环。</p></li>
+<li><p><strong>Cube 对齐</strong>：512 B 一行对应 256 个 FP16/BF16 或 128 个 FP32 元素；
+未对齐的维度可能触发编译器填充和冗余内存传输。</p></li>
+</ul>
+</section>
+<section id="c-950dt">
+<span id="13-910c-与-950dt-硬件规格"></span><h3>1.3 910C 与 950DT 硬件规格<a class="headerlink" href="#c-950dt" title="Link to this heading">#</a></h3>
+<p><strong>Ascend910C</strong>（A3 架构）常见 SKU 配置：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>SoC 版本</p></th>
+<th class="head text-left"><p>AI Core（Cube）</p></th>
+<th class="head text-left"><p>Vector Core</p></th>
+<th class="head text-left"><p>Cube 频率</p></th>
+<th class="head text-left"><p>HBM 容量</p></th>
+<th class="head text-left"><p>L2 缓存</p></th>
+<th class="head text-left"><p>UB / AI Core</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Ascend910_9362</span></code></p></td>
+<td class="text-left"><p>20</p></td>
+<td class="text-left"><p>40</p></td>
+<td class="text-left"><p>1.5 GHz</p></td>
+<td class="text-left"><p>32 GiB</p></td>
+<td class="text-left"><p>168 MiB</p></td>
+<td class="text-left"><p>192 KiB</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Ascend910_9372</span></code></p></td>
+<td class="text-left"><p>20</p></td>
+<td class="text-left"><p>40</p></td>
+<td class="text-left"><p>1.8 GHz</p></td>
+<td class="text-left"><p>64 GiB</p></td>
+<td class="text-left"><p>192 MiB</p></td>
+<td class="text-left"><p>192 KiB</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Ascend910_9381</span></code></p></td>
+<td class="text-left"><p>24</p></td>
+<td class="text-left"><p>48</p></td>
+<td class="text-left"><p>1.8 GHz</p></td>
+<td class="text-left"><p>64 GiB</p></td>
+<td class="text-left"><p>192 MiB</p></td>
+<td class="text-left"><p>192 KiB</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Ascend910_9382</span></code></p></td>
+<td class="text-left"><p>24</p></td>
+<td class="text-left"><p>48</p></td>
+<td class="text-left"><p>1.8 GHz</p></td>
+<td class="text-left"><p>64 GiB</p></td>
+<td class="text-left"><p>192 MiB</p></td>
+<td class="text-left"><p>192 KiB</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Ascend910_9391</span></code></p></td>
+<td class="text-left"><p>24</p></td>
+<td class="text-left"><p>48</p></td>
+<td class="text-left"><p>1.85 GHz</p></td>
+<td class="text-left"><p>64 GiB</p></td>
+<td class="text-left"><p>192 MiB</p></td>
+<td class="text-left"><p>192 KiB</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Ascend910_9392</span></code></p></td>
+<td class="text-left"><p>24</p></td>
+<td class="text-left"><p>48</p></td>
+<td class="text-left"><p>1.85 GHz</p></td>
+<td class="text-left"><p>64 GiB</p></td>
+<td class="text-left"><p>192 MiB</p></td>
+<td class="text-left"><p>192 KiB</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Ascend950DT</strong>（<code class="docutils literal notranslate"><span class="pre">Ascend950DT_9582</span></code>，CANN 9.0.0/9.1.0）：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>参数</p></th>
+<th class="head text-left"><p>值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cube_core_cnt</span></code> / <code class="docutils literal notranslate"><span class="pre">vector_core_cnt</span></code></p></td>
+<td class="text-left"><p>32 / 64</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">l1_size</span></code></p></td>
+<td class="text-left"><p>512 KiB</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">l2_size</span></code></p></td>
+<td class="text-left"><p>128 MiB</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ub_size</span></code></p></td>
+<td class="text-left"><p>248 KiB（253,952 B）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cube_freq</span></code> / <code class="docutils literal notranslate"><span class="pre">vec_freq</span></code></p></td>
+<td class="text-left"><p>1.65 GHz</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">memory_size</span></code></p></td>
+<td class="text-left"><p>96 GiB</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="triton">
+<span id="2-triton-编译器与启动选项"></span><h2>2. Triton 编译器与启动选项<a class="headerlink" href="#triton" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>选项</p></th>
+<th class="head text-left"><p>调优建议</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">BLOCK_SIZE</span></code>、<code class="docutils literal notranslate"><span class="pre">BLOCK_M/N/K</span></code></p></td>
+<td class="text-left"><p>在核心占用率、UB/L1 缓冲预算与掩码尾块开销之间取得平衡</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">num_warps</span></code></p></td>
+<td class="text-left"><p>与分块大小一并测量；SIMD 语义与 GPU warp 调度不同</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">num_stages</span></code></p></td>
+<td class="text-left"><p>控制异步预取；确认你安装的编译器版本是否支持</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">compile_mode</span></code></p></td>
+<td class="text-left"><p>默认 <code class="docutils literal notranslate"><span class="pre">simd</span></code>；仅在验证精度后，对合适的工作负载尝试 SIMT</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">multibuffer</span></code></p></td>
+<td class="text-left"><p>在检查本地缓冲预算后，对循环内核进行测试；注意 UB 用量会翻倍</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">enable_flatten</span></code></p></td>
+<td class="text-left"><p>对简单 Vector 内核有用，可消除分支开销</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">enable_mixed_cv</span></code>、<code class="docutils literal notranslate"><span class="pre">sync_solver</span></code></p></td>
+<td class="text-left"><p>仅对矩阵乘法与向量操作组合的复合内核启用</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">enable_fp_fusion</span></code></p></td>
+<td class="text-left"><p>切换时需重新验证数值容差</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<span id="3-常见性能瓶颈与排查方法"></span><h2>3. 常见性能瓶颈与排查方法<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>性能问题</p></th>
+<th class="head text-left"><p>诊断与缓解措施</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong><code class="docutils literal notranslate"><span class="pre">aiv_scalar_ratio</span></code> 偏高</strong></p></td>
+<td class="text-left"><p>检查生成的 IR 中是否存在标量循环。在 910B 上，<code class="docutils literal notranslate"><span class="pre">int64</span></code> 向量运算可能退化为标量模式；若值域允许，请转换为 <code class="docutils literal notranslate"><span class="pre">int32</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>掩码加载阻塞计算重叠</strong></p></td>
+<td class="text-left"><p>仅在填充数据绝对不会参与归约或无掩码存储时，才使用 <code class="docutils literal notranslate"><span class="pre">tl.load(...,</span> <span class="pre">care_padding=False)</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>非连续步长访问</strong></p></td>
+<td class="text-left"><p>重构张量索引或分块方式，以保证内存访问的连续性。</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>大矩阵 L2 缓存颠簸</strong></p></td>
+<td class="text-left"><p>实现分组调度；避免在昇腾上调用不支持的 <code class="docutils literal notranslate"><span class="pre">tl.swizzle2d</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>低精度累加溢出</strong></p></td>
+<td class="text-left"><p>对 FP16/BF16 输入，确保归约使用 FP32 累加器。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id5">
+<span id="4-推荐优化流程"></span><h2>4. 推荐优化流程<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>分类计算路径</strong>：确定内核属于 Vector、Cube 还是混合型；建立精度和延迟基线。</p></li>
+<li><p><strong>确保连续内存访问</strong>：对齐步长和指针偏移，最大化内存带宽利用率。</p></li>
+<li><p><strong>规划片上内存预算</strong>：将分块尺寸控制在 UB（192 KiB / 248 KiB）和 L1（512 KiB）的物理限制之内。</p></li>
+<li><p><strong>探索重叠与流水线</strong>：对循环内核评估 <code class="docutils literal notranslate"><span class="pre">multibuffer=True</span></code> 并调整 <code class="docutils literal notranslate"><span class="pre">num_stages</span></code>。</p></li>
+<li><p><strong>在设备上进行性能分析</strong>：使用昇腾 Profiler 检查 Cube 与 Vector MTE 的利用率。</p></li>
+</ol>
+</section>
+<section id="id6">
+<span id="5-参考资料"></span><h2>5. 参考资料<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://gitcode.com/cann/cannbot-knowledge/blob/2dc417d1e7419f7b6f2f9a926860876ef8ae0887/knowledge/ops/triton/optimizations/techniques/compile_params.md">cannbot-knowledge: NPU 编译器选项</a></p></li>
+<li><p><a class="reference external" href="https://gitcode.com/cann/cannbot-knowledge/blob/2dc417d1e7419f7b6f2f9a926860876ef8ae0887/knowledge/ops/triton/optimizations/techniques/perf_optimization_overview.md">cannbot-knowledge: 性能优化概览</a></p></li>
+<li><p><a class="reference external" href="https://github.com/triton-lang/triton-ascend/blob/main/third_party/ascend/backend/compiler.py">Triton-Ascend 后端编译器（<code class="docutils literal notranslate"><span class="pre">NPUOptions</span></code>）</a></p></li>
+<li><p><a class="reference external" href="https://triton-ascend.readthedocs.io/en/v3.6.0/environment_variable_and_compiler_options_reference.html">Triton-Ascend：环境变量与编译器选项参考</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">后端硬件优化指南</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="hygon.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">海光 DCU 后端优化指南</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 目录
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 硬件架构与存储层级</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grid">1.1 核心数量与 Grid 映射</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1.2 分块容量与内存对齐</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#c-950dt">1.3 910C 与 950DT 硬件规格</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#triton">2. Triton 编译器与启动选项</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 常见性能瓶颈与排查方法</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">4. 推荐优化流程</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">5. 参考资料</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+作者： FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on 12月 30, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flaggems_en/optimization/ascend.html">English</a></body>
+</html>

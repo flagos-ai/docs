@@ -10,7 +10,7 @@
 | ARM (CPU)  | `arm`         | ☑️     | -       | -       | -        |
 | Ascend     | `ascend`      | ✅    | ✅      | ✅      | ✅       |
 | Cambricon  | `cambricon`   | ✅    | ✅      | ✅      | ✅       |
-| Hygon      | `hugon`       | ✅    | ✅      | ✅      | ✅       |
+| Hygon      | `hygon`       | ✅    | ✅      | ✅      | ✅       |
 | Iluvatar   | `iluvatar`    | ✅    | ✅      | ✅      | ✅       |
 | Kunlunxin  | `kunlunxin`   | ✅    | ✅      | ✅      | ✅       |
 | MetaX      | `metax`       | ✅    | ✅      | ✅      | ✅       |

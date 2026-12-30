@@ -16,7 +16,9 @@
 
 ## 直接进入 Eager 模式，无需 `torch.compile`
 
-> TODO: 内容待补充。
+*FlagGems* 的算子直接注册到 ATen 后端，可以在原生 Eager 模式下无缝执行，
+无需借助 `torch.compile` 的编译与追踪流程即可获得即插即用的加速，
+从而大幅简化调试与部署工作。
 
 ## 自动代码生成
 
