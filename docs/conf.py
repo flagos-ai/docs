@@ -38,7 +38,6 @@ To build each project, the ``PROJECT`` environment variable is used.
    $ PROJECT=flagrand_en make html  # build the flagrand English project
    $ PROJECT=flagmega_en make html  # build the flagmega English project
    $ PROJECT=lightx2v_plugin_fl_en make html  # build the lightx2v_plugin_fl English project
-   $ PROJECT=flagos_compressor_en make html  # build the flagos_compressor English project
 
    $ PROJECT=flagos_zh make html  # build the Chinese project
    $ PROJECT=flagcx_zh make html  # build the flagcx Chinese project
@@ -72,7 +71,6 @@ To build each project, the ``PROJECT`` environment variable is used.
    $ PROJECT=flagrand_zh make html  # build the flagrand Chinese project
    $ PROJECT=flagmega_zh make html  # build the flagmega Chinese project
    $ PROJECT=lightx2v_plugin_fl_zh make html  # build the lightx2v_plugin_fl Chinese project
-   $ PROJECT=flagos_compressor_zh make html  # build the flagos_compressor Chinese project
 
 For more information read https://sphinx-multiproject.readthedocs.io/.
 """
@@ -361,20 +359,6 @@ multiproject_projects = {
         "config": {
             "project": "FlagQuantum 文档中心",
             "html_title": "FlagQuantum 文档中心",
-        },
-    },
-    "flagos_compressor_en": {
-        "use_config_file": False,
-        "config": {
-            "project": "FlagOS-Compressor Documentation",
-            "html_title": "FlagOS-Compressor Documentation",
-        },
-    },
-    "flagos_compressor_zh": {
-        "use_config_file": False,
-        "config": {
-            "project": "FlagOS-Compressor 文档中心",
-            "html_title": "FlagOS-Compressor 文档中心",
         },
     },
     "kernelgenbench_en": {
