@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.b3efff28-5ef0-4b50-8845-038216a25e92.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.c058b5fd-8cce-4387-af64-cdb410ae771e.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/hardware-and-remote';</script>
@@ -425,6 +425,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">Getting Started</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">Install FlagQuantum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/accelerator-setup.html">Accelerator setup</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
@@ -437,12 +438,15 @@
 <li class="toctree-l2"><a class="reference internal" href="circuits-and-ir.html">Circuits and FlagQuantum IR</a></li>
 <li class="toctree-l2"><a class="reference internal" href="training-with-pytorch.html">Training with PyTorch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measurement-and-noise.html">Measurement and noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="result-conventions.html">Result conventions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulation-representations.html">Simulation representations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributed-execution.html">Distributed execution</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Hardware and remote targets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="algorithms.html">Algorithms, error correction and digital twins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorials.html">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproducibility.html">Reproducibility and benchmarks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-tests.html">Run tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">Troubleshooting and FAQ</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="basic-usage.html">Basic usage</a></li>
@@ -614,6 +618,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagos-accelerators-through-torch-fl">FlagOS accelerators through Torch-FL</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#remote-jobs">Remote jobs</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#real-quantum-hardware">Real quantum hardware</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resource-discovery-and-job-control">Resource discovery and job control</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment-packages">Deployment packages</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#boundaries">Boundaries</a></li>
 </ul>
@@ -716,6 +721,33 @@ current target snapshot proves the selection is valid and connected. One Pauli
 expectation can use the same remote entry point, with qubit-wise-commuting terms
 measured in separate sealed jobs under one physical mapping.</p>
 </section>
+<section id="resource-discovery-and-job-control">
+<h2>Resource discovery and job control<a class="headerlink" href="#resource-discovery-and-job-control" title="Link to this heading">#</a></h2>
+<p>Discover what a provider actually offers before submitting; a device name alone is
+not accepted as evidence of a capability.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.qpu</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuafuProvider</span>
+
+<span class="k">for</span> <span class="n">device</span> <span class="ow">in</span> <span class="n">QuafuProvider</span><span class="p">()</span><span class="o">.</span><span class="n">list_devices</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">is_simulator</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">n_qubits</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">JiudingClient</span>
+
+<span class="k">for</span> <span class="n">resource</span> <span class="ow">in</span> <span class="n">JiudingClient</span><span class="p">()</span><span class="o">.</span><span class="n">list_resources</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">resource</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Normalized job states are <code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">running</span></code>, <code class="docutils literal notranslate"><span class="pre">succeeded</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>
+and <code class="docutils literal notranslate"><span class="pre">unknown</span></code>. A provider <code class="docutils literal notranslate"><span class="pre">Transpiled</span></code> state maps to <code class="docutils literal notranslate"><span class="pre">queued</span></code>, never to a completed
+state, and an unknown state is never counted as success. <code class="docutils literal notranslate"><span class="pre">job.wait(timeout=...)</span></code>
+polls deliberately: a timeout leaves the task running and is neither cancellation
+nor resubmission. <code class="docutils literal notranslate"><span class="pre">job.cancel()</span></code> only requests cancellation — query <code class="docutils literal notranslate"><span class="pre">job.status()</span></code>
+afterwards to read the actual state — and closing a notebook or interrupting a cell
+does not cancel a remote task. Braket and Azure keep the same split: the offline
+preflight path runs against synthetic metadata objects with no SDK session,
+credentials or network, while SDK-backed execution is a separate path with its own
+per-provider adapter limits.</p>
+</section>
 <section id="deployment-packages">
 <h2>Deployment packages<a class="headerlink" href="#deployment-packages" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">flagquantum.deployment.create_deployment_package</span></code> binds trained parameters,
@@ -734,6 +766,11 @@ identity-checks the exact package without contacting a provider:</p>
 <p>Provider support and credential behaviour vary, and no provider is
 release-certified by the capability catalog. Live provider access is required
 for remote paths and is not covered by local checks.</p>
+<p>Two different preflight paths exist and should not be conflated:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.services.preflight_deployment</span></code> (and <code class="docutils literal notranslate"><span class="pre">preflight_execution</span></code> in the same module) belongs to the <strong>research capability services layer</strong> shipped in <code class="docutils literal notranslate"><span class="pre">flagquantum==0.3.1</span></code>; it converts expected failures into structured blockers and reports whether a deployment package is approved for submission.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.preflight</span></code> is the <strong>runtime planning</strong> path for a reusable multi-step preflight of an execution. A one-step operation should call its stable API directly (<code class="docutils literal notranslate"><span class="pre">fq.plan</span></code>, <code class="docutils literal notranslate"><span class="pre">fq.run</span></code>) rather than adding a service wrapper around it; edge adapters such as MCP, REST, CLI or Jupyter decode their request and invoke the same stable API.</p></li>
+</ul>
 </section>
 <section id="boundaries">
 <h2>Boundaries<a class="headerlink" href="#boundaries" title="Link to this heading">#</a></h2>
@@ -800,6 +837,7 @@ recovery of partially submitted work.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagos-accelerators-through-torch-fl">FlagOS accelerators through Torch-FL</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#remote-jobs">Remote jobs</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#real-quantum-hardware">Real quantum hardware</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resource-discovery-and-job-control">Resource discovery and job control</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment-packages">Deployment packages</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#boundaries">Boundaries</a></li>
 </ul>

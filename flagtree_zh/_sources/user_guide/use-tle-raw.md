@@ -2,11 +2,11 @@
 
 本节介绍如何使用 TLE-Raw。TLE-Raw 在 `triton_v3.6.x` 分支上可用；昇腾后端目前在 `triton_v3.5.x` 上运行。
 
-TLE Raw 为 Triton 提供了低级扩展接口，允许用户通过第三方方言和语言（例如使用 CUDA 进行线程级调度、同步和内存访问）来填补能力空白并获得细粒度控制。用户可以根据目标硬件和工具链成熟度，在可移植性和可组合优化（通过 MLIR 方言集成）与最大细粒度控制（通过 CUDA 集成）之间进行选择。
+TLE Raw 为 Triton 提供了低级扩展接口，用户可以通过注册自己的方言来填补能力空白并获得细粒度控制：厂商可以在自己的 GPU 方言中暴露线程级调度、同步与内存访问。用户可以根据目标硬件与工具链成熟度，在可移植性与可组合优化（通过 MLIR 方言集成）与最大细粒度控制（通过厂商自有方言）之间进行选择。
 
 ## 支持的后端
 
-FlagOS 2.3 在五个国产后端上完成了 TLE-Raw 原语支持，平头哥在 Triton 3.6 分支上也提供 TLE-Raw。最终代码生成仍由厂商编译器负责，TLE-Raw 只提供下文描述的内联区域与参数桥接。
+FlagTree 0.8.0 在五个国产后端上完成了 TLE-Raw 原语支持，平头哥在 Triton 3.6 分支上也提供 TLE-Raw。最终代码生成仍由厂商编译器负责，TLE-Raw 只提供下文描述的内联区域与参数桥接。
 
 |后端|厂商|2.3 中的设备支持|
 |:---|:---|:---------------|
@@ -19,6 +19,18 @@ FlagOS 2.3 在五个国产后端上完成了 TLE-Raw 原语支持，平头哥在
 |[nvidia](/getting_started/multi-backend-prebuilt-docker-image-install/install-nv.md)|NVIDIA|H100 / H800|
 
 TLE-Raw 的分布式能力是该表的一个例外：设备侧通信接口通过 NVSHMEM 提供，仅存在于 NVIDIA GPU。其他后端请使用 TLE-Lite 与 TLE-Struct 的分布式原语，它们经 FlagCX 完成跨设备通信（参见[使用 TLE-Lite](use-tle-lite.md)）。
+
+每个后端通过自己的接口提供 Raw，能力范围各不相同。下表说明 Raw 调用在各目标上能做什么；它定义的是各后端的接口范围，而不是要求所有后端具备完全相同的能力。
+
+|后端 / 目标|2.3 中的 Raw 接口|
+|:---------------|:--------------------|
+|燧原 GCU400|TOPS 设备函数，支持指针/标量与张量参数，并按 GCU400 做延迟编译。|
+|天数智芯 BI150|通过 `call`/`call_smem` 调用 CoreX 设备函数，支持张量返回值、共享内存缓冲，以及 eager/延迟编译。|
+|华为昇腾 910B|通过 `cann` 方言与 `tle_raw.call` 调用 AscendC 设备函数，支持 UB 缓冲与显式输出操作数。|
+|海光 BW1000|通过 `call`/`call_smem` 调用 HIP/MLIR 设备代码，支持共享内存缓冲，以及 eager/延迟编译。|
+|昆仑芯 P800|XPU3 设备代码，支持指针/标量参数，并可通过 XPU 后端链接源码或预编译目标文件载荷。|
+
+在后端支持的情况下，`call_smem` 将结果保留在共享内存缓冲中；参数降级与输出别名遵循后端 ABI。eager/延迟描述的是 Raw 代码的编译时机，不是 kernel 的 eager/graph 执行方式。Raw 用于在需要厂商原生代码的 workload 中补充 TLE；对周边 kernel 的 layout 与流水优化不在其范围内。
 
 ## 已验证的后端与测试入口
 
@@ -39,7 +51,7 @@ TLE-Raw 的分布式能力是该表的一个例外：设备侧通信接口通过
 希望在自己后端中支持 TLE-Raw 的厂商，遵循与 NVIDIA 集成相同的四步：
 
 1. 在 `@dialect(name=..., file=..., extern_func_name=...)` 中注册厂商语言名，并保持 LLVM 结构体参数声明与 Triton 指针转换一一对应。
-2. 提供能把源码输出为 LLVM IR 文本的编译器（CUDA 用 clang，或厂商自己的前端），使 `make_llvm()` 能产出可插入 Triton builder 的 module。
+2. 提供能把源码输出为 LLVM IR 文本的编译器（厂商自己的前端），使 `make_llvm()` 能产出可插入 Triton builder 的 module。
 3. 复用或改造 TTGIR 与 LLIR 阶段的 pass：`TleConvertArgToMemDesc` 负责张量参数与结果，`TleDSLRegionInline` 负责把区域重新接回控制流。
 4. 在 `third_party/<backend>/backend/compiler.py` 中实现后端钩子，把上述 pass 插入该后端管线的正确阶段。
 
@@ -128,19 +140,19 @@ TLE-raw 由以下部分组成：
   - 调用: tle_raw.call(vector_add_tile, args=[x, y, output])
   - 说明: 此行从高级 Triton 内核（add_kernel）中调用已声明的 MLIR 函数（vector_add_tile）。它传递输入张量 x、y 和输出缓冲区。关键是，它提供了硬件映射提示（定义线程数量）和内存布局规范（定义张量驻留在"shared"内存中并具有特定顺序）。这使得编译器能够弥合高级 tl.load/tl.store 操作与低级 MLIR IR 生成之间的差距。
 
-## 将 CUDA 集成到 LLVM 中以实现最大细粒度控制
+## 将厂商 GPU 方言集成到 LLVM 中以实现最大细粒度控制
 
-本节仅介绍如何将 CUDA 内核集成到 LLVM 内联路径中。将其他厂商集成到 LLVM 内联路径中可以遵循类似的步骤。
+下文以 NVIDIA CUDA 方言作为参考实现；其他厂商沿用同样的步骤，换用自己的方言名与前端。
 
-TLE-Raw 通过 LLVM 内联路径支持 CUDA 内核集成。在 CUDA 侧集成 TLE-Raw 的厂商应评估：
+TLE-Raw 通过 LLVM 内联路径支持厂商 GPU 内核。接入 TLE-Raw 的厂商应评估：
 
-- clang 是否能生成 LLVM IR 并将其序列化为文本
+- 厂商前端是否能生成 LLVM IR 并将其序列化为文本
 - TTGIR 相关的 pass 操作是否可以重用或适配
 
 
 ### LLVM 路线
 
-基本流程：使用 clang 将 CUDA 代码转换为 LLVM IR，然后应用现有的 LLVM 内联 pass。
+基本流程：把厂商内核源码转换为 LLVM IR，然后应用现有的 LLVM 内联 pass。
 
 ![alt text](../assets/images/cuda-to-vllm-line-pass.png)
 
@@ -148,11 +160,11 @@ TLE-Raw 通过 LLVM 内联路径支持 CUDA 内核集成。在 CUDA 侧集成 TL
 
 - 参考: `python/tutorials/tle/raw/cuda/01-vector-add.py`
 
-- Triton 侧: 提供 CUDA 文件路径和函数声明。其他厂商可以注册自己的语言名称作为 `name` 参数的值。
+- Triton 侧: 提供内核源码路径和函数声明。其他厂商可以注册自己的语言名称作为 `name` 参数的值。
  ![alt text](../assets/images/triton-side.png)
 
 
-- CUDA 侧: 实现 CUDA 内核。LLVM 结构体参数声明仍然保留（因为后续内联需要处理 Triton ptr 到 LLVM 的转换，目前留给用户进行一对一映射）。其他厂商应根据自己的语言自定义映射。
+- 内核侧: 实现厂商内核。LLVM 结构体参数声明仍然保留（因为后续内联需要处理 Triton ptr 到 LLVM 的转换，目前留给用户进行一对一映射）。其他厂商应根据自己的语言自定义映射。 
 
  ![alt text](../assets/images/cuda-side.PNG)
 
@@ -161,7 +173,7 @@ TLE-Raw 通过 LLVM 内联路径支持 CUDA 内核集成。在 CUDA 侧集成 TL
 
 NVSHMEM 是 NVIDIA 提供的 PGAS（Partitioned Global Address Space）通信库，为多卡/多节点程序提供统一地址空间：每张 GPU 上的一块内存（对称内存）既可以被本卡访问，也可以被其他 GPU 直接访问，因此跨卡通信可以用普通的 load/store 或 put/get 语义表达，而不必显式编写点对点收发逻辑。它提供主机端与设备端两套 API，设备端接口可在 kernel 内部直接调用，常用于 all-gather、all-reduce、GEMM + 通信融合等场景。NVSHMEM 仅用于 NVIDIA 卡；TLE-Lite 和 TLE-Struct 的分布式原语走的是 FlagCX，不使用 NVSHMEM。
 
-`@dialect` 在 CUDA 集成的基础上新增 `library` 与 `compiler` 参数，用于把 NVSHMEM 设备端接口直接内联进 TLE-Raw kernel：
+`@dialect` 在上述集成的基础上新增 `library` 与 `compiler` 参数，用于把 NVSHMEM 设备端接口直接内联进 TLE-Raw kernel：
 
 ```{code-block} python
 @dialect(
@@ -177,9 +189,9 @@ def simple_shift(*args, **kwargs):
 
 - `library="nvshmem"`：启用 NVSHMEM 设备端 bitcode 链接（`libnvshmem_device.bc`，NVSHMEM 3.7 及以上按 SM 拆分时自动选择对应 `.bc`），并在 kernel 上注册 NVSHMEM cumodule init hook，使设备端 NVSHMEM 调用可以正常初始化。
 - `compiler="clang"`：使用 clang 以 `--cuda-device-only` 编译 `file` 指定的 `.cu` 源文件。
-- `file` / `extern_func_name`：与 CUDA 集成一致，分别指定设备端源文件与其中的函数符号。
+- `file` / `extern_func_name`：与上面的集成一致，分别指定设备端源文件与其中的函数符号。
 
-调用方式与 CUDA 集成相同，通过 `tle_raw.call` 从 Triton kernel 中调用：
+调用方式与上述集成相同，通过 `tle_raw.call` 从 Triton kernel 中调用：
 
 ```{code-block} python
 @triton.jit
@@ -210,13 +222,13 @@ NVSHMEM 相关的 host 侧准备工作由 `triton.experimental.tle.raw.nvshmem.u
 
 ### 处理流程
 
-#### 前端: CUDA-LLVM 集成到 Triton 前端和运行时
+#### 前端: 厂商内核到 LLVM 的集成（Triton 前端与运行时）
 
 | 步骤 | 模块 | 关键 Pass 开发 |
 |---|---|---|
 | 方言注册入口（dialect 装饰器） | `python/triton/experimental/tle/raw/runtime.py` | - 维护 `registry = {"cuda": CUDAJITFunction, "mlir": MLIRJITFunction}`。<br>- `dialect(name="cuda", ...)` 构造 `CUDAJITFunction` 对象。 |
 | TTIR 扩展: `Tle_DSLRegionOp` | `FlagTree/third_party/tle/dialect/include/IR/TleOps.td` | - 接受 Triton 参数；<br>- 将 LLVM IR 包装到 region 字段中。 |
-| CUDA 运行时: 实际调用 clang 的位置 | `python/triton/experimental/tle/raw/cuda/runtime.py` | - `CUDAJITFunction` 在初始化时读取 `.cu` 源文本。<br>- `make_llvm()` 直接调用 `subprocess.run(clang ...)` 生成 LLVM IR。<br>- `parse_llvm_ir(...)` 将文本转换为可插入 Triton builder 的模块。<br>![alt text](../assets/images/make_llvm.PNG) |
+| 内核运行时: 实际调用编译器的位置 | `python/triton/experimental/tle/raw/cuda/runtime.py` | - `CUDAJITFunction` 在初始化时读取 `.cu` 源文本。<br>- `make_llvm()` 直接调用 `subprocess.run(clang ...)` 生成 LLVM IR。<br>- `parse_llvm_ir(...)` 将文本转换为可插入 Triton builder 的模块。<br>![alt text](../assets/images/make_llvm.PNG) |
 
 
 #### 中端: Python 到 C++，MLIR pass 关系和 pass 继承
@@ -227,7 +239,7 @@ NVSHMEM 相关的 host 侧准备工作由 `triton.experimental.tle.raw.nvshmem.u
 | C++ 桥接: IR 注入和类型桥接 | `third_party/tle/triton_tle.cc` | - `third_party/tle/triton_tle.cc` 为 `create_tle_raw_region_by_llvm_func` 和 raw passes 暴露 Python 绑定。<br>- `third_party/tle/triton_tle_raw.cc` 实现 `createTLERawRegionByLLVMFunc`: 解析函数，将其克隆到当前模块，执行参数/返回类型映射，并创建 `tle::DSLRegionOp` + `tle::YieldOp`。 |
 
 
-#### 后端: CUDA-LLVM IR 转换 — 参数处理和 Triton/TLE-Raw 数据桥接
+#### 后端: LLVM IR 转换 — 参数处理和 Triton/TLE-Raw 数据桥接
 
 | 步骤 | 模块 | 关键 Pass 开发 |
 |---|---|---|
@@ -244,3 +256,95 @@ NVSHMEM 相关的 host 侧准备工作由 `triton.experimental.tle.raw.nvshmem.u
 | 指针参数 | `tt.ptr<T>` | 直接传递或提取为 LLVM ptr | `attribute((address_space(N))) T*` |
 | 张量输入 | `tensor<...>` | 转换为 `ttg.memdesc` / `dsl_region` 操作数 | 展开为 allocated/aligned/offset/sizes/strides |
 | 张量输出 | `tensor<...>` | `dsl_region` 结果 + `tle.pack`/yield | LLVM 结构体或多返回字段，然后重新打包 |
+
+## TLE-Raw 内核契约与代码生成
+
+MLIR 后端是 TLE-Raw 的实验性实现。
+
+### 设计与结构
+
+MLIR 路线分两个阶段编译：编译器先编译 TLE-Raw 内核并把生成的代码提取为字符串，再由一条独立的流水线把该字符串注入原始的 Triton IR。触发内核编译的入口是 `python/triton/experimental/tle/raw/runtime.py` 中的 `dialect` 函数，它构造一个 `MLIRJITFunction` 对象来保存内核元数据与编译状态。`MLIRCodeGenerator` 定义在 `python/triton/experimental/tle/raw/mlir/codegen.py` 中，规定前端解析规则以及如何把 Python 代码下降为对应的 MLIR；随后 `MLIRJITFunction` 施加预定义的编译流水线，产物是「大体基于 `LLVM Dialect`」的 MLIR，被提取为字符串交给注入阶段。
+
+#### 函数参数类型
+
+函数参数必须带注解，分两类：`InOut` 表示参数可能在函数内被修改，`Input` 表示参数只读、不得修改。标注为 `InOut` 的参数会在生成的 MLIR 中被自动返回，以便用 SSA 分析 Triton 侧的值变化。注解需按 MLIR 文本格式给出 shape 与类型信息，该文本会被解析为 MLIR 类型，用于构建后续 LLVM 下降所需的函数签名。
+
+#### Triton 内核调用
+
+在 Triton kernel 中，TLE-Raw 内核通过 `tle_raw.call` 调用，实现在 `python/triton/experimental/tle/language/raw/core.py`。该 API 接受三个参数：被调用的内核对象、输出列表与输入列表。输出列表与输入列表按顺序拼接，构成 `DSLRegionOp` 的操作数，输出列表的类型则定义结果类型。
+
+在 `DSLRegionOp` 的 region 内部，`SignaturePattern::apply` 插入协议操作（如 `ExtractOp`），把 Triton 侧操作数映射到 LLVM 被调用函数的签名，内核调用落成 `LLVM::CallOp`；返回值由 `ReturnPattern::apply` 转换回，并经 `tle::YieldOp` 传播到外层作用域。
+
+### 下降
+
+下降的关键组件实现在 `third_party/tle/dialect/lib/Conversion/TleToLLVM` 与 `third_party/tle/dialect/lib/Transforms` 中。其中三点最为重要：`DSLRegionOp` 的张量操作数与结果会被转换为 `TritonGPU` 方言中的 `MemDesc`；`DSLRegionOp` 由 TLE 的 pass 与转换下降并消除；以及为 `ExtractOp` 与 `PackOp` 定义下降转换规则。
+
+#### 共享内存分配
+
+在 Triton 中张量通常分配在寄存器里，这使 TLE-Raw 内核内部的不同线程无法访问张量的任意元素。因此在进入 `DSLRegionOp` 之前，张量操作数会被转换为共享内存 `MemDesc`：先分配本地内存，再把张量值写入其中；`DSLRegionOp` 之后再把数据读回张量，用于替换后续引用。对应实现在 `third_party/tle/dialect/lib/Transforms/ConvertArgToMemDesc.cpp`。
+
+对每个张量操作数，通过 `LocalAllocOp` 分配一块共享内存区域，由 `LocalStoreOp` 填充，并用 `LocalDeallocOp` 释放；对张量结果，在 `DSLRegionOp` 之后插入 `LocalLoadOp`。此外，转换时会在该区域之前插入块级 `NVVM::Barrier0Op`。布局方面，共享内存描述符禁用 swizzling（使用 `(1, 1, 1)` 参数），同时保留 Triton 编码中的张量顺序。
+
+#### 消除 `DSLRegionOp`
+
+在 `third_party/tle/dialect/lib/Transforms/DSLRegionInline.cpp` 中，`DSLRegionOp` 通过把 region 的控制流改写为显式 LLVM 分支（`LLVM::BrOp`）、并把 `tle::YieldOp` 替换为跳转到续块的分支来内联。在后续 LLVM 转换中，`DSLRegionOp` 也由 `third_party/tle/dialect/lib/Conversion/TleToLLVM/DSLRegionOpToLLVM.cpp` 处理。
+
+#### `ExtractOp` 下降
+
+`ExtractOp` 在 `third_party/tle/dialect/lib/Conversion/TleToLLVM/ExtractOpToLLVM.cpp` 中按转换后的操作数形态（`MemDesc` 或 LLVM 值）下降，当前策略为：
+
+- `ExtractAllocatedPtrOp` 下降为共享内存分配的指针。
+- `ExtractAlignedPtrOp` 下降为共享内存分配的指针。
+- `ExtractOffsetOp` 下降为常量 0。
+- `ExtractSizesOp` 下降为由 memdesc shape 导出的常量。
+- `ExtractStridesOp` 按 memdesc shape 与内存序计算逐维 stride。
+
+## 环境准备：带 Python 绑定的 LLVM
+
+MLIR 路线依赖一份提供 Python 绑定的定制 `llvm-project` 构建。开发版本仍不稳定，建议装在虚拟环境里以免影响系统环境。有两条路径。
+
+### 路径 A：从源码构建 llvm-project
+
+```bash
+git clone https://github.com/flagos-ai/llvm-project.git
+git checkout triton_3.6.x
+```
+
+在已装好编译 `llvm-project` 所需依赖的前提下构建：
+
+```bash
+cmake -G Ninja -B build -S llvm -DLLVM_ENABLE_PROJECTS="mlir;llvm;lld" -DLLVM_TARGETS_TO_BUILD="host;NVPTX;AMDGPU" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DLLVM_ENABLE_LLD=ON -DMLIR_ENABLE_BINDINGS_PYTHON=ON
+cmake --build build
+```
+
+Python 产物落在 `build/tools/mlir/python_packages/mlir_core/mlir/`。让解释器找到它有两种方式：设置环境变量，或在确认不影响宿主环境后软链进 site-packages：
+
+```bash
+export PYTHONPATH=<LLVM_PROJECT_PREFIX_PATH>/build/tools/mlir/python_packages/mlir_core/mlir/:${PYTHONPATH}
+ln -s <LLVM_PROJECT_PREFIX_PATH>/build/tools/mlir/python_packages/mlir_core/mlir/ <PYTHON_PREFIX_PATH>/lib64/python3.10/site-packages/mlir
+```
+
+### 路径 B：构建 LLVM wheel
+
+```bash
+apt install clang
+git clone --recursive https://github.com/flagos-ai/flagtree_mlir.git
+cd llvm-wheel
+python -m build -w
+pip install ./dist/llvm_wheel-0.1.0-cp{}-cp{}-linux_x86_64.whl --force-reinstall
+```
+
+该 wheel 构建器把对应版本的 LLVM 打包，默认 LLVM 源为 `https://github.com/flagos-ai/llvm-project/tree/triton_v3.6.x`。装好 wheel 后再构建 FlagTree 自身：
+
+```bash
+git clone --branch triton_v3.6.x https://github.com/flagos-ai/flagtree.git
+cd flagtree
+apt install zlib1g zlib1g-dev libxml2 libxml2-dev  # Ubuntu
+cd python
+python3 -m pip install -r requirements.txt
+```
+
+```bash
+cd flagtree
+python3 -m pip install . --no-build-isolation -v
+```

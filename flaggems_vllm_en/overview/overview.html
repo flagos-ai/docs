@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="overview/overview.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="FlagGems-vLLM is part of FlagOS. FlagGems-vLLM is a high-performance operator library designed for multiple hardware backends. It provides optimized implementations of common vLLM operators and supports high-performance inference and deployment for a variety of widely used models. FlagGems-vLLM i..." />
+<meta property="og:description" content="FlagGems-vLLM is a high-performance operator library designed for vLLM inference scenarios, part of FlagOS. It provides optimized implementations of vLLM-specific fused kernels written in the Triton programming language (and FlagTree for non-NVIDIA/AMD backends). FlagGems-vLLM focuses on operator..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="FlagGems-vLLM is part of FlagOS. FlagGems-vLLM is a high-performance operator library designed for multiple hardware backends. It provides optimized implementations of common vLLM operators and supports high-performance inference and deployment for a variety of widely used models. FlagGems-vLLM i..." />
+<meta name="description" content="FlagGems-vLLM is a high-performance operator library designed for vLLM inference scenarios, part of FlagOS. It provides optimized implementations of vLLM-specific fused kernels written in the Triton programming language (and FlagTree for non-NVIDIA/AMD backends). FlagGems-vLLM focuses on operator..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>FlagGems-vLLM Overview &#8212; FlagGems-vLLM Documentation</title>
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/overview/overview.04fb83b6-b89c-4786-b0ce-0012b09f6c90.js"></script>
+    <script defer="defer" src="../_static/tippy/overview/overview.421145ff-7499-4b1c-b8d8-17c007a38003.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'overview/overview';</script>
@@ -256,6 +256,10 @@
   
 
   
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
 </div>
 
     </header>
@@ -421,11 +425,11 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user_guide/user-guide.html">User Guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run tests and benchmark</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">Use operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run Tests and Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">Use FlagGems-vLLM Operators</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run tests and benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run Tests and Benchmarks</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 References</span></p>
 <ul class="nav bd-sidenav">
@@ -558,7 +562,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -574,6 +580,18 @@
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-with-flaggems-and-vllm-plugin-fl">Relationship with FlagGems and vllm-plugin-fl</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-backends">Supported Backends</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compiler-triton-vs-flagtree">Compiler: Triton vs FlagTree</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-example">Quick Example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-steps">Next Steps</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -585,17 +603,98 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="flaggems-vllm-overview">
 <h1>FlagGems-vLLM Overview<a class="headerlink" href="#flaggems-vllm-overview" title="Link to this heading">#</a></h1>
-<iframe class="flagos-arch" src="../../atlas_en/embed/flaggems-vllm.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe><p>FlagGems-vLLM is part of <a class="reference external" href="https://flagos.io/Home">FlagOS</a>. FlagGems-vLLM is a high-performance operator library designed for multiple hardware backends. It provides optimized implementations of common vLLM operators and supports high-performance inference and deployment for a variety of widely used models.</p>
-<p>FlagGems-vLLM is a high-performance deep learning operator library implemented using the <a class="reference external" href="https://github.com/openai/triton">Triton programming language</a> launched by OpenAI.</p>
-<p>By integrating with vLLM, FlagGems-vLLM accelerates inference workloads through optimized Triton kernels that replace default operator implementations, delivering significant performance gains across diverse hardware platforms.</p>
-<div class="toctree-wrapper compound">
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="features.html">Features</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="features.html#relationship-with-flaggems-and-vllm-plugin-fl">Relationship with FlagGems and vllm-plugin-fl</a></li>
+<iframe class="flagos-arch" src="../../atlas_en/embed/flaggems-vllm.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe><p><strong>FlagGems-vLLM</strong> is a high-performance operator library designed for vLLM inference scenarios, part of <a class="reference external" href="https://flagos.io/Home">FlagOS</a>. It provides optimized implementations of vLLM-specific fused kernels written in the <a class="reference external" href="https://github.com/openai/triton">Triton</a> programming language (and <a class="reference external" href="https://github.com/flagos-ai/flagtree/">FlagTree</a> for non-NVIDIA/AMD backends).</p>
+<p>FlagGems-vLLM focuses on operators that accelerate large language model (LLM) inference in vLLM, including:</p>
+<ul class="simple">
+<li><p><strong>MoE (Mixture of Experts) operators</strong>: <code class="docutils literal notranslate"><span class="pre">moe_align_block_size</span></code>, <code class="docutils literal notranslate"><span class="pre">grouped_topk</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_experts_impl</span></code>, <code class="docutils literal notranslate"><span class="pre">topk_softmax</span></code>, <code class="docutils literal notranslate"><span class="pre">dispatch_fused_moe_kernel</span></code></p></li>
+<li><p><strong>Fused attention kernels</strong>: <code class="docutils literal notranslate"><span class="pre">flash_attention_forward</span></code>, <code class="docutils literal notranslate"><span class="pre">flash_attn_varlen_func</span></code>, <code class="docutils literal notranslate"><span class="pre">triton_unified_attention</span></code>, <code class="docutils literal notranslate"><span class="pre">flash_mla</span></code>, <code class="docutils literal notranslate"><span class="pre">sparse_attn_triton</span></code>, <code class="docutils literal notranslate"><span class="pre">parallel_nsa</span></code></p></li>
+<li><p><strong>Quantization operators</strong>: <code class="docutils literal notranslate"><span class="pre">per_token_group_quant_fp8</span></code>, <code class="docutils literal notranslate"><span class="pre">scaled_int8_quant</span></code>, <code class="docutils literal notranslate"><span class="pre">fp8_fp4_mqa_logits</span></code>, <code class="docutils literal notranslate"><span class="pre">act_quant_triton</span></code>, <code class="docutils literal notranslate"><span class="pre">triton_scaled_mm</span></code></p></li>
+<li><p><strong>RoPE and normalization fusions</strong>: <code class="docutils literal notranslate"><span class="pre">fused_add_rms_norm</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_inv_rope_fp8_quant</span></code>, <code class="docutils literal notranslate"><span class="pre">apply_rotary_pos_emb</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_q_kv_rmsnorm</span></code>, <code class="docutils literal notranslate"><span class="pre">mrope</span></code></p></li>
+<li><p><strong>Activation fusions</strong>: <code class="docutils literal notranslate"><span class="pre">gelu_and_mul</span></code>, <code class="docutils literal notranslate"><span class="pre">silu_and_mul</span></code>, <code class="docutils literal notranslate"><span class="pre">geglu</span></code>, <code class="docutils literal notranslate"><span class="pre">swiglu</span></code></p></li>
+<li><p><strong>Model-specific kernels</strong>: Qwen4 (<code class="docutils literal notranslate"><span class="pre">qwen4_*</span></code>), DeepSeek-v4 (<code class="docutils literal notranslate"><span class="pre">stage_deepseek_v4_*</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_deepseek_v4_*</span></code>), RWKV (<code class="docutils literal notranslate"><span class="pre">rwkv_*</span></code>), MiniMax M3 (<code class="docutils literal notranslate"><span class="pre">fp32_router_gemm</span></code>, <code class="docutils literal notranslate"><span class="pre">topk_sigmoid</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_minimax_m3_*</span></code>)</p></li>
+<li><p><strong>Flash Linear Attention (FLA)</strong>: <code class="docutils literal notranslate"><span class="pre">chunk_kda</span></code>, <code class="docutils literal notranslate"><span class="pre">chunk_gated_delta_rule</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_recurrent_gated_delta_rule</span></code>, <code class="docutils literal notranslate"><span class="pre">parallel_nsa_compression</span></code></p></li>
+<li><p><strong>DSA / sparse attention</strong>: <code class="docutils literal notranslate"><span class="pre">bucket_sort_topk</span></code>, <code class="docutils literal notranslate"><span class="pre">cp_gather_indexer_k_quant_cache</span></code>, <code class="docutils literal notranslate"><span class="pre">indexer_k_quant_and_cache</span></code>, <code class="docutils literal notranslate"><span class="pre">flash_mla_sparse_fwd</span></code></p></li>
 </ul>
-</li>
+<p>The current release registers <strong>254 operators</strong> in <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code>, exported through the <code class="docutils literal notranslate"><span class="pre">flaggems_vllm</span></code> Python package.</p>
+<section id="relationship-with-flaggems-and-vllm-plugin-fl">
+<h2>Relationship with FlagGems and vllm-plugin-fl<a class="headerlink" href="#relationship-with-flaggems-and-vllm-plugin-fl" title="Link to this heading">#</a></h2>
+<p>The three repositories work together in the FlagOS ecosystem:</p>
+<ul class="simple">
+<li><p><strong><a class="reference external" href="https://github.com/flagos-ai/FlagGems">FlagGems</a></strong>: General-purpose operator library providing PyTorch operator replacements via <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> / <code class="docutils literal notranslate"><span class="pre">flag_gems.use_gems()</span></code>. <strong>FlagGems-vLLM depends on FlagGems</strong>, and several FlagGems-vLLM operators invoke FlagGems operators internally (e.g. <code class="docutils literal notranslate"><span class="pre">flag_gems.bmm_out</span></code>, <code class="docutils literal notranslate"><span class="pre">flag_gems.mm_w8a8_int8</span></code>, <code class="docutils literal notranslate"><span class="pre">reshape_and_cache_flash</span></code>).</p></li>
+<li><p><strong>FlagGems-vLLM</strong> (this project): Specialized and fused operator library optimized for vLLM inference scenarios, exposed through the <code class="docutils literal notranslate"><span class="pre">flaggems_vllm</span></code> package. It supports <strong>direct invocation only</strong> (<code class="docutils literal notranslate"><span class="pre">flaggems_vllm.&lt;op&gt;()</span></code>); it does <strong>not</strong> register into PyTorch dispatch and does <strong>not</strong> expose <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.use_gems</span></code>.</p></li>
+<li><p><strong><a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-fl">vllm-plugin-fl</a></strong>: vLLM plugin layer that calls <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> for general ops and imports <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.&lt;op&gt;()</span></code> for vLLM fused kernels.</p></li>
 </ul>
+<p><strong>Call flow</strong>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>vLLM
+    -&gt; vllm-plugin-fl
+            -&gt; flag_gems.enable()            # general PyTorch op replacements
+            -&gt; flaggems_vllm.&lt;op&gt;()          # vLLM-specific fused kernels
+                                                   (some ops call flag_gems internally)
+</pre></div>
 </div>
+</section>
+<section id="supported-backends">
+<h2>Supported Backends<a class="headerlink" href="#supported-backends" title="Link to this heading">#</a></h2>
+<p>FlagGems-vLLM supports <strong>17 hardware backends</strong> (16 non-NVIDIA plus NVIDIA):</p>
+<ul class="simple">
+<li><p><strong>NVIDIA</strong>: Ampere/Hopper, pre-tuned autotune configs, TLE fast paths via FlagTree (maturity ★★★★★)</p></li>
+<li><p><strong>AMD</strong>: ROCm GPUs, OpenAI Triton (maturity ★★★☆☆)</p></li>
+<li><p><strong>Ascend</strong> (Huawei): Ascend 910B/950DT, requires FlagTree (maturity ★★☆☆☆)</p></li>
+<li><p><strong>Hygon</strong> (DCU), <strong>MetaX</strong> (C-series), <strong>Moore Threads</strong> (MTT), <strong>Iluvatar</strong> (CoreX), <strong>Cambricon</strong> (MLU), <strong>Enflame</strong> (GCU), <strong>Kunlunxin</strong> (XPU)</p></li>
+<li><p><strong>T-Head</strong> (PPU), <strong>Tsingmicro</strong>, <strong>Biren</strong>, <strong>SpacemiT</strong>, <strong>Sunrise</strong> (vendor images, <code class="docutils literal notranslate"><span class="pre">--no-venv</span></code> install)</p></li>
+<li><p><strong>AIPU</strong>, <strong>ARM</strong></p></li>
+</ul>
+<p>Backend selection is automatic based on detected hardware, or can be forced via <code class="docutils literal notranslate"><span class="pre">DNN_VENDOR</span></code> / <code class="docutils literal notranslate"><span class="pre">FLAGGEMS_VENDOR</span></code>. See <a class="reference internal" href="../user_guide/usage.html#non-nvidia-backends"><span class="std std-ref">Non-NVIDIA Backends</span></a> for per-vendor setup.</p>
+<p>EVAS/EPOCH100 backend support is <strong>planned (FEP-0218, Provisional)</strong> and is not yet available in this release.</p>
+</section>
+<section id="compiler-triton-vs-flagtree">
+<h2>Compiler: Triton vs FlagTree<a class="headerlink" href="#compiler-triton-vs-flagtree" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>OpenAI Triton</strong>: Works on NVIDIA and AMD (ROCm).</p></li>
+<li><p><strong><a class="reference external" href="https://github.com/flagos-ai/flagtree/">FlagTree</a></strong>: Supports all 17 backends via vendor-specific codegen and provides TLE (warp-specialization) fast paths used by several operators (e.g. sparse FlashMLA prefill). Without FlagTree these operators fall back to portable kernels that are correct but noticeably slower.</p></li>
+</ul>
+</section>
+<section id="quick-example">
+<h2>Quick Example<a class="headerlink" href="#quick-example" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">flag_gems</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
+
+<span class="c1"># Enable FlagGems general operators (prerequisite)</span>
+<span class="n">flag_gems</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span>
+
+<span class="c1"># MoE token alignment</span>
+<span class="n">num_tokens</span> <span class="o">=</span> <span class="mi">128</span>
+<span class="n">topk</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">num_experts</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="n">block_size</span> <span class="o">=</span> <span class="mi">32</span>
+
+<span class="n">topk_ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span>
+    <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="n">num_experts</span><span class="p">,</span>
+    <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">num_tokens</span><span class="p">,</span> <span class="n">topk</span><span class="p">),</span>
+    <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int32</span>
+<span class="p">)</span>
+
+<span class="n">sorted_ids</span><span class="p">,</span> <span class="n">expert_ids</span><span class="p">,</span> <span class="n">num_tokens_post_pad</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">moe_align_block_size</span><span class="p">(</span>
+    <span class="n">topk_ids</span><span class="o">=</span><span class="n">topk_ids</span><span class="p">,</span>
+    <span class="n">block_size</span><span class="o">=</span><span class="n">block_size</span><span class="p">,</span>
+    <span class="n">num_experts</span><span class="o">=</span><span class="n">num_experts</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Aligned: </span><span class="si">{</span><span class="n">sorted_ids</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, experts: </span><span class="si">{</span><span class="n">expert_ids</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, padded tokens: </span><span class="si">{</span><span class="n">num_tokens_post_pad</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="features.html"><span class="std std-doc">Features</span></a> — key features and design rules</p></li>
+<li><p><a class="reference internal" href="../getting_started/install.html"><span class="std std-doc">Install FlagGems-vLLM</span></a></p></li>
+<li><p><a class="reference internal" href="../user_guide/usage.html"><span class="std std-doc">Basic Usage</span></a></p></li>
+<li><p><a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">Operator List</span></a> — 254 registered operators</p></li>
+</ul>
+<div class="toctree-wrapper compound">
+</div>
+</section>
 </section>
 
 
@@ -633,6 +732,27 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-with-flaggems-and-vllm-plugin-fl">Relationship with FlagGems and vllm-plugin-fl</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-backends">Supported Backends</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compiler-triton-vs-flagtree">Compiler: Triton vs FlagTree</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-example">Quick Example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-steps">Next Steps</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="overview/features.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="FlagGems-vLLM provides the following key features: Operators have undergone deep performance tuning — Each operator is carefully optimized for throughput and latency across multiple hardware backends., Triton kernel call optimization — Kernel launch overhead is minimized through specialized Trito..." />
+<meta property="og:description" content="FlagGems-vLLM provides the following key features: Deeply performance-tuned operators — Each operator is optimized for throughput and latency across supported hardware backends, with pre-tuned autotune configs for NVIDIA Ampere/Hopper and per-vendor overrides under src/flaggems_vllm/runtime/backe..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="FlagGems-vLLM provides the following key features: Operators have undergone deep performance tuning — Each operator is carefully optimized for throughput and latency across multiple hardware backends., Triton kernel call optimization — Kernel launch overhead is minimized through specialized Trito..." />
+<meta name="description" content="FlagGems-vLLM provides the following key features: Deeply performance-tuned operators — Each operator is optimized for throughput and latency across supported hardware backends, with pre-tuned autotune configs for NVIDIA Ampere/Hopper and per-vendor overrides under src/flaggems_vllm/runtime/backe..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>Features &#8212; FlagGems-vLLM Documentation</title>
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/overview/features.5793bfbc-c09c-4214-b75a-19226097fa52.js"></script>
+    <script defer="defer" src="../_static/tippy/overview/features.99205095-e02b-4d9b-b94b-3d50a6d89a58.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'overview/features';</script>
@@ -425,11 +425,11 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user_guide/user-guide.html">User Guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run tests and benchmark</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">Use operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run Tests and Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">Use FlagGems-vLLM Operators</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run tests and benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">Run Tests and Benchmarks</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 References</span></p>
 <ul class="nav bd-sidenav">
@@ -585,6 +585,9 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-hardware-backends">Supported Hardware Backends</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operator-maturity-lifecycle">Operator Maturity Lifecycle</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#design-rules">Design Rules</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-with-flaggems-and-vllm-plugin-fl">Relationship with FlagGems and vllm-plugin-fl</a></li>
 </ul>
             </nav>
@@ -601,27 +604,161 @@
 <h1>Features<a class="headerlink" href="#features" title="Link to this heading">#</a></h1>
 <p>FlagGems-vLLM provides the following key features:</p>
 <ul class="simple">
-<li><p><strong>Operators have undergone deep performance tuning</strong> — Each operator is carefully optimized for throughput and latency across multiple hardware backends.</p></li>
-<li><p><strong>Triton kernel call optimization</strong> — Kernel launch overhead is minimized through specialized Triton kernel patterns and autotuning.</p></li>
-<li><p><strong>Flexible multi-backend support mechanism</strong> — The library supports a variety of GPU hardware platforms, allowing operators to run efficiently regardless of the underlying device.</p></li>
-<li><p><strong>Support for common vLLM operators</strong> — Includes optimized implementations of operators frequently used in vLLM inference, such as <code class="docutils literal notranslate"><span class="pre">moe_align_block_size</span></code>, <code class="docutils literal notranslate"><span class="pre">grouped_topk</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_moe</span></code>, <code class="docutils literal notranslate"><span class="pre">flash_mla</span></code>, and more.</p></li>
+<li><p><strong>Deeply performance-tuned operators</strong> — Each operator is optimized for throughput and latency across supported hardware backends, with pre-tuned autotune configs for NVIDIA Ampere/Hopper and per-vendor overrides under <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/runtime/backend/_&lt;vendor&gt;/</span></code>.</p></li>
+<li><p><strong>Triton/FlagTree kernel call optimization</strong> — Kernel launch overhead is minimized through <code class="docutils literal notranslate"><span class="pre">&#64;libentry</span></code> / <code class="docutils literal notranslate"><span class="pre">&#64;libtuner</span></code> decorators, TLE (warp-specialization) fast paths via FlagTree, and backend-specific codegen.</p></li>
+<li><p><strong>Flexible multi-backend support</strong> — 17 hardware backends (NVIDIA, AMD, Ascend, Hygon, MetaX, Moore Threads, Iluvatar, Cambricon, Enflame, Kunlunxin, T-Head, Tsingmicro, Biren, SpacemiT, Sunrise, AIPU, ARM) driven by the <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/backends.yaml</span></code> registry.</p></li>
+<li><p><strong>Broad vLLM operator coverage</strong> — 254 registered operators covering MoE routing, Flash Attention variants (standard, varlen, MLA, sparse, NSA, FLA), quantization (FP8, FP4, INT8, W8A8), fused normalization + RoPE, activation fusions, and model-specific kernels for Qwen4, DeepSeek-v4, RWKV, and MiniMax M3.</p></li>
+<li><p><strong>Direct-invocation design</strong> — Operators are called explicitly via <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.&lt;op&gt;()</span></code>; FlagGems-vLLM does not register into PyTorch dispatch (general op replacement is handled by the FlagGems dependency).</p></li>
+<li><p><strong>NO_TORCH_COMPUTE_FALLBACK</strong> — Production paths raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> for unsupported shapes/dtypes instead of silently falling back to PyTorch compute, ensuring predictable performance and correctness.</p></li>
+<li><p><strong>Structured operator metadata</strong> — Every operator carries <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">description</span></code>, <code class="docutils literal notranslate"><span class="pre">for</span></code>, <code class="docutils literal notranslate"><span class="pre">labels</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, and <code class="docutils literal notranslate"><span class="pre">stages</span></code> (alpha/beta/stable) in <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code>, validated by CI.</p></li>
+<li><p><strong>Optional C++ native extensions</strong> — Performance-critical operators can be compiled via pybind11 and enabled with <code class="docutils literal notranslate"><span class="pre">USE_C_EXTENSION=1</span></code>.</p></li>
 </ul>
+<section id="supported-hardware-backends">
+<h2>Supported Hardware Backends<a class="headerlink" href="#supported-hardware-backends" title="Link to this heading">#</a></h2>
+<p>FlagGems-vLLM supports <strong>17 hardware backends</strong> (NVIDIA plus 16 non-NVIDIA backends). Backend selection is automatic, or set <code class="docutils literal notranslate"><span class="pre">DNN_VENDOR=&lt;vendor&gt;</span></code> / <code class="docutils literal notranslate"><span class="pre">FLAGGEMS_VENDOR=&lt;vendor&gt;</span></code> to force a backend.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Backend</p></th>
+<th class="head"><p>Maturity</p></th>
+<th class="head"><p>Autotune</p></th>
+<th class="head"><p>Compiler</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA (Ampere/Hopper)</p></td>
+<td><p>★★★★★</p></td>
+<td><p>Yes</p></td>
+<td><p>Triton / FlagTree</p></td>
+<td><p>Pre-tuned configs; TLE fast paths via FlagTree</p></td>
+</tr>
+<tr class="row-odd"><td><p>AMD (ROCm)</p></td>
+<td><p>★★★☆☆</p></td>
+<td><p>Partial</p></td>
+<td><p>Triton</p></td>
+<td><p>Baseline tuning, ongoing work</p></td>
+</tr>
+<tr class="row-even"><td><p>Ascend (Huawei)</p></td>
+<td><p>★★☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Experimental; requires <code class="docutils literal notranslate"><span class="pre">tools/ascend/pytest_custom_ops</span></code> for sparse flash attention tests</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hygon DCU</p></td>
+<td><p>★★☆☆☆</p></td>
+<td><p>Partial</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image with <code class="docutils literal notranslate"><span class="pre">--no-venv</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>MetaX</p></td>
+<td><p>★★☆☆☆</p></td>
+<td><p>Partial</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor <code class="docutils literal notranslate"><span class="pre">vllm-metax</span></code> wheel</p></td>
+</tr>
+<tr class="row-odd"><td><p>Moore Threads</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image</p></td>
+</tr>
+<tr class="row-even"><td><p>Iluvatar CoreX</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cambricon MLU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image</p></td>
+</tr>
+<tr class="row-even"><td><p>Enflame GCU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image</p></td>
+</tr>
+<tr class="row-odd"><td><p>Kunlunxin XPU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image</p></td>
+</tr>
+<tr class="row-even"><td><p>T-Head PPU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor <code class="docutils literal notranslate"><span class="pre">vllm</span></code> wheel</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tsingmicro</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image</p></td>
+</tr>
+<tr class="row-even"><td><p>Biren, SpacemiT, Sunrise</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Vendor image</p></td>
+</tr>
+<tr class="row-odd"><td><p>AIPU, ARM</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>No</p></td>
+<td><p>FlagTree</p></td>
+<td><p>Basic functionality</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>EVAS/EPOCH100 backend support is <strong>planned (FEP-0218, Provisional)</strong> and is not yet available in this release.</p>
+</section>
+<section id="operator-maturity-lifecycle">
+<h2>Operator Maturity Lifecycle<a class="headerlink" href="#operator-maturity-lifecycle" title="Link to this heading">#</a></h2>
+<p>Operators in <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> carry a <code class="docutils literal notranslate"><span class="pre">stages</span></code> field recording maturity:</p>
+<ul class="simple">
+<li><p><strong>alpha</strong>: Early prototype or experimental (often AI-generated); API may change.</p></li>
+<li><p><strong>beta</strong>: Stable API, performance tuning in progress; new handwritten fused operators typically start here.</p></li>
+<li><p><strong>stable</strong>: Thoroughly verified, integrated with autotuning, passing full CI and real-world inference workloads for at least one release cycle.</p></li>
+</ul>
+<p>Operators can be demoted (stable → beta/alpha) if major defects are discovered.</p>
+<p>Current stage distribution (computed mechanically from <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code>, using the last entry in each operator’s <code class="docutils literal notranslate"><span class="pre">stages</span></code> list as its current maturity):</p>
+<ul class="simple">
+<li><p><strong>stable</strong>: 33 operators</p></li>
+<li><p><strong>beta</strong>: 100 operators</p></li>
+<li><p><strong>alpha</strong>: 120 operators</p></li>
+<li><p><strong>removed</strong>: 1 operator</p></li>
+</ul>
+<p>Total: 254 operators. See the <a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">Operator List</span></a> for per-operator stage history.</p>
+</section>
+<section id="design-rules">
+<h2>Design Rules<a class="headerlink" href="#design-rules" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>vLLM operators only</strong> — FlagGems-vLLM does not accept general PyTorch operators (those belong in FlagGems).</p></li>
+<li><p><strong>Generic baseline + vendor overrides</strong> — Code in <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/ops/</span></code> is portable Triton; vendor-specific optimizations live under <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/runtime/backend/_&lt;vendor&gt;/</span></code>.</p></li>
+<li><p><strong>Logging convention</strong> — Each operator emits a <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code> log at entry with prefix <code class="docutils literal notranslate"><span class="pre">GEMS</span> <span class="pre">&lt;OP_NAME&gt;</span></code> (generic baseline) or <code class="docutils literal notranslate"><span class="pre">GEMS_&lt;VENDOR&gt;</span> <span class="pre">&lt;OP_NAME&gt;</span></code> (vendor override); unit tests assert this log to confirm dispatch.</p></li>
+<li><p><strong>C++ extensions optional</strong> — If build dependencies are satisfied, C++ operators are compiled automatically; enable at runtime with <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">USE_C_EXTENSION=1</span></code>.</p></li>
+</ul>
+<p>See the <a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">Operator List</span></a> for the full 254-operator inventory.</p>
+</section>
 <section id="relationship-with-flaggems-and-vllm-plugin-fl">
 <h2>Relationship with FlagGems and vllm-plugin-fl<a class="headerlink" href="#relationship-with-flaggems-and-vllm-plugin-fl" title="Link to this heading">#</a></h2>
-<p>The three repositories are used together but have different responsibilities:</p>
+<p>The three repositories work together, each with a distinct role:</p>
 <ul class="simple">
-<li><p><strong>FlagGems</strong>: the general-purpose FlagGems operator library. It provides common PyTorch/Triton operator replacements and exposes <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> / <code class="docutils literal notranslate"><span class="pre">flag_gems.use_gems()</span></code> to register operators into PyTorch dispatch.</p></li>
-<li><p><strong>FlagGems-vllm</strong>: this repository. It contains vLLM-scenario operator implementations and tests/benchmarks that are aligned with the corresponding FlagGems implementations where the same operator exists. It exposes operators through the <code class="docutils literal notranslate"><span class="pre">flaggems_vllm</span></code> Python package, for example <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.grouped_topk</span></code>, <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.fused_experts_impl</span></code>, and <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.moe_align_block_size</span></code>.</p></li>
-<li><p><strong>vllm-plugin-fl</strong>: the vLLM plugin layer. It uses FlagGems as the global operator backend by importing FlagGems and calling <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code>. For vLLM-specific fused kernels that are not enabled through PyTorch dispatch, it explicitly imports and calls operators from FlagGems-vllm.</p></li>
+<li><p><strong>FlagGems</strong>: The general-purpose FlagGems operator library. It provides common PyTorch/Triton operator replacements and registers them into PyTorch dispatch via <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> / <code class="docutils literal notranslate"><span class="pre">flag_gems.use_gems()</span></code>.</p></li>
+<li><p><strong>FlagGems-vllm</strong>: This repository. It contains vLLM-scenario operator implementations plus tests and benchmarks, keeping implementations aligned with FlagGems for shared operators. Operators are exposed through the <code class="docutils literal notranslate"><span class="pre">flaggems_vllm</span></code> Python package — for example <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.grouped_topk</span></code>, <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.fused_experts_impl</span></code>, and <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.moe_align_block_size</span></code>.</p></li>
+<li><p><strong>vllm-plugin-fl</strong>: The vLLM plugin layer. It imports FlagGems and calls <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> to use FlagGems as the global operator backend; for vLLM-specific fused kernels that are not enabled through PyTorch dispatch, it imports and calls operators from FlagGems-vLLM explicitly.</p></li>
 </ul>
-<p>In a typical vLLM plugin environment, the call flow is:</p>
+<p>The call flow in a typical vLLM plugin environment:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>vLLM
     -&gt; vllm-plugin-fl
-            -&gt; flag_gems.enable() for general FlagGems operator registration
-            -&gt; flaggems_vllm.&lt;operator&gt;() for vLLM-specific fused operators
+            -&gt; flag_gems.enable()  registers general FlagGems operators
+            -&gt; flaggems_vllm.&lt;operator&gt;()  calls vLLM-specific fused operators
 </pre></div>
 </div>
-<p>This means <code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> and <code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> are complementary: <code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> provides the common operator backend, while <code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> provides vLLM-oriented kernels and compatibility tests/benchmarks used by <code class="docutils literal notranslate"><span class="pre">vllm-plugin-fl</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> and <code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> are complementary: <code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> provides the general operator foundation, while <code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> provides vLLM-oriented kernels and the compatibility tests/benchmarks consumed by <code class="docutils literal notranslate"><span class="pre">vllm-plugin-fl</span></code>.</p>
 </section>
 </section>
 
@@ -672,6 +809,9 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-hardware-backends">Supported Hardware Backends</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operator-maturity-lifecycle">Operator Maturity Lifecycle</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#design-rules">Design Rules</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relationship-with-flaggems-and-vllm-plugin-fl">Relationship with FlagGems and vllm-plugin-fl</a></li>
 </ul>
   </nav></div>

@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/overview/overview.513983d9-453a-45ee-8b13-49c1050b266f.js"></script>
+    <script defer="defer" src="../_static/tippy/overview/overview.c749c859-1b3f-4375-b0fc-7cb6b55cd13a.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'overview/overview';</script>
@@ -256,6 +256,10 @@
   
 
   
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
 </div>
 
     </header>
@@ -425,6 +429,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/adaptation-gate.html">适配门禁测试</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/operator-profiling.html">算子 profiling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/arm-cpu-inference.html">ARM CPU + empty vllm0.24.0+vllm-plugin-FL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/example-qwen2.5-bv150.html">Qwen2.5-1.5B 在 Iluvatar BI-V150 上的推理</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../dispatch_user_guide/dispatch-user-guide.html">算子调度用户指南</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -566,7 +571,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -582,6 +589,14 @@
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">运行时兼容钩子</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -595,7 +610,11 @@
 <h1>vllm-plugin-FL 概览<a class="headerlink" href="#vllm-plugin-fl" title="Link to this heading">#</a></h1>
 <iframe class="flagos-arch" src="../../atlas/embed/vllm-plugin-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe><p>vllm-plugin-FL 是 <a class="reference external" href="https://github.com/vllm-project/vllm">vLLM</a> 推理/服务框架的插件，构建在 <a class="reference external" href="https://flagos.io">FlagOS</a> 这一统一的开源 AI 系统软件栈之上。vllm-plugin-FL 扩展了 vLLM 在多种硬件环境下的能力与性能。在不改变 vLLM 原有接口和使用方式的前提下，同一条命令即可在不同芯片上运行模型推理/服务。vllm-plugin-FL 可与 FlagOS 的其他组件配合使用，包括统一算子库 <a class="reference external" href="https://github.com/flagos-ai/FlagGems">FlagGems</a>、统一通信库 <a class="reference external" href="https://github.com/flagos-ai/FlagCX">FlagCX</a> 和统一编译器 <a class="reference external" href="https://github.com/flagos-ai/FlagTree">FlagTree</a>。</p>
 <p>vllm-plugin-FL 通过 Docker 镜像安装，随后在目标芯片上把 vLLM 与 FlagOS 的算子库、通信库和编译器栈集成起来。安装流程参见<a class="reference internal" href="../getting_started/getting-started.html"><span class="std std-doc">快速入门</span></a>，插件提供的能力参见<a class="reference internal" href="features.html"><span class="std std-doc">特性</span></a>。</p>
-<p>插件有两条版本线。<code class="docutils literal notranslate"><span class="pre">main</span></code> 对应 vLLM 0.24.0；<code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> 对应 vLLM 0.32.0，后者是 FlagOS 2.3 的主发布目标。使用 vLLM 0.32.0 版本线时，请从<a class="reference internal" href="../getting_started/platform-deployment-vllm-0.32.html"><span class="std std-doc">vLLM 0.32 各平台部署指南</span></a>中与你芯片对应的部署指南开始。</p>
+<p>插件有两条版本线。<code class="docutils literal notranslate"><span class="pre">main</span></code> 对应 vLLM 0.24.0；<code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> 对应 vLLM 0.32.0，后者是 vllm-plugin-FL v0.5.0 的主发布目标。使用 vLLM 0.32.0 版本线时，请从<a class="reference internal" href="../getting_started/platform-deployment-vllm-0.32.html"><span class="std std-doc">vLLM 0.32 各平台部署指南</span></a>中与你芯片对应的部署指南开始。</p>
+<section id="id1">
+<h2>运行时兼容钩子<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>插件通过 vLLM 的插件入口（<code class="docutils literal notranslate"><span class="pre">vllm.platform_plugins</span></code> 与 <code class="docutils literal notranslate"><span class="pre">vllm.general_plugins</span></code>）安装运行时兼容钩子，不修改已安装的 vLLM 软件包。vLLM 0.32.0 与 Transformers 5 原生的模型配置与类不会在插件里重复实现。</p>
+<p>算子适配层走插件的调度管理器，因此后端选择、回退、逐算子策略、算子清单记录与 I/O 诊断仍遵循<a class="reference internal" href="operator-dispatch-mechanism.html"><span class="std std-doc">算子调度机制</span></a>中描述的 FlagOS 统一控制。</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="features.html">特性</a></li>
@@ -607,6 +626,7 @@
 </li>
 </ul>
 </div>
+</section>
 </section>
 
 
@@ -644,6 +664,23 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">运行时兼容钩子</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

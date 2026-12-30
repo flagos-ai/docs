@@ -85,6 +85,8 @@ Import-time shims adapt other projects' assumptions about the device, all of the
 
 ## Hardware support
 
+torch-fl supports **13 accelerator platforms**, including D-Robotics BPU for graph compilation only.
+
 | Platform | Execution path | Validated capabilities | Status |
 |---|---|---|---|
 | NVIDIA CUDA | CUDA boxing over an external `libtorch_cuda.so` | Eager, autograd, distributed (FlagCX/NCCL), profiler (CUPTI), FlagGems (Python + C++) | Stable |
@@ -92,9 +94,13 @@ Import-time shims adapt other projects' assumptions about the device, all of the
 | Ascend | Native ACLNN backend, FlagGems via FlagTree (Triton 3.5) | Eager, autograd, RNG suite, profiler (MSPTI) | Beta |
 | PPU | CUDA boxing against the PPU CUDA-13-compatible SDK | Eager, autograd, AMP | Experimental |
 | Hygon DCU | CUDA boxing over the hipified DTK torch | Eager, autograd, FP16/BF16 AMP, profiler | Beta |
+| Kunlunxin (Kunlun P800) | Native XPU backend over the vendor xdnn operator library | Eager, autograd | Experimental |
 | Enflame GCU | Native topsaten backend, CPU fallback for unrouted/int64/float64 ops | Eager, AMP | Beta |
 | Moore Threads MUSA | FlagGems-first Triton kernels, native mudnn fallback, CPU fallback | Eager, FP16/BF16 AMP | Experimental |
 | D-Robotics BPU | No eager kernels; `torch.compile` graph path via hbdk4 | Graph compilation only | Runtime only |
 | TsingMicro | Runtime build selector exists | No per-operator kernel set documented | Runtime only |
+| Iluvatar BI-V150 | FlagGems with native CoreX kernels | Eager | Experimental |
+| Cambricon MLU | FlagGems with native CNNL kernels | Validation results pending | Experimental |
+| Apple Silicon (MPS) | Metal / MPSGraph | Selected eager operators | Experimental |
 
 Per-capability detail — including `torch.compile`, distributed and profiler status per platform — is in the {doc}`compatibility matrix <../reference/compatibility>`.

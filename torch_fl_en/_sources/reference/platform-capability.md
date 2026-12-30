@@ -15,8 +15,12 @@ What each `FLAGOS_ACCELERATOR` value actually provides: which operator path its 
 | Moore Threads MUSA | `musa` | Vendor-native (mudnn) | `musa` | `musa` | 2045 | Experimental |
 | TsingMicro | `tsingmicro` | CUDA-ABI boxing (Kuiper SDK) | `tsingmicro` | — | 81 | Runtime only |
 | D-Robotics BPU | `bpu` | No per-operator kernels; whole-graph compilation | `bpu` | — | 2045 | Runtime only |
+| Kunlunxin (Kunlun P800) | `kunlunxin` | Vendor-native (xdnn op library) | `kunlunxin` | `kunlunxin` | 2045 | CI yes |
+| Iluvatar BI-V150 | `iluvatar` | FlagGems-primary + native vendor kernels | `iluvatar` | `iluvatar` (FlagGems register + ixdnn/ixblas native kernels) | 2045 | CI yes |
+| Cambricon MLU | `cambricon` | Vendor-native (cnrt runtime; FlagGems-primary, CNNL kernels pending) | `cambricon` | `cambricon` (FlagGems register only; CNNL kernels pending) | 2045 | CI no |
+| Apple Silicon (MPS) | `apple` | Vendor-native (Metal / MPSGraph) | `apple` | `apple` (MPSGraph-first: 37 native routes) | 2045 | CI yes |
 
-The `conf routes` column is the upstream Torch-FL `conf` route count for the matching lane: `cuda`→`nvidia`, `ppu`→`thead`, `metax`→`metax`, `dcu`→`hygon`, `ascend`→`ascend`, `gcu`→`enflame`, `musa`→`mthreads`, `tsingmicro`→`tsingmicro`, `bpu`→`drobotics`.
+The `conf routes` column is the upstream Torch-FL `conf` route count for the matching lane: `cuda`→`nvidia`, `ppu`→`thead`, `metax`→`metax`, `dcu`→`hygon`, `ascend`→`ascend`, `gcu`→`enflame`, `musa`→`mthreads`, `tsingmicro`→`tsingmicro`, `bpu`→`drobotics`, `kunlunxin`→`kunlunxin`, `iluvatar`→`iluvatar`, `apple`→`apple`, `cambricon`→`cambricon`. For the four lanes added at the end of the table the status column carries the upstream CI result (`CI yes` / `CI no`): upstream documents no maturity tier for them.
 
 
 ## Kernel sets

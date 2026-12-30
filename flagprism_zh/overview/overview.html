@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/overview/overview.4edcac1d-83b1-49fc-89ed-2fd0a101b405.js"></script>
+    <script defer="defer" src="../_static/tippy/overview/overview.c7783a3f-99a7-483d-b716-9f8601e210eb.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'overview/overview';</script>
@@ -603,37 +603,57 @@
 </section>
 <section id="id3">
 <h2>后端支持<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
-<p>下表展示 FlagPrism 的支持路线图，描述的是 Debugger 与 Profiler 的集成状态，而不是相应 FlagTree 编译器后端的可用状态。</p>
+<p>下表描述的是 Debugger 与 Profiler 的集成状态，而不是相应 FlagTree 编译器后端的可用状态。已支持的后端仍可能有采集限制，报告中会明确写出这些限制，而不会把缺失的数据当作 0 值上报。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>厂商</p></th>
 <th class="head"><p>状态</p></th>
+<th class="head"><p>说明</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>NVIDIA</p></td>
-<td><p>进行中（目标：2026 年 9 月）</p></td>
+<td><p>已支持</p></td>
+<td><p>Debugger 已在 NVIDIA CUDA 上验证；Profiler 提供 <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>/<code class="docutils literal notranslate"><span class="pre">cupti</span></code> 后端，含指令采样与硬件计数器。上游路线图表仍把该集成列为进行中。</p></td>
 </tr>
 <tr class="row-odd"><td><p>华为昇腾</p></td>
 <td><p>已支持</p></td>
-</tr>
-<tr class="row-even"><td><p>摩尔线程</p></td>
-<td><p>合并中</p></td>
-</tr>
-<tr class="row-odd"><td><p>沐曦</p></td>
-<td><p>待启动（目标：2026 年 10 月）</p></td>
+<td><p>Debugger 已在昇腾/CANN9 上验证；Profiler 提供 <code class="docutils literal notranslate"><span class="pre">cann</span></code> 后端，支持 Detail 与硬件计数器。</p></td>
 </tr>
 <tr class="row-even"><td><p>天数智芯</p></td>
 <td><p>已支持</p></td>
+<td><p>Debugger 已在天数/CoreX 4.4（LLVM 22）上验证；Profiler 提供 <code class="docutils literal notranslate"><span class="pre">tianshu</span></code> 后端及 <code class="docutils literal notranslate"><span class="pre">--ixkn</span></code> 厂商指标路径。</p></td>
+</tr>
+<tr class="row-odd"><td><p>海光</p></td>
+<td><p>已支持</p></td>
+<td><p>Profiler <code class="docutils literal notranslate"><span class="pre">hcu</span></code> 采集 DTK ROCtracer 设备计时、占用率与访存/API 活动，并可用 <code class="docutils literal notranslate"><span class="pre">--rocprof</span></code> 采集每次 dispatch 的计数器；指令时间线的时钟校准仍在处理中。</p></td>
+</tr>
+<tr class="row-even"><td><p>摩尔线程</p></td>
+<td><p>已支持</p></td>
+<td><p>Debugger 已在 MUSA/mthreads 4.3.5 上验证；Profiler 通过原生 MUPTI 接口提供 <code class="docutils literal notranslate"><span class="pre">mthreads</span></code> 后端。</p></td>
 </tr>
 <tr class="row-odd"><td><p>燧原</p></td>
-<td><p>进行中（目标：2026 年 9 月）</p></td>
+<td><p>已支持</p></td>
+<td><p>Profiler <code class="docutils literal notranslate"><span class="pre">enflame</span></code> 记录 TOPSPTI 活动与 GCU300 Detail；GCU300 上的地址采集受 SDK 限制，因此常规冒烟测试按地址级别 0 采集。</p></td>
+</tr>
+<tr class="row-even"><td><p>沐曦</p></td>
+<td><p>已支持</p></td>
+<td><p>Profiler <code class="docutils literal notranslate"><span class="pre">metax</span></code> 通过 MCPTI 活动记录给出设备 kernel 时间；不提供指令时间线与实达占用率，硬件计数器范围为会话级范围而非逐 kernel 值。</p></td>
+</tr>
+<tr class="row-odd"><td><p>昆仑芯</p></td>
+<td><p>暂不可用</p></td>
+<td><p>启用 FlagPrism 的 XPU 构建尚未被当前构建白名单接受。</p></td>
+</tr>
+<tr class="row-even"><td><p>平头哥</p></td>
+<td><p>暂不可用</p></td>
+<td><p>启用 FlagPrism 的 PPU 构建尚未被当前构建白名单接受。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>本次发布交付的是 v0.1.0 工具集。上游 v0.1.0 的路线图表覆盖八个平台：昇腾、海光、沐曦与天数智芯已启用，NVIDIA 与燧原为进行中，摩尔线程合并中，平头哥不可用。上表记录的是 Debugger 与 Profiler 在各后端实际能采集到的内容，因此 NVIDIA 在此为「已支持」，而上游路线图表仍把该集成列为进行中。</p>
 <p>Debugger 动态采集与 hidden-argument launch 路径已在昇腾/CANN9、天数/CoreX 4.4（LLVM 22）、MUSA/mthreads 4.3.5 与 NVIDIA CUDA 上验证。</p>
-<p>Profiler 支持 <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>、<code class="docutils literal notranslate"><span class="pre">cupti</span></code>、<code class="docutils literal notranslate"><span class="pre">roctracer</span></code>、<code class="docutils literal notranslate"><span class="pre">instrumentation</span></code>、<code class="docutils literal notranslate"><span class="pre">cann</span></code>、<code class="docutils literal notranslate"><span class="pre">mthreads</span></code>、<code class="docutils literal notranslate"><span class="pre">tianshu</span></code> 后端。</p>
+<p>Profiler 支持 <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>、<code class="docutils literal notranslate"><span class="pre">cupti</span></code>、<code class="docutils literal notranslate"><span class="pre">roctracer</span></code>、<code class="docutils literal notranslate"><span class="pre">instrumentation</span></code>、<code class="docutils literal notranslate"><span class="pre">cann</span></code>、<code class="docutils literal notranslate"><span class="pre">mthreads</span></code>、<code class="docutils literal notranslate"><span class="pre">tianshu</span></code>、<code class="docutils literal notranslate"><span class="pre">metax</span></code>、<code class="docutils literal notranslate"><span class="pre">hcu</span></code> 与 <code class="docutils literal notranslate"><span class="pre">enflame</span></code> 后端。</p>
 </section>
 <section id="flagtree">
 <h2>与 FlagTree 的关系<a class="headerlink" href="#flagtree" title="Link to this heading">#</a></h2>

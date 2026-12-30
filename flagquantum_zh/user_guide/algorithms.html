@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/algorithms.11baa08e-d1ef-438e-b2aa-01565c45a9fe.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/algorithms.ae9c6472-60e4-46dc-af4c-021263b7d93c.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/algorithms';</script>
@@ -425,6 +425,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">快速入门</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">安装 FlagQuantum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/accelerator-setup.html">加速器环境</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
@@ -437,12 +438,15 @@
 <li class="toctree-l2"><a class="reference internal" href="circuits-and-ir.html">线路与 FlagQuantum IR</a></li>
 <li class="toctree-l2"><a class="reference internal" href="training-with-pytorch.html">使用 PyTorch 训练</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measurement-and-noise.html">测量与噪声</a></li>
+<li class="toctree-l2"><a class="reference internal" href="result-conventions.html">结果约定</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulation-representations.html">模拟表示</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributed-execution.html">分布式执行</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware-and-remote.html">硬件与远程目标</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">算法、纠错与数字孪生</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorials.html">教程</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproducibility.html">可复现性与基准</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-tests.html">运行测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">常见问题与排查</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="basic-usage.html">基本用法</a></li>
@@ -615,6 +619,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">本地哈密顿量梯度</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">量子纠错</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#qpu">QPU 数字孪生</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">混合经典-量子模型</a></li>
 </ul>
             </nav>
         </div>
@@ -718,6 +723,18 @@
 </div>
 <p>孪生的预测是经典测量分布之间的全变差一致性，不是量子态保真度。证据只对所声明的线路、操作、映射、物理耦合器、深度、标定快照与置信边界成立：<code class="docutils literal notranslate"><span class="pre">TwinCircuitSupport</span></code> 把证据包络收窄到真正验证过的有向耦合器与深度，组合也不会推断跨单元相关噪声，更不会把局部边界合并成区域级精度主张。模型、验证历史与提交记录都可以在不含凭据的情况下持久化与恢复，且加载永不提交或轮询任务。</p>
 </section>
+<section id="id5">
+<h2>混合经典-量子模型<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>混合模型把经典网络留在 PyTorch、量子部分放进 <code class="docutils literal notranslate"><span class="pre">fq.Module</span></code>，由同一个优化器更新两边。量子层是批量的：接收一批输入、返回一批期望值，并且端到端可微。</p>
+<ol class="arabic simple">
+<li><p>把量子层定义为带可训练参数的模块，并请求期望输出而不是态矢。</p></li>
+<li><p>先写公式再写前向，并把每条公式贴在实现它的代码旁，形状或顺序错误就会直接暴露在页面上。</p></li>
+<li><p>训练前先查梯度：在单个旋转上把 autograd 梯度与参数平移或解析值比对。</p></li>
+<li><p>用一个优化器同时训练经典参数与量子参数，并在最后一次更新之后重新计算损失，不要打印更新前的值。</p></li>
+<li><p>分别读取预测、特征与学到的权重；量子层输出是期望值，除非显式转换，否则不是概率。</p></li>
+</ol>
+<p>批量、量子比特顺序与批次维遵循 <a class="reference internal" href="result-conventions.html"><span class="std std-doc">结果约定</span></a>，训练机制见 <a class="reference internal" href="training-with-pytorch.html"><span class="std std-doc">使用 PyTorch 训练</span></a>。</p>
+</section>
 </section>
 
 
@@ -771,6 +788,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">本地哈密顿量梯度</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">量子纠错</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#qpu">QPU 数字孪生</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">混合经典-量子模型</a></li>
 </ul>
   </nav></div>
 

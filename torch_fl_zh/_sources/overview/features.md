@@ -85,6 +85,8 @@ Torch-FL 实现四类算子执行策略，同一平台可以组合多种。这�
 
 ## 硬件支持
 
+torch-fl 已适配 **13 个加速器平台**，其中地平线 BPU 仅支持图编译。
+
 | 平台 | 执行路径 | 已验证能力 | 状态 |
 |---|---|---|---|
 | NVIDIA CUDA | 基于外部 `libtorch_cuda.so` 的 CUDA boxing | Eager、autograd、分布式（FlagCX/NCCL）、profiler（CUPTI）、FlagGems（Python + C++） | 稳定 |
@@ -92,9 +94,13 @@ Torch-FL 实现四类算子执行策略，同一平台可以组合多种。这�
 | Ascend | 原生 ACLNN 后端，通过 FlagTree（Triton 3.5）使用 FlagGems | Eager、autograd、RNG 套件、profiler（MSPTI） | Beta |
 | PPU | 针对 PPU CUDA 13 兼容 SDK 的 CUDA boxing | Eager、autograd、AMP | 实验性 |
 | 海光 DCU | 基于 hipify 的 DTK torch 的 CUDA boxing | Eager、autograd、FP16/BF16 AMP、profiler | Beta |
+| 昆仑芯 Kunlunxin（P800） | 基于厂商 xdnn 算子库的原生 XPU 后端 | Eager、autograd | 实验性 |
 | 燧原 GCU | 原生 topsaten 后端，未路由及 int64/float64 算子使用 CPU 回退 | Eager、AMP | Beta |
 | 摩尔线程 MUSA | FlagGems 优先的 Triton 内核，原生 mudnn 回退，未路由算子使用 CPU 回退 | Eager、FP16/BF16 AMP | 实验性 |
 | 地平线 BPU | 无 eager 内核；通过 hbdk4 使用 `torch.compile` 图执行路径 | 仅图编译 | 仅运行时 |
 | 清微智能 | 已提供运行时构建选择器 | 尚无逐算子内核集合 | 仅运行时 |
+| 天数智芯 BI-V150 | FlagGems 优先，辅以 CoreX 原生内核 | Eager | 实验性 |
+| 寒武纪 MLU | FlagGems 优先，辅以 CNNL 原生内核 | 暂无公开验证结果 | 实验性 |
+| Apple Silicon (MPS) | Metal / MPSGraph | 部分 Eager 算子 | 实验性 |
 
 包括 `torch.compile`、分布式与 profiler 在内的逐项能力状态，请参阅 {doc}`兼容性矩阵 <../reference/compatibility>`。

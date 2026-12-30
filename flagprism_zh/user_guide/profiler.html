@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="user_guide/profiler.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="FlagTree Profiler 是面向 Triton 的轻量级性能分析器，提供从 Python 调用的 GPU kernel 的程序上下文、metadata 和硬件性能指标，并将记录聚合为调用树、时间线、Hatchet、元数据及厂商相关输出。 基本用法: 分析一个函数： 分析一段代码区域： Scope 与指标: python 上下文报告每个 GPU kernel 被调用的文件、函数和行号； shadow 上下文报告用户标注的区域： scope 还接受自定义指标字典（指标名 -&gt; int/float），会按 scope 聚合并写入 profile 数据： cpu_timed_sc..." />
+<meta property="og:description" content="FlagTree Profiler 是面向 Triton 的轻量级性能分析器，提供从 Python 调用的 GPU kernel 的程序上下文、metadata 和硬件性能指标，并将记录聚合为调用树、时间线、Hatchet、元数据及厂商相关输出。 采集源码关联的 kernel 时间线: 从 level 1 开始查看源码关联的阶段；使用 level 2 查看各个观测点以及后端记录的额外字段。在已安装后端采集器的 FlagTree 环境中，执行： 请使用新的采集与导出路径。若只需采集 workload 的一部分，可在 Python 中手动启动和结束会话。 打开 timeline-views/..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="FlagTree Profiler 是面向 Triton 的轻量级性能分析器，提供从 Python 调用的 GPU kernel 的程序上下文、metadata 和硬件性能指标，并将记录聚合为调用树、时间线、Hatchet、元数据及厂商相关输出。 基本用法: 分析一个函数： 分析一段代码区域： Scope 与指标: python 上下文报告每个 GPU kernel 被调用的文件、函数和行号； shadow 上下文报告用户标注的区域： scope 还接受自定义指标字典（指标名 -&gt; int/float），会按 scope 聚合并写入 profile 数据： cpu_timed_sc..." />
+<meta name="description" content="FlagTree Profiler 是面向 Triton 的轻量级性能分析器，提供从 Python 调用的 GPU kernel 的程序上下文、metadata 和硬件性能指标，并将记录聚合为调用树、时间线、Hatchet、元数据及厂商相关输出。 采集源码关联的 kernel 时间线: 从 level 1 开始查看源码关联的阶段；使用 level 2 查看各个观测点以及后端记录的额外字段。在已安装后端采集器的 FlagTree 环境中，执行： 请使用新的采集与导出路径。若只需采集 workload 的一部分，可在 Python 中手动启动和结束会话。 打开 timeline-views/..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>Profiler &#8212; FlagPrism 文档中心</title>
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/profiler.f7ec1126-3dc9-4db0-8ef0-a957fbddfa1e.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/profiler.4bb5ee8f-2793-4194-8396-8e18e7a3f9e9.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/profiler';</script>
@@ -573,15 +573,17 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">基本用法</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">采集源码关联的 kernel 时间线</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">采集硬件计数器</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">基本用法</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope">Scope 与指标</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">后端与模式</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">指令采样</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instrumentation">Instrumentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">后端与模式</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instruction-sampling">指令采样（Instruction sampling）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instrumentation">插桩（Instrumentation）</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#profile">合并 profile</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-metadata-hook">Launch metadata hook</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-metadata-hook">启动元数据钩子（Launch metadata hook）</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">命令行</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">结果可视化</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">环境变量</a></li>
@@ -599,8 +601,46 @@
   <section class="tex2jax_ignore mathjax_ignore" id="profiler">
 <h1>Profiler<a class="headerlink" href="#profiler" title="Link to this heading">#</a></h1>
 <p>FlagTree Profiler 是面向 Triton 的轻量级性能分析器，提供从 Python 调用的 GPU kernel 的程序上下文、metadata 和硬件性能指标，并将记录聚合为调用树、时间线、Hatchet、元数据及厂商相关输出。</p>
+<section id="kernel">
+<h2>采集源码关联的 kernel 时间线<a class="headerlink" href="#kernel" title="Link to this heading">#</a></h2>
+<p>从 <strong>level 1</strong> 开始查看源码关联的阶段；使用 <strong>level 2</strong> 查看各个观测点以及后端记录的额外字段。在已安装后端采集器的 FlagTree 环境中，执行：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagtree-profiler<span class="w"> </span>-n<span class="w"> </span>profile-run<span class="w"> </span>--mode<span class="w"> </span>detail:level<span class="o">=</span><span class="m">1</span><span class="w"> </span>workload.py
+flagtree-profiler<span class="w"> </span>timeline-view<span class="w"> </span>profile-run<span class="w"> </span>--views<span class="w"> </span>both<span class="w"> </span>-o<span class="w"> </span>timeline-views
+</pre></div>
+</div>
+<p>请使用新的采集与导出路径。若只需采集 workload 的一部分，可在 Python 中手动启动和结束会话。</p>
+<p>打开 <code class="docutils literal notranslate"><span class="pre">timeline-views/index.html</span></code> 选择一次采集并在源码行与事件之间导航。每次采集作用域还会导出两份 Perfetto 轨迹文件，提供同一数据的不同视角：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>文件</p></th>
+<th class="head"><p>查看内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">execution.pftrace</span></code></p></td>
+<td><p>按执行单元跟踪所记录的操作。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pipeline.pftrace</span></code></p></td>
+<td><p>按角色（如 producer、consumer、wait）跟踪同一批观测。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>wait 间隔两端均有时间戳；gap 是两次观测之间的时间。仅当导出标识了共享时钟时才可跨执行单元比较时间戳。在 NVIDIA 上，每个选中的 thread block 按其编译后的大小被采集。生成独立 HTML 时省略 <code class="docutils literal notranslate"><span class="pre">--views</span> <span class="pre">both</span></code>。</p>
+<p>源码关联意味着 Triton 源码行直接链接到时间线中记录的设备操作，因此可以从 Perfetto 中耗时较长的 kernel 区域导航回产生该操作的精确 Triton 语句。双 Perfetto 导出（<code class="docutils literal notranslate"><span class="pre">--views</span> <span class="pre">both</span></code>）允许在执行单元视角与流水线角色视角之间切换，无需重新采集。</p>
+</section>
 <section id="id1">
-<h2>基本用法<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<h2>采集硬件计数器<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>在 NVIDIA、昇腾、海光（HCU）和燧原上，CLI 可以采集设备属性、活动采样以及可用的硬件计数器。选择后端（<code class="docutils literal notranslate"><span class="pre">nvidia</span></code>、<code class="docutils literal notranslate"><span class="pre">cann</span></code>、<code class="docutils literal notranslate"><span class="pre">hcu</span></code> 或 <code class="docutils literal notranslate"><span class="pre">enflame</span></code>）以及脚本使用的设备：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>flagtree-profiler<span class="w"> </span>-b<span class="w"> </span>nvidia<span class="w"> </span>--device<span class="w"> </span><span class="m">0</span><span class="w"> </span>--counters<span class="w"> </span>--counter-metrics<span class="w"> </span>coverage<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--replay-mode<span class="w"> </span>independent<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>workload.py
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">coverage</span></code> 预设会在新进程中重新运行脚本；请使用可重复的 workload。打开 <code class="docutils literal notranslate"><span class="pre">run/report/index.html</span></code> 或读取 <code class="docutils literal notranslate"><span class="pre">run/ai/counters.json</span></code> 可查看每个指标的来源、作用域与采集状态。设备采样覆盖整卡。在 NVIDIA 上，SASS 计数聚合函数调用次数，CUPTI PMU 计数器描述各个被 profile 的 range；L2 命中率使用同一 range 的命中与未命中计算，当两者之和为零时不可用。<code class="docutils literal notranslate"><span class="pre">run/raw/pmu/ranges.json</span></code> 列出 replay 遍次与 range ID。launch 名称要求在单线程单流上的有序直接启动序列。</p>
+<p>可用指标取决于 SDK 与计数器权限。NVIDIA 侧需要使用 CUPTI SASS 与 Range Profiler 头文件和库构建；非标准 SDK 位置请设置 <code class="docutils literal notranslate"><span class="pre">CUPTI_ROOT</span></code>。在海光与昇腾上，添加 <code class="docutils literal notranslate"><span class="pre">-k</span> <span class="pre">instrumentation</span></code> 以启用同步主机间隔与 IR 内存字节估算。设备、超时与计数器选项见 <code class="docutils literal notranslate"><span class="pre">flagtree-profiler</span> <span class="pre">--help</span></code>。</p>
+</section>
+<section id="id2">
+<h2>基本用法<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>分析一个函数：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flagtree.profiler</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">profiler</span>
 
@@ -653,8 +693,8 @@
 </pre></div>
 </div>
 </section>
-<section id="id2">
-<h2>后端与模式<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id3">
+<h2>后端与模式<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p>FlagTree Profiler 支持七个后端：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -699,12 +739,12 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">profiler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"profile_name"</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">"shadow"</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">"cupti_pcsampling"</span><span class="p">)</span>
 </pre></div>
 </div>
-<section id="id3">
-<h3>指令采样<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="instruction-sampling">
+<h3>指令采样（Instruction sampling）<a class="headerlink" href="#instruction-sampling" title="Link to this heading">#</a></h3>
 <p>NVIDIA GPU 可通过 <code class="docutils literal notranslate"><span class="pre">cupti_pcsampling</span></code> 使用指令采样；端到端开销约 20 倍（主要来自 CPU 侧传输与处理），但单个 kernel 的开销可以忽略。<code class="docutils literal notranslate"><span class="pre">flagtree-profiler-viewer</span></code> 的 <code class="docutils literal notranslate"><span class="pre">-i</span> <span class="pre">&lt;regex&gt;</span> <span class="pre">-d</span> <span class="pre">&lt;depth&gt;</span> <span class="pre">-t</span> <span class="pre">&lt;threshold&gt;</span></code> 选项可帮助过滤关注的 op。</p>
 </section>
 <section id="instrumentation">
-<h3>Instrumentation<a class="headerlink" href="#instrumentation" title="Link to this heading">#</a></h3>
+<h3>插桩（Instrumentation）<a class="headerlink" href="#instrumentation" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">instrumentation</span></code> 后端提供细粒度的 kernel 内分析，生成 trace 或 tree 视图，默认分析 kernel cycles，可能需要共享内存。DSL 级插桩默认只支持 Gluon kernel；高阶用户可改为对 <code class="docutils literal notranslate"><span class="pre">ttir</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ttgir</span></code> IR 插桩。</p>
 </section>
 <section id="profile">
@@ -719,7 +759,7 @@
 </section>
 </section>
 <section id="launch-metadata-hook">
-<h2>Launch metadata hook<a class="headerlink" href="#launch-metadata-hook" title="Link to this heading">#</a></h2>
+<h2>启动元数据钩子（Launch metadata hook）<a class="headerlink" href="#launch-metadata-hook" title="Link to this heading">#</a></h2>
 <p>使用 <code class="docutils literal notranslate"><span class="pre">hook=&quot;triton&quot;</span></code> 时，profiler 会在每个 kernel 启动前调用 <code class="docutils literal notranslate"><span class="pre">launch_metadata</span></code> 函数，以便提供逐 kernel 的元数据：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">profiler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="s2">"profile_name"</span><span class="p">,</span> <span class="n">hook</span><span class="o">=</span><span class="s2">"triton"</span><span class="p">)</span>
 
@@ -806,15 +846,17 @@ flagtree-profiler-viewer<span class="w"> </span>-m<span class="w"> </span>time/n
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">基本用法</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">采集源码关联的 kernel 时间线</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">采集硬件计数器</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">基本用法</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope">Scope 与指标</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">后端与模式</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">指令采样</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instrumentation">Instrumentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">后端与模式</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instruction-sampling">指令采样（Instruction sampling）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instrumentation">插桩（Instrumentation）</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#profile">合并 profile</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-metadata-hook">Launch metadata hook</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-metadata-hook">启动元数据钩子（Launch metadata hook）</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">命令行</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">结果可视化</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">环境变量</a></li>

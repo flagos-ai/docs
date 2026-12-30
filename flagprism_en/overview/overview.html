@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/overview/overview.31883fe1-73ae-4df7-b094-883fede1e374.js"></script>
+    <script defer="defer" src="../_static/tippy/overview/overview.1f14f8ef-1e02-43ea-9cb6-068b5ae9186a.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'overview/overview';</script>
@@ -603,37 +603,57 @@
 </section>
 <section id="backend-support">
 <h2>Backend support<a class="headerlink" href="#backend-support" title="Link to this heading">#</a></h2>
-<p>The following matrix tracks the FlagPrism enablement roadmap. It describes Debugger and Profiler integration, not the availability of the corresponding FlagTree compiler backend.</p>
+<p>The following matrix describes Debugger and Profiler integration, not the availability of the corresponding FlagTree compiler backend. A supported backend can still have collection limits, and its reports keep those limits explicit instead of reporting absent data as a zero measurement.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Vendor</p></th>
 <th class="head"><p>Status</p></th>
+<th class="head"><p>Notes</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>NVIDIA</p></td>
-<td><p>In progress (target: September 2026)</p></td>
+<td><p>Supported</p></td>
+<td><p>Debugger validated on NVIDIA CUDA; Profiler <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>/<code class="docutils literal notranslate"><span class="pre">cupti</span></code> with instruction sampling and hardware counters. The upstream roadmap table still lists the NVIDIA integration as in progress.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Huawei Ascend</p></td>
 <td><p>Supported</p></td>
-</tr>
-<tr class="row-even"><td><p>Moore Threads</p></td>
-<td><p>Merging</p></td>
-</tr>
-<tr class="row-odd"><td><p>MetaX</p></td>
-<td><p>Not started (target: October 2026)</p></td>
+<td><p>Debugger validated on Ascend/CANN9; Profiler <code class="docutils literal notranslate"><span class="pre">cann</span></code> with Detail and hardware counters.</p></td>
 </tr>
 <tr class="row-even"><td><p>ILUVATAR</p></td>
 <td><p>Supported</p></td>
+<td><p>Debugger validated on Tianshu/CoreX 4.4 (LLVM 22); Profiler <code class="docutils literal notranslate"><span class="pre">tianshu</span></code> with the <code class="docutils literal notranslate"><span class="pre">--ixkn</span></code> vendor-metrics path.</p></td>
+</tr>
+<tr class="row-odd"><td><p>HYGON</p></td>
+<td><p>Supported</p></td>
+<td><p>Profiler <code class="docutils literal notranslate"><span class="pre">hcu</span></code> collects DTK ROCtracer device timing, occupancy and memory/API activities, and <code class="docutils literal notranslate"><span class="pre">--rocprof</span></code> per-dispatch counters; instruction-timeline clock calibration is still open.</p></td>
+</tr>
+<tr class="row-even"><td><p>Moore Threads</p></td>
+<td><p>Supported</p></td>
+<td><p>Debugger validated on MUSA/mthreads 4.3.5; Profiler <code class="docutils literal notranslate"><span class="pre">mthreads</span></code> through the native MUPTI interface.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Enflame</p></td>
-<td><p>In progress (target: September 2026)</p></td>
+<td><p>Supported</p></td>
+<td><p>Profiler <code class="docutils literal notranslate"><span class="pre">enflame</span></code> records TOPSPTI activity and GCU300 Detail; address collection on GCU300 is limited by the SDK, so the common smoke test collects at address level 0.</p></td>
+</tr>
+<tr class="row-even"><td><p>MetaX</p></td>
+<td><p>Supported</p></td>
+<td><p>Profiler <code class="docutils literal notranslate"><span class="pre">metax</span></code> reports device kernel times from MCPTI activity records; instruction timelines and achieved occupancy are unavailable, and hardware-counter ranges are session ranges rather than per-kernel values.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Kunlunxin</p></td>
+<td><p>Not available yet</p></td>
+<td><p>FlagPrism-enabled XPU builds are not yet accepted by the build allowlist.</p></td>
+</tr>
+<tr class="row-even"><td><p>T-Head</p></td>
+<td><p>Not available yet</p></td>
+<td><p>FlagPrism-enabled PPU builds are not yet accepted by the build allowlist.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>This release ships the v0.1.0 tool set. The upstream roadmap table at v0.1.0 covers eight platforms: Ascend, Hygon, MetaX and ILUVATAR are enabled, NVIDIA and Enflame are in progress, Moore Threads is merging, and T-Head is not available. The table above records what the Debugger and Profiler actually collect on each backend, which is why NVIDIA reads as supported here while the upstream roadmap still lists the integration as in progress.</p>
 <p>The Debugger dynamic collection and hidden-argument launch path is validated on Ascend/CANN9, Tianshu/CoreX 4.4 (LLVM 22), MUSA/mthreads 4.3.5, and NVIDIA CUDA.</p>
-<p>The Profiler supports the <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, <code class="docutils literal notranslate"><span class="pre">cupti</span></code>, <code class="docutils literal notranslate"><span class="pre">roctracer</span></code>, <code class="docutils literal notranslate"><span class="pre">instrumentation</span></code>, <code class="docutils literal notranslate"><span class="pre">cann</span></code>, <code class="docutils literal notranslate"><span class="pre">mthreads</span></code>, and <code class="docutils literal notranslate"><span class="pre">tianshu</span></code> backends.</p>
+<p>The Profiler supports the <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, <code class="docutils literal notranslate"><span class="pre">cupti</span></code>, <code class="docutils literal notranslate"><span class="pre">roctracer</span></code>, <code class="docutils literal notranslate"><span class="pre">instrumentation</span></code>, <code class="docutils literal notranslate"><span class="pre">cann</span></code>, <code class="docutils literal notranslate"><span class="pre">mthreads</span></code>, <code class="docutils literal notranslate"><span class="pre">tianshu</span></code>, <code class="docutils literal notranslate"><span class="pre">metax</span></code>, <code class="docutils literal notranslate"><span class="pre">hcu</span></code> and <code class="docutils literal notranslate"><span class="pre">enflame</span></code> backends.</p>
 </section>
 <section id="relationship-to-flagtree">
 <h2>Relationship to FlagTree<a class="headerlink" href="#relationship-to-flagtree" title="Link to this heading">#</a></h2>

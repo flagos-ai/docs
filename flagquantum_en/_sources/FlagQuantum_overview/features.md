@@ -74,3 +74,21 @@
   classification, feature selection as a QUBO, and QUBO-to-Ising mapping.
 - **Circuit visualization**: a text drawer for terminals and a Matplotlib
   drawer for publication figures.
+
+## Research capability services
+
+- **Bounded research capabilities**: `flagquantum.services` discovers and
+  describes bounded research capabilities, validates and estimates typed
+  requests, executes the supported local CPU operations and validates the
+  structured evidence.
+- **Ground-state path**: the supplied two-qubit Pauli-sum ground-state VQE path
+  ships with a versioned evidence bundle.
+- **Stable ABI wheels**: the 0.3.1 release publishes `cp310-abi3` wheels for Python 3.10–3.12 on macOS Apple Silicon (`macosx_11_0_arm64`), Linux x86-64 (`manylinux_2_24_x86_64.manylinux_2_28_x86_64`) and Windows x64 (`win_amd64`); macOS Intel, Linux ARM64, Windows ARM64, 32-bit and musl-based Linux have no matching wheel in this release.
+- **Recoverable remote jobs**: `fq.submit` returns a job that can be saved and
+  resumed later, Jiuding and Quafu jobs support opt-in receipts, and Quafu
+  multi-circuit results come back in order.
+- **Workshop material**: the six-lesson FlagOS 2026 workshop is available in
+  English and Chinese.
+- **Boundary**: the services layer does not construct molecular Hamiltonians
+  from chemical specifications, does not run on quantum hardware, and does not
+  include an MCP server or agent runtime; the MCP adapter is a separate package.

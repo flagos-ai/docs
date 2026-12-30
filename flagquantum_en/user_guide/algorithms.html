@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/algorithms.2dc7bbfa-5ff3-4684-89f8-c33a587eddab.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/algorithms.5fad3178-9d72-45a3-8cbc-f0f6cc6431a0.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/algorithms';</script>
@@ -425,6 +425,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">Getting Started</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">Install FlagQuantum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/accelerator-setup.html">Accelerator setup</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
@@ -437,12 +438,15 @@
 <li class="toctree-l2"><a class="reference internal" href="circuits-and-ir.html">Circuits and FlagQuantum IR</a></li>
 <li class="toctree-l2"><a class="reference internal" href="training-with-pytorch.html">Training with PyTorch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measurement-and-noise.html">Measurement and noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="result-conventions.html">Result conventions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulation-representations.html">Simulation representations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributed-execution.html">Distributed execution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware-and-remote.html">Hardware and remote targets</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Algorithms, error correction and digital twins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorials.html">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproducibility.html">Reproducibility and benchmarks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-tests.html">Run tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">Troubleshooting and FAQ</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="basic-usage.html">Basic usage</a></li>
@@ -615,6 +619,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#local-hamiltonian-gradients">Local Hamiltonian gradients</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quantum-error-correction">Quantum error correction</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#qpu-digital-twins">QPU digital twins</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybrid-classical-quantum-models">Hybrid classical-quantum models</a></li>
 </ul>
             </nav>
         </div>
@@ -742,6 +747,18 @@ correlated noise or combines local bounds into a regional accuracy claim.
 Models, validation histories and submissions can be persisted and restored
 without credentials, and loading never submits or polls a task.</p>
 </section>
+<section id="hybrid-classical-quantum-models">
+<h2>Hybrid classical-quantum models<a class="headerlink" href="#hybrid-classical-quantum-models" title="Link to this heading">#</a></h2>
+<p>A hybrid model keeps the classical network in PyTorch and the quantum part in an <code class="docutils literal notranslate"><span class="pre">fq.Module</span></code>, so one optimizer updates both. The quantum layer is batched: it accepts a batch of inputs, returns a batch of expectations, and stays differentiable end to end.</p>
+<ol class="arabic simple">
+<li><p>Define the quantum layer as a module with trainable parameters, and request an expectation output rather than a statevector.</p></li>
+<li><p>Write the forward pass as equations first, then place each equation next to the code that implements it, so a shape or ordering error is visible on the page.</p></li>
+<li><p>Check gradients before training: compare the autograd gradient against a parameter-shift or analytic value on a single rotation.</p></li>
+<li><p>Train the classical and quantum parameters with a single optimizer, and recompute the loss after the last update instead of printing a pre-update value.</p></li>
+<li><p>Read predictions, features and learned weights separately; the quantum layer’s output is an expectation, not a probability unless it is converted.</p></li>
+</ol>
+<p>Batching, qubit ordering and the batch dimension follow <a class="reference internal" href="result-conventions.html"><span class="std std-doc">Result conventions</span></a>, and training mechanics are covered in <a class="reference internal" href="training-with-pytorch.html"><span class="std std-doc">Training with PyTorch</span></a>.</p>
+</section>
 </section>
 
 
@@ -795,6 +812,7 @@ without credentials, and loading never submits or polls a task.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#local-hamiltonian-gradients">Local Hamiltonian gradients</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quantum-error-correction">Quantum error correction</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#qpu-digital-twins">QPU digital twins</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybrid-classical-quantum-models">Hybrid classical-quantum models</a></li>
 </ul>
   </nav></div>
 

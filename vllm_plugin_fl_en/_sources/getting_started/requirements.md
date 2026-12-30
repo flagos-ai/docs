@@ -4,7 +4,7 @@
 
 The following table summarizes the required software and the version supported by each release of vllm-plugin-FL:
 
-| Requirement | v0.1.0 (vLLM 0.13.0) | v0.2.2 (vLLM 0.20.2) | v0.3.0 (vLLM 0.24.0) | Notes |
+| Requirement | v0.1.0+vllm0.13.0 | v0.2.2 (vLLM 0.20.2) | v0.3.1 (vLLM 0.24.0) | Notes |
 |-------------|----------------------|----------------------|----------------------|-------|
 | Python | 3.10 - 3.13 | 3.10 - 3.13 | 3.10 - 3.13 | Required |
 | PyTorch | >= 2.7.1 | >= 2.7.1 | >= 2.7.1 | Required |
@@ -17,35 +17,33 @@ The following table summarizes the required software and the version supported b
 
 The plugin repository uses long-lived branches that each track one community
 vLLM version. Released versions are tagged on the corresponding branch; `main`
-continues to target vLLM 0.24.0 (v0.3.0). The `*-dev` branches below are
-**unreleased development branches** and are not published as tagged releases.
+continues to target vLLM 0.24.0, whose newest release is v0.3.1. The `*-dev` branches below are development branches; `0.5.0-dev` is published as the `v0.5.0` tag, while `0.4.0-dev` has no tagged release.
 
 | Plugin branch | Community vLLM | Status |
 |---------------|----------------|--------|
 | `release/0.2` | v0.20.2 | Released (v0.2.x) |
-| `main` | v0.24.0 | Released (v0.3.0) |
+| `main` | v0.24.0 | Released (v0.3.0, v0.3.1) |
 | `0.4.0-dev` | v0.28.0 | Development branch, unreleased |
-| `0.5.0-dev` | v0.32.0 | Development branch, unreleased; FlagOS 2.3 primary target |
+| `0.5.0-dev` | v0.32.0 | Published as the `v0.5.0` tag |
 
 ### vLLM 0.28.0 development line (`0.4.0-dev`)
 
 The `0.4.0-dev` branch targets vLLM 0.28.0. It is an unreleased development
-branch that sits between v0.3.0 (vLLM 0.24.0) and v0.5.0 (vLLM 0.32.0).
+branch that sits between the vLLM 0.24.0 line (v0.3.1) and v0.5.0 (vLLM 0.32.0).
 This documentation set does not provide a separate installation guide or
 platform matrix for it; use the branch README when working from `0.4.0-dev`.
 
 ### vLLM 0.32.0 release line
 
-vLLM 0.32.0 is the primary release target of FlagOS 2.3 and is delivered on the
-`0.5.0-dev` branch of the plugin repository (**unreleased development branch**;
-not yet tagged as v0.5.0). Component versions are pinned per
+vLLM 0.32.0 is the primary release target of vllm-plugin-FL v0.5.0 and is delivered on the
+`0.5.0-dev` branch of the plugin repository and is published as the `v0.5.0` tag. Component versions are pinned per
 platform rather than across the whole line, because each platform image bundles
 its own PyTorch and Triton provider. The table below summarizes the values
 shared by the documented platform stacks; the
 [platform deployment guide](platform-deployment-vllm-0.32.md) for your chip is
 authoritative.
 
-| Requirement | `0.5.0-dev` (vLLM 0.32.0, unreleased) | Notes |
+| Requirement | `v0.5.0` (vLLM 0.32.0) | Notes |
 |-------------|----------------------|-------|
 | Python | 3.10 - 3.13 | Supplied by the platform image, for example 3.10 on Kunlunxin P800 and 3.11 on Ascend 910C |
 | PyTorch | >= 2.9.0 | Supplied by the platform image, for example `2.9.0+cu129` on Kunlunxin P800 and `2.10.0+cpu` with torch-npu `2.10.0` on Ascend 910C |
@@ -62,11 +60,10 @@ line for CPU-only hosts.
 
 ## Supported hardware platforms
 
-The plugin has two release lines. vLLM 0.32.0 is the primary target of FlagOS
-2.3; vLLM 0.24.0 remains the target of the `main` branch and is the line that
+The plugin has two release lines. vLLM 0.32.0 is the primary target of vllm-plugin-FL v0.5.0; vLLM 0.24.0 remains the target of the `main` branch and is the line that
 covers ARM64 CPU hosts.
 
-### vLLM 0.32.0 (FlagOS 2.3 main release)
+### vLLM 0.32.0 (vllm-plugin-FL v0.5.0)
 
 | Platform | Documented hardware | Notes |
 |----------|---------------------|-------|
@@ -82,13 +79,14 @@ covers ARM64 CPU hosts.
 | AMD | Radeon PRO W7900D (gfx1100) | |
 | Sunrise | PTPU | |
 | Tsingmicro | TX8110 / TXDA 81 | Eager execution only |
+| EVAS | E100 / E200 | LPU backend through the vendor `torch_lpu` extension |
 | ARM64 CPU | — | Not documented on this line |
 
 ### vLLM 0.24.0 and earlier
 
 The following table summarizes supported hardware and their verification status:
 
-| Chip Vendor | Chip Model | v0.1.0 (vLLM 0.13.0) | v0.2.2 (vLLM 0.20.2) | v0.3.0 (vLLM 0.24.0) | Notes |
+| Chip Vendor | Chip Model | v0.1.0+vllm0.13.0 | v0.2.2 (vLLM 0.20.2) | v0.3.1 (vLLM 0.24.0) | Notes |
 |-------------|------------|----------------------|----------------------|----------------------|-------|
 | NVIDIA | — | Supported | Supported | Supported | |
 | ARM64 CPU | — | — | — | Supported | CPU-only inference on ARM64 hosts |
@@ -104,12 +102,12 @@ The following table summarizes supported hardware and their verification status:
 | Alibaba PPU | PPU | — | — | Supported | Empty-mode support; source build of the FlagTree PPU backend is still in progress |
 
 ```{note}
-Release scope for FlagOS 2.3, per FEP
+Release scope for vllm-plugin-FL v0.5.0, per FEP
 [0140](https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md):
 on the vLLM 0.24.0 line this cycle completes adaptation for Ascend, Kunlunxin,
 Enflame, Tsingmicro and Horizon, while Moore Threads, T-Head, Hygon, MetaX and
 Iluvatar stay on the 2.2 baseline; vLLM 0.32.0 is released across the ten
-2.2-cycle vendors plus NVIDIA and AMD, which is the twelve-platform matrix in
+2.2-cycle vendors plus NVIDIA and AMD; the table above also lists EVAS E100/E200, which the plugin's vLLM 0.32.0 branch documents as supported, making thirteen platforms in
 the table above.
 
 Horizon is named in the FEP as part of the 0.24.0-line adaptation scope; the

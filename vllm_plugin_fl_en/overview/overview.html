@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/overview/overview.ba72ca96-beff-448d-b914-e5cf486b7e48.js"></script>
+    <script defer="defer" src="../_static/tippy/overview/overview.939478a8-bb60-48bd-98cd-c88d9df7dd23.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'overview/overview';</script>
@@ -256,6 +256,10 @@
   
 
   
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
 </div>
 
     </header>
@@ -425,6 +429,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/adaptation-gate.html">Adaptation gate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/operator-profiling.html">Operator profiling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/arm-cpu-inference.html">ARM CPU + empty vLLM 0.24.0 + vllm-plugin-FL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/example-qwen2.5-bv150.html">Qwen2.5-1.5B inference on Iluvatar BI-V150</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../dispatch_user_guide/dispatch-user-guide.html">Operator dispatch user guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -566,7 +571,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -582,6 +589,14 @@
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-compatibility-hooks">Runtime compatibility hooks</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -595,7 +610,11 @@
 <h1>vllm-plugin-FL Overview<a class="headerlink" href="#vllm-plugin-fl-overview" title="Link to this heading">#</a></h1>
 <iframe class="flagos-arch" src="../../atlas_en/embed/vllm-plugin-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe><p>vllm-plugin-FL is a plugin for the <a class="reference external" href="https://github.com/vllm-project/vllm">vLLM</a> inference/serving framework, built on top of <a class="reference external" href="https://flagos.io">FlagOS</a>, a unified open-source AI system software stack. vllm-plugin-FL extends vLLM’s capabilities and performance across diverse hardware environments. Without changing vLLM’s original interfaces or usage patterns, the same command can run model inference/serving on different chips. vllm-plugin-FL works with other FlagOS components, including the unified operator library <a class="reference external" href="https://github.com/flagos-ai/FlagGems">FlagGems</a>, the unified communication library <a class="reference external" href="https://github.com/flagos-ai/FlagCX">FlagCX</a>, and the unified compiler <a class="reference external" href="https://github.com/flagos-ai/FlagTree">FlagTree</a>.</p>
 <p>vllm-plugin-FL is installed from a Docker image and then integrates vLLM with the FlagOS operator, communication, and compiler stack on the target chip. See <a class="reference internal" href="../getting_started/getting-started.html"><span class="std std-doc">Getting Started</span></a> for the installation flow and <a class="reference internal" href="features.html"><span class="std std-doc">Features</span></a> for what the plugin provides.</p>
-<p>The plugin ships two release lines. <code class="docutils literal notranslate"><span class="pre">main</span></code> targets vLLM 0.24.0; <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> targets vLLM 0.32.0, which is the primary release target of FlagOS 2.3. On the vLLM 0.32.0 line, start from the deployment guide for your chip in <a class="reference internal" href="../getting_started/platform-deployment-vllm-0.32.html"><span class="std std-doc">Platform deployment guides for vLLM 0.32</span></a>.</p>
+<p>The plugin ships two release lines. <code class="docutils literal notranslate"><span class="pre">main</span></code> targets vLLM 0.24.0; <code class="docutils literal notranslate"><span class="pre">0.5.0-dev</span></code> targets vLLM 0.32.0, which is the primary release target of vllm-plugin-FL v0.5.0. On the vLLM 0.32.0 line, start from the deployment guide for your chip in <a class="reference internal" href="../getting_started/platform-deployment-vllm-0.32.html"><span class="std std-doc">Platform deployment guides for vLLM 0.32</span></a>.</p>
+<section id="runtime-compatibility-hooks">
+<h2>Runtime compatibility hooks<a class="headerlink" href="#runtime-compatibility-hooks" title="Link to this heading">#</a></h2>
+<p>The plugin installs its runtime compatibility hooks through vLLM’s plugin entry points (<code class="docutils literal notranslate"><span class="pre">vllm.platform_plugins</span></code> and <code class="docutils literal notranslate"><span class="pre">vllm.general_plugins</span></code>) without modifying the installed vLLM package. Model configs and classes that are native to vLLM 0.32.0 and Transformers 5 are not duplicated in the plugin.</p>
+<p>Operator adapters run through the plugin dispatch manager, so backend selection, fallback, per-operator policy, operator-list recording and I/O diagnostics keep following the common FlagOS controls described in <a class="reference internal" href="operator-dispatch-mechanism.html"><span class="std std-doc">Operator dispatch mechanism</span></a>.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="features.html">Features</a></li>
@@ -607,6 +626,7 @@
 </li>
 </ul>
 </div>
+</section>
 </section>
 
 
@@ -644,6 +664,23 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-compatibility-hooks">Runtime compatibility hooks</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

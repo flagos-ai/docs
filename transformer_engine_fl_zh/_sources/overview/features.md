@@ -12,7 +12,7 @@ TransformerEngine-FL 引入了三层基于插件的算子调度系统，实现�
 
 ## 多供应商硬件支持
 
-TransformerEngine-FL 通过插件系统支持跨多个硬件供应商的 FP8 训练和推理。新的供应商后端可以通过插件发现机制添加，无需修改核心代码。
+TransformerEngine-FL 通过插件系统支持跨多个硬件供应商的 FP8 训练和推理。新的供应商后端可以通过插件发现机制添加，无需修改核心代码。v0.4.0 新增壁仞 SUPA 供应商后端、NPU 的 LayerNorm 与 `multi_tensor_adam` 实现、通过迁移 provider 解析的燧原后端模块，以及沐曦通过 `TE_METAX_TE_HOME` 支持 vanilla（>=2.13）TE 包布局。
 
 ## FP8 训练与推理
 
@@ -30,12 +30,3 @@ TransformerEngine-FL 通过插件系统支持跨多个硬件供应商的 FP8 训
 FP8 已在不同模型架构和配置上进行了广泛测试，我们发现 FP8 和 BF16 训练损失曲线之间**没有显著差异**。FP8 在下游 LLM 任务（例如 LAMBADA 和 WikiText）上的准确性也已得到验证。
 
 已验证的模型：T5（770M、11B）、MPT（1.3B、13B）、GPT（5B、22B、175B）、LLama2（7B、70B）。
-
-## 稀疏注意力后端（2.3 计划）
-
-TransformerEngine-FL 2.3 计划新增 **FSA** 稀疏注意力后端，包含两种实现：
-
-- **Triton 实现** — 运行在 FlagOS 算子层（FlagTree + FlagGems）之上，覆盖该层支持的非 NVIDIA 平台。
-- **CUDA 实现** — 面向 NVIDIA GPU 的 CUDA 厂商层实现。
-
-两种实现均通过现有的注意力后端接口注册，模型侧的选择方式与稠密注意力后端一致。该特性属于 2.3 计划项：当前版本不包含稀疏注意力后端。

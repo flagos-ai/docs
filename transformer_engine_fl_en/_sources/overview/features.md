@@ -12,7 +12,7 @@ The dispatch system (`OpRegistry`, `OpManager`, `SelectionPolicy`) automatically
 
 ## Multi-Vendor Hardware Support
 
-TransformerEngine-FL supports FP8 training and inference across multiple hardware vendors through the plugin system. New vendor backends can be added through the plugin discovery mechanism without modifying core code.
+TransformerEngine-FL supports FP8 training and inference across multiple hardware vendors through the plugin system. New vendor backends can be added through the plugin discovery mechanism without modifying core code. v0.4.0 adds a Biren SUPA vendor backend, NPU implementations for LayerNorm and `multi_tensor_adam`, Enflame backend modules resolved through a migration provider, and MetaX support for the vanilla (>=2.13) TE package layout through `TE_METAX_TE_HOME`.
 
 ## FP8 Training & Inference
 
@@ -30,12 +30,3 @@ TransformerEngine-FL supports FP8 training and inference across multiple hardwar
 FP8 has been tested extensively across different model architectures and configurations and we found **no significant difference** between FP8 and BF16 training loss curves. FP8 has also been validated for accuracy on downstream LLM tasks (e.g. LAMBADA and WikiText).
 
 Validated models: T5 (770M, 11B), MPT (1.3B, 13B), GPT (5B, 22B, 175B), LLama2 (7B, 70B).
-
-## Sparse Attention Backends (2.3 planned)
-
-TransformerEngine-FL 2.3 plans to add **FSA**, a new sparse attention backend, in two implementations:
-
-- **Triton implementation** — runs on top of the FlagOS operator tier (FlagTree + FlagGems), so it covers the non-NVIDIA platforms that tier supports.
-- **CUDA implementation** — a CUDA path for the CUDA vendor tier on NVIDIA GPUs.
-
-Both implementations register through the existing attention backend interface, so models select them the same way as the dense attention backends. This is 2.3 planned work: the current release ships no sparse attention backend.

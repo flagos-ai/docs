@@ -1,6 +1,6 @@
 # Platform deployment guides for vLLM 0.32
 
-FlagOS 2.3 makes vLLM 0.32.0 the primary release target of vllm-plugin-FL. The
+vllm-plugin-FL v0.5.0 makes vLLM 0.32.0 its primary release target. The
 vLLM 0.32.0 adaptation lives on the `0.5.0-dev` branch of the plugin
 repository; the `main` branch continues to target vLLM 0.24.0. Each supported
 platform has a deployment guide on that branch, and the guide — not this page
@@ -32,18 +32,18 @@ Deployment guides are available for the following platforms on `0.5.0-dev`.
 
 | Platform | Documented hardware | Notes | Guide |
 |----------|---------------------|-------|-------|
-| NVIDIA | CUDA GPUs, including A100 and H20 | Full official vLLM 0.32 CUDA distribution; upstream V1 and V2 runners | [NVIDIA](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/nvidia.md) |
-| Ascend | 910C | CANN 9.0.0 with HCCL; V2 runner selected in the pinned image | [Ascend](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/ascend.md) |
-| MetaX | C550 | | [MetaX](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/metax.md) |
-| T-Head | PPU ZW810E | | [T-Head](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/thead.md) |
-| Iluvatar | CoreX BI-V150 | | [Iluvatar](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/iluvatar.md) |
-| Enflame | S60 | GCU backend (`gcu`) | [Enflame](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/enflame.md) |
-| Moore Threads | MUSA S5000 | | [MUSA](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/musa.md) |
-| Hygon | BW1000 | | [Hygon](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/hygon.md) |
-| Kunlunxin | P800 | Vendor vLLM package `0.32.0+flagos` | [Kunlunxin](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/kunlunxin.md) |
-| AMD | Radeon PRO W7900D (gfx1100) | | [AMD](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/amd.md) |
-| Sunrise | PTPU | | [Sunrise](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/sunrise.md) |
-| Tsingmicro | TX8110 / TXDA 81 | Eager execution only | [Tsingmicro](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/docs/usage/tsingmicro.md) |
+| NVIDIA | CUDA GPUs, including A100 and H20 | Full official vLLM 0.32 CUDA distribution; upstream V1 and V2 runners | [NVIDIA](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/nvidia.md) |
+| Ascend | 910C | CANN 9.0.0 with HCCL; V2 runner selected in the pinned image | [Ascend](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/ascend.md) |
+| MetaX | C550 | | [MetaX](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/metax.md) |
+| T-Head | PPU ZW810E | | [T-Head](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/thead.md) |
+| Iluvatar | CoreX BI-V150 | | [Iluvatar](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/iluvatar.md) |
+| Enflame | S60 | GCU backend (`gcu`) | [Enflame](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/enflame.md) |
+| Moore Threads | MUSA S5000 | | [MUSA](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/musa.md) |
+| Hygon | BW1000 | | [Hygon](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/hygon.md) |
+| Kunlunxin | P800 | Vendor vLLM package `0.32.0+flagos` | [Kunlunxin](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/kunlunxin.md) |
+| AMD | Radeon PRO W7900D (gfx1100) | | [AMD](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/amd.md) |
+| Sunrise | PTPU | | [Sunrise](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/sunrise.md) |
+| Tsingmicro | TX8110 / TXDA 81 | Eager execution only | [Tsingmicro](https://github.com/flagos-ai/vllm-plugin-FL/blob/v0.5.0/docs/usage/tsingmicro.md) |
 
 Support in this table covers the hardware, models, execution modes and
 software stack documented in each guide. It does not imply that every upstream

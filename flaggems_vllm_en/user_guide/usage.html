@@ -7,17 +7,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="Use operators" />
+<meta property="og:title" content="Use FlagGems-vLLM Operators" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="user_guide/usage.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="After installing FlagGems-vLLM, you can use its optimized operators directly in your Python code. For example, import the library and call the operators on CUDA tensors: For a full operator list, see Operator List." />
+<meta property="og:description" content="After installing FlagGems-vLLM, you can call its optimized operators directly in Python. This page covers basic usage, vllm-plugin-fl integration, non-NVIDIA backend setup, and debugging. Dependency on FlagGems: FlagGems-vLLM depends on FlagGems, and several operators invoke FlagGems operators in..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="After installing FlagGems-vLLM, you can use its optimized operators directly in your Python code. For example, import the library and call the operators on CUDA tensors: For a full operator list, see Operator List." />
+<meta name="description" content="After installing FlagGems-vLLM, you can call its optimized operators directly in Python. This page covers basic usage, vllm-plugin-fl integration, non-NVIDIA backend setup, and debugging. Dependency on FlagGems: FlagGems-vLLM depends on FlagGems, and several operators invoke FlagGems operators in..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>Use operators &#8212; FlagGems-vLLM Documentation</title>
+    <title>Use FlagGems-vLLM Operators &#8212; FlagGems-vLLM Documentation</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/usage.b45e3eca-8fa0-4727-ab9a-8225f893c6de.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/usage.a7ea3531-3537-4d8b-b7a7-1cad02650705.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/usage';</script>
@@ -80,7 +80,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Operator List" href="../reference/operator_list.html" />
-    <link rel="prev" title="Run tests and benchmark" href="run-tests-and-benchmark.html" />
+    <link rel="prev" title="Run Tests and Benchmarks" href="run-tests-and-benchmark.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -256,6 +256,10 @@
   
 
   
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
 </div>
 
     </header>
@@ -421,11 +425,11 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="user-guide.html">User Guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="run-tests-and-benchmark.html">Run tests and benchmark</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Use operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-tests-and-benchmark.html">Run Tests and Benchmarks</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Use FlagGems-vLLM Operators</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="run-tests-and-benchmark.html">Run tests and benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="run-tests-and-benchmark.html">Run Tests and Benchmarks</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 References</span></p>
 <ul class="nav bd-sidenav">
@@ -558,7 +562,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -569,11 +575,58 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Use operators</h1>
+    <h1>Use FlagGems-vLLM Operators</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-on-flaggems">Dependency on FlagGems</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#basic-usage">Basic Usage</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discover-exported-operators">Discover exported operators</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#check-device-and-backend">Check device and backend</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#c-native-extensions">C++ native extensions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#error-handling">Error handling</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#operator-categories">Operator categories</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-plugin-integration">vLLM Plugin Integration</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture">Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#activating-the-plugin">Activating the plugin</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#usage-example">Usage example</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-selection-via-plugin">Backend selection via plugin</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#verifying-plugin-usage">Verifying plugin usage</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#non-nvidia-backends">Non-NVIDIA Backends</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-backends">Supported backends</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-selection">Backend selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amd-rocm">AMD (ROCm)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#huawei-ascend">Huawei Ascend</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tests-using-vllm-ascend-custom-ops">Tests using vLLM-Ascend custom ops</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-vendors">Other vendors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compiler-selection">Compiler selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#troubleshooting-non-nvidia-backends">Troubleshooting non-NVIDIA backends</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#debugging-and-logging">Debugging and Logging</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#enable-debug-logging">Enable debug logging</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#common-issues">Common issues</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#profiling">Profiling</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#debugging-triton-kernels">Debugging Triton kernels</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#testing-utilities">Testing utilities</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-steps">Next Steps</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -583,38 +636,379 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="use-operators">
-<h1>Use operators<a class="headerlink" href="#use-operators" title="Link to this heading">#</a></h1>
-<p>After installing FlagGems-vLLM, you can use its optimized operators directly in your Python code.</p>
-<p>For example, import the library and call the operators on CUDA tensors:</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="use-flaggems-vllm-operators">
+<h1>Use FlagGems-vLLM Operators<a class="headerlink" href="#use-flaggems-vllm-operators" title="Link to this heading">#</a></h1>
+<p>After installing FlagGems-vLLM, you can call its optimized operators directly in Python. This page covers basic usage, vllm-plugin-fl integration, non-NVIDIA backend setup, and debugging.</p>
+<section id="dependency-on-flaggems">
+<h2>Dependency on FlagGems<a class="headerlink" href="#dependency-on-flaggems" title="Link to this heading">#</a></h2>
+<p><strong>FlagGems-vLLM depends on FlagGems</strong>, and several operators invoke FlagGems operators internally (e.g. multi-head computation <code class="docutils literal notranslate"><span class="pre">mhc_pre</span></code>, backend-specific quantized matrix multiplications <code class="docutils literal notranslate"><span class="pre">bmm_w8a8_int8</span></code>, and cache writers <code class="docutils literal notranslate"><span class="pre">reshape_and_cache_flash</span></code> call <code class="docutils literal notranslate"><span class="pre">flag_gems.bmm_out</span></code>, <code class="docutils literal notranslate"><span class="pre">flag_gems.mm_w8a8_int8</span></code>, <code class="docutils literal notranslate"><span class="pre">torch.ops.flag_gems.*</span></code> during execution).</p>
+<p>Always call <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> before using FlagGems-vLLM operators to initialize FlagGems’ operator registration and ensure proper dispatch.</p>
+</section>
+<section id="basic-usage">
+<h2>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading">#</a></h2>
+<p>All operators are exported from the <code class="docutils literal notranslate"><span class="pre">flaggems_vllm</span></code> package. The recommended invocation pattern is direct call (<code class="docutils literal notranslate"><span class="pre">flaggems_vllm.&lt;op&gt;()</span></code>); FlagGems-vLLM does <strong>not</strong> support PyTorch dispatch registration and does <strong>not</strong> expose <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.use_gems</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">flag_gems</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
 
-<span class="c1"># Prepare a simple topk_ids tensor for MoE routing</span>
-<span class="n">num_tokens</span> <span class="o">=</span> <span class="mi">128</span>
-<span class="n">topk</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="n">num_experts</span> <span class="o">=</span> <span class="mi">16</span>
-<span class="n">block_size</span> <span class="o">=</span> <span class="mi">32</span>
+<span class="c1"># Required: enable FlagGems general operator replacement</span>
+<span class="n">flag_gems</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span>
 
-<span class="n">topk_ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span>
-    <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-    <span class="n">high</span><span class="o">=</span><span class="n">num_experts</span><span class="p">,</span>
-    <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">num_tokens</span><span class="p">,</span> <span class="n">topk</span><span class="p">),</span>
-    <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span>
-    <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="c1"># Align tokens by expert and block size</span>
-<span class="n">sorted_ids</span><span class="p">,</span> <span class="n">expert_ids</span><span class="p">,</span> <span class="n">num_tokens_post_pad</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">moe_align_block_size</span><span class="p">(</span>
+<span class="c1"># 1. MoE token alignment</span>
+<span class="n">topk_ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+<span class="n">sorted_ids</span><span class="p">,</span> <span class="n">expert_ids</span><span class="p">,</span> <span class="n">num_tokens</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">moe_align_block_size</span><span class="p">(</span>
     <span class="n">topk_ids</span><span class="o">=</span><span class="n">topk_ids</span><span class="p">,</span>
-    <span class="n">block_size</span><span class="o">=</span><span class="n">block_size</span><span class="p">,</span>
-    <span class="n">num_experts</span><span class="o">=</span><span class="n">num_experts</span><span class="p">,</span>
+    <span class="n">block_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+    <span class="n">num_experts</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">sorted_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">expert_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">num_tokens_post_pad</span><span class="p">)</span>
+<span class="c1"># 2. Grouped topk for MoE routing</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">topk_weights</span><span class="p">,</span> <span class="n">topk_ids</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">grouped_topk</span><span class="p">(</span>
+    <span class="n">scores</span><span class="p">,</span>
+    <span class="n">n_group</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+    <span class="n">topk_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">topk</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">renormalize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># 3. Flash attention</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">flash_attention_forward</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">causal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># 4. Fused add + RMS norm</span>
+<span class="n">hidden</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">((</span><span class="mi">128</span><span class="p">,</span> <span class="mi">4096</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
+<span class="n">residual</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">((</span><span class="mi">128</span><span class="p">,</span> <span class="mi">4096</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
+<span class="n">weight</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">((</span><span class="mi">4096</span><span class="p">,),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">fused_add_rms_norm</span><span class="p">(</span><span class="n">hidden</span><span class="p">,</span> <span class="n">residual</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>For a full operator list, see <a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">Operator List</span></a>.</p>
+<section id="discover-exported-operators">
+<h3>Discover exported operators<a class="headerlink" href="#discover-exported-operators" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
+
+<span class="n">ops</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">__all__</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Available operators: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ops</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ops</span><span class="p">[:</span><span class="mi">10</span><span class="p">])</span>  <span class="c1"># First 10 operators</span>
+</pre></div>
+</div>
+</section>
+<section id="check-device-and-backend">
+<h3>Check device and backend<a class="headerlink" href="#check-device-and-backend" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flaggems_vllm</span><span class="w"> </span><span class="kn">import</span> <span class="n">runtime</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vendor: </span><span class="si">{</span><span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">vendor_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># e.g. 'nvidia'</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Device: </span><span class="si">{</span><span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">device</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>         <span class="c1"># e.g. 'cuda'</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Device count: </span><span class="si">{</span><span class="n">runtime</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">device_count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="c-native-extensions">
+<h3>C++ native extensions<a class="headerlink" href="#c-native-extensions" title="Link to this heading">#</a></h3>
+<p>FlagGems-vLLM includes optional C++ operators compiled via pybind11. Enable at runtime:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">USE_C_EXTENSION</span><span class="o">=</span><span class="m">1</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"C++ extension available:"</span><span class="p">,</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">has_c_extension</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"C++ extension enabled:"</span><span class="p">,</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">use_c_extension</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="error-handling">
+<h3>Error handling<a class="headerlink" href="#error-handling" title="Link to this heading">#</a></h3>
+<p>FlagGems-vLLM operators raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> for unsupported configurations (dtype, shape, backend) instead of silently falling back to PyTorch compute. This is by design (<code class="docutils literal notranslate"><span class="pre">NO_TORCH_COMPUTE_FALLBACK</span></code>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">some_operator</span><span class="p">(</span><span class="n">unsupported_args</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">NotImplementedError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported configuration: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="c1"># Handle fallback explicitly</span>
+</pre></div>
+</div>
+</section>
+<section id="operator-categories">
+<h3>Operator categories<a class="headerlink" href="#operator-categories" title="Link to this heading">#</a></h3>
+<p>FlagGems-vLLM operators fall into these categories (see <a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">Operator List</span></a> for the complete 254-op inventory):</p>
+<ul class="simple">
+<li><p><strong>MoE</strong>: <code class="docutils literal notranslate"><span class="pre">moe_align_block_size</span></code>, <code class="docutils literal notranslate"><span class="pre">grouped_topk</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_experts_impl</span></code>, <code class="docutils literal notranslate"><span class="pre">dispatch_fused_moe_kernel</span></code>, <code class="docutils literal notranslate"><span class="pre">moe_sum</span></code>, <code class="docutils literal notranslate"><span class="pre">topk_softmax</span></code>, <code class="docutils literal notranslate"><span class="pre">topk_sigmoid</span></code></p></li>
+<li><p><strong>Attention</strong>: <code class="docutils literal notranslate"><span class="pre">flash_attention_forward</span></code>, <code class="docutils literal notranslate"><span class="pre">flash_attn_varlen_func</span></code>, <code class="docutils literal notranslate"><span class="pre">flash_mla</span></code>, <code class="docutils literal notranslate"><span class="pre">triton_unified_attention</span></code>, <code class="docutils literal notranslate"><span class="pre">sparse_attn_triton</span></code>, <code class="docutils literal notranslate"><span class="pre">parallel_nsa</span></code>, <code class="docutils literal notranslate"><span class="pre">concat_and_cache_mla</span></code></p></li>
+<li><p><strong>Quantization</strong>: <code class="docutils literal notranslate"><span class="pre">per_token_group_quant_fp8</span></code>, <code class="docutils literal notranslate"><span class="pre">scaled_int8_quant</span></code>, <code class="docutils literal notranslate"><span class="pre">fp8_fp4_mqa_logits</span></code>, <code class="docutils literal notranslate"><span class="pre">act_quant_triton</span></code>, <code class="docutils literal notranslate"><span class="pre">triton_scaled_mm</span></code></p></li>
+<li><p><strong>Fused kernels</strong>: <code class="docutils literal notranslate"><span class="pre">fused_add_rms_norm</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_inv_rope_fp8_quant</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_q_kv_rmsnorm</span></code>, <code class="docutils literal notranslate"><span class="pre">gelu_and_mul</span></code>, <code class="docutils literal notranslate"><span class="pre">silu_and_mul</span></code></p></li>
+<li><p><strong>RoPE</strong>: <code class="docutils literal notranslate"><span class="pre">apply_rotary_pos_emb</span></code>, <code class="docutils literal notranslate"><span class="pre">mrope</span></code></p></li>
+<li><p><strong>Flash Linear Attention (FLA)</strong>: <code class="docutils literal notranslate"><span class="pre">chunk_kda</span></code>, <code class="docutils literal notranslate"><span class="pre">chunk_gated_delta_rule</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_recurrent_gated_delta_rule</span></code>, <code class="docutils literal notranslate"><span class="pre">parallel_nsa_compression</span></code></p></li>
+<li><p><strong>DSA / sparse attention</strong>: <code class="docutils literal notranslate"><span class="pre">bucket_sort_topk</span></code>, <code class="docutils literal notranslate"><span class="pre">flash_mla_sparse_fwd</span></code>, <code class="docutils literal notranslate"><span class="pre">fused_kv_compress_norm_rope_insert_sparse_attn_cutedsl</span></code></p></li>
+<li><p><strong>Model-specific</strong>: <code class="docutils literal notranslate"><span class="pre">qwen4_*</span></code>, <code class="docutils literal notranslate"><span class="pre">stage_deepseek_v4_*</span></code> / <code class="docutils literal notranslate"><span class="pre">fused_deepseek_v4_*</span></code>, <code class="docutils literal notranslate"><span class="pre">rwkv_*</span></code>, <code class="docutils literal notranslate"><span class="pre">fp32_router_gemm</span></code> / <code class="docutils literal notranslate"><span class="pre">fused_minimax_m3_*</span></code> (MiniMax M3)</p></li>
+</ul>
+</section>
+</section>
+<section id="vllm-plugin-integration">
+<h2>vLLM Plugin Integration<a class="headerlink" href="#vllm-plugin-integration" title="Link to this heading">#</a></h2>
+<p>FlagGems-vLLM is designed to work seamlessly with <a class="reference external" href="https://github.com/flagos-ai/vllm-plugin-fl">vllm-plugin-fl</a>, the vLLM plugin layer for FlagOS.</p>
+<section id="architecture">
+<h3>Architecture<a class="headerlink" href="#architecture" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>vLLM (inference engine)
+    ↓
+vllm-plugin-fl (plugin layer)
+    ↓
+    ├─→ flag_gems.enable()        (general PyTorch ops)
+    └─→ flaggems_vllm.&lt;op&gt;()      (vLLM-specific fused kernels)
+</pre></div>
+</div>
+</section>
+<section id="installation">
+<h3>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h3>
+<p>Install all three components in order:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. FlagGems (general operators, version 5.4.0)</span>
+pip<span class="w"> </span>install<span class="w"> </span>flag-gems<span class="o">==</span><span class="m">5</span>.4.0<span class="w"> </span>--extra-index-url<span class="w"> </span>https://resource.flagos.net/repository/flagos-pypi-daily/simple/
+
+<span class="c1"># 2. FlagGems-vLLM (vLLM operators)</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/flagos-ai/FlagGems-vllm.git
+<span class="nb">cd</span><span class="w"> </span>FlagGems-vllm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-build-isolation<span class="w"> </span>-e<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>..
+
+<span class="c1"># 3. vllm-plugin-fl (plugin layer)</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/flagos-ai/vllm-plugin-fl.git
+<span class="nb">cd</span><span class="w"> </span>vllm-plugin-fl<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-build-isolation<span class="w"> </span>-e<span class="w"> </span>.
+</pre></div>
+</div>
+</section>
+<section id="activating-the-plugin">
+<h3>Activating the plugin<a class="headerlink" href="#activating-the-plugin" title="Link to this heading">#</a></h3>
+<p>If multiple vLLM plugins are installed, select FlagOS:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">VLLM_PLUGINS</span><span class="o">=</span>fl
+</pre></div>
+</div>
+<p>The plugin is activated automatically when vLLM initializes.</p>
+</section>
+<section id="usage-example">
+<h3>Usage example<a class="headerlink" href="#usage-example" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">vllm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLM</span><span class="p">,</span> <span class="n">SamplingParams</span>
+
+<span class="c1"># The plugin is activated automatically when VLLM_PLUGINS=fl</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"meta-llama/Llama-2-7b-hf"</span><span class="p">)</span>
+
+<span class="n">prompts</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Hello, my name is"</span><span class="p">,</span>
+    <span class="s2">"The president of the United States is"</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="n">sampling_params</span> <span class="o">=</span> <span class="n">SamplingParams</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.95</span><span class="p">)</span>
+
+<span class="n">outputs</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">prompts</span><span class="p">,</span> <span class="n">sampling_params</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">output</span> <span class="ow">in</span> <span class="n">outputs</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">output</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="backend-selection-via-plugin">
+<h3>Backend selection via plugin<a class="headerlink" href="#backend-selection-via-plugin" title="Link to this heading">#</a></h3>
+<p>The plugin respects <code class="docutils literal notranslate"><span class="pre">DNN_VENDOR</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">DNN_VENDOR</span><span class="o">=</span>nvidia<span class="w">     </span><span class="c1"># default</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">DNN_VENDOR</span><span class="o">=</span>amd
+<span class="nb">export</span><span class="w"> </span><span class="nv">DNN_VENDOR</span><span class="o">=</span>ascend
+</pre></div>
+</div>
+</section>
+<section id="verifying-plugin-usage">
+<h3>Verifying plugin usage<a class="headerlink" href="#verifying-plugin-usage" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"VLLM_PLUGINS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"fl"</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">vllm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLM</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
+
+<span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"meta-llama/Llama-2-7b-hf"</span><span class="p">)</span>
+<span class="c1"># Check logs for FlagGems-vLLM operator invocations</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="non-nvidia-backends">
+<h2>Non-NVIDIA Backends<a class="headerlink" href="#non-nvidia-backends" title="Link to this heading">#</a></h2>
+<p>FlagGems-vLLM supports <strong>17 hardware backends</strong> (NVIDIA plus 16 non-NVIDIA backends). See <a class="reference internal" href="../overview/features.html#supported-hardware-backends"><span class="std std-ref">Features</span></a> for the maturity matrix.</p>
+<section id="supported-backends">
+<h3>Supported backends<a class="headerlink" href="#supported-backends" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>AMD</strong>: ROCm-based GPUs</p></li>
+<li><p><strong>Ascend</strong> (Huawei): Ascend 910B and newer (950DT/A5)</p></li>
+<li><p><strong>Cambricon</strong>: MLU series</p></li>
+<li><p><strong>Enflame</strong>: GCU series</p></li>
+<li><p><strong>Hygon</strong>: DCU series (DTK 26.10)</p></li>
+<li><p><strong>Iluvatar</strong>: CoreX series</p></li>
+<li><p><strong>Kunlunxin</strong> (Baidu): XPU series</p></li>
+<li><p><strong>MetaX</strong>: C-series accelerators (MACA 3.8.10)</p></li>
+<li><p><strong>Moore Threads</strong>: MTT GPUs (MUSA 5.20)</p></li>
+<li><p><strong>AIPU</strong>, <strong>ARM</strong>, <strong>Biren</strong>, <strong>SpacemiT</strong>, <strong>Sunrise</strong>, <strong>T-Head</strong> (PPU), <strong>Tsingmicro</strong></p></li>
+</ul>
+<p>EVAS/EPOCH100 is <strong>planned (FEP-0218, Provisional)</strong> and is not yet available.</p>
+<p>See <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/runtime/backend/</span></code> for the complete backend source list.</p>
+</section>
+<section id="backend-selection">
+<h3>Backend selection<a class="headerlink" href="#backend-selection" title="Link to this heading">#</a></h3>
+<p><strong>Automatic detection</strong> (default):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Detected vendor: </span><span class="si">{</span><span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">vendor_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Device: </span><span class="si">{</span><span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">device</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Manual override</strong> via environment variable (must be set before importing):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">DNN_VENDOR</span><span class="o">=</span>amd
+<span class="c1"># or</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGGEMS_VENDOR</span><span class="o">=</span>ascend
+python<span class="w"> </span>your_script.py
+</pre></div>
+</div>
+<p>Or in Python:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'DNN_VENDOR'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'ascend'</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
+</pre></div>
+</div>
+</section>
+<section id="amd-rocm">
+<h3>AMD (ROCm)<a class="headerlink" href="#amd-rocm" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>torchvision<span class="w"> </span>torchaudio<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/rocm6.0
+<span class="nb">export</span><span class="w"> </span><span class="nv">DNN_VENDOR</span><span class="o">=</span>amd
+</pre></div>
+</div>
+<p>Triton works out-of-the-box with ROCm.</p>
+</section>
+<section id="huawei-ascend">
+<h3>Huawei Ascend<a class="headerlink" href="#huawei-ascend" title="Link to this heading">#</a></h3>
+<p>Requires Ascend CANN toolkit and Torch-NPU. Validated profile is <code class="docutils literal notranslate"><span class="pre">ascend-cann900</span></code> (or <code class="docutils literal notranslate"><span class="pre">ascend-cann850</span></code>) in <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/backends.yaml</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>tools/setup.sh<span class="w"> </span>ascend
+</pre></div>
+</div>
+<p>FlagTree is recommended for Ascend (OpenAI Triton has limited support); the profile pins a matching <code class="docutils literal notranslate"><span class="pre">flagtree</span></code> build.</p>
+<section id="tests-using-vllm-ascend-custom-ops">
+<h4>Tests using vLLM-Ascend custom ops<a class="headerlink" href="#tests-using-vllm-ascend-custom-ops" title="Link to this heading">#</a></h4>
+<p>Sparse flash attention tests and benchmarks use vLLM-Ascend as their reference. Enable its pytest plugin explicitly:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-p<span class="w"> </span>tools.ascend.pytest_custom_ops<span class="w"> </span>-q<span class="w"> </span>tests/test_sparse_flash_attention.py
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-p<span class="w"> </span>tools.ascend.pytest_custom_ops<span class="w"> </span>-q<span class="w"> </span>benchmark/test_sparse_flash_attention.py
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">tools/run_tests.py</span></code> enables this plugin automatically for Ascend <code class="docutils literal notranslate"><span class="pre">sparse_flash_attention</span></code> workers.</p>
+</section>
+</section>
+<section id="other-vendors">
+<h3>Other vendors<a class="headerlink" href="#other-vendors" title="Link to this heading">#</a></h3>
+<p>Each vendor typically requires:</p>
+<ol class="arabic simple">
+<li><p>Vendor-specific PyTorch build or plugin</p></li>
+<li><p>Triton or FlagTree compiler</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DNN_VENDOR</span></code> environment variable set</p></li>
+</ol>
+<p>Inside a vendor image that already provides torch/triton/vLLM, use:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>tools/setup.sh<span class="w"> </span>--no-venv<span class="w"> </span>&lt;backend&gt;
+</pre></div>
+</div>
+<p>Common aliases: <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, <code class="docutils literal notranslate"><span class="pre">ascend</span></code>, <code class="docutils literal notranslate"><span class="pre">hygon</span></code>, <code class="docutils literal notranslate"><span class="pre">metax</span></code>, <code class="docutils literal notranslate"><span class="pre">iluvatar</span></code>, <code class="docutils literal notranslate"><span class="pre">mthreads</span></code>, <code class="docutils literal notranslate"><span class="pre">cambricon</span></code>, <code class="docutils literal notranslate"><span class="pre">enflame</span></code>, <code class="docutils literal notranslate"><span class="pre">kunlunxin</span></code>, <code class="docutils literal notranslate"><span class="pre">thead</span></code>, <code class="docutils literal notranslate"><span class="pre">tsingmicro</span></code>, <code class="docutils literal notranslate"><span class="pre">biren</span></code>, <code class="docutils literal notranslate"><span class="pre">spacemit</span></code>, <code class="docutils literal notranslate"><span class="pre">sunrise</span></code>, <code class="docutils literal notranslate"><span class="pre">amd</span></code>.</p>
+</section>
+<section id="compiler-selection">
+<h3>Compiler selection<a class="headerlink" href="#compiler-selection" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>OpenAI Triton</strong>: NVIDIA, AMD (ROCm)</p></li>
+<li><p><strong>FlagTree</strong>: All 17 backends via vendor-specific codegen; required for TLE fast paths</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install the compiler pinned for the backend</span>
+bash<span class="w"> </span>tools/setup.sh<span class="w"> </span>ascend
+
+<span class="c1"># Force a compiler when the environment is already prepared</span>
+<span class="nv">COMPILER</span><span class="o">=</span>flagtree<span class="w"> </span>bash<span class="w"> </span>tools/setup.sh<span class="w"> </span>--no-venv<span class="w"> </span>ascend
+<span class="nv">COMPILER</span><span class="o">=</span>triton<span class="w">   </span>bash<span class="w"> </span>tools/setup.sh<span class="w"> </span>--no-venv<span class="w"> </span>ascend
+</pre></div>
+</div>
+</section>
+<section id="troubleshooting-non-nvidia-backends">
+<h3>Troubleshooting non-NVIDIA backends<a class="headerlink" href="#troubleshooting-non-nvidia-backends" title="Link to this heading">#</a></h3>
+<p><strong>Backend not detected</strong>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">())</span>
+
+<span class="c1"># For Ascend</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch_npu</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">torch_npu</span><span class="o">.</span><span class="n">npu</span><span class="o">.</span><span class="n">is_available</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Set <code class="docutils literal notranslate"><span class="pre">DNN_VENDOR</span></code> explicitly if auto-detection fails.</p>
+<p><strong>Operator failures</strong>: Some operators may not work on all backends. Check <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> for backend restrictions; operators raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> for unsupported configurations.</p>
+<p><strong>Performance issues</strong>: Verify PyTorch is using the correct device, check whether autotune configs exist (<code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">src/flaggems_vllm/runtime/backend/_&lt;vendor&gt;/tune_configs.yaml</span></code>), and profile with vendor-specific profilers.</p>
+</section>
+</section>
+<section id="debugging-and-logging">
+<h2>Debugging and Logging<a class="headerlink" href="#debugging-and-logging" title="Link to this heading">#</a></h2>
+<section id="enable-debug-logging">
+<h3>Enable debug logging<a class="headerlink" href="#enable-debug-logging" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">flaggems_vllm</span>
+</pre></div>
+</div>
+<p>Selective logging (only FlagGems-vLLM messages):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s1">'flaggems_vllm'</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">StreamHandler</span><span class="p">()</span>
+<span class="n">handler</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">addHandler</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="common-issues">
+<h3>Common issues<a class="headerlink" href="#common-issues" title="Link to this heading">#</a></h3>
+<p><strong>1. NotImplementedError</strong> — unsupported dtype, shape, or backend. This is by design; implement support or handle fallback explicitly.</p>
+<p><strong>2. Numerical differences</strong> — check tolerance with <code class="docutils literal notranslate"><span class="pre">gems_assert_close</span></code> (rtol/atol), verify input shapes/dtypes/ranges, test with simpler inputs.</p>
+<p><strong>3. Performance slower than expected</strong> — warm up before benchmarking (10+ iterations), check autotune config exists, profile with Triton / Nsight / PyTorch profiler.</p>
+<p><strong>4. Import errors</strong> — verify the operator is exported (<code class="docutils literal notranslate"><span class="pre">grep</span></code> in <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/ops/__init__.py</span></code> and <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/__init__.py</span></code>), reinstall in editable mode.</p>
+</section>
+<section id="profiling">
+<h3>Profiling<a class="headerlink" href="#profiling" title="Link to this heading">#</a></h3>
+<p><strong>Triton profiler</strong>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">triton</span>
+<span class="k">with</span> <span class="n">triton</span><span class="o">.</span><span class="n">profiler</span><span class="o">.</span><span class="n">Profile</span><span class="p">()</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">my_operator</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">prof</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>NVIDIA Nsight Compute</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ncu<span class="w"> </span>--set<span class="w"> </span>full<span class="w"> </span>-o<span class="w"> </span>profile<span class="w"> </span>python<span class="w"> </span>script.py
+</pre></div>
+</div>
+<p><strong>PyTorch profiler</strong>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">profile</span><span class="p">,</span> <span class="n">ProfilerActivity</span>
+<span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CUDA</span><span class="p">],</span> <span class="n">record_shapes</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">my_operator</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prof</span><span class="o">.</span><span class="n">key_averages</span><span class="p">()</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="s2">"cuda_time_total"</span><span class="p">))</span>
+<span class="n">prof</span><span class="o">.</span><span class="n">export_chrome_trace</span><span class="p">(</span><span class="s2">"trace.json"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="debugging-triton-kernels">
+<h3>Debugging Triton kernels<a class="headerlink" href="#debugging-triton-kernels" title="Link to this heading">#</a></h3>
+<p>Set <code class="docutils literal notranslate"><span class="pre">TRITON_DEBUG=1</span></code> to see compilation logs. Use <code class="docutils literal notranslate"><span class="pre">tl.device_print()</span></code> inside <code class="docutils literal notranslate"><span class="pre">&#64;triton.jit</span></code> kernels for intermediate values (slow; remove in production). Test with a single autotune config via <code class="docutils literal notranslate"><span class="pre">&#64;libtuner(configs=[{&quot;BLOCK_SIZE&quot;:</span> <span class="pre">128}],</span> <span class="pre">key=[],</span> <span class="pre">strategy=[])</span></code>.</p>
+</section>
+<section id="testing-utilities">
+<h3>Testing utilities<a class="headerlink" href="#testing-utilities" title="Link to this heading">#</a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">tests/accuracy_utils.py</span></code> to compare against reference implementations:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tests.accuracy_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_reference</span><span class="p">,</span> <span class="n">gems_assert_close</span>
+<span class="n">ref_input</span> <span class="o">=</span> <span class="n">to_reference</span><span class="p">(</span><span class="n">cuda_input</span><span class="p">)</span>
+<span class="n">ref_output</span> <span class="o">=</span> <span class="n">reference_impl</span><span class="p">(</span><span class="n">ref_input</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">flaggems_vllm</span><span class="o">.</span><span class="n">my_operator</span><span class="p">(</span><span class="n">cuda_input</span><span class="p">)</span>
+<span class="n">gems_assert_close</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">ref_output</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">Operator List</span></a> — full 254-op inventory</p></li>
+<li><p><a class="reference internal" href="run-tests-and-benchmark.html"><span class="std std-doc">Run Tests and Benchmarks</span></a></p></li>
+</ul>
+</section>
 </section>
 
 
@@ -634,7 +1028,7 @@
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Run tests and benchmark</p>
+        <p class="prev-next-title">Run Tests and Benchmarks</p>
       </div>
     </a>
     <a class="right-next"
@@ -652,6 +1046,62 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-on-flaggems">Dependency on FlagGems</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#basic-usage">Basic Usage</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discover-exported-operators">Discover exported operators</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#check-device-and-backend">Check device and backend</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#c-native-extensions">C++ native extensions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#error-handling">Error handling</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#operator-categories">Operator categories</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vllm-plugin-integration">vLLM Plugin Integration</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture">Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#activating-the-plugin">Activating the plugin</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#usage-example">Usage example</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-selection-via-plugin">Backend selection via plugin</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#verifying-plugin-usage">Verifying plugin usage</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#non-nvidia-backends">Non-NVIDIA Backends</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-backends">Supported backends</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-selection">Backend selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amd-rocm">AMD (ROCm)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#huawei-ascend">Huawei Ascend</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tests-using-vllm-ascend-custom-ops">Tests using vLLM-Ascend custom ops</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-vendors">Other vendors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compiler-selection">Compiler selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#troubleshooting-non-nvidia-backends">Troubleshooting non-NVIDIA backends</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#debugging-and-logging">Debugging and Logging</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#enable-debug-logging">Enable debug logging</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#common-issues">Common issues</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#profiling">Profiling</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#debugging-triton-kernels">Debugging Triton kernels</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#testing-utilities">Testing utilities</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-steps">Next Steps</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

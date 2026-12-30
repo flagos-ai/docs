@@ -1,0 +1,1236 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="FlagOSTune 用户手册" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="user_guide/use-flagtune.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagOSTune 是面向 Triton 算子的自动调优工具，旨在 扩大配置搜索空间、降低调优开销、提升算子执行性能 。当前已支持 Nvidia、摩尔线程、沐曦、昇腾、平头哥和海光架构。 应用场景: 大模型推理过程中，批大小和序列长度的动态变化带来多样化的算子输入形状，不同硬件平台的最优配置也存在差异。 FlagOSTune 通过 性能预测与智能搜索 ，在更大的配置空间中寻找低延迟配置，同时减少候选配置的编译和实测次数，缩短首次调优时间。 整体架构: 采用 离线模型训练 + 在线智能搜索 的两阶段调优架构。FlagTree 基于设备实测数据训练 XGBoost 排序模型，在线结合模型推..." />
+<meta property="og:image" content="user_guide/user_guide/%E5%9B%BE%E7%89%87%E5%92%8C%E9%99%84%E4%BB%B6/FlagOSTune_architecture.png" />
+<meta property="og:image:alt" content="FlagOSTune_architecture.png" />
+<meta name="description" content="FlagOSTune 是面向 Triton 算子的自动调优工具，旨在 扩大配置搜索空间、降低调优开销、提升算子执行性能 。当前已支持 Nvidia、摩尔线程、沐曦、昇腾、平头哥和海光架构。 应用场景: 大模型推理过程中，批大小和序列长度的动态变化带来多样化的算子输入形状，不同硬件平台的最优配置也存在差异。 FlagOSTune 通过 性能预测与智能搜索 ，在更大的配置空间中寻找低延迟配置，同时减少候选配置的编译和实测次数，缩短首次调优时间。 整体架构: 采用 离线模型训练 + 在线智能搜索 的两阶段调优架构。FlagTree 基于设备实测数据训练 XGBoost 排序模型，在线结合模型推..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>FlagOSTune 用户手册 &#8212; FlagTree 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/use-flagtune.21d69e6a-f843-4e6f-9b3c-45906c99d590.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/use-flagtune';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/user_guide/use-flagtune.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="示例" href="examples.html" />
+    <link rel="prev" title="使用 Common IR" href="use-common-ir.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 30, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagTree 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagTree 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagTree 文档
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">📑 发布说明</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes/release-notes.html">发布说明</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v080.html">FlagTree 0.8.0 发布说明</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v070.html">FlagTree 0.7.0 发布说明</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v060.html">FlagTree 0.6.0 发布说明</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v050.html">FlagTree 0.5.0 发布说明</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v040.html">FlagTree 0.4.0 发布说明</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v030.html">FlagTree 0.3.0 发布说明</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v020.html">FlagTree 0.2.0 发布说明</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release_notes/release_notes_v010.html">FlagTree 0.1.0 发布说明</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 指南</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../FlagTree_overview/FlagTree-overview.html">FlagTree 概述</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../FlagTree_overview/features.html">特性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../FlagTree_overview/workflow.html">工作流程</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/compilation-architecture.html">FlagTree 编译架构</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/common-architecture.html">通用架构</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/flagtree-extensible-framework.html">FlagTree 可扩展框架</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/backend-specialization.html">后端特化</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/triton-version-compatibility.html">Triton 3.6 到 3.7 兼容性</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/features-hints.html">Hints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/features-tle.html">TLE-Lite、TLE-Struct 和 TLE-Raw</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/flir.html">FLIR：统一中间层</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../FlagTree_overview/compilation_architecture/compiler-optimizations.html">编译器优化与 FlagOSTune</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">开始使用</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">系统要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">安装 FlagTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/install-arm64-cpu.html">在 Arm64 CPU 上安装</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/flagtree-cpu.html">在 Arm64 上启用 FlagTree CPU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-nv.html">💫 NVIDIA nvidia</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-tileir.html">💫 NVIDIA TileIR tileir3.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-amd.html">💫 AMD amd</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-aipu.html">💫 ARM China（安谋科技）aipu3.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-enflame.html">💫 Enflame（燧原）enflame3.6</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-evas.html">💫 EVAS Intelligence（奕行智能）evas3.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-ascend.html">💫 Huawei Ascend（华为昇腾）ascend3.5</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-rpu.html">💫 Huixi Intelligence（辉羲智能）rpu3.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-hcu.html">💫 HYGON（海光信息）hcu3.6</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-iluvatar.html">💫 ILUVATAR（天数智芯）iluvatar3.6</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-intellifusion.html">💫 Intellifusion（云天励飞）intellifusion3.8</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-metax.html">💫 MetaX（沐曦股份）metax3.6</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-mthreads.html">💫 Moore Threads（摩尔线程）mthreads3.6</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-spacemit.html">💫 SpacemiT（进迭时空）spacemit3.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-sunrise.html">💫 Sunrise（曦望芯科）sunrise3.6</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-ppu.html">💫 T-Head（平头哥）ppu3.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-tsingmicro.html">💫 Tsingmicro（清微智能）tsingmicro3.6</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/multi-backend-prebuilt-docker-image-install/install-xpu.html">💫 KLX xpu3.6</a></li>
+
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="user-guide.html">用户指南</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="use-hints.html">使用 Hints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="use-tle-lite.html">使用 TLE-Lite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="use-tle-struct.html">使用 TLE-Struct</a></li>
+<li class="toctree-l2"><a class="reference internal" href="use-tle-raw.html">使用 TLE-Raw</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="use-tle-cpu.html">使用 TLE-CPU</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="arm64.html">Arm64</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="use-common-ir.html">使用 Common IR</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">FlagOSTune 用户手册</a></li>
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="examples.html">示例</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/user_guide/use-flagtune.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>FlagOSTune 用户手册</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">FlagOSTune 用户手册</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><strong>应用场景</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><strong>整体架构</strong></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtune">启用 FlagTune 并运行在线推理</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">调用已适配的算子</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">选择调优模式</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">已适配的算子与平台</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-triton-autotune">在已适配的 kernel 上替代 <code class="docutils literal notranslate"><span class="pre">triton.autotune</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#triton-flagtune">在独立 Triton 内核中使用 <code class="docutils literal notranslate"><span class="pre">@flagtune</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flaggems-libtuner">在 FlagGems 中使用 <code class="docutils literal notranslate"><span class="pre">@libtuner</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">离线训练与本地部署</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">准备训练输入</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">采集数据并训练模型</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">打包并加载本地模型</a></li>
+</ul>
+</li>
+</ul>
+
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="flagostune">
+<h1>FlagOSTune 用户手册<a class="headerlink" href="#flagostune" title="Link to this heading">#</a></h1>
+<p>FlagOSTune 是面向 Triton 算子的自动调优工具，旨在<strong>扩大配置搜索空间、降低调优开销、提升算子执行性能</strong>。当前已支持 Nvidia、摩尔线程、沐曦、昇腾、平头哥和海光架构。</p>
+<section id="id1">
+<h2><strong>应用场景</strong><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>大模型推理过程中，批大小和序列长度的动态变化带来多样化的算子输入形状，不同硬件平台的最优配置也存在差异。</p>
+<p>FlagOSTune 通过<strong>性能预测与智能搜索</strong>，在更大的配置空间中寻找低延迟配置，同时减少候选配置的编译和实测次数，缩短首次调优时间。</p>
+</section>
+<section id="id2">
+<h2><strong>整体架构</strong><a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>采用<strong>离线模型训练 + 在线智能搜索</strong>的两阶段调优架构。FlagTree 基于设备实测数据训练 XGBoost 排序模型，在线结合模型推荐与遗传算法探索高性能配置，最终由 FlagGems/Flagems-vllm算子库缓存实测最优配置，供后续调用复用。</p>
+<p>如果目标平台和算子已有匹配的模型，可以跳过图中的离线训练阶段，直接启用在线调优。下面以 FlagGems 为例，介绍如何加载已发布的模型并验证调优是否生效。</p>
+<p><a href="user_guide/%E5%9B%BE%E7%89%87%E5%92%8C%E9%99%84%E4%BB%B6/FlagOSTune_architecture.png" data-lightbox="image-set">
+<img alt="FlagOSTune_architecture.png" src="user_guide/%E5%9B%BE%E7%89%87%E5%92%8C%E9%99%84%E4%BB%B6/FlagOSTune_architecture.png" /></a>
+</p>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="flagtune">
+<h1>启用 FlagTune 并运行在线推理<a class="headerlink" href="#flagtune" title="Link to this heading">#</a></h1>
+<p>以下示例使用 NVIDIA H20 和 BF16 标量乘法。请在已安装 PyTorch、FlagGems 和支持 <code class="docutils literal notranslate"><span class="pre">triton.flagtune</span></code> 的 FlagTree 环境中运行。先检查模型依赖和当前设备。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
+<span class="s">import flag_gems, numpy, sklearn, torch, xgboost, yaml</span>
+<span class="s">from triton.flagtune import __version__</span>
+<span class="s">print("FlagTune", __version__, "device", flag_gems.device)</span>
+<span class="s">PY</span>
+</pre></div>
+</div>
+<p>若无法导入 <code class="docutils literal notranslate"><span class="pre">triton.flagtune</span></code>，请先确认当前 Python 环境使用的是支持 FlagTune 的 FlagTree 版本。已安装 FlagTree 的 Python 3.12 环境可用以下命令补齐模型依赖。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"numpy&gt;=1.26.4"</span><span class="w"> </span><span class="s2">"PyYAML&gt;=6"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"scikit-learn&gt;=1.4,&lt;2"</span><span class="w"> </span><span class="s2">"xgboost==3.3.0"</span>
+</pre></div>
+</div>
+<section id="id3">
+<h2>调用已适配的算子<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>将下列代码保存为 <code class="docutils literal notranslate"><span class="pre">infer.py</span></code>。<code class="docutils literal notranslate"><span class="pre">use_gems</span></code> 让上下文中的 <code class="docutils literal notranslate"><span class="pre">torch.mul</span></code> 使用 FlagGems 实现，原有的 PyTorch 调用方式保持不变。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">flag_gems</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">32768</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">flag_gems</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">)</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">1.25</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">flag_gems</span><span class="o">.</span><span class="n">use_gems</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">"mul"</span><span class="p">]):</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">1.25</span><span class="p">)</span>
+
+<span class="n">torch</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_close</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"PASS"</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>在启动 Python 前启用模型调优。第一次验证时使用独立的调优缓存，便于观察模型加载过程。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">USE_FLAGTUNE</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">USE_FLAGTUNE_COST_MODEL</span><span class="o">=</span><span class="m">1</span>
+<span class="nv">FLAGGEMS_DB_URL</span><span class="o">=</span><span class="s2">"sqlite:///</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span><span class="s2">/check.db"</span><span class="w"> </span>python<span class="w"> </span>infer.py
+</pre></div>
+</div>
+<p>首次运行时，FlagGems 按设备、算子变体和张量类型匹配模型，按需下载到 <code class="docutils literal notranslate"><span class="pre">~/.flagtree/flagtune_models</span></code>。日志中的 <code class="docutils literal notranslate"><span class="pre">Model</span> <span class="pre">loaded</span></code> 表示模型已加载，<code class="docutils literal notranslate"><span class="pre">PASS</span></code> 表示输出与 PyTorch 一致。</p>
+<p>调优时，XGBoost 对候选配置排序，遗传算法根据首批实测结果补充候选。FlagGems 缓存实测延迟最低的配置。日常运行可直接执行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">infer.py</span></code>，后续调用命中相同的调优缓存时直接复用配置。</p>
+</section>
+<section id="id4">
+<h2>选择调优模式<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>日常使用推荐自动模式。执行 <code class="docutils literal notranslate"><span class="pre">unset</span> <span class="pre">USE_FLAGTUNE</span> <span class="pre">USE_FLAGTUNE_COST_MODEL</span></code> 后重新启动应用即可恢复默认设置。验证部署时将两个开关都设为 <code class="docutils literal notranslate"><span class="pre">1</span></code>，可直接查看模型加载错误。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>USE_FLAGTUNE</strong></p></th>
+<th class="head"><p><strong>USE_FLAGTUNE_COST_MODEL</strong></p></th>
+<th class="head"><p><strong>已接入模型的内核</strong></p></th>
+<th class="head"><p><strong>仅支持扩展搜索的内核</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>未设置</p></td>
+<td><p>未设置</p></td>
+<td><p>自动尝试模型</p></td>
+<td><p>默认搜索空间</p></td>
+</tr>
+<tr class="row-odd"><td><p>未设置</p></td>
+<td><p>0</p></td>
+<td><p>扩展搜索空间全量调优</p></td>
+<td><p>默认搜索空间</p></td>
+</tr>
+<tr class="row-even"><td><p>未设置</p></td>
+<td><p>1</p></td>
+<td><p>要求使用模型</p></td>
+<td><p>默认搜索空间</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>未设置</p></td>
+<td><p>自动尝试模型</p></td>
+<td><p>扩展搜索空间</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>要求使用模型</p></td>
+<td><p>扩展搜索空间</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>扩展搜索空间全量调优</p></td>
+<td><p>扩展搜索空间</p></td>
+</tr>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>任意</p></td>
+<td><p>默认搜索空间</p></td>
+<td><p>默认搜索空间</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>自动模式下出现 <code class="docutils literal notranslate"><span class="pre">AUTO</span> <span class="pre">fallback</span></code> 时，可从日志中的 <code class="docutils literal notranslate"><span class="pre">reason</span></code> 和 <code class="docutils literal notranslate"><span class="pre">fallback_mode</span></code> 查看原因和实际使用的模式。若只想为部分算子开启扩展搜索，取消设置 <code class="docutils literal notranslate"><span class="pre">USE_FLAGTUNE</span></code>，再设置 <code class="docutils literal notranslate"><span class="pre">FLAGTUNE_INCLUDE=mm,mul</span></code>，也可在首次调用算子前执行 <code class="docutils literal notranslate"><span class="pre">flag_gems.flagtune(include=[&quot;mm&quot;,</span> <span class="pre">&quot;mul&quot;])</span></code>。已接入模型的内核仍由模型开关控制。</p>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="id5">
+<h1>已适配的算子与平台<a class="headerlink" href="#id5" title="Link to this heading">#</a></h1>
+<p>下表列出已发布 Cost Model 的算子及其复用路径。FlagGems-vLLM 提供的 <code class="docutils literal notranslate"><span class="pre">w8a8_block_matmul</span></code> 使用相同的调优开关，表中箭头表示量化输入与输出的数据类型。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>硬件平台</strong></p></th>
+<th class="head"><p><strong>FlagGems 算子</strong></p></th>
+<th class="head"><p><strong>FlagGems-vLLM · W8A8</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA H20</p></td>
+<td><p>MM、MUL。Router GEMM 部分路径复用 MM</p></td>
+<td><p>FP8 → FP16</p></td>
+</tr>
+<tr class="row-odd"><td><p>沐曦 MetaX C550</p></td>
+<td><p>MM、BMM、ADDMM、BADDBMM、MV、Router GEMM、MUL</p></td>
+<td><p>INT8 → FP16</p></td>
+</tr>
+<tr class="row-even"><td><p>海光 Hygon BW</p></td>
+<td><p>MM、BMM、ADDMM、BADDBMM、MV、Router GEMM、MUL</p></td>
+<td><p>INT8 → FP16</p></td>
+</tr>
+<tr class="row-odd"><td><p>摩尔线程 MTT S5000</p></td>
+<td><p>MM、BMM、ADDMM、BADDBMM、MV、Router GEMM、MUL</p></td>
+<td><p>FP8 → FP16</p></td>
+</tr>
+<tr class="row-even"><td><p>平头哥 PPU-ZW810E</p></td>
+<td><p>MM、BMM、ADDMM、BADDBMM、MV、Router GEMM、MUL</p></td>
+<td><p>INT8 → FP16</p></td>
+</tr>
+<tr class="row-odd"><td><p>昇腾 910C</p></td>
+<td><p>MM、BMM、ADDMM、BADDBMM、MV、Router GEMM、MUL</p></td>
+<td><p>INT8 → BF16</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>平头哥 PPU-ZW810E</strong> 的 ADDMM、MV 和 Router GEMM 复用 MM 调优路径，BADDBMM 复用 BMM。</p>
+<p><strong>昇腾 910C</strong> 的 MUL 模型覆盖 <code class="docutils literal notranslate"><span class="pre">broadcast_tiled</span></code> 广播路径。调用 W8A8 时，设置 <code class="docutils literal notranslate"><span class="pre">output_dtype=torch.bfloat16</span></code> 以匹配已发布的模型。</p>
+<p><strong>调优时间与执行性能</strong>　确认平台和算子支持 Cost Model 后，可以分别评估首次搜索配置的耗时，以及命中缓存后算子的执行速度。</p>
+<p><strong>调优加速比</strong> = 扩展搜索空间全量调优耗时 ÷ Cost Model 调优耗时。高于 1× 表示调优时间缩短。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>算子</strong></p></th>
+<th class="head"><p><strong>C550</strong></p></th>
+<th class="head"><p><strong>海光 BW</strong></p></th>
+<th class="head"><p><strong>S5000</strong></p></th>
+<th class="head"><p><strong>ZW810E</strong></p></th>
+<th class="head"><p><strong>910C</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MM</p></td>
+<td><p>7.23×</p></td>
+<td><p>6.03×</p></td>
+<td><p>5.91×</p></td>
+<td><p>39.04×</p></td>
+<td><p>3.84×</p></td>
+</tr>
+<tr class="row-odd"><td><p>BMM</p></td>
+<td><p>1.39×</p></td>
+<td><p>1.78×</p></td>
+<td><p>6.88×</p></td>
+<td><p>7.10×</p></td>
+<td><p>2.77×</p></td>
+</tr>
+<tr class="row-even"><td><p>ADDMM</p></td>
+<td><p>3.63×</p></td>
+<td><p>2.50×</p></td>
+<td><p>11.92×</p></td>
+<td><p>4.80×</p></td>
+<td><p>6.03×</p></td>
+</tr>
+<tr class="row-odd"><td><p>BADDBMM</p></td>
+<td><p>2.05×</p></td>
+<td><p>8.38×</p></td>
+<td><p>13.42×</p></td>
+<td><p>6.17×</p></td>
+<td><p>2.74×</p></td>
+</tr>
+<tr class="row-even"><td><p>MV</p></td>
+<td><p>4.64×</p></td>
+<td><p>12.03×</p></td>
+<td><p>4.38×</p></td>
+<td><p>6.74×</p></td>
+<td><p>4.19×</p></td>
+</tr>
+<tr class="row-odd"><td><p>Router GEMM</p></td>
+<td><p>7.39×</p></td>
+<td><p>1.08×</p></td>
+<td><p>4.71×</p></td>
+<td><p>4.66×</p></td>
+<td><p>66.18×</p></td>
+</tr>
+<tr class="row-even"><td><p>MUL</p></td>
+<td><p>9.38×</p></td>
+<td><p>8.38×</p></td>
+<td><p>13.41×</p></td>
+<td><p>14.10×</p></td>
+<td><p>5.18×</p></td>
+</tr>
+<tr class="row-odd"><td><p>W8A8 Block Matmul</p></td>
+<td><p>6.145×</p></td>
+<td><p>3.67×</p></td>
+<td><p>4.59×</p></td>
+<td><p>2.64×</p></td>
+<td><p>7.64×</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Cost Model / 扩展空间执行性能比</strong> = 全量调优所选配置的执行延迟 ÷ Cost Model 所选配置的执行延迟 × 100%。以扩展搜索空间全量调优为基准，100.00% 表示两者性能相当，高于 100.00% 表示 Cost Model 所选配置执行更快。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>算子</strong></p></th>
+<th class="head"><p><strong>C550</strong></p></th>
+<th class="head"><p><strong>海光 BW</strong></p></th>
+<th class="head"><p><strong>S5000</strong></p></th>
+<th class="head"><p><strong>ZW810E</strong></p></th>
+<th class="head"><p><strong>910C</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MM</p></td>
+<td><p>100.04%</p></td>
+<td><p>99.98%</p></td>
+<td><p>99.70%</p></td>
+<td><p>95.00%</p></td>
+<td><p>100.25%</p></td>
+</tr>
+<tr class="row-odd"><td><p>BMM</p></td>
+<td><p>100.07%</p></td>
+<td><p>100.30%</p></td>
+<td><p>100.40%</p></td>
+<td><p>99.90%</p></td>
+<td><p>100.07%</p></td>
+</tr>
+<tr class="row-even"><td><p>ADDMM</p></td>
+<td><p>99.87%</p></td>
+<td><p>99.90%</p></td>
+<td><p>100.40%</p></td>
+<td><p>99.70%</p></td>
+<td><p>99.94%</p></td>
+</tr>
+<tr class="row-odd"><td><p>BADDBMM</p></td>
+<td><p>99.98%</p></td>
+<td><p>99.90%</p></td>
+<td><p>101.40%</p></td>
+<td><p>99.90%</p></td>
+<td><p>99.95%</p></td>
+</tr>
+<tr class="row-even"><td><p>MV</p></td>
+<td><p>99.93%</p></td>
+<td><p>99.94%</p></td>
+<td><p>107.10%</p></td>
+<td><p>93.60%</p></td>
+<td><p>99.98%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Router GEMM</p></td>
+<td><p>99.88%</p></td>
+<td><p>99.80%</p></td>
+<td><p>101.30%</p></td>
+<td><p>99.60%</p></td>
+<td><p>100.03%</p></td>
+</tr>
+<tr class="row-even"><td><p>MUL</p></td>
+<td><p>99.60%</p></td>
+<td><p>99.50%</p></td>
+<td><p>100.20%</p></td>
+<td><p>100.00%</p></td>
+<td><p>98.74%</p></td>
+</tr>
+<tr class="row-odd"><td><p>W8A8 Block Matmul</p></td>
+<td><p>99.90%</p></td>
+<td><p>99.50%</p></td>
+<td><p>100.50%</p></td>
+<td><p>100.00%</p></td>
+<td><p>100.11%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="kernel-triton-autotune">
+<h1>在已适配的 kernel 上替代 <code class="docutils literal notranslate"><span class="pre">triton.autotune</span></code><a class="headerlink" href="#kernel-triton-autotune" title="Link to this heading">#</a></h1>
+<p>两种接入方式任选其一。独立 Triton 内核使用 <code class="docutils literal notranslate"><span class="pre">&#64;flagtune</span></code>，由模型筛选候选配置，再交给 Triton 实测。FlagGems 内核使用 <code class="docutils literal notranslate"><span class="pre">&#64;libtuner</span></code>，可复用算子库的扩展搜索空间、遗传搜索和持久化缓存。以下两种写法均以 NVIDIA H20 上的 BF16 标量乘法为例。</p>
+<section id="triton-flagtune">
+<h2>在独立 Triton 内核中使用 <code class="docutils literal notranslate"><span class="pre">&#64;flagtune</span></code><a class="headerlink" href="#triton-flagtune" title="Link to this heading">#</a></h2>
+<p>保留原有的 <code class="docutils literal notranslate"><span class="pre">configs</span></code>、<code class="docutils literal notranslate"><span class="pre">key</span></code> 和 <code class="docutils literal notranslate"><span class="pre">&#64;triton.jit</span></code>，将 <code class="docutils literal notranslate"><span class="pre">&#64;triton.autotune</span></code> 换成 <code class="docutils literal notranslate"><span class="pre">&#64;flagtune</span></code>，并填写模型对应的 <code class="docutils literal notranslate"><span class="pre">op_id</span></code> 和 <code class="docutils literal notranslate"><span class="pre">variant</span></code>。示例使用 <code class="docutils literal notranslate"><span class="pre">flaggems/mul</span></code> 的 <code class="docutils literal notranslate"><span class="pre">scalar</span></code> 模型。将代码保存到 FlagGems 仓库根目录的 <code class="docutils literal notranslate"><span class="pre">mul_kernel.py</span></code>。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">triton</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">triton.language</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">triton.flagtune</span><span class="w"> </span><span class="kn">import</span> <span class="n">flagtune</span>
+
+<span class="n">configs</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">triton</span><span class="o">.</span><span class="n">Config</span><span class="p">({</span><span class="s2">"BLOCK_SIZE"</span><span class="p">:</span> <span class="n">b</span><span class="p">},</span> <span class="n">num_warps</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">num_stages</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">2048</span><span class="p">,</span> <span class="mi">4096</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="p">]</span>
+
+<span class="nd">@flagtune</span><span class="p">(</span><span class="n">configs</span><span class="o">=</span><span class="n">configs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="p">[</span><span class="s2">"n_elements"</span><span class="p">],</span>
+          <span class="n">op_id</span><span class="o">=</span><span class="s2">"flaggems/mul"</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="s2">"scalar"</span><span class="p">)</span>
+<span class="nd">@triton</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mul_scalar</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">factor</span><span class="p">,</span> <span class="n">n_elements</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">:</span> <span class="n">tl</span><span class="o">.</span><span class="n">constexpr</span><span class="p">):</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">program_id</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">BLOCK_SIZE</span> <span class="o">+</span> <span class="n">tl</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">)</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n_elements</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span> <span class="n">other</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">tl</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">tl</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">32768</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">grid</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">meta</span><span class="p">:</span> <span class="p">(</span><span class="n">triton</span><span class="o">.</span><span class="n">cdiv</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">numel</span><span class="p">(),</span> <span class="n">meta</span><span class="p">[</span><span class="s2">"BLOCK_SIZE"</span><span class="p">]),)</span>
+<span class="n">mul_scalar</span><span class="p">[</span><span class="n">grid</span><span class="p">](</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mf">1.25</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">numel</span><span class="p">())</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_close</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">*</span> <span class="mf">1.25</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mul_scalar</span><span class="o">.</span><span class="n">best_config</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>独立 Triton 内核使用 <code class="docutils literal notranslate"><span class="pre">FLAGTUNE_ENABLE</span></code> 开关，无需设置 FlagGems 的 <code class="docutils literal notranslate"><span class="pre">USE_FLAGTUNE</span></code>。在 FlagGems 仓库根目录执行以下命令，指定随仓库发布的模型清单。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">FLAGTUNE_ENABLE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">FLAGTUNE_TOP_K</span><span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">FLAGTUNE_LOCAL_MANIFEST</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/src/flag_gems/flagtune/inference/manifest.json"</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">FLAGTUNE_MODEL_DOWNLOAD_LATEST</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>mul_kernel.py
+</pre></div>
+</div>
+<p>模型按内核参数名读取 <code class="docutils literal notranslate"><span class="pre">n_elements</span></code>，并根据输入、输出张量匹配 <code class="docutils literal notranslate"><span class="pre">bf16-bf16</span></code>。装饰器从 24 组配置中选出预测排名前 10 的配置交给 Triton 实测，程序打印最终配置。将 <code class="docutils literal notranslate"><span class="pre">FLAGTUNE_ENABLE</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">0</span></code> 即可恢复常规 Triton 调优。</p>
+</section>
+<section id="flaggems-libtuner">
+<h2>在 FlagGems 中使用 <code class="docutils literal notranslate"><span class="pre">&#64;libtuner</span></code><a class="headerlink" href="#flaggems-libtuner" title="Link to this heading">#</a></h2>
+<p>将第 3.1 节的 <code class="docutils literal notranslate"><span class="pre">mul_kernel.py</span></code> 复制为 <code class="docutils literal notranslate"><span class="pre">mul_libtuner.py</span></code>。把 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">triton.flagtune</span> <span class="pre">import</span> <span class="pre">flagtune</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">flag_gems.utils</span> <span class="pre">import</span> <span class="pre">libentry,</span> <span class="pre">libtuner</span></code>，再用以下代码替换从 <code class="docutils literal notranslate"><span class="pre">&#64;flagtune</span></code> 到内核函数末尾的部分。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@libentry</span><span class="p">()</span>
+<span class="nd">@libtuner</span><span class="p">(</span>
+    <span class="n">configs</span><span class="o">=</span><span class="n">configs</span><span class="p">,</span>
+    <span class="n">key</span><span class="o">=</span><span class="p">[</span><span class="s2">"n_elements"</span><span class="p">],</span>
+    <span class="n">policy</span><span class="o">=</span><span class="s2">"flagtune"</span><span class="p">,</span>
+    <span class="n">flagtune_op_name</span><span class="o">=</span><span class="s2">"mul"</span><span class="p">,</span>
+    <span class="n">flagtune_expand_op_name</span><span class="o">=</span><span class="s2">"mul"</span><span class="p">,</span>
+    <span class="n">flagtune_op_id</span><span class="o">=</span><span class="s2">"flaggems/mul"</span><span class="p">,</span>
+    <span class="n">flagtune_variant</span><span class="o">=</span><span class="s2">"scalar"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nd">@triton</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mul_scalar</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">factor</span><span class="p">,</span> <span class="n">n_elements</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">:</span> <span class="n">tl</span><span class="o">.</span><span class="n">constexpr</span><span class="p">):</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">program_id</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">BLOCK_SIZE</span> <span class="o">+</span> <span class="n">tl</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">BLOCK_SIZE</span><span class="p">)</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n_elements</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">tl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span> <span class="n">other</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">tl</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">tl</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>外层的 <code class="docutils literal notranslate"><span class="pre">&#64;libentry()</span></code> 在调用时应用第 1 节的调优开关。<code class="docutils literal notranslate"><span class="pre">&#64;libtuner</span></code> 通过 <code class="docutils literal notranslate"><span class="pre">policy=&quot;flagtune&quot;</span></code> 选择调优策略。<code class="docutils literal notranslate"><span class="pre">flagtune_op_name</span></code> 指定算子，<code class="docutils literal notranslate"><span class="pre">flagtune_expand_op_name</span></code> 指定扩展搜索空间，两者同名时可省略后者。<code class="docutils literal notranslate"><span class="pre">flagtune_op_id</span></code> 和 <code class="docutils literal notranslate"><span class="pre">flagtune_variant</span></code> 对应第 3.1 节的 <code class="docutils literal notranslate"><span class="pre">op_id</span></code> 和 <code class="docutils literal notranslate"><span class="pre">variant</span></code>。</p>
+<p>保留原有的内核调用和结果校验，将最后一行改为 <code class="docutils literal notranslate"><span class="pre">print(mul_scalar.fn.best_config)</span></code>，从 <code class="docutils literal notranslate"><span class="pre">&#64;libentry()</span></code> 包装的调优器读取配置。在 FlagGems 仓库根目录运行以下命令。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">USE_FLAGTUNE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">USE_FLAGTUNE_COST_MODEL</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+python<span class="w"> </span>mul_libtuner.py
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">configs</span></code> 提供默认配置。启用模型后，FlagGems 在 MUL 的扩展搜索空间中结合 XGBoost 排序和遗传搜索进行调优，候选范围不再局限于示例中的 24 组配置。程序打印实测最快的配置，后续调用命中缓存时直接复用。</p>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="id6">
+<h1>离线训练与本地部署<a class="headerlink" href="#id6" title="Link to this heading">#</a></h1>
+<p>需要为业务输入重新训练模型时，在目标设备上采集配置延迟。本节沿用 H20 上的 BF16 标量乘法。将 <code class="docutils literal notranslate"><span class="pre">infer.py</span></code> 放在 FlagGems 仓库根目录，并在该目录的同一个 Bash 会话中依次执行以下命令。</p>
+<section id="id7">
+<h2>准备训练输入<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">train.yaml</span></code> 列出需要调优的输入形状。以下四组长度用于验证训练流程。正式训练时替换为业务中的典型形状。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/src</span><span class="si">${</span><span class="nv">PYTHONPATH</span><span class="p">:+:</span><span class="nv">$PYTHONPATH</span><span class="si">}</span><span class="s2">"</span>
+<span class="nv">ft</span><span class="o">=</span>src/flag_gems/flagtune/offline
+<span class="nv">cfg</span><span class="o">=</span><span class="s2">"</span><span class="nv">$ft</span><span class="s2">/contracts/configs/mul_flagtune_configs.yaml"</span>
+<span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/flagtune.XXXXXX"</span><span class="k">)</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/packages"</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">"</span>
+
+cat<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/train.yaml"</span><span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">mul:</span>
+<span class="s">  shape_spec: [kind, lhs_shape]</span>
+<span class="s">  shapes:</span>
+<span class="s">    - [scalar, [4096]]</span>
+<span class="s">    - [scalar, [16384]]</span>
+<span class="s">    - [scalar, [65536]]</span>
+<span class="s">    - [scalar, [262144]]</span>
+<span class="s">YAML</span>
+</pre></div>
+</div>
+</section>
+<section id="id8">
+<h2>采集数据并训练模型<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">USE_FLAGTUNE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">USE_FLAGTUNE_COST_MODEL</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+python<span class="w"> </span><span class="s2">"</span><span class="nv">$ft</span><span class="s2">/cli/train.py"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--shape-config<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/train.yaml"</span><span class="w"> </span>--flagtune-config<span class="w"> </span><span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--variant<span class="w"> </span>scalar<span class="w"> </span>--dtypes<span class="w"> </span>bfloat16<span class="w"> </span>--parallel<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--model-version<span class="w"> </span><span class="m">1</span>.0.0<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/train"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--parallel</span> <span class="pre">1</span></code> 使用一张卡。训练程序遍历扩展搜索空间，按输入形状对实测延迟分组，训练 XGBoost 排序模型。可在训练命令末尾添加 <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> 预览采集计划。训练完成后，终端显示训练目录和子模型 <code class="docutils literal notranslate"><span class="pre">model.tar.gz</span></code> 的路径。训练目录下的 <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> 记录样本数和训练结果。</p>
+</section>
+<section id="id9">
+<h2>打包并加载本地模型<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span><span class="s2">"</span><span class="nv">$ft</span><span class="s2">/cli/package.py"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">"</span>/train/*/flaggems/mul/scalar/bf16-bf16/model.tar.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/packages/nvidia-h20_v1.0.0.tar.gz"</span>
+
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGTUNE_MODEL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/packages"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGTUNE_MODEL_VERSION</span><span class="o">=</span><span class="m">1</span>.0.0
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGTUNE_DISABLE_REMOTE</span><span class="o">=</span><span class="m">1</span>
+<span class="nv">USE_FLAGTUNE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">USE_FLAGTUNE_COST_MODEL</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">FLAGGEMS_DB_URL</span><span class="o">=</span><span class="s2">"sqlite:///</span><span class="nv">$work</span><span class="s2">/local.db"</span><span class="w"> </span>python<span class="w"> </span>infer.py
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">FLAGTUNE_MODEL_DIR</span></code> 指向平台包所在目录。平台包按 <code class="docutils literal notranslate"><span class="pre">&lt;平台标识&gt;_v&lt;版本号&gt;.tar.gz</span></code> 命名，版本与训练参数一致。示例用未参与训练的长度 32,768 验证本地模型。确认日志出现 <code class="docutils literal notranslate"><span class="pre">Model</span> <span class="pre">loaded</span></code>、<code class="docutils literal notranslate"><span class="pre">version=1.0.0</span></code>，且程序输出 <code class="docutils literal notranslate"><span class="pre">PASS</span></code>。</p>
+<p>此示例的平台包仅含 MUL 标量乘法模型。验证完成后，清除本地设置并重启应用，即可恢复自动选用已发布模型。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">unset</span><span class="w"> </span>FLAGTUNE_MODEL_DIR<span class="w"> </span>FLAGTUNE_MODEL_VERSION<span class="w"> </span>FLAGTUNE_DISABLE_REMOTE
+<span class="nb">unset</span><span class="w"> </span>USE_FLAGTUNE<span class="w"> </span>USE_FLAGTUNE_COST_MODEL
+</pre></div>
+</div>
+<p>切换训练算子时，同时更换输入清单和训练配置。FlagGems 随附 MUL、Hopper MM 和 MetaX MM 的训练配置，位于 <code class="docutils literal notranslate"><span class="pre">src/flag_gems/flagtune/offline/contracts/configs/</span></code>。MUL 的二维广播使用 <code class="docutils literal notranslate"><span class="pre">--variant</span> <span class="pre">broadcast_2d</span></code>，MM 可按输入形状自动选择内核变体。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="use-common-ir.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">使用 Common IR</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="examples.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">示例</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">FlagOSTune 用户手册</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><strong>应用场景</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><strong>整体架构</strong></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtune">启用 FlagTune 并运行在线推理</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">调用已适配的算子</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">选择调优模式</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">已适配的算子与平台</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-triton-autotune">在已适配的 kernel 上替代 <code class="docutils literal notranslate"><span class="pre">triton.autotune</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#triton-flagtune">在独立 Triton 内核中使用 <code class="docutils literal notranslate"><span class="pre">@flagtune</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flaggems-libtuner">在 FlagGems 中使用 <code class="docutils literal notranslate"><span class="pre">@libtuner</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">离线训练与本地部署</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">准备训练输入</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">采集数据并训练模型</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">打包并加载本地模型</a></li>
+</ul>
+</li>
+</ul>
+
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 30, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagtree_en/user_guide/use-flagtune.html">English</a></body>
+</html>

@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.6f63b070-4957-4fc2-8350-e33a8668e36a.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.5a91086e-ed6c-4b1d-9cd5-581a4b59a5b4.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/hardware-and-remote';</script>
@@ -425,6 +425,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">快速入门</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">安装 FlagQuantum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/accelerator-setup.html">加速器环境</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
@@ -437,12 +438,15 @@
 <li class="toctree-l2"><a class="reference internal" href="circuits-and-ir.html">线路与 FlagQuantum IR</a></li>
 <li class="toctree-l2"><a class="reference internal" href="training-with-pytorch.html">使用 PyTorch 训练</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measurement-and-noise.html">测量与噪声</a></li>
+<li class="toctree-l2"><a class="reference internal" href="result-conventions.html">结果约定</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulation-representations.html">模拟表示</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributed-execution.html">分布式执行</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">硬件与远程目标</a></li>
 <li class="toctree-l2"><a class="reference internal" href="algorithms.html">算法、纠错与数字孪生</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorials.html">教程</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproducibility.html">可复现性与基准</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-tests.html">运行测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">常见问题与排查</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="basic-usage.html">基本用法</a></li>
@@ -614,8 +618,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torch-fl-flagos">经 Torch-FL 使用 FlagOS 加速器</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">远程任务</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">真实量子硬件</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">部署包</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">资源发现与任务控制</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">部署包</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">边界</a></li>
 </ul>
             </nav>
         </div>
@@ -687,7 +692,24 @@
 <p>线路会被编译、封装、提交并等待，而稳定的 <code class="docutils literal notranslate"><span class="pre">fq.ExecutionResult</span></code> 返回类型不变。<code class="docutils literal notranslate"><span class="pre">target_qubits</span></code> 可选地按序把逻辑线号映射到物理比特；一旦提供，除非当前目标快照能证明该选择有效且连通，否则编译会失败。同一个远程入口也可以测量单个泡利期望值，量子位逐位对易的各项会在同一物理映射下分到不同的封装任务中测量。</p>
 </section>
 <section id="id4">
-<h2>部署包<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<h2>资源发现与任务控制<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>提交前先查清提供方实际提供什么；仅有设备名不构成某项能力的证据。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.qpu</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuafuProvider</span>
+
+<span class="k">for</span> <span class="n">device</span> <span class="ow">in</span> <span class="n">QuafuProvider</span><span class="p">()</span><span class="o">.</span><span class="n">list_devices</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">is_simulator</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">n_qubits</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">JiudingClient</span>
+
+<span class="k">for</span> <span class="n">resource</span> <span class="ow">in</span> <span class="n">JiudingClient</span><span class="p">()</span><span class="o">.</span><span class="n">list_resources</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">resource</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>规范化后的任务状态为 <code class="docutils literal notranslate"><span class="pre">queued</span></code>、<code class="docutils literal notranslate"><span class="pre">running</span></code>、<code class="docutils literal notranslate"><span class="pre">succeeded</span></code>、<code class="docutils literal notranslate"><span class="pre">failed</span></code>、<code class="docutils literal notranslate"><span class="pre">cancelled</span></code> 与 <code class="docutils literal notranslate"><span class="pre">unknown</span></code>。提供方返回的 <code class="docutils literal notranslate"><span class="pre">Transpiled</span></code> 映射为 <code class="docutils literal notranslate"><span class="pre">queued</span></code>，绝不算作已完成状态；<code class="docutils literal notranslate"><span class="pre">unknown</span></code> 也绝不计为成功。<code class="docutils literal notranslate"><span class="pre">job.wait(timeout=...)</span></code> 是刻意轮询：超时后任务仍在运行，既不是取消也不是重新提交。<code class="docutils literal notranslate"><span class="pre">job.cancel()</span></code> 只是请求取消——之后必须查 <code class="docutils literal notranslate"><span class="pre">job.status()</span></code> 才能读到实际状态——关闭 Notebook 或中断单元格都不会取消远程任务。Braket 与 Azure 遵循同样的分界：离线预检路径只对合成的元数据对象运行，不需要 SDK 会话、凭据或网络；而由 SDK 支撑的执行是另一条路径，各提供方的适配器限制单独说明。</p>
+</section>
+<section id="id5">
+<h2>部署包<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">flagquantum.deployment.create_deployment_package</span></code> 会绑定训练好的参数、面向目标编译，并封装出一个可审计的包，便于之后持久化、签名或提交。预检会把程序与目标做校验，并对确切的包做身份核验，而不联系提供方：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flagquantum.deployment</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">deployment</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">preflight_deployment</span>
@@ -699,9 +721,14 @@
 </pre></div>
 </div>
 <p>提供方的支持范围与凭据行为各不相同，能力目录中没有任何提供方获得发布认证。远程路径需要真实的提供方访问权限，本地检查并不覆盖它们。</p>
+<p>两条不同的 preflight 路径，不应混为一谈：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.services.preflight_deployment</span></code>（同模块还有 <code class="docutils literal notranslate"><span class="pre">preflight_execution</span></code>）属于 <code class="docutils literal notranslate"><span class="pre">flagquantum==0.3.1</span></code> 交付的<strong>研究能力服务层</strong>；它把预期内的失败转换成结构化阻塞项，并报告某个部署包是否被批准提交。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.preflight</span></code> 是<strong>运行时规划</strong>路径，用于可复用的多步执行 preflight。单步操作应直接调用其稳定 API（<code class="docutils literal notranslate"><span class="pre">fq.plan</span></code>、<code class="docutils literal notranslate"><span class="pre">fq.run</span></code>），不要为它再加一层服务包装；MCP、REST、CLI 或 Jupyter 这类边缘适配器只解码各自的请求，然后调用同一套稳定 API。</p></li>
+</ul>
 </section>
-<section id="id5">
-<h2>边界<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id6">
+<h2>边界<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p>凭据只保留在宿主环境中；不要把原始令牌、密码或 API key 放进扩展清单、错误、测量或序列化载荷。</p></li>
 <li><p>回执只是本地上下文，不是硬件执行内容的密码学证明。</p></li>
@@ -760,8 +787,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torch-fl-flagos">经 Torch-FL 使用 FlagOS 加速器</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">远程任务</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">真实量子硬件</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">部署包</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">资源发现与任务控制</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">部署包</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">边界</a></li>
 </ul>
   </nav></div>
 

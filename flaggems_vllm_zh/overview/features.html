@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="overview/features.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="FlagGems-vLLM 提供以下关键特性： 算子经过深度性能调优 — 每个算子都针对多种硬件后端的吞吐量和延迟进行了精心优化。, Triton 内核调用优化 — 通过专门的 Triton 内核模式和自动调优，最大限度地减少了内核启动开销。, 灵活的多后端支持机制 — 该库支持多种 GPU 硬件平台，使算子无论底层设备如何都能高效运行。, 支持常用 vLLM 算子 — 包括 vLLM 推理中常用算子的优化实现，如 moe_align_block_size 、 grouped_topk 、 fused_moe 、 flash_mla 等。. 与 FlagGems 和 vllm-plugi..." />
+<meta property="og:description" content="FlagGems-vLLM 提供以下关键特性： 经过深度性能调优的算子 — 每个算子都针对支持的硬件后端做了吞吐量与延迟优化，NVIDIA Ampere/Hopper 上预置自动调优配置，各厂商覆盖位于 src/flaggems_vllm/runtime/backend/_&lt;vendor&gt;/ 。, Triton/FlagTree 内核调用优化 — 通过@libentry/@libtuner 装饰器、FlagTree 提供的 TLE（warp-specialization）快路径以及后端专属代码生成，最小化内核启动开销。, 灵活的多后端支持 — 17 个硬件后端（NVIDIA、..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="FlagGems-vLLM 提供以下关键特性： 算子经过深度性能调优 — 每个算子都针对多种硬件后端的吞吐量和延迟进行了精心优化。, Triton 内核调用优化 — 通过专门的 Triton 内核模式和自动调优，最大限度地减少了内核启动开销。, 灵活的多后端支持机制 — 该库支持多种 GPU 硬件平台，使算子无论底层设备如何都能高效运行。, 支持常用 vLLM 算子 — 包括 vLLM 推理中常用算子的优化实现，如 moe_align_block_size 、 grouped_topk 、 fused_moe 、 flash_mla 等。. 与 FlagGems 和 vllm-plugi..." />
+<meta name="description" content="FlagGems-vLLM 提供以下关键特性： 经过深度性能调优的算子 — 每个算子都针对支持的硬件后端做了吞吐量与延迟优化，NVIDIA Ampere/Hopper 上预置自动调优配置，各厂商覆盖位于 src/flaggems_vllm/runtime/backend/_&lt;vendor&gt;/ 。, Triton/FlagTree 内核调用优化 — 通过@libentry/@libtuner 装饰器、FlagTree 提供的 TLE（warp-specialization）快路径以及后端专属代码生成，最小化内核启动开销。, 灵活的多后端支持 — 17 个硬件后端（NVIDIA、..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>特性 &#8212; FlagGems-vLLM 文档中心</title>
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/overview/features.3748b125-f4df-4e3f-8347-4407be9e42f0.js"></script>
+    <script defer="defer" src="../_static/tippy/overview/features.f50d396a-bbce-4e66-8e51-f294628cf2bb.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'overview/features';</script>
@@ -425,11 +425,11 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user_guide/user-guide.html">用户指南</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试和基准</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">使用算子</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试与基准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">使用 FlagGems-vLLM 算子</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试和基准</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试与基准</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 参考</span></p>
 <ul class="nav bd-sidenav">
@@ -585,6 +585,9 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">支持的硬件后端</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">算子成熟度生命周期</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">设计规则</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flaggems-vllm-plugin-fl">与 FlagGems 和 vllm-plugin-fl 的关系</a></li>
 </ul>
             </nav>
@@ -601,27 +604,162 @@
 <h1>特性<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p>FlagGems-vLLM 提供以下关键特性：</p>
 <ul class="simple">
-<li><p><strong>算子经过深度性能调优</strong> — 每个算子都针对多种硬件后端的吞吐量和延迟进行了精心优化。</p></li>
-<li><p><strong>Triton 内核调用优化</strong> — 通过专门的 Triton 内核模式和自动调优，最大限度地减少了内核启动开销。</p></li>
-<li><p><strong>灵活的多后端支持机制</strong> — 该库支持多种 GPU 硬件平台，使算子无论底层设备如何都能高效运行。</p></li>
-<li><p><strong>支持常用 vLLM 算子</strong> — 包括 vLLM 推理中常用算子的优化实现，如 <code class="docutils literal notranslate"><span class="pre">moe_align_block_size</span></code>、<code class="docutils literal notranslate"><span class="pre">grouped_topk</span></code>、<code class="docutils literal notranslate"><span class="pre">fused_moe</span></code>、<code class="docutils literal notranslate"><span class="pre">flash_mla</span></code> 等。</p></li>
+<li><p><strong>经过深度性能调优的算子</strong> — 每个算子都针对支持的硬件后端做了吞吐量与延迟优化，NVIDIA Ampere/Hopper 上预置自动调优配置，各厂商覆盖位于 <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/runtime/backend/_&lt;vendor&gt;/</span></code>。</p></li>
+<li><p><strong>Triton/FlagTree 内核调用优化</strong> — 通过 <code class="docutils literal notranslate"><span class="pre">&#64;libentry</span></code> / <code class="docutils literal notranslate"><span class="pre">&#64;libtuner</span></code> 装饰器、FlagTree 提供的 TLE（warp-specialization）快路径以及后端专属代码生成，最小化内核启动开销。</p></li>
+<li><p><strong>灵活的多后端支持</strong> — 17 个硬件后端（NVIDIA、AMD、Ascend、Hygon、MetaX、Moore Threads、Iluvatar、Cambricon、Enflame、Kunlunxin、T-Head、Tsingmicro、Biren、SpacemiT、Sunrise、AIPU、ARM），由 <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/backends.yaml</span></code> 注册表驱动。</p></li>
+<li><p><strong>广泛的 vLLM 算子覆盖</strong> — 254 个注册算子，覆盖 MoE 路由、Flash Attention 变体（标准、varlen、MLA、sparse、NSA、FLA）、量化（FP8、FP4、INT8、W8A8）、融合归一化+RoPE、激活融合，以及 Qwen4、DeepSeek-v4、RWKV、MiniMax M3 的模型专属内核。</p></li>
+<li><p><strong>直接调用设计</strong> — 算子通过 <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.&lt;op&gt;()</span></code> 显式调用；FlagGems-vLLM 不注册到 PyTorch 分发（通用算子替换由 FlagGems 依赖负责）。</p></li>
+<li><p><strong>NO_TORCH_COMPUTE_FALLBACK</strong> — 生产路径对不支持的形状/dtype 抛出 <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>，而不是静默回退到 PyTorch 计算，保证可预测的性能与正确性。</p></li>
+<li><p><strong>结构化算子元数据</strong> — 每个算子在 <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> 中带 <code class="docutils literal notranslate"><span class="pre">id</span></code>、<code class="docutils literal notranslate"><span class="pre">description</span></code>、<code class="docutils literal notranslate"><span class="pre">for</span></code>、<code class="docutils literal notranslate"><span class="pre">labels</span></code>、<code class="docutils literal notranslate"><span class="pre">kind</span></code>、<code class="docutils literal notranslate"><span class="pre">stages</span></code>（alpha/beta/stable）字段，由 CI 校验。</p></li>
+<li><p><strong>可选 C++ 原生扩展</strong> — 性能关键算子可通过 pybind11 编译，运行时通过 <code class="docutils literal notranslate"><span class="pre">USE_C_EXTENSION=1</span></code> 启用。</p></li>
 </ul>
+<section id="id2">
+<h2>支持的硬件后端<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>FlagGems-vLLM 支持 <strong>17 个硬件后端</strong>（NVIDIA + 16 个非 NVIDIA 后端）。后端自动检测，也可通过设置 <code class="docutils literal notranslate"><span class="pre">DNN_VENDOR=&lt;vendor&gt;</span></code> / <code class="docutils literal notranslate"><span class="pre">FLAGGEMS_VENDOR=&lt;vendor&gt;</span></code> 强制指定。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>后端</p></th>
+<th class="head"><p>成熟度</p></th>
+<th class="head"><p>自动调优</p></th>
+<th class="head"><p>编译器</p></th>
+<th class="head"><p>备注</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA（Ampere/Hopper）</p></td>
+<td><p>★★★★★</p></td>
+<td><p>是</p></td>
+<td><p>Triton / FlagTree</p></td>
+<td><p>预置调优配置；FlagTree 提供 TLE 快路径</p></td>
+</tr>
+<tr class="row-odd"><td><p>AMD（ROCm）</p></td>
+<td><p>★★★☆☆</p></td>
+<td><p>部分</p></td>
+<td><p>Triton</p></td>
+<td><p>基线调优，持续完善中</p></td>
+</tr>
+<tr class="row-even"><td><p>Ascend（华为）</p></td>
+<td><p>★★☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>实验性；稀疏 Flash Attention 测试需要 <code class="docutils literal notranslate"><span class="pre">tools/ascend/pytest_custom_ops</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Hygon DCU</p></td>
+<td><p>★★☆☆☆</p></td>
+<td><p>部分</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像下使用 <code class="docutils literal notranslate"><span class="pre">--no-venv</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>MetaX</p></td>
+<td><p>★★☆☆☆</p></td>
+<td><p>部分</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商 <code class="docutils literal notranslate"><span class="pre">vllm-metax</span></code> wheel</p></td>
+</tr>
+<tr class="row-odd"><td><p>Moore Threads</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像</p></td>
+</tr>
+<tr class="row-even"><td><p>Iluvatar CoreX</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cambricon MLU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像</p></td>
+</tr>
+<tr class="row-even"><td><p>Enflame GCU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像</p></td>
+</tr>
+<tr class="row-odd"><td><p>Kunlunxin XPU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像</p></td>
+</tr>
+<tr class="row-even"><td><p>T-Head PPU</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商 <code class="docutils literal notranslate"><span class="pre">vllm</span></code> wheel</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tsingmicro</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像</p></td>
+</tr>
+<tr class="row-even"><td><p>Biren、SpacemiT、Sunrise</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>厂商镜像</p></td>
+</tr>
+<tr class="row-odd"><td><p>AIPU、ARM</p></td>
+<td><p>★☆☆☆☆</p></td>
+<td><p>否</p></td>
+<td><p>FlagTree</p></td>
+<td><p>基础功能</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>EVAS/EPOCH100 后端支持<strong>规划中（FEP-0218，Provisional）</strong>，当前版本尚不可用。</p>
+</section>
+<section id="id3">
+<h2>算子成熟度生命周期<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> 中每个算子带 <code class="docutils literal notranslate"><span class="pre">stages</span></code> 字段记录成熟度：</p>
+<ul class="simple">
+<li><p><strong>stable（稳定）</strong>：经过充分验证、集成自动调优、通过完整 CI 与真实推理负载至少一个发布周期。</p></li>
+<li><p><strong>beta</strong>：API 稳定，性能调优进行中；新的手写融合算子通常从此阶段起步。</p></li>
+<li><p><strong>alpha</strong>：早期原型或实验性质（常由 AI 生成）；API 可能变更。</p></li>
+<li><p><strong>removed（已移除）</strong>：已从当前版本移除。</p></li>
+</ul>
+<p>若发现重大缺陷,算子可降级(stable → beta/alpha)。</p>
+<p>当前阶段分布(根据 <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> 机械计算,以每个算子 <code class="docutils literal notranslate"><span class="pre">stages</span></code> 列表最后一项为当前成熟度):</p>
+<ul class="simple">
+<li><p><strong>stable</strong>:33 个算子</p></li>
+<li><p><strong>beta</strong>:100 个算子</p></li>
+<li><p><strong>alpha</strong>:120 个算子</p></li>
+<li><p><strong>removed</strong>:1 个算子</p></li>
+</ul>
+<p>合计 254 个算子。每个算子的阶段历史见<a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">算子列表</span></a>。</p>
+</section>
+<section id="id4">
+<h2>设计规则<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>仅 vLLM 算子</strong> — FlagGems-vLLM 不接受通用 PyTorch 算子（通用算子属于 FlagGems）。</p></li>
+<li><p><strong>通用基线 + 厂商覆盖</strong> — <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/ops/</span></code> 下是可移植 Triton 代码；厂商专属优化位于 <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/runtime/backend/_&lt;vendor&gt;/</span></code>。</p></li>
+<li><p><strong>日志约定</strong> — 每个算子入口输出 <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code> 日志，前缀为 <code class="docutils literal notranslate"><span class="pre">GEMS</span> <span class="pre">&lt;OP_NAME&gt;</span></code>（通用基线）或 <code class="docutils literal notranslate"><span class="pre">GEMS_&lt;VENDOR&gt;</span> <span class="pre">&lt;OP_NAME&gt;</span></code>（厂商覆盖）；单元测试断言该日志以确认分发正确。</p></li>
+<li><p><strong>C++ 扩展可选</strong> — 构建依赖满足时 C++ 算子自动编译；运行时通过 <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">USE_C_EXTENSION=1</span></code> 启用。</p></li>
+</ul>
+<p>完整的 254 算子清单见<a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">算子列表</span></a>。</p>
+</section>
 <section id="flaggems-vllm-plugin-fl">
 <h2>与 FlagGems 和 vllm-plugin-fl 的关系<a class="headerlink" href="#flaggems-vllm-plugin-fl" title="Link to this heading">#</a></h2>
 <p>这三个仓库配合使用，但各自承担不同的职责：</p>
 <ul class="simple">
-<li><p><strong>FlagGems</strong>：通用 FlagGems 算子库。它提供常见的 PyTorch/Triton 算子替换，并通过 <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> / <code class="docutils literal notranslate"><span class="pre">flag_gems.use_gems()</span></code> 将算子注册到 PyTorch 调度中。</p></li>
-<li><p><strong>FlagGems-vllm</strong>：即本仓库。它包含 vLLM 场景的算子实现以及测试/基准，对于相同算子，这些实现与对应的 FlagGems 实现保持一致。它通过 <code class="docutils literal notranslate"><span class="pre">flaggems_vllm</span></code> Python 包暴露算子，例如 <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.grouped_topk</span></code>、<code class="docutils literal notranslate"><span class="pre">flaggems_vllm.fused_experts_impl</span></code> 和 <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.moe_align_block_size</span></code>。</p></li>
-<li><p><strong>vllm-plugin-fl</strong>：vLLM 插件层。它通过导入 FlagGems 并调用 <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> 将 FlagGems 用作全局算子后端。对于未通过 PyTorch 调度启用的 vLLM 专用融合内核，它会显式地从 FlagGems-vLLM 导入并调用算子。</p></li>
+<li><p><strong>FlagGems</strong>：通用 FlagGems 算子库。提供常见的 PyTorch/Triton 算子替换，通过 <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> / <code class="docutils literal notranslate"><span class="pre">flag_gems.use_gems()</span></code> 注册到 PyTorch 调度。</p></li>
+<li><p><strong>FlagGems-vllm</strong>：即本仓库。包含 vLLM 场景的算子实现以及测试/基准，对相同算子与 FlagGems 实现保持一致。通过 <code class="docutils literal notranslate"><span class="pre">flaggems_vllm</span></code> Python 包暴露算子，例如 <code class="docutils literal notranslate"><span class="pre">flaggems_vllm.grouped_topk</span></code>、<code class="docutils literal notranslate"><span class="pre">flaggems_vllm.fused_experts_impl</span></code>、<code class="docutils literal notranslate"><span class="pre">flaggems_vllm.moe_align_block_size</span></code>。</p></li>
+<li><p><strong>vllm-plugin-fl</strong>：vLLM 插件层。通过导入 FlagGems 并调用 <code class="docutils literal notranslate"><span class="pre">flag_gems.enable()</span></code> 将 FlagGems 用作全局算子后端；对未通过 PyTorch 调度启用的 vLLM 专用融合内核，显式从 FlagGems-vLLM 导入并调用。</p></li>
 </ul>
-<p>在典型的 vLLM 插件环境中，调用流程如下：</p>
+<p>典型 vLLM 插件环境中的调用流程：</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>vLLM
     -&gt; vllm-plugin-fl
-            -&gt; flag_gems.enable() 用于通用 FlagGems 算子注册
-            -&gt; flaggems_vllm.&lt;operator&gt;() 用于 vLLM 专用融合算子
+            -&gt; flag_gems.enable()  注册通用 FlagGems 算子
+            -&gt; flaggems_vllm.&lt;operator&gt;()  调用 vLLM 专用融合算子
 </pre></div>
 </div>
-<p>这意味着 <code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> 和 <code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> 是互补的：<code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> 提供通用算子后端，而 <code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> 提供面向 vLLM 的内核以及供 <code class="docutils literal notranslate"><span class="pre">vllm-plugin-fl</span></code> 使用的兼容性测试/基准。</p>
+<p><code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> 与 <code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> 互补：<code class="docutils literal notranslate"><span class="pre">FlagGems</span></code> 提供通用算子基础，<code class="docutils literal notranslate"><span class="pre">FlagGems-vllm</span></code> 提供面向 vLLM 的内核以及供 <code class="docutils literal notranslate"><span class="pre">vllm-plugin-fl</span></code> 使用的兼容性测试/基准。</p>
 </section>
 </section>
 
@@ -672,6 +810,9 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">支持的硬件后端</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">算子成熟度生命周期</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">设计规则</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flaggems-vllm-plugin-fl">与 FlagGems 和 vllm-plugin-fl 的关系</a></li>
 </ul>
   </nav></div>

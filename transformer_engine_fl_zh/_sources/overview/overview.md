@@ -22,14 +22,6 @@ TransformerEngine-FL 采用三层插件架构，将算子管理与硬件特定�
 
 **下层** — 三种后端类型：FlagOS（默认，基于 Triton 的跨平台实现）、Vendor（硬件特定的优化实现，支持 In-Tree 和 Out-of-Tree 插件）和 Reference（纯 PyTorch 回退，保证正确性）。
 
-### TE-Plugin-FL 架构（2.3 计划）
-
-随着 TE Plugin PR 合入 NVIDIA 上游主仓，TransformerEngine-FL 2.3 计划升级为 **TE-Plugin-FL**。在目标形态中，通用能力（例如算子 API、调度框架、与硬件无关的内核）收敛至 NVIDIA TransformerEngine 上游，本仓库仅保留自研 Plugin 相关代码，例如插件管理器、后端注册表与各厂商后端。
-
-对用户而言，上述三层架构不变：插件系统仍在运行时选择 FlagOS、Vendor 或 Reference 实现，模型代码无需修改；变化的是代码所在的位置。通用能力保留在上游可降低长期维护成本、缩小与每次上游发布之间的差距，并使插件能力可以按自己的节奏迭代。
-
-本节描述的是 2.3 计划。本文档其他部分描述的 v0.3.0 版本仍在本仓库中承载通用算子代码。
-
 ## 插件系统
 
 TransformerEngine-FL 在 `transformer_engine/plugin/` 中添加了基于插件的算子调度系统。它允许在运行时注册和选择替代的后端实现，无需修改核心库即可实现多芯片支持。

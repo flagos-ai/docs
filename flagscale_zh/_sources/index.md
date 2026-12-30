@@ -41,6 +41,7 @@
 :maxdepth: 5
 :hidden:
 
+release_notes/release_notes_v220.md
 release_notes/release_notes_v210.md
 release_notes/release_notes_v200.md
 release_notes/release_notes_v100.md

@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="release_notes/release-notes.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="本节包含 FlagGems-vLLM 的发布信息。 v0.2.0: 新增特性 ：- DeepSeek V4 稀疏注意力算子：Mega-MoE 输入准备、融合索引器 Q 的 RoPE 与量化，以及稀疏注意力前向。, Qwen4 模型算子：包括 QSA 分页注意力内核、分组 Gemma RMSNorm 和超连接算子。, Flash 线性注意力算子：chunk Kimi Delta Attention（KDA）、chunk 门控 delta 规则，以及并行原生稀疏注意力（NSA）及其压缩变体。, MoE 算子：通用融合 MoE 接口、GPTQ INT4/MXFP4 融合 MoE、路由 GEMM..." />
+<meta property="og:description" content="本节包含 FlagGems-vLLM 的发布信息。 v0.3.0: 新特性: 新增 EVAS 后端：专用的 FlagGems-vLLM 后端，注意力与 MoE 路径均已优化。, 昆仑芯 Runner V2 的采样与语法算子。, 昇腾 hc_split_sinkhorn （3D 分块内核），以及 910B 上的单内核 MegaGate 。, Flash Linear Attention：六个厂商后端上的 chunk_kda_fwd 、 fused_kda_gate/ fused_kda_gate_beta ，以及 packed decode 的融合循环变体。, 融合 norm 与 RoPE..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="本节包含 FlagGems-vLLM 的发布信息。 v0.2.0: 新增特性 ：- DeepSeek V4 稀疏注意力算子：Mega-MoE 输入准备、融合索引器 Q 的 RoPE 与量化，以及稀疏注意力前向。, Qwen4 模型算子：包括 QSA 分页注意力内核、分组 Gemma RMSNorm 和超连接算子。, Flash 线性注意力算子：chunk Kimi Delta Attention（KDA）、chunk 门控 delta 规则，以及并行原生稀疏注意力（NSA）及其压缩变体。, MoE 算子：通用融合 MoE 接口、GPTQ INT4/MXFP4 融合 MoE、路由 GEMM..." />
+<meta name="description" content="本节包含 FlagGems-vLLM 的发布信息。 v0.3.0: 新特性: 新增 EVAS 后端：专用的 FlagGems-vLLM 后端，注意力与 MoE 路径均已优化。, 昆仑芯 Runner V2 的采样与语法算子。, 昇腾 hc_split_sinkhorn （3D 分块内核），以及 910B 上的单内核 MegaGate 。, Flash Linear Attention：六个厂商后端上的 chunk_kda_fwd 、 fused_kda_gate/ fused_kda_gate_beta ，以及 packed decode 的融合循环变体。, 融合 norm 与 RoPE..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>发布说明 &#8212; FlagGems-vLLM 文档中心</title>
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/release_notes/release-notes.a3575126-19ee-44f1-bbc6-042e2acb5244.js"></script>
+    <script defer="defer" src="../_static/tippy/release_notes/release-notes.d4cdc2ee-27bb-469e-99c8-9356bbdefa75.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'release_notes/release-notes';</script>
@@ -425,11 +425,11 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user_guide/user-guide.html">用户指南</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试和基准</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">使用算子</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试与基准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/usage.html">使用 FlagGems-vLLM 算子</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试和基准</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/run-tests-and-benchmark.html">运行测试与基准</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">📖 参考</span></p>
 <ul class="nav bd-sidenav">
@@ -585,8 +585,13 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-3-0">v0.3.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">新特性</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">变更特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-2-0">v0.2.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-1-0">v0.1.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">新特性</a></li>
 </ul>
             </nav>
         </div>
@@ -601,34 +606,71 @@
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
 <h1>发布说明<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p>本节包含 FlagGems-vLLM 的发布信息。</p>
+<section id="v0-3-0">
+<h2>v0.3.0<a class="headerlink" href="#v0-3-0" title="Link to this heading">#</a></h2>
+</section>
+<section id="id2">
+<h2>新特性<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>新增 EVAS 后端：专用的 FlagGems-vLLM 后端，注意力与 MoE 路径均已优化。</p></li>
+<li><p>昆仑芯 Runner V2 的采样与语法算子。</p></li>
+<li><p>昇腾 <code class="docutils literal notranslate"><span class="pre">hc_split_sinkhorn</span></code>（3D 分块内核），以及 910B 上的单内核 <code class="docutils literal notranslate"><span class="pre">MegaGate</span></code>。</p></li>
+<li><p>Flash Linear Attention：六个厂商后端上的 <code class="docutils literal notranslate"><span class="pre">chunk_kda_fwd</span></code>、<code class="docutils literal notranslate"><span class="pre">fused_kda_gate</span></code> / <code class="docutils literal notranslate"><span class="pre">fused_kda_gate_beta</span></code>，以及 packed decode 的融合循环变体。</p></li>
+<li><p>融合 norm 与 RoPE 算子；tensorview 打包/解包；BW1000 上的 <code class="docutils literal notranslate"><span class="pre">marlin_gemm</span></code>；MTT S5000 上的 <code class="docutils literal notranslate"><span class="pre">dsv41_o_proj</span></code>。</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>变更特性<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>MetaX 融合 MoE 对非法路由做安全拒绝。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">moe_align_block_size</span></code> 忽略非法的 padding expert id。</p></li>
+<li><p>平头哥稀疏 QSA 跳过未选中的 tile 并重新调优 PPU 启动参数，Qwen4 的 HC combine norm 得到优化。</p></li>
+<li><p>海光 <code class="docutils literal notranslate"><span class="pre">build_flashinfer_mixed_sparse</span></code> 的 <code class="docutils literal notranslate"><span class="pre">&#64;libentry</span></code> 调度与 tile 配置完成调优。</p></li>
+</ul>
+</section>
 <section id="v0-2-0">
 <h2>v0.2.0<a class="headerlink" href="#v0-2-0" title="Link to this heading">#</a></h2>
+</section>
+<section id="id4">
+<h2>新特性<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>新增特性</strong>：</p>
-<ul>
-<li><p>DeepSeek V4 稀疏注意力算子：Mega-MoE 输入准备、融合索引器 Q 的 RoPE 与量化，以及稀疏注意力前向。</p></li>
-<li><p>Qwen4 模型算子：包括 QSA 分页注意力内核、分组 Gemma RMSNorm 和超连接算子。</p></li>
-<li><p>Flash 线性注意力算子：chunk Kimi Delta Attention（KDA）、chunk 门控 delta 规则，以及并行原生稀疏注意力（NSA）及其压缩变体。</p></li>
-<li><p>MoE 算子：通用融合 MoE 接口、GPTQ INT4/MXFP4 融合 MoE、路由 GEMM 和 persistent top-K 解码。</p></li>
-<li><p>量化与线性代数算子：缩放 INT8 量化与缩放矩阵乘法，其中缩放 INT8 量化已扩展到 MetaX、海光、摩尔线程、天数智芯（Iluvatar）、燧原、昇腾和昆仑芯。</p></li>
-<li><p>注意力算子：带分块反量化缩放的分块 FP8 变长 FlashAttention-2、分页 FP8/FP4 多查询注意力 logits，以及支持 GQA 的统一分页注意力内核。</p></li>
-<li><p>导出的算子集合现已覆盖 109 个算子。更多信息请参见 <a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">算子列表</span></a>。</p></li>
-</ul>
-</li>
-<li><p><strong>改进特性</strong>：</p>
-<ul>
-<li><p>对 chunk 门控 delta 规则、chunk KDA、分组 top-K、融合加法 RMSNorm、MoE 求和、FP8 MQA logits 和缩放矩阵乘法进行了性能调优。</p></li>
-</ul>
-</li>
+<li><p><strong>算子覆盖</strong>:<code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> 中注册 <strong>254 个算子</strong>(相比 v0.1.0 的 109 个),覆盖 MoE、Flash Attention(标准、变长、MLA、稀疏、NSA)、Flash Linear Attention(FLA/KDA)、DSA/深度稀疏注意力、量化(FP8、FP4、INT8、W8A8、MXFP4)、融合归一化/RoPE、激活融合、线性代数,以及 Qwen4、DeepSeek-v4、RWKV、MiniMax M3 的模型专用内核。</p></li>
+<li><p><strong>硬件后端</strong>:支持 <strong>17 种硬件后端</strong> —— NVIDIA、AMD、昇腾、海光、沐曦、摩尔线程、天数智芯、寒武纪、燧原、昆仑芯、平头哥、清微、壁仞、进迭时空、日出、AIPU、ARM。由 <code class="docutils literal notranslate"><span class="pre">src/flaggems_vllm/backends.yaml</span></code> 注册表驱动,共 21 个 setup profile。EVAS/EPOCH100 在 v0.2.0 时为<strong>规划中(FEP-0218,Provisional)</strong>,已在 v0.3.0 交付。</p></li>
+<li><p><strong>安装</strong>:<code class="docutils literal notranslate"><span class="pre">tools/setup.sh</span></code> 改为注册表驱动;新增 <code class="docutils literal notranslate"><span class="pre">--no-venv</span></code> 模式(厂商镜像)、<code class="docutils literal notranslate"><span class="pre">--list</span></code>、<code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>、<code class="docutils literal notranslate"><span class="pre">--skip-vllm</span></code>、<code class="docutils literal notranslate"><span class="pre">--skip-compiler</span></code>、<code class="docutils literal notranslate"><span class="pre">--skip-smoke</span></code>;将 CUDA 专用的 <code class="docutils literal notranslate"><span class="pre">cupy-cuda12x</span></code> 拆入 <code class="docutils literal notranslate"><span class="pre">[test-nvidia]</span></code> extra;同时接受 <code class="docutils literal notranslate"><span class="pre">DNN_VENDOR</span></code> 和 <code class="docutils literal notranslate"><span class="pre">FLAGGEMS_VENDOR</span></code>。</p></li>
+<li><p><strong>编译器支持</strong>:OpenAI Triton 用于 NVIDIA/AMD;FlagTree 支持全部 17 种后端并提供 TLE(warp 专业化)快路径。</p></li>
+<li><p><strong>DeepSeek V4 算子</strong>:Mega-MoE 输入准备、融合 Q-norm/RoPE/KV-RoPE/量化/插入、融合 KV 压缩/归一化/RoPE/插入稀疏注意力(cutedsl)、融合 Q/KV RMSNorm。</p></li>
+<li><p><strong>Qwen4 算子</strong>:QSA 分页注意力内核、分组 Gemma RMSNorm、超连接(HC)门控归约/注入/合并、PLE 状态 gather/scatter、厂商专用 QSA 写入与分页 MQA 内核。</p></li>
+<li><p><strong>Flash Linear Attention(FLA)</strong>:Chunk Kimi Delta Attention(KDA)多个变体(融合 gate、cumulative g、intra、token 并行、recurrent、packed decode)、chunk 门控 delta 规则(前向与昇腾 intra-npu)、融合循环门控 delta 规则、融合 sigmoid 门控 delta 规则更新、并行原生稀疏注意力(NSA)及其压缩变体。</p></li>
+<li><p><strong>MoE 算子</strong>:通用融合 MoE 接口、GPTQ INT4/MXFP4 融合 MoE(<code class="docutils literal notranslate"><span class="pre">fused_marlin_moe</span></code>)、BF16×BF16→FP32 router GEMM、persistent top-K 解码、逐行 top-K prefill/decode、top-k sigmoid(MiniMax M3)、top-k softplus-sqrt、海光 megamoe FP8/INT8、原地/非原地融合 experts。</p></li>
+<li><p><strong>量化</strong>:缩放 INT8 量化扩展到沐曦、海光、摩尔线程、天数智芯、燧原、昇腾、昆仑芯;分块 FP8 变长 FlashAttention-2(带逐块反量化);分页 FP8/FP4 多查询注意力 logits;动态 INT8 融合(通过 <code class="docutils literal notranslate"><span class="pre">FLAG_GEMS_W8A8_QUANT_FUSION=quant|quant_oai</span></code> 开启);短 INT8 W8A8 归约。</p></li>
+<li><p><strong>注意力</strong>:FP8 einsum、FP8/FP4 分页 MQA logits、带 Context Parallelism 的并行 slot 映射、concat-and-cache MLA。</p></li>
+<li><p><strong>MiniMax M3 算子</strong>:<code class="docutils literal notranslate"><span class="pre">fp32_router_gemm</span></code>、<code class="docutils literal notranslate"><span class="pre">topk_sigmoid</span></code>、<code class="docutils literal notranslate"><span class="pre">fused_minimax_m3_qknorm_rope_kv_insert</span></code>、<code class="docutils literal notranslate"><span class="pre">vit_flash_attn_wrapper</span></code> / <code class="docutils literal notranslate"><span class="pre">vision_flash_attn_varlen</span></code>、OAI MoE(swigluoai_uninterleave)、动态 INT8 融合、短 INT8 归约。H100 上通过 214 项针对性数值测试 + 3 项全图边界测试 + 6 项 W8A8 回归测试;router GEMM 加速比最高 4.06×,per-token INT8 量化最高 7.33×。</p></li>
+<li><p><strong>性能调优</strong>:Chunk 门控 delta 规则、chunk KDA、分组 top-K、融合 add-RMSNorm、MoE 求和、FP8 MQA logits、缩放矩阵乘等核心算子。</p></li>
+<li><p><strong>测试与 CI</strong>:可复现昇腾 dispatch 助手(<code class="docutils literal notranslate"><span class="pre">tools/repro_ascend_dispatch.py</span></code>);vLLM-Ascend 自定义算子 pytest 插件(<code class="docutils literal notranslate"><span class="pre">tools/ascend/pytest_custom_ops</span></code>);单元测试中基于日志的 dispatch 断言(<code class="docutils literal notranslate"><span class="pre">GEMS</span></code> / <code class="docutils literal notranslate"><span class="pre">GEMS_&lt;VENDOR&gt;</span></code> 前缀);由 <code class="docutils literal notranslate"><span class="pre">.github/backends.json</span></code> 和 <code class="docutils literal notranslate"><span class="pre">.github/backend-capabilities.json</span></code> 驱动的多后端 CI。</p></li>
+<li><p><strong>C++ 扩展</strong>:可选 pybind11 算子,通过 <code class="docutils literal notranslate"><span class="pre">USE_C_EXTENSION=1</span></code> 启用。</p></li>
+<li><p><strong>当前阶段分布</strong>(根据 <code class="docutils literal notranslate"><span class="pre">conf/operators.yaml</span></code> 机械计算,以每个算子 <code class="docutils literal notranslate"><span class="pre">stages</span></code> 列表最后一项为当前阶段):stable 33 个、beta 100 个、alpha 120 个、removed 1 个,合计 254 个。</p></li>
 </ul>
 </section>
 <section id="v0-1-0">
 <h2>v0.1.0<a class="headerlink" href="#v0-1-0" title="Link to this heading">#</a></h2>
+</section>
+<section id="id5">
+<h2>新特性<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>新增特性</strong>：</p>
+<li><p>FlagGems-vLLM 作为 FlagOS 一部分首次发布。</p></li>
+<li><p>105 个算子(157 个导出 op),面向 vLLM 推理场景优化。</p></li>
+<li><p>支持 17 个后端厂商(NVIDIA、AMD、昇腾、海光、天数智芯等)。</p></li>
+<li><p>MoE 算子:<code class="docutils literal notranslate"><span class="pre">moe_align_block_size</span></code>、<code class="docutils literal notranslate"><span class="pre">grouped_topk</span></code>、<code class="docutils literal notranslate"><span class="pre">fused_experts_impl</span></code>、<code class="docutils literal notranslate"><span class="pre">moe_sum</span></code>。</p></li>
+<li><p>Flash Attention:<code class="docutils literal notranslate"><span class="pre">flash_attention_forward</span></code>、<code class="docutils literal notranslate"><span class="pre">flash_attn_varlen_func</span></code>、<code class="docutils literal notranslate"><span class="pre">flash_mla</span></code>、<code class="docutils literal notranslate"><span class="pre">triton_unified_attention</span></code>。</p></li>
+<li><p>量化:FP8、INT8、FP4 算子,用于激活与权重量化。</p></li>
+<li><p>融合内核:RMS norm、RoPE、注意力、激活函数。</p></li>
+<li><p>模型专用算子:Qwen4、DeepSeek-v4、RWKV。</p></li>
+<li><p><strong>架构</strong>:</p>
 <ul>
-<li><p>FlagGems-vLLM 作为 FlagOS 的一部分首次发布。</p></li>
-<li><p>实现了首批用于 vLLM 推理加速的优化算子。更多信息请参见 <a class="reference internal" href="../reference/operator_list.html"><span class="std std-doc">算子列表</span></a>。</p></li>
+<li><p>基于 Triton 的算子实现,支持 FlagTree 编译器。</p></li>
+<li><p>NVIDIA Ampere/Hopper 预置 autotune 配置。</p></li>
+<li><p>通过 pybind11 支持 C++ 扩展(可选)。</p></li>
+<li><p>面向 vLLM 插件无缝集成的直接调用接口。</p></li>
 </ul>
 </li>
 </ul>
@@ -682,8 +724,13 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-3-0">v0.3.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">新特性</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">变更特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-2-0">v0.2.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-1-0">v0.1.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">新特性</a></li>
 </ul>
   </nav></div>
 

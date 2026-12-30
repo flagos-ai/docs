@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="release_notes/release-notes.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="本节包含 FlagGems-sglang 的发布信息。 v0.1.0: 新增特性 ： 以 Triton 实现了 40 个面向 SGLang 推理的算子，覆盖激活与门控、注意力、Mamba/SSM、分块累积求和、混合专家、LoRA 投影、归一化、INT8 量化、旋转位置编码、采样与投机解码。, 灵活的多后端支持：算子经三级注册器（通用 / 厂商 / 架构）解析，已提供昆仑芯、昇腾、燧原、天数智芯、沐曦、海光、摩尔线程与 NVIDIA 的厂商特化实现，并为 NVIDIA 提供 Hopper 与 Ampere 架构目录。, 深度性能调优与 Triton 内核调用优化，并配套逐算子的测试与基准套..." />
+<meta property="og:description" content="本节包含 FlagGems-sglang 的发布信息。 v0.2.0: 新特性: 新增特性 ： 海光与昇腾的 get_last_loc_triton_safe ，以及 kpool_build_ragged_layout 。, 新增 AMD gfx942 后端，并修复该架构上失败的六个算子。. 变更特性 ： 94 个昇腾算子优化后超过原生基线；昇腾内核迁入厂商后端并共用 FP8 cast 辅助函数。, next_power_of_2 调用移出 JIT 函数体。, chunk_gated_delta_rule_fwd 参考实现按 (B, H) 向量化。, RNG 生成器工厂重构。. v0.1..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="本节包含 FlagGems-sglang 的发布信息。 v0.1.0: 新增特性 ： 以 Triton 实现了 40 个面向 SGLang 推理的算子，覆盖激活与门控、注意力、Mamba/SSM、分块累积求和、混合专家、LoRA 投影、归一化、INT8 量化、旋转位置编码、采样与投机解码。, 灵活的多后端支持：算子经三级注册器（通用 / 厂商 / 架构）解析，已提供昆仑芯、昇腾、燧原、天数智芯、沐曦、海光、摩尔线程与 NVIDIA 的厂商特化实现，并为 NVIDIA 提供 Hopper 与 Ampere 架构目录。, 深度性能调优与 Triton 内核调用优化，并配套逐算子的测试与基准套..." />
+<meta name="description" content="本节包含 FlagGems-sglang 的发布信息。 v0.2.0: 新特性: 新增特性 ： 海光与昇腾的 get_last_loc_triton_safe ，以及 kpool_build_ragged_layout 。, 新增 AMD gfx942 后端，并修复该架构上失败的六个算子。. 变更特性 ： 94 个昇腾算子优化后超过原生基线；昇腾内核迁入厂商后端并共用 FP8 cast 辅助函数。, next_power_of_2 调用移出 JIT 函数体。, chunk_gated_delta_rule_fwd 参考实现按 (B, H) 向量化。, RNG 生成器工厂重构。. v0.1..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>发布说明 &#8212; FlagGems-sglang 文档中心</title>
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/release_notes/release-notes.45def2f9-8876-4075-b026-8337aa007910.js"></script>
+    <script defer="defer" src="../_static/tippy/release_notes/release-notes.6edae76b-00a6-4d7b-a51a-7edeb9acec8e.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'release_notes/release-notes';</script>
@@ -586,7 +586,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-2-0">v0.2.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">新特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-1-0">v0.1.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新特性</a></li>
 </ul>
             </nav>
         </div>
@@ -601,8 +604,29 @@
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
 <h1>发布说明<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p>本节包含 FlagGems-sglang 的发布信息。</p>
+<section id="v0-2-0">
+<h2>v0.2.0<a class="headerlink" href="#v0-2-0" title="Link to this heading">#</a></h2>
+</section>
+<section id="id2">
+<h2>新特性<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p><strong>新增特性</strong>：</p>
+<ul class="simple">
+<li><p>海光与昇腾的 <code class="docutils literal notranslate"><span class="pre">get_last_loc_triton_safe</span></code>，以及 <code class="docutils literal notranslate"><span class="pre">kpool_build_ragged_layout</span></code>。</p></li>
+<li><p>新增 AMD <code class="docutils literal notranslate"><span class="pre">gfx942</span></code> 后端，并修复该架构上失败的六个算子。</p></li>
+</ul>
+<p><strong>变更特性</strong>：</p>
+<ul class="simple">
+<li><p>94 个昇腾算子优化后超过原生基线；昇腾内核迁入厂商后端并共用 FP8 cast 辅助函数。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">next_power_of_2</span></code> 调用移出 JIT 函数体。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chunk_gated_delta_rule_fwd</span></code> 参考实现按 (B, H) 向量化。</p></li>
+<li><p>RNG 生成器工厂重构。</p></li>
+</ul>
+</section>
 <section id="v0-1-0">
 <h2>v0.1.0<a class="headerlink" href="#v0-1-0" title="Link to this heading">#</a></h2>
+</section>
+<section id="id3">
+<h2>新特性<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p><strong>新增特性</strong>：</p>
 <ul class="simple">
 <li><p>以 Triton 实现了 40 个面向 SGLang 推理的算子，覆盖激活与门控、注意力、Mamba/SSM、分块累积求和、混合专家、LoRA 投影、归一化、INT8 量化、旋转位置编码、采样与投机解码。</p></li>
@@ -659,7 +683,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-2-0">v0.2.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">新特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v0-1-0">v0.1.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新特性</a></li>
 </ul>
   </nav></div>
 

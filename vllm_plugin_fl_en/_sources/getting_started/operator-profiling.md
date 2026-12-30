@@ -9,7 +9,7 @@ profiling run exports, for a fixed serving workload:
 - the kernel time of each row and its share of total runtime.
 
 The tools live in
-[`tools/operator_profile`](https://github.com/flagos-ai/vllm-plugin-FL/tree/0.5.0-dev/tools/operator_profile)
+[`tools/operator_profile`](https://github.com/flagos-ai/vllm-plugin-FL/tree/v0.5.0/tools/operator_profile)
 of the plugin repository. They wrap vLLM's native torch profiler, so a run
 compares a plugin deployment with a native vLLM baseline without changing
 vLLM's rank policy: every rank profiles normally, and the offline extractor
@@ -103,9 +103,9 @@ Omit `--enforce-eager` for a graph run and add it only for an eager run. Do not
 set `VLLM_USE_BREAKABLE_CUDAGRAPH`; vLLM keeps its native model- and
 version-specific selection.
 
-`USE_FLAGTUNE=0` disables the optional remote FlagTune cost model while keeping
+`USE_FLAGTUNE=0` disables the optional remote FlagOSTune cost model while keeping
 FlagGems kernels and their local Triton autotuning enabled, so offline runs do
-not depend on FlagTune model downloads. Remove it when remote FlagTune models
+not depend on FlagOSTune model downloads. Remove it when remote FlagOSTune models
 are available and intentionally part of the test.
 
 `serve.sh` removes any earlier FlagGems evidence file before startup. Its path

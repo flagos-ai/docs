@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/tutorials.3d1ca4da-cb51-4ed4-84ba-153b317e7ad5.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/tutorials.838e77e1-cfd0-4e3b-abec-3ad51cb791f2.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/tutorials';</script>
@@ -79,7 +79,7 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Run tests" href="run-tests.html" />
+    <link rel="next" title="Reproducibility and benchmarks" href="reproducibility.html" />
     <link rel="prev" title="Algorithms, error correction and digital twins" href="algorithms.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -425,6 +425,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">Getting Started</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">Install FlagQuantum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/accelerator-setup.html">Accelerator setup</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
@@ -437,12 +438,15 @@
 <li class="toctree-l2"><a class="reference internal" href="circuits-and-ir.html">Circuits and FlagQuantum IR</a></li>
 <li class="toctree-l2"><a class="reference internal" href="training-with-pytorch.html">Training with PyTorch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measurement-and-noise.html">Measurement and noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="result-conventions.html">Result conventions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulation-representations.html">Simulation representations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributed-execution.html">Distributed execution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware-and-remote.html">Hardware and remote targets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="algorithms.html">Algorithms, error correction and digital twins</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproducibility.html">Reproducibility and benchmarks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-tests.html">Run tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">Troubleshooting and FAQ</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="basic-usage.html">Basic usage</a></li>
@@ -613,6 +617,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-beyond-the-tutorials">Examples beyond the tutorials</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recommended-smoke-runs">Recommended smoke runs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-a-published-result">Reproducing a published result</a></li>
 </ul>
             </nav>
         </div>
@@ -736,6 +741,19 @@ python<span class="w"> </span>examples/single_machine_quantum_ai/03_mps_training
 print an exact dense ground-state energy for the small Hamiltonian plus the
 final energy gap, and the classifier compares against teacher-generated data.</p>
 </section>
+<section id="reproducing-a-published-result">
+<h2>Reproducing a published result<a class="headerlink" href="#reproducing-a-published-result" title="Link to this heading">#</a></h2>
+<p>A paper-to-code run is a workflow, not a single notebook:</p>
+<ol class="arabic simple">
+<li><p>Record the conventions the paper assumes (qubit significance, observable ordering, coefficient signs, and whether a rotation carries the <code class="docutils literal notranslate"><span class="pre">1/2</span></code> factor) before writing code.</p></li>
+<li><p>Build an equation-to-code map with one row per equation: the formula, the code that implements it, and the check that verifies it.</p></li>
+<li><p>Derive one rotation or one term first and check it numerically before expanding to the full model.</p></li>
+<li><p>Translate the state, the observables and the ansatz, then compile each Pauli exponential into gates and confirm the qubit order.</p></li>
+<li><p>Check the energy and the gradient against an independent minimum or an analytic derivative, and recompute the final value after the last optimizer step.</p></li>
+<li><p>State what the reproduction covers and what it does not: a small-scale rerun does not reproduce a published full-scale experiment.</p></li>
+</ol>
+<p>The VQE notebook in the tutorial series is the runnable starting point; <a class="reference internal" href="reproducibility.html"><span class="std std-doc">Reproducibility and benchmarks</span></a> covers the record that makes the run shareable.</p>
+</section>
 </section>
 
 
@@ -759,11 +777,11 @@ final energy gap, and the classifier compares against teacher-generated data.</p
       </div>
     </a>
     <a class="right-next"
-       href="run-tests.html"
+       href="reproducibility.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Run tests</p>
+        <p class="prev-next-title">Reproducibility and benchmarks</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -787,6 +805,7 @@ final energy gap, and the classifier compares against teacher-generated data.</p
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-beyond-the-tutorials">Examples beyond the tutorials</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recommended-smoke-runs">Recommended smoke runs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-a-published-result">Reproducing a published result</a></li>
 </ul>
   </nav></div>
 

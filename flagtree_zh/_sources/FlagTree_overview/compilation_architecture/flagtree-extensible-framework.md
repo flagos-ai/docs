@@ -1,6 +1,6 @@
 # FlagTree 可扩展框架
 
-FlagTree 可扩展框架专门设计用于支持多后端编译和三级编译器语言，如[特性](features.md)部分所述。
+FlagTree 可扩展框架专门设计用于支持多后端编译和三级编译器语言，如[特性](../features.md)部分所述。
 
 - **后端扩展**：FlagTree 遵循基于插件的架构，每个后端自包含在 `third_party/[backend_name]/` 中。每个后端实现 BaseBackend 接口，通过 `add_stages()` 定义其编译管线，并提供后端特定的优化和代码生成。这种设计允许在不修改核心 Triton 代码的情况下添加新的后端。
 
@@ -8,6 +8,11 @@ FlagTree 可扩展框架专门设计用于支持多后端编译和三级编译�
   - 对现有 Triton 文件的修改：FlagTree 通过修改现有文件来增量扩展 Triton 的编译管线。例如，`python/triton/runtime/jit.py` 被扩展以解析 `#@hint:` 注释并路由 TLE 语法，将提示附加到 AST 节点。TTIR 方言定义文件（`.td`）被扩展了新的属性定义，以将提示编码为 `tt.load` 等操作上的 MLIR 属性。后端编译器文件（例如 `backend/compiler.py`）被扩展以注册处理提示和 TLE 操作的新优化 Pass，并与现有的 Pass 管理基础设施集成。
 
   - 新增文件：FlagTree 在 `third_party/tle/` 中以新文件的形式引入了完整的 TLE 模块，包括方言定义（如 `tle.dsl_region` 等操作）、转换 Pass 实现（内存空间分配、异步加载 lowering 等）、LLVM 转换 Pass 以及 Python 语言绑定。这种模块化设计使 TLE 独立于核心 Triton，同时通过扩展的 TTIR 属性和后端 Pass 注册机制进行集成，从而在不修改通用架构的情况下实现共享内存管理和流水线优化等功能。
+
+- **统一的 Python/C++ 后端特化**（机制与规则见 [后端特化](backend-specialization.md)）：FlagTree 0.8.0 完成了 `hcu`、`iluvatar`、`metax`、`mthreads`、`ppu`、`xpu`、`enflame`、`rpu`、`spacemit` 与 `sunrise` 十个后端计划中的特化迁移，使后端专有实现留在后端目录中，而未被覆盖的部分继续复用共享代码：
+  - Python 特化：后端专有的模块路径与函数覆盖通过 `python/triton/_flagtree_spec.py` 中的共享机制加载，安装后的包会选用预期的后端实现。
+  - C++ 特化：后端源码覆盖放在 `spec_cpp/lib` 下，通过 `cmake/FlagTreeBackendSpec.cmake` 为对应的构建目标选用；没有共享对应文件的纯后端源码需在后端自己的 CMake 文件中显式注册。
+  - 已记录的按后端例外仍然适用。每个迁移项以构建与回归结果验收，而不是以机制本身存在为准；共享改动若涉及被覆盖的组件，仍需审阅并更新该后端实现。
 
 对于 TLE，FlagTree 最大程度地分离了 TLE 语言扩展（`python/triton/experimental/tle/`）和 TLE MLIR 方言（`third_party/tle/`）。TLE 语言构造在 Python 中定义，并通过 AST 处理管线集成；而 TLE 方言操作在 C++/MLIR 中实现，并通过编译管线集成。这种分离使语言特性和 IR 转换能够独立演进，提高了可维护性，并使不同的后端能够在编译管线的不同阶段采用 TLE 特性。
 

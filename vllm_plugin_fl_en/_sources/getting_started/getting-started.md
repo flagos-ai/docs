@@ -12,5 +12,6 @@ run-inference-task.md
 adaptation-gate.md
 operator-profiling.md
 arm-cpu-inference.md
+example-qwen2.5-bv150.md
 
 ```

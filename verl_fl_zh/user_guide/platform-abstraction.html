@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/platform-abstraction.17a7a5e3-749c-43a7-8652-46ea7ac99c83.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/platform-abstraction.768982f2-7aa9-4afb-8f61-74e361e1cd69.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/platform-abstraction';</script>
@@ -417,6 +417,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 指南</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../overview/overview.html">verl-FL 概述</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/features.html">特性</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">verl-FL 快速开始</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">快速安装</a></li>
@@ -592,6 +593,8 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">验证通过的表现</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">新增后端</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rollout">训练引擎与 rollout 引擎</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">硬件路径</a></li>
 </ul>
             </nav>
         </div>
@@ -799,6 +802,59 @@ torchrun<span class="w"> </span>--nproc_per_node<span class="w"> </span><span cl
 </ol>
 <p>带完整注释的模板见仓库中的 <code class="docutils literal notranslate"><span class="pre">verl/plugin/platform/README.md</span></code>。</p>
 </section>
+<section id="rollout">
+<h2>训练引擎与 rollout 引擎<a class="headerlink" href="#rollout" title="Link to this heading">#</a></h2>
+<p>verl-FL 沿用上游 verl 的引擎划分，只把面向硬件的部分替换为 FlagOS 组件。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>角色</p></th>
+<th class="head"><p>引擎</p></th>
+<th class="head"><p>在 verl-FL 中的对应</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>训练</p></td>
+<td><p>FSDP、FSDP2、Megatron-LM</p></td>
+<td><p>Megatron 路径由 Megatron-LM-FL 与 TransformerEngine-FL 提供；FSDP 与 FSDP2 走平台抽象层</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rollout</p></td>
+<td><p>vLLM、SGLang、Hugging Face Transformers</p></td>
+<td><p>vLLM 通过 vllm-plugin-FL 运行；SGLang 与 HF Transformers 是受支持的 rollout 引擎</p></td>
+</tr>
+<tr class="row-even"><td><p>通信</p></td>
+<td><p>NCCL 或 FlagCX</p></td>
+<td><p>上文描述的异构路径由 FlagCX 承担</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id8">
+<h2>硬件路径<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>平台</p></th>
+<th class="head"><p>路径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA</p></td>
+<td><p>默认 CUDA 路径，使用上游引擎</p></td>
+</tr>
+<tr class="row-odd"><td><p>AMD</p></td>
+<td><p>ROCm kernel 路径；ROCm 的构建与调优文档由上游 verl 项目维护</p></td>
+</tr>
+<tr class="row-even"><td><p>昇腾</p></td>
+<td><p>按上游昇腾教程执行</p></td>
+</tr>
+<tr class="row-odd"><td><p>FlagOS 厂商芯片</p></td>
+<td><p>经平台抽象层与 FlagOS 组件栈</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>上游项目提供了面向 on-policy RL 的<a class="reference external" href="https://verl.readthedocs.io/en/latest/perf/perf_tuning.html">性能调优指南</a>；只要引擎取自上表，该指南对本 fork 同样适用。</p>
+</section>
 </section>
 
 
@@ -859,6 +915,8 @@ torchrun<span class="w"> </span>--nproc_per_node<span class="w"> </span><span cl
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">验证通过的表现</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">新增后端</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rollout">训练引擎与 rollout 引擎</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">硬件路径</a></li>
 </ul>
   </nav></div>
 

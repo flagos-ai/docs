@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/platform-abstraction.159482cd-507d-4a2b-bbc7-d78a0e097e70.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/platform-abstraction.4f710307-5504-49c1-84ae-91abb958199e.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/platform-abstraction';</script>
@@ -417,6 +417,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">📚 Guides</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../overview/overview.html">verl-FL Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/features.html">Features</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">Getting Started with verl-FL</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">Requirements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">Quick Setup</a></li>
@@ -592,6 +593,8 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-validated-run-looks-like">What a Validated Run Looks Like</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-a-new-backend">Adding a New Backend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-and-rollout-engines">Training and rollout engines</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-paths">Hardware paths</a></li>
 </ul>
             </nav>
         </div>
@@ -799,6 +802,59 @@ torchrun<span class="w"> </span>--nproc_per_node<span class="w"> </span><span cl
 </ol>
 <p>See <code class="docutils literal notranslate"><span class="pre">verl/plugin/platform/README.md</span></code> in the repository for a fully annotated template.</p>
 </section>
+<section id="training-and-rollout-engines">
+<h2>Training and rollout engines<a class="headerlink" href="#training-and-rollout-engines" title="Link to this heading">#</a></h2>
+<p>verl-FL keeps the upstream verl engine split and replaces the hardware-facing parts with FlagOS components.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Role</p></th>
+<th class="head"><p>Engines</p></th>
+<th class="head"><p>In verl-FL</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Training</p></td>
+<td><p>FSDP, FSDP2, Megatron-LM</p></td>
+<td><p>Megatron-LM-FL and TransformerEngine-FL supply the Megatron path; FSDP and FSDP2 run through the platform abstraction layer</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rollout</p></td>
+<td><p>vLLM, SGLang, Hugging Face Transformers</p></td>
+<td><p>vLLM runs through vllm-plugin-FL; SGLang and HF Transformers are supported rollout engines</p></td>
+</tr>
+<tr class="row-even"><td><p>Communication</p></td>
+<td><p>NCCL or FlagCX</p></td>
+<td><p>FlagCX carries the heterogeneous paths described above</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="hardware-paths">
+<h2>Hardware paths<a class="headerlink" href="#hardware-paths" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Platform</p></th>
+<th class="head"><p>Path</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NVIDIA</p></td>
+<td><p>Default CUDA path with the upstream engines</p></td>
+</tr>
+<tr class="row-odd"><td><p>AMD</p></td>
+<td><p>ROCm kernel path; the upstream verl project maintains the ROCm build and tuning documents</p></td>
+</tr>
+<tr class="row-even"><td><p>Ascend</p></td>
+<td><p>Documented through the upstream Ascend tutorial</p></td>
+</tr>
+<tr class="row-odd"><td><p>FlagOS vendor chips</p></td>
+<td><p>Through the platform abstraction layer and the FlagOS component stack</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The upstream project publishes the <a class="reference external" href="https://verl.readthedocs.io/en/latest/perf/perf_tuning.html">performance tuning guide</a> for on-policy RL runs; it applies to this fork as long as the engines come from the table above.</p>
+</section>
 </section>
 
 
@@ -859,6 +915,8 @@ torchrun<span class="w"> </span>--nproc_per_node<span class="w"> </span><span cl
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-validated-run-looks-like">What a Validated Run Looks Like</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-a-new-backend">Adding a New Backend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-and-rollout-engines">Training and rollout engines</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-paths">Hardware paths</a></li>
 </ul>
   </nav></div>
 

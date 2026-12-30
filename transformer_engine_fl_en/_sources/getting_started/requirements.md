@@ -25,10 +25,12 @@ The complete FlagOS stack used with TransformerEngine-FL, with the validated tag
 
 | Component | Role | MetaX | Hygon | Ascend | T-Head PPU |
 |-----------|------|-------|-------|--------|------------|
-| TransformerEngine-FL | Transformer operator layer (this component) | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| Megatron-LM-FL | Training engine | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| FlagScale | Orchestration and configuration layer | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| TransformerEngine-FL | Transformer operator layer (this component) | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| Megatron-LM-FL | Training engine | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| FlagScale | Orchestration and configuration layer | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | FlagTree | FlagOS compiler (replaces Triton) | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | Triton-based operator library | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
+
+FlagScale, Megatron-LM-FL and TransformerEngine-FL rows carry each component's own latest tag. FlagGems is pinned to `v5.4.0`; its latest stable tag is `v5.5.0`.
 
 FlagTree and FlagGems are only required for the FlagOS operator tier (`te_fl_prefer: flagos`). The vendor operator tier needs neither.

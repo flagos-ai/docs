@@ -11,13 +11,13 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="release_notes/release-notes.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="本节包含 Torch-FL 的发布信息。 v2.10.0: Torch-FL 作为 FlagOS 一部分的初始版本。 统一的 flagos 设备 — 基于 PrivateUse1 的 PyTorch 设备插件；标准 PyTorch API、张量方法与存储无需修改即可使用。, 按算子路由后端 — 在同一设备名称下整合 FlagGems Triton 内核、厂商原生算子库、CUDA 兼容性 boxing 与显式 CPU 回退，并提供分平台路由表与逐算子覆盖。, 多平台支持 — NVIDIA CUDA、MetaX、华为 Ascend、PPU、海光 DCU、燧原 GCU、摩尔线程 MUSA 与地..." />
+<meta property="og:description" content="本节包含 Torch-FL 的发布信息。 v2.10.1: 在 v2.10.0 之上的补丁版本，重点是各厂商算子的正确性与 Native Host 路径。 新特性: aten::convolution 绑定到 FlagGems 调度器。, 暴露 Native Host 的 CUDA Graph C++ 接口。, 记录调度结果并强制厂商路由。. 变更特性: 海光：FP64 归约、向量排序与傅里叶变换走 DTK rocBLAS/ rocFFT/ rocPRIM ；host 随机范围、前缀和与 mask 压缩改到设备侧执行。, 昇腾：mean 归约使用导入的设备属性编译，双 rank FSDP..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="本节包含 Torch-FL 的发布信息。 v2.10.0: Torch-FL 作为 FlagOS 一部分的初始版本。 统一的 flagos 设备 — 基于 PrivateUse1 的 PyTorch 设备插件；标准 PyTorch API、张量方法与存储无需修改即可使用。, 按算子路由后端 — 在同一设备名称下整合 FlagGems Triton 内核、厂商原生算子库、CUDA 兼容性 boxing 与显式 CPU 回退，并提供分平台路由表与逐算子覆盖。, 多平台支持 — NVIDIA CUDA、MetaX、华为 Ascend、PPU、海光 DCU、燧原 GCU、摩尔线程 MUSA 与地..." />
+<meta name="description" content="本节包含 Torch-FL 的发布信息。 v2.10.1: 在 v2.10.0 之上的补丁版本，重点是各厂商算子的正确性与 Native Host 路径。 新特性: aten::convolution 绑定到 FlagGems 调度器。, 暴露 Native Host 的 CUDA Graph C++ 接口。, 记录调度结果并强制厂商路由。. 变更特性: 海光：FP64 归约、向量排序与傅里叶变换走 DTK rocBLAS/ rocFFT/ rocPRIM ；host 随机范围、前缀和与 mask 压缩改到设备侧执行。, 昇腾：mean 归约使用导入的设备属性编译，双 rank FSDP..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>发布说明 &#8212; Torch-FL 文档中心</title>
+    <title>发布说明 &#8212; torch-FL 文档中心</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/release_notes/release-notes.c24ac1f5-1c78-471a-b0cc-59b07c230ffe.js"></script>
+    <script defer="defer" src="../_static/tippy/release_notes/release-notes.b6798e4a-6e21-4059-ae9b-51baba2827af.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'release_notes/release-notes';</script>
@@ -388,8 +388,8 @@
     
     
     
-    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="Torch-FL 文档中心 - Home"/>
-    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="Torch-FL 文档中心 - Home"/>
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="torch-FL 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="torch-FL 文档中心 - Home"/>
   
   
 </a></div>
@@ -584,7 +584,11 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v2-10-1">v2.10.1</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">新特性</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">变更特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v2-10-0">v2.10.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新特性</a></li>
 </ul>
             </nav>
         </div>
@@ -599,8 +603,35 @@
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
 <h1>发布说明<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p>本节包含 Torch-FL 的发布信息。</p>
+<section id="v2-10-1">
+<h2>v2.10.1<a class="headerlink" href="#v2-10-1" title="Link to this heading">#</a></h2>
+<p>在 v2.10.0 之上的补丁版本，重点是各厂商算子的正确性与 Native Host 路径。</p>
+</section>
+<section id="id2">
+<h2>新特性<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">aten::convolution</span></code> 绑定到 FlagGems 调度器。</p></li>
+<li><p>暴露 Native Host 的 CUDA Graph C++ 接口。</p></li>
+<li><p>记录调度结果并强制厂商路由。</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>变更特性<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>海光：FP64 归约、向量排序与傅里叶变换走 DTK <code class="docutils literal notranslate"><span class="pre">rocBLAS</span></code> / <code class="docutils literal notranslate"><span class="pre">rocFFT</span></code> / <code class="docutils literal notranslate"><span class="pre">rocPRIM</span></code>；host 随机范围、前缀和与 mask 压缩改到设备侧执行。</p></li>
+<li><p>昇腾：mean 归约使用导入的设备属性编译，双 rank FSDP 编译一致性，恢复共轭拷贝，Native Host 锁在图流上初始化。</p></li>
+<li><p>MetaX：编译下保留 BF16 rotary 与 patch projection，符号图跳过昂贵的 tiling 分析，允许不连续的跨步拷贝。</p></li>
+<li><p>昆仑芯：addmm 启动缓存移出 Dynamo tracing，FP32 注意力分块写入留在设备侧，Native Host 启动保留元组参数。</p></li>
+<li><p>MUSA：布尔乘法走 FlagGems，eager Native Host L2 norm，MuDNN 内核强制 CPU 回退，遵循 CUDA alias 关闭选项。</p></li>
+<li><p>Apple：切换队列时隔离 Metal 事件信号，传播非有限 softmax 行。</p></li>
+<li><p>平头哥：设备侧 pitched 拷贝；燧原预编译 Native Host 适配 TOPS 4 头文件。</p></li>
+</ul>
+</section>
 <section id="v2-10-0">
 <h2>v2.10.0<a class="headerlink" href="#v2-10-0" title="Link to this heading">#</a></h2>
+</section>
+<section id="id4">
+<h2>新特性<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>Torch-FL 作为 FlagOS 一部分的初始版本。</p>
 <ul class="simple">
 <li><p><strong>统一的 <code class="docutils literal notranslate"><span class="pre">flagos</span></code> 设备</strong> — 基于 <code class="docutils literal notranslate"><span class="pre">PrivateUse1</span></code> 的 PyTorch 设备插件；标准 PyTorch API、张量方法与存储无需修改即可使用。</p></li>
@@ -660,7 +691,11 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v2-10-1">v2.10.1</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">新特性</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">变更特性</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v2-10-0">v2.10.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新特性</a></li>
 </ul>
   </nav></div>
 

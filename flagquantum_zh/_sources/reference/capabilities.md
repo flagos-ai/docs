@@ -28,7 +28,7 @@ FlagQuantum 公开每个能力的成熟度，而不是靠示例去暗示。本�
 | 本地态向量模拟与训练 | 生产支持 | 容量受单设备限制 |
 | 分片态向量训练 | 生产支持 | 多机发布认证取决于已提升的审计硬件证据 |
 | 可微与分片 MPS 训练 | 开发证据 | 已有单机与双机证据；层并行收缩与容量长跑仍不完整 |
-| 张量网络执行与训练 | 实验性 | 通用反向收缩与生产级分布式传输尚未认证 |
+| 张量网络执行与训练 | 实验性 | 通用反向收缩与生产级分布式传输尚未认证；实验性 Triton CUDA 路径支持单卡 complex64/complex128、batch 为 1、全态输出与一阶梯度，不支持 shots、外部初态与噪声 |
 | 受限本地 MPS TEBD | 实验性 | 仅支持静态实系数的一体与相邻二体泡利项、批大小为 1、二阶虚时间 |
 | 精确与轨迹式含噪模拟 | 实验性 | 脉冲重叠、串扰、泄漏、提供方标定适配器与含噪梯度均不支持 |
 | 连续时间 Lindblad 演化 | 生产支持 | 仅限时不变稠密哈密顿量的 CPU complex64/complex128 |
@@ -85,3 +85,19 @@ FlagQuantum 公布实测性能主张时，会同时给出原始产物、其摘�
 | Qiskit、PennyLane、Cirq 与 CUDA-Q 互操作 | Qiskit IR interoperability；PennyLane QuantumScript interoperability；Cirq circuit interoperability；CUDA-Q kernel export |
 | PennyLane Lightning、Cirq Simulator 与 Qiskit Aer 桥接 | PennyLane Lightning execution bridge；Cirq Simulator execution bridge；Qiskit Aer execution bridge |
 | 国产单卡认证试验台 | 生成矩阵中没有对应能力；该行描述的是我们自己的单卡认证流程 |
+
+## 研究能力服务（0.3.1）
+
+services 层**不在**上游生成的能力矩阵里（`docs/generated/CAPABILITIES.md`，433 行）；它在 `flagquantum==0.3.1` 的 `flagquantum/services/` 下作为独立的包接口面提供：
+
+- `preflight.py` —— `preflight_deployment`、`preflight_execution`、`capabilities`，以及 `DeploymentPreflightReport`、`ExecutionPreflightReport` 与 `ValidationReport`。
+- `research_capabilities.py` —— `search_research_capabilities`、`describe_research_capability`、`estimate_research_capability`、`validate_research_capability_input`。
+- `research_execution.py` —— `execute_research_capability`、`validate_research_evidence` 与 `ResearchCapabilityEvidenceBundle`。
+- `research_options.py` —— `ResearchExecutionOptions`。
+- `research_schemas.py` —— `list_research_schemas`、`describe_research_schema`。
+- `ground_state.py` —— `run_ground_state_vqe`、`validate_ground_state_vqe_request`、`ground_state_vqe_capability`、`energy_variance_reference`、`exact_sector_reference`。
+- `managed_simulator.py` —— `managed_quafu_simulator_device`、`run_managed_quafu_simulator`。
+
+该层的边界：不从化学规格构造分子哈密顿量、不在量子硬件上执行、也不包含 MCP server 或 agent runtime；MCP 适配器是另一个包。
+
+上表列的是公开函数以及报告类与选项类。`flagquantum/services/__init__.py` 的 `__all__` 里其余导出名（请求、证据与结果类型）属于数据类型而非能力。生成式稳定 API 表（`docs/generated/STABLE_API.md`）只覆盖顶层 `fq.*` 接口面，并不逐一列出这些类型；完整集合请读包的 `__all__`。

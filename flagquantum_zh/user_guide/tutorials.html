@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/tutorials.20a80338-15c1-4cfb-9546-6eff24021443.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/tutorials.e3c41f64-b753-46e8-b634-3fd2858d55a8.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/tutorials';</script>
@@ -79,7 +79,7 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="运行测试" href="run-tests.html" />
+    <link rel="next" title="可复现性与基准" href="reproducibility.html" />
     <link rel="prev" title="算法、纠错与数字孪生" href="algorithms.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -425,6 +425,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/getting-started.html">快速入门</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/install.html">安装 FlagQuantum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/accelerator-setup.html">加速器环境</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/requirements.html">环境要求</a></li>
@@ -437,12 +438,15 @@
 <li class="toctree-l2"><a class="reference internal" href="circuits-and-ir.html">线路与 FlagQuantum IR</a></li>
 <li class="toctree-l2"><a class="reference internal" href="training-with-pytorch.html">使用 PyTorch 训练</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measurement-and-noise.html">测量与噪声</a></li>
+<li class="toctree-l2"><a class="reference internal" href="result-conventions.html">结果约定</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulation-representations.html">模拟表示</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributed-execution.html">分布式执行</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware-and-remote.html">硬件与远程目标</a></li>
 <li class="toctree-l2"><a class="reference internal" href="algorithms.html">算法、纠错与数字孪生</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">教程</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproducibility.html">可复现性与基准</a></li>
 <li class="toctree-l2"><a class="reference internal" href="run-tests.html">运行测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">常见问题与排查</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="basic-usage.html">基本用法</a></li>
@@ -613,6 +617,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">教程之外的示例</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">推荐的冒烟运行</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">复现一篇论文的结果</a></li>
 </ul>
             </nav>
         </div>
@@ -732,6 +737,19 @@ python<span class="w"> </span>examples/single_machine_quantum_ai/03_mps_training
 </div>
 <p>示例会先报告正确性参考，再谈速度：VQE 与 MPS 示例会打印小哈密顿量的精确稠密基态能量以及最终能量差，分类器则与教师线路生成的数据对比。</p>
 </section>
+<section id="id4">
+<h2>复现一篇论文的结果<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>论文到代码是一次工作流，而不是单个 notebook：</p>
+<ol class="arabic simple">
+<li><p>写代码前先记下论文假定的约定（比特显著性、可观测量顺序、系数符号，以及旋转是否带 <code class="docutils literal notranslate"><span class="pre">1/2</span></code> 因子）。</p></li>
+<li><p>建立公式到代码的映射表，每条公式一行：公式、实现它的代码、验证它的检查。</p></li>
+<li><p>先推导单个旋转或单项并做数值核对，再扩展到完整模型。</p></li>
+<li><p>翻译态、可观测量与拟设，把每个泡利指数编译成门，并确认量子比特顺序。</p></li>
+<li><p>用独立极小值或解析导数核对能量与梯度，并在最后一次优化器步之后重算最终值。</p></li>
+<li><p>明确说明复现覆盖了什么、没覆盖什么：小规模重跑不等于复现论文的完整规模实验。</p></li>
+</ol>
+<p>教程系列里的 VQE notebook 是可运行的起点；让结果可分享的记录见 <a class="reference internal" href="reproducibility.html"><span class="std std-doc">可复现性与基准</span></a>。</p>
+</section>
 </section>
 
 
@@ -755,11 +773,11 @@ python<span class="w"> </span>examples/single_machine_quantum_ai/03_mps_training
       </div>
     </a>
     <a class="right-next"
-       href="run-tests.html"
+       href="reproducibility.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">运行测试</p>
+        <p class="prev-next-title">可复现性与基准</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -783,6 +801,7 @@ python<span class="w"> </span>examples/single_machine_quantum_ai/03_mps_training
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">教程之外的示例</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">推荐的冒烟运行</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">复现一篇论文的结果</a></li>
 </ul>
   </nav></div>
 

@@ -79,6 +79,7 @@ Torch-FL 有自己的一套命名空间 `FLAGOS_*`，另外还会读取属于其
 | `FLAGOS_DISABLE_APEX_COMPAT` | `0` | 关闭可选的 Apex 多张量兼容层 |
 | `FLAGOS_DISABLE_QWENIMAGE_ROPE` | `0` | 保留 `diffusers` 的 Qwen-Image 旋转位置编码表原样，以便测量差异 |
 | `FLAGOS_DISABLE_FLEX_ATTENTION_COMPAT` | `0` | 保留 flex-attention 硬编码的 `{cuda, cpu, xpu, hpu}` 设备白名单 |
+| `TORCH_DEVICE_BACKEND_AUTOLOAD` | 未设置时由 torch_fl 设定 | PyTorch 的设备后端 entry-point 自动加载（变量归 PyTorch 所有）。torch_fl 在 MUSA 构建上把它设为 `0`，避免 `torch_musa` 等厂商插件在 `import torch` 期间抢占 `PrivateUse1`；自行设为 `0` 会关闭全部后端 entry point，此时进程必须显式 `import torch_fl` |
 
 ## 资源、库与编译
 
