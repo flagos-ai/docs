@@ -10,6 +10,7 @@ This document provides a comprehensive reference for all environment variables u
   - [Communication Mode](#communication-mode)
   - [Buffer and Memory](#buffer-and-memory)
   - [Proxy and Runtime](#proxy-and-runtime)
+  - [Device API Net](#device-api-net)
   - [Topology Configuration](#topology-configuration)
   - [Tuner Configuration](#tuner-configuration)
   - [HybridRunner Configuration](#hybridrunner-configuration)
@@ -63,7 +64,8 @@ This document provides a comprehensive reference for all environment variables u
 | `FLAGCX_KERNEL_FIFO_CAPACITY` | 128 | Kernel FIFO capacity |
 | `FLAGCX_REDUCE_FIFO_CAPACITY` | 128 | Reduce operation FIFO capacity |
 | `FLAGCX_MEM_ENABLE` | 0 | When set to 1, enables memory allocation via device adaptor |
-| `FLAGCX_DMABUF_ENABLE` | 0 | When set to 1, enables DMA-BUF support for memory registration |
+| `FLAGCX_VMM_MULTI_SEGMENT_ENABLE` | 0 on Hygon DU; 1 on CUDA, MetaX, and PPU | Permit a native VMM allocation and symmetric window to span multiple physical segments. When disabled, an explicit multi-segment allocation request returns `flagcxNotSupported`; single-segment VMM remains available. |
+| `FLAGCX_DMABUF_ENABLE` | 0 | When set to 1, prefer DMA-BUF for eligible device NET memory registration; otherwise use eligible VA routes. Multi-segment VMM can attempt one MR over its full VA range when the device and NET adaptor declare VMM VA support; the provider may still reject that range. |
 
 ---
 
@@ -73,7 +75,7 @@ This document provides a comprehensive reference for all environment variables u
 |----------|---------|-------------|
 | `FLAGCX_RUNTIME_PROXY` | 0 | When set to 1, enables runtime proxy mode |
 | `FLAGCX_PROGRESS_APPENDOP_FREQ` | 8 | Frequency of append operation in progress loop |
-| `FLAGCX_P2P_DISABLE` | 0 | When set to 1, disables P2P transport |
+| `FLAGCX_P2P_DISABLE` | 0 | When set to 1, disables intra-node peer transports, including traditional P2P and the RMA IPC fast path |
 | `FLAGCX_P2P_SCHEDULE_DISABLE` | 0 | When set to 1, disables P2P scheduling optimization |
 | `FLAGCX_DEVICE_FUNC_PATH` | None | Path to device function library for async kernel loading |
 | `FLAGCX_RMA_QUEUE_SIZE` | 256 | Per-peer circular buffer depth for the RMA proxy thread. Must be a power of two |
@@ -117,6 +119,21 @@ Environment variables change runtime behavior without rebuilding the library. Th
 | `FLAGCX_VMM_ENABLE` | The current ACCL/Barex integration path requires `0`. |
 
 Build the adaptor with `USE_ACCL_BAREX=1`. These are deployment-specific settings, not universal defaults.
+
+---
+
+## Device API Net
+
+The default Device API backend always includes the existing Proxy FIFO path. The build may additionally bind one GDA implementation: `USE_XPUNETIO=1` supplies NVIDIA XPUNetIO GDA; the None binding supplies no GDA candidate. A DevComm selects Proxy or the compiled GDA during creation. Vendor Device API backends retain their own behavior. The CCL adaptor remains independent.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `FLAGCX_GDA_ENABLE` | 1 | `0` skips GDA initialization and uses Proxy. `1` attempts the compiled GDA when Net resources are requested; an unavailable candidate falls back to Proxy only after all ranks confirm successful cleanup. All ranks must agree. |
+| `FLAGCX_XPU_NETIO_PROVIDER` | `mlx5` | Internal XPU NetIO SDK provider passed to `xpu_netio_load_provider`. It does not select another FlagCX GDA implementation. |
+
+> **Migration**: `FLAGCX_GDA_ENABLE` replaces `FLAGCX_DEVNET_ENABLE`; the old name is no longer read and has no compatibility alias. Replace existing `FLAGCX_DEVNET_ENABLE=0` settings with `FLAGCX_GDA_ENABLE=0` to keep GDA disabled.
+>
+> `FLAGCX_DEVNET_TYPE` has been removed. The GDA implementation is fixed at build time.
 
 ---
 
@@ -167,13 +184,20 @@ Build the adaptor with `USE_ACCL_BAREX=1`. These are deployment-specific setting
 |----------|---------|-------------|
 | `FLAGCX_P2P_EVENT_POOL_SIZE` | 1024 | Size of P2P event pool |
 | `FLAGCX_UNIRUNNER_NSLICES` | 1 | Number of slices for uniRunner |
-| `FLAGCX_UNIRUNNER_NTHREADS` | 32 | Number of threads per block for uniRunner |
-| `FLAGCX_UNIRUNNER_NBLOCKS` | 1 | Number of blocks for uniRunner |
-| `FLAGCX_UNIRUNNER_USE_LOCRED` | 0 | When set to 1, uses local reduction in uniRunner |
-| `FLAGCX_UNIRUNNER_USE_RINGAG` | 0 | When set to 1, uses ring allgather in uniRunner |
-| `FLAGCX_UNIRUNNER_USE_SLICEDAR` | 0 | When set to 1, uses sliced allreduce in uniRunner |
+| `FLAGCX_UNIRUNNER_MAX_THREADS` | 512 | Maximum threads per block for the uniRunner RED/IPC executor kernel; the DAG-derived launch uses a power of two and at least 32 threads |
+| `FLAGCX_UNIRUNNER_MAX_BLOCKS` | 32 | Maximum total RED and IPC blocks for a uniRunner launch; the DAG-derived launch may use fewer blocks |
+| `FLAGCX_UNIRUNNER_NIPCBLOCKS` | 0 | Legacy IPC block setting; DAG-derived static IPC launches override it |
+| `FLAGCX_UNIRUNNER_IPCCHUNKSIZE` | 262144 | IPC transfer chunk size in bytes; static IPC blocks own chunks by chunk index modulo the derived IPC block count |
+| `FLAGCX_UNIRUNNER_ALGO` | unset | Selects the algorithm for the benchmark collective. AllReduce: 0 RingAR, 1 GroupedAR, 2 IPC Ring AR, 3 LocRed, 4 RingAG, 5 hierarchical SlicedAR, 6 SlicedAR. AllGather: 7 GroupedAG, 8 P2P. AllGatherGemm: 9 built-in, 10 DSL. GemmReduceScatter: 11 built-in, 12 DSL. Unset preserves each operation's previous default. A value for another operation is an error. |
+| `FLAGCX_CI_UNIRUNNER_SLICED_AR_MAX_BYTES` | 64M | Common CUDA/Hygon/PPU/MUSA/MetaX experimental SlicedAR upper bound; takes precedence over platform-specific CI overrides |
 | `FLAGCX_UNIRUNNER_NREDSLICES` | 0 | Number of reduction slices for uniRunner (0 = auto) |
 | `FLAGCX_UNIRUNNER_REDSLICESIZE` | 65536 | Reduction slice size in bytes for uniRunner |
+
+> **Migration**: `FLAGCX_UNIRUNNER_USE_LOCRED`, `USE_RINGAG`, `USE_SLICEDAR`, `NTHREADS`, and `NBLOCKS` no longer exist. Use the numeric `FLAGCX_UNIRUNNER_ALGO` selector instead. `FLAGCX_UNIRUNNER_ALGO_PATH` still specifies the DSL cache directory.
+>
+> DAG execution requires `COMPILE_KERNEL=1` on every rank (CUDA, Hygon/DU, PPU, MUSA, or MetaX). Other platforms return `flagcxNotSupported` for these paths.
+>
+> When `FLAGCX_USE_HETERO_COMM=1`, DAG algorithms reject calls between `flagcxGroupStart` and `flagcxGroupEnd` with `flagcxInvalidUsage`. Use `FLAGCX_UNIRUNNER_ALGO=8` for AllGather inside a user group.
 
 ---
 
@@ -185,7 +209,7 @@ Build the adaptor with `USE_ACCL_BAREX=1`. These are deployment-specific setting
 |----------|---------|-------------|
 | `FLAGCX_IB_DISABLE` | 0 | When set to 1, disables InfiniBand |
 | `FLAGCX_IB_HCA` | None | Specifies which IB HCA devices to use |
-| `FLAGCX_IB_GID_INDEX` | -1 | GID index for RoCE. -1 means auto-detect |
+| `FLAGCX_IB_GID_INDEX` | -1 | GID index for IB/RoCE. The default `-1` automatically ranks `ibv_query_gid_ex()` candidates when supported and otherwise uses the legacy probe; a non-negative value selects that index explicitly |
 | `FLAGCX_IB_ROCE_VERSION_NUM` | 2 | RoCE version number to use |
 | `FLAGCX_IB_TIMEOUT` | 18 | IB timeout value (exponential, actual timeout = 4.096us * 2^value) |
 | `FLAGCX_IB_RETRY_CNT` | 7 | Number of IB retry attempts |
@@ -199,10 +223,13 @@ Build the adaptor with `USE_ACCL_BAREX=1`. These are deployment-specific setting
 | `FLAGCX_IB_MERGE_VFS` | 1 | When set to 1, merges Virtual Functions |
 | `FLAGCX_IB_MERGE_NICS` | 1 | When set to 1, merges multiple NICs into one logical device |
 | `FLAGCX_IB_QPS_PER_CONNECTION` | 1 | Number of Queue Pairs per connection |
+| `FLAGCX_IB_RD_ATOMIC_DEPTH` | 16 | Requested per-QP RDMA Read/Atomic depth. The effective value is capped by the local HCA and the peer's advertised responder depth |
 | `FLAGCX_IB_SPLIT_DATA_ON_QPS` | 0 | When set to 1, splits data across QPs |
 | `FLAGCX_IB_ADDR_FAMILY` | None | Address family for IB. Values: AF_IB, AF_INET, AF_INET6 |
 | `FLAGCX_IB_ADDR_RANGE` | None | IP address range for IB connections |
 | `FLAGCX_GDR_FLUSH_DISABLE` | 0 | When set to 1, disables GDR flush operations |
+| `FLAGCX_GDR_READ_REQUIRES_FLUSH` | -1 | Overrides the device policy for GPUDirect RDMA READ visibility: `-1` uses the platform default, `0` disables the requirement, and `1` forces it. Forcing the requirement fails closed when the selected transport has no READ flush capability |
+| `FLAGCX_GDR_WRITE_REQUIRES_FLUSH` | -1 | Overrides the device policy for incoming GPUDirect RDMA WRITE visibility: `-1` uses the platform default, `0` disables the requirement, and `1` forces it. Disabling a platform-required flush is an expert-only unsafe override |
 | `FLAGCX_IBUC_SPLIT_DATA_ON_QPS` | 0 | When set to 1, splits data across QPs for IBUC |
 
 ### IB Retransmission
@@ -252,6 +279,18 @@ Build the ACCL/Barex network adaptor with `USE_ACCL_BAREX=1`. The PPU integratio
 | `FLAGCX_DEVICE_ADAPTOR_PLUGIN` | None | Path to device adaptor plugin shared library |
 | `FLAGCX_NET_ADAPTOR_PLUGIN` | None | Path to network adaptor plugin shared library |
 | `FLAGCX_CCL_ADAPTOR_PLUGIN` | None | Path to CCL adaptor plugin shared library |
+| `FLAGCX_TORCH_BACKEND` | `vendor` | Torch plugin backend. `vendor` uses the adaptor's native Torch package; `flagos` uses torch-fl and currently supports only Ascend, Enflame and TsingMicro |
+| `FLAGOS_INSTALL_PATH` | None | torch-fl package root containing `include/flagos.h` and `lib/libflagos.so` for `FLAGCX_TORCH_BACKEND=flagos` builds |
+| `FLAGOS_INCLUDE_DIR` | None | Explicit directory containing `flagos.h`; overrides the include path derived from `FLAGOS_INSTALL_PATH` |
+| `FLAGOS_LIBRARY_DIR` | None | Explicit directory containing `libflagos.so`; overrides the library path derived from `FLAGOS_INSTALL_PATH` |
+
+The Torch plugin supports the following backend matrix (vendor backend / flagos backend):
+
+| Adaptor | `vendor` | `flagos` |
+|---------|----------|----------|
+| `ascend` | `torch_npu`, device type `npu` | `torch_fl`, device type `flagos` |
+| `enflame` | `torch_gcu`, device type `gcu` | `torch_fl`, device type `flagos` |
+| `tsm` | `torch_txda`, device type `txda` | `torch_fl`, device type `flagos` |
 
 ---
 

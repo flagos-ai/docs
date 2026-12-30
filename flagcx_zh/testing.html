@@ -70,7 +70,7 @@
     <script src="_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="_static/tippy/testing.4f335d2e-6e3e-48f8-8e38-a489c015e02d.js"></script>
+    <script defer="defer" src="_static/tippy/testing.9c5e5a98-1e6d-4039-bfad-552645bd327b.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'testing';</script>
@@ -715,6 +715,9 @@ mpirun<span class="w"> </span>--allow-run-as-root<span class="w"> </span>-np<spa
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_device_ir_unified_inter</span></code></p></td>
 <td><p>节点间 Unified IR 正确性测试</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_device_api_gda</span></code></p></td>
+<td><p>通过 XPU NetIO 进行 GDA 节点间 AlltoAll 正确性验证；需要 <code class="docutils literal notranslate"><span class="pre">USE_XPUNETIO=1</span></code> 构建和 <code class="docutils literal notranslate"><span class="pre">FLAGCX_GDA_ENABLE=1</span></code></p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -742,6 +745,13 @@ mpirun<span class="w"> </span>--allow-run-as-root<span class="w"> </span>-np<spa
 </pre></div>
 </div>
 <p>参数与性能测试相同（<code class="docutils literal notranslate"><span class="pre">-b</span></code>、<code class="docutils literal notranslate"><span class="pre">-e</span></code>、<code class="docutils literal notranslate"><span class="pre">-f</span></code>、<code class="docutils literal notranslate"><span class="pre">-w</span></code>、<code class="docutils literal notranslate"><span class="pre">-n</span></code>、<code class="docutils literal notranslate"><span class="pre">-R</span></code>、<code class="docutils literal notranslate"><span class="pre">-p</span></code>、<code class="docutils literal notranslate"><span class="pre">-s</span></code>）。</p>
+<p>Device API 基准测试的 Window 模式选择（<code class="docutils literal notranslate"><span class="pre">FLAGCX_TEST_WIN_MODE</span></code>）：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">asymmetric</span></code>（默认）：普通 IPC 可导出分配；若未设置，启动器默认将 <code class="docutils literal notranslate"><span class="pre">FLAGCX_VMM_ENABLE</span></code> 设为 0。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">symmetric</span></code>：支持对称/VMM 分配，通常需要 <code class="docutils literal notranslate"><span class="pre">FLAGCX_VMM_ENABLE=1</span></code>。</p></li>
+<li><p>同构 NCCL 或 NVSHMEM 后端使用显式 <code class="docutils literal notranslate"><span class="pre">symmetric</span></code> 模式，需配合 <code class="docutils literal notranslate"><span class="pre">FLAGCX_VMM_ENABLE=1</span></code>。</p></li>
+</ul>
+<p>Default 后端运行需要 <code class="docutils literal notranslate"><span class="pre">FLAGCX_USE_HETERO_COMM=1</span></code>，即使在设备相同的机器上也是如此。请求的模式不会被静默替换为另一种模式。</p>
 <p>注册模式（<code class="docutils literal notranslate"><span class="pre">-R</span></code>）：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">-R</span> <span class="pre">0</span></code>：原始设备内存（默认）。无显式注册。</p></li>

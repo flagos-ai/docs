@@ -11,6 +11,7 @@
   - [缓冲区与内存](#缓冲区与内存)
   - [代理与运行时](#代理与运行时)
   - [P2P 引擎配置](#p2p-引擎配置)
+  - [Device API Net](#device-api-net)
   - [拓扑配置](#拓扑配置)
   - [调优器配置](#调优器配置)
   - [HybridRunner 配置](#hybridrunner-配置)
@@ -64,7 +65,8 @@
 | `FLAGCX_KERNEL_FIFO_CAPACITY` | 128 | 内核 FIFO 容量 |
 | `FLAGCX_REDUCE_FIFO_CAPACITY` | 128 | Reduce 操作 FIFO 容量 |
 | `FLAGCX_MEM_ENABLE` | 0 | 设置为 1 时，启用通过设备适配器进行内存分配 |
-| `FLAGCX_DMABUF_ENABLE` | 0 | 设置为 1 时，启用内存注册的 DMA-BUF 支持 |
+| `FLAGCX_VMM_MULTI_SEGMENT_ENABLE` | Hygon DU 默认 0；CUDA、MetaX、PPU 默认 1 | 允许原生 VMM 分配和对称窗口跨越多个物理段。禁用时，显式多段分配请求返回 `flagcxNotSupported`；单段 VMM 仍可用。 |
+| `FLAGCX_DMABUF_ENABLE` | 0 | 设置为 1 时，优先为符合条件的设备 NET 内存注册使用 DMA-BUF；否则使用符合条件的 VA 路由。当设备和 NET 适配器声明 VMM VA 支持时，多段 VMM 可对整个 VA 范围尝试一次 MR；提供者仍可能拒绝该范围。 |
 
 ---
 
@@ -74,11 +76,26 @@
 |----------|---------|-------------|
 | `FLAGCX_RUNTIME_PROXY` | 0 | 设置为 1 时，启用运行时代理模式 |
 | `FLAGCX_PROGRESS_APPENDOP_FREQ` | 8 | 进度循环中追加操作的频率 |
-| `FLAGCX_P2P_DISABLE` | 0 | 设置为 1 时，禁用 P2P 传输 |
+| `FLAGCX_P2P_DISABLE` | 0 | 设置为 1 时，禁用节点内对等传输，包括传统 P2P 和 RMA IPC 快速路径 |
 | `FLAGCX_P2P_SCHEDULE_DISABLE` | 0 | 设置为 1 时，禁用 P2P 调度优化 |
 | `FLAGCX_DEVICE_FUNC_PATH` | 无 | 异步内核加载的设备函数库路径 |
 | `FLAGCX_RMA_QUEUE_SIZE` | 256 | RMA 代理线程的每个对等节点环形缓冲区深度。必须是 2 的幂 |
 | `FLAGCX_RMA_BATCH_MAX` | 256 | 在单个 `iputBatch` 调用中批量的 RDMA PUT 描述符的最大数量 |
+
+---
+
+## Device API Net
+
+默认 Device API 后端始终包含现有的 Proxy FIFO 路径。构建时可额外绑定一个 GDA 实现：`USE_XPUNETIO=1` 提供 NVIDIA XPUNetIO GDA；None 绑定不提供 GDA 候选。DevComm 在创建时选择 Proxy 或已编译的 GDA。厂商 Device API 后端保留其自身行为。CCL 适配器保持独立。
+
+| 变量 | 默认值 | 描述 |
+|----------|---------|-------------|
+| `FLAGCX_GDA_ENABLE` | 1 | `0` 跳过 GDA 初始化并使用 Proxy。`1` 在请求 Net 资源时尝试已编译的 GDA；不可用的候选仅在所有 rank 确认清理成功后才回退到 Proxy。所有 rank 必须一致。 |
+| `FLAGCX_XPU_NETIO_PROVIDER` | `mlx5` | 传递给 `xpu_netio_load_provider` 的内部 XPU NetIO SDK 提供者。不选择另一个 FlagCX GDA 实现。 |
+
+> **迁移说明**：`FLAGCX_GDA_ENABLE` 替代 `FLAGCX_DEVNET_ENABLE`；旧名称不再被读取，且无兼容别名。请将现有的 `FLAGCX_DEVNET_ENABLE=0` 替换为 `FLAGCX_GDA_ENABLE=0`。
+>
+> `FLAGCX_DEVNET_TYPE` 已删除，GDA 实现在编译时固定。
 
 ---
 
@@ -156,13 +173,20 @@
 |----------|---------|-------------|
 | `FLAGCX_P2P_EVENT_POOL_SIZE` | 1024 | P2P 事件池大小 |
 | `FLAGCX_UNIRUNNER_NSLICES` | 1 | uniRunner 的分片数 |
-| `FLAGCX_UNIRUNNER_NTHREADS` | 32 | uniRunner 每个块的线程数 |
-| `FLAGCX_UNIRUNNER_NBLOCKS` | 1 | uniRunner 的块数 |
-| `FLAGCX_UNIRUNNER_USE_LOCRED` | 0 | 设置为 1 时，在 uniRunner 中使用本地归约 |
-| `FLAGCX_UNIRUNNER_USE_RINGAG` | 0 | 设置为 1 时，在 uniRunner 中使用环形 allgather |
-| `FLAGCX_UNIRUNNER_USE_SLICEDAR` | 0 | 设置为 1 时，在 uniRunner 中使用分片 allreduce |
+| `FLAGCX_UNIRUNNER_MAX_THREADS` | 512 | uniRunner RED/IPC 执行器内核每块的最大线程数；DAG 派生的启动使用 2 的幂，且至少 32 个线程 |
+| `FLAGCX_UNIRUNNER_MAX_BLOCKS` | 32 | uniRunner 启动的最大 RED 和 IPC 总块数；DAG 派生的启动可能使用更少的块 |
+| `FLAGCX_UNIRUNNER_NIPCBLOCKS` | 0 | 旧式 IPC 块设置；DAG 派生的静态 IPC 启动会覆盖此设置 |
+| `FLAGCX_UNIRUNNER_IPCCHUNKSIZE` | 262144 | IPC 传输块大小（字节）；静态 IPC 块按块索引对派生 IPC 块数取模分配块 |
+| `FLAGCX_UNIRUNNER_ALGO` | 未设置 | 为基准集合操作选择算法。AllReduce：0 RingAR、1 GroupedAR、2 IPC Ring AR、3 LocRed、4 RingAG、5 分层 SlicedAR、6 SlicedAR。AllGather：7 GroupedAG、8 P2P。AllGatherGemm：9 内置、10 DSL。GemmReduceScatter：11 内置、12 DSL。未设置时保留各操作原有默认值。为其他操作指定值为错误。 |
+| `FLAGCX_CI_UNIRUNNER_SLICED_AR_MAX_BYTES` | 64M | CUDA/Hygon/PPU/MUSA/MetaX 实验性 SlicedAR 的通用上限；优先于平台特定 CI 覆盖值 |
 | `FLAGCX_UNIRUNNER_NREDSLICES` | 0 | uniRunner 的归约分片数（0 = 自动） |
 | `FLAGCX_UNIRUNNER_REDSLICESIZE` | 65536 | uniRunner 的归约分片大小（字节） |
+
+> **迁移说明**：`FLAGCX_UNIRUNNER_USE_LOCRED`、`USE_RINGAG`、`USE_SLICEDAR`、`NTHREADS`、`NBLOCKS` 已不再存在。请改用数字选择器 `FLAGCX_UNIRUNNER_ALGO`。`FLAGCX_UNIRUNNER_ALGO_PATH` 仍用于指定 DSL 缓存目录。
+>
+> DAG 执行需要在每个 rank 上使用 `COMPILE_KERNEL=1` 构建（CUDA、Hygon/DU、PPU、MUSA 或 MetaX）。其他平台返回 `flagcxNotSupported`。
+>
+> 当 `FLAGCX_USE_HETERO_COMM=1` 时，DAG 算法拒绝 `flagcxGroupStart`/`flagcxGroupEnd` 之间的调用，返回 `flagcxInvalidUsage`。在用户组内使用 AllGather 时，请使用 `FLAGCX_UNIRUNNER_ALGO=8`。
 
 ---
 
@@ -174,7 +198,7 @@
 |----------|---------|-------------|
 | `FLAGCX_IB_DISABLE` | 0 | 设置为 1 时，禁用 InfiniBand |
 | `FLAGCX_IB_HCA` | 无 | 指定要使用的 IB HCA 设备 |
-| `FLAGCX_IB_GID_INDEX` | -1 | RoCE 的 GID 索引。-1 表示自动检测 |
+| `FLAGCX_IB_GID_INDEX` | -1 | IB/RoCE 的 GID 索引。默认 `-1` 在支持时自动对 `ibv_query_gid_ex()` 候选排序，否则使用旧版探测；非负值显式选择该索引 |
 | `FLAGCX_IB_ROCE_VERSION_NUM` | 2 | 使用的 RoCE 版本号 |
 | `FLAGCX_IB_TIMEOUT` | 18 | IB 超时值（指数级，实际超时 = 4.096us * 2^值） |
 | `FLAGCX_IB_RETRY_CNT` | 7 | IB 重试次数 |
@@ -188,10 +212,13 @@
 | `FLAGCX_IB_MERGE_VFS` | 1 | 设置为 1 时，合并虚拟功能 |
 | `FLAGCX_IB_MERGE_NICS` | 1 | 设置为 1 时，将多个网卡合并为一个逻辑设备 |
 | `FLAGCX_IB_QPS_PER_CONNECTION` | 1 | 每个连接的队列对数量 |
+| `FLAGCX_IB_RD_ATOMIC_DEPTH` | 16 | 请求的每 QP RDMA Read/Atomic 深度。有效值受本地 HCA 和对端通告的响应方深度限制 |
 | `FLAGCX_IB_SPLIT_DATA_ON_QPS` | 0 | 设置为 1 时，在 QP 间分割数据 |
 | `FLAGCX_IB_ADDR_FAMILY` | 无 | IB 地址族。可选值：AF_IB、AF_INET、AF_INET6 |
 | `FLAGCX_IB_ADDR_RANGE` | 无 | IB 连接的 IP 地址范围 |
 | `FLAGCX_GDR_FLUSH_DISABLE` | 0 | 设置为 1 时，禁用 GDR 刷新操作 |
+| `FLAGCX_GDR_READ_REQUIRES_FLUSH` | -1 | 覆盖 GPUDirect RDMA READ 可见性的设备策略：`-1` 使用平台默认值，`0` 禁用要求，`1` 强制启用。当所选传输不具备 READ flush 能力时，强制启用将以安全失败方式处理 |
+| `FLAGCX_GDR_WRITE_REQUIRES_FLUSH` | -1 | 覆盖传入 GPUDirect RDMA WRITE 可见性的设备策略：`-1` 使用平台默认值，`0` 禁用要求，`1` 强制启用。禁用平台所需的 flush 仅供专家使用，存在安全风险 |
 | `FLAGCX_IBUC_SPLIT_DATA_ON_QPS` | 0 | 设置为 1 时，为 IBUC 在 QP 间分割数据 |
 
 ### IB 重传
@@ -241,6 +268,18 @@
 | `FLAGCX_DEVICE_ADAPTOR_PLUGIN` | 无 | 设备适配器插件共享库路径 |
 | `FLAGCX_NET_ADAPTOR_PLUGIN` | 无 | 网络适配器插件共享库路径 |
 | `FLAGCX_CCL_ADAPTOR_PLUGIN` | 无 | CCL 适配器插件共享库路径 |
+| `FLAGCX_TORCH_BACKEND` | `vendor` | Torch 插件后端。`vendor` 使用适配器的原生 Torch 包；`flagos` 使用 torch-fl，目前仅支持 Ascend、Enflame 和 TsingMicro |
+| `FLAGOS_INSTALL_PATH` | 无 | torch-fl 包根目录，包含 `include/flagos.h` 和 `lib/libflagos.so`，用于 `FLAGCX_TORCH_BACKEND=flagos` 构建 |
+| `FLAGOS_INCLUDE_DIR` | 无 | 包含 `flagos.h` 的显式目录；覆盖由 `FLAGOS_INSTALL_PATH` 推导的包含路径 |
+| `FLAGOS_LIBRARY_DIR` | 无 | 包含 `libflagos.so` 的显式目录；覆盖由 `FLAGOS_INSTALL_PATH` 推导的库路径 |
+
+Torch 插件支持以下后端矩阵（vendor 后端 / flagos 后端）：
+
+| 适配器 | `vendor` | `flagos` |
+|---------|----------|----------|
+| `ascend` | `torch_npu`，设备类型 `npu` | `torch_fl`，设备类型 `flagos` |
+| `enflame` | `torch_gcu`，设备类型 `gcu` | `torch_fl`，设备类型 `flagos` |
+| `tsm` | `torch_txda`，设备类型 `txda` | `torch_fl`，设备类型 `flagos` |
 
 ---
 

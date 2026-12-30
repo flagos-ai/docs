@@ -46,6 +46,8 @@ Device API 和集成构建控制项包括：
 - `SHMEM_HOME`：SHMEM 安装路径，默认为 `/usr/local/nvshmem`。
 - `USE_ACCL_BAREX=1`：启用 ACCL/Barex 网络适配器。
 - `COMPILE_KERNEL=1`：编译启用内核的 Device API 组件和测试。
+- `USE_XPUNETIO=1`：启用节点间 Device API 的 XPU NetIO GDA。需要将 `GDA_PROVIDER_HOME` 指向 XPU NetIO SDK 前缀（头文件、`libxpu_netio.so` 及 MLX5 提供者库）。
+- `FLAGCX_ADAPTOR=<adaptor>`：与 `FLAGCX_BITCODE_ARCH` 配合使用，将设备 bitcode 包含在 pip wheel 中。支持的适配器及 arch 值：CUDA（`sm_90`、`sm_120` 等）、Iluvatar（`ivcore11`）、Hygon（`gfx906`）、PPU。`FLAGCX_BITCODE_ADAPTOR_FLAGS` 已删除；根 Makefile 现在自动推导适配器和 CommTraits 标志。
 - `HOST_CXX_STANDARD`：在构建环境需要时覆盖主机端 C++ 语言标准。
 - `HOST_CXXFLAGS`：添加主机端编译器选项。
 - `JSON_INCLUDE_DIR`：覆盖 JSON 头文件包含目录。

@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="environment-variables.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="This document provides a comprehensive reference for all environment variables used in FlagCX. Table of Contents: FlagCX Environment Variables- Table of Contents, Debug and Logging, Communication Mode, Buffer and Memory, Proxy and Runtime, Topology Configuration, Tuner Configuration, HybridRunner..." />
+<meta property="og:description" content="This document provides a comprehensive reference for all environment variables used in FlagCX. Table of Contents: FlagCX Environment Variables- Table of Contents, Debug and Logging, Communication Mode, Buffer and Memory, Proxy and Runtime, Device API Net, Topology Configuration, Tuner Configurati..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="This document provides a comprehensive reference for all environment variables used in FlagCX. Table of Contents: FlagCX Environment Variables- Table of Contents, Debug and Logging, Communication Mode, Buffer and Memory, Proxy and Runtime, Topology Configuration, Tuner Configuration, HybridRunner..." />
+<meta name="description" content="This document provides a comprehensive reference for all environment variables used in FlagCX. Table of Contents: FlagCX Environment Variables- Table of Contents, Debug and Logging, Communication Mode, Buffer and Memory, Proxy and Runtime, Device API Net, Topology Configuration, Tuner Configurati..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>FlagCX Environment Variables &#8212; FlagCX Documentation</title>
@@ -70,7 +70,7 @@
     <script src="_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="_static/tippy/environment-variables.b4d59e73-7bf1-4b80-b347-92263d1ee1c4.js"></script>
+    <script defer="defer" src="_static/tippy/environment-variables.47628311-4a57-4c20-956e-587e4208e548.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'environment-variables';</script>
@@ -598,6 +598,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accl-barex-transport">ACCL/Barex transport</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-api-net">Device API Net</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#topology-configuration">Topology Configuration</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuner-configuration">Tuner Configuration</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybridrunner-configuration">HybridRunner Configuration</a></li>
@@ -638,6 +639,7 @@
 <li><p><a class="reference internal" href="#communication-mode"><span class="xref myst">Communication Mode</span></a></p></li>
 <li><p><a class="reference internal" href="#buffer-and-memory"><span class="xref myst">Buffer and Memory</span></a></p></li>
 <li><p><a class="reference internal" href="#proxy-and-runtime"><span class="xref myst">Proxy and Runtime</span></a></p></li>
+<li><p><a class="reference internal" href="#device-api-net"><span class="xref myst">Device API Net</span></a></p></li>
 <li><p><a class="reference internal" href="#topology-configuration"><span class="xref myst">Topology Configuration</span></a></p></li>
 <li><p><a class="reference internal" href="#tuner-configuration"><span class="xref myst">Tuner Configuration</span></a></p></li>
 <li><p><a class="reference internal" href="#hybridrunner-configuration"><span class="xref myst">HybridRunner Configuration</span></a></p></li>
@@ -772,9 +774,13 @@
 <td><p>0</p></td>
 <td><p>When set to 1, enables memory allocation via device adaptor</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_DMABUF_ENABLE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_VMM_MULTI_SEGMENT_ENABLE</span></code></p></td>
+<td><p>0 on Hygon DU; 1 on CUDA, MetaX, and PPU</p></td>
+<td><p>Permit a native VMM allocation and symmetric window to span multiple physical segments. When disabled, an explicit multi-segment allocation request returns <code class="docutils literal notranslate"><span class="pre">flagcxNotSupported</span></code>; single-segment VMM remains available.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_DMABUF_ENABLE</span></code></p></td>
 <td><p>0</p></td>
-<td><p>When set to 1, enables DMA-BUF support for memory registration</p></td>
+<td><p>When set to 1, prefer DMA-BUF for eligible device NET memory registration; otherwise use eligible VA routes. Multi-segment VMM can attempt one MR over its full VA range when the device and NET adaptor declare VMM VA support; the provider may still reject that range.</p></td>
 </tr>
 </tbody>
 </table>
@@ -801,7 +807,7 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_P2P_DISABLE</span></code></p></td>
 <td><p>0</p></td>
-<td><p>When set to 1, disables P2P transport</p></td>
+<td><p>When set to 1, disables intra-node peer transports, including traditional P2P and the RMA IPC fast path</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_P2P_SCHEDULE_DISABLE</span></code></p></td>
 <td><p>0</p></td>
@@ -934,6 +940,34 @@
 </div>
 <p>Build the adaptor with <code class="docutils literal notranslate"><span class="pre">USE_ACCL_BAREX=1</span></code>. These are deployment-specific settings, not universal defaults.</p>
 </section>
+</section>
+<hr class="docutils" />
+<section id="device-api-net">
+<h2>Device API Net<a class="headerlink" href="#device-api-net" title="Link to this heading">#</a></h2>
+<p>The default Device API backend always includes the existing Proxy FIFO path. The build may additionally bind one GDA implementation: <code class="docutils literal notranslate"><span class="pre">USE_XPUNETIO=1</span></code> supplies NVIDIA XPUNetIO GDA; the None binding supplies no GDA candidate. A DevComm selects Proxy or the compiled GDA during creation. Vendor Device API backends retain their own behavior. The CCL adaptor remains independent.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_GDA_ENABLE</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> skips GDA initialization and uses Proxy. <code class="docutils literal notranslate"><span class="pre">1</span></code> attempts the compiled GDA when Net resources are requested; an unavailable candidate falls back to Proxy only after all ranks confirm successful cleanup. All ranks must agree.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_XPU_NETIO_PROVIDER</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mlx5</span></code></p></td>
+<td><p>Internal XPU NetIO SDK provider passed to <code class="docutils literal notranslate"><span class="pre">xpu_netio_load_provider</span></code>. It does not select another FlagCX GDA implementation.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Migration</strong>: <code class="docutils literal notranslate"><span class="pre">FLAGCX_GDA_ENABLE</span></code> replaces <code class="docutils literal notranslate"><span class="pre">FLAGCX_DEVNET_ENABLE</span></code>; the old name is no longer read and has no compatibility alias. Replace existing <code class="docutils literal notranslate"><span class="pre">FLAGCX_DEVNET_ENABLE=0</span></code> settings with <code class="docutils literal notranslate"><span class="pre">FLAGCX_GDA_ENABLE=0</span></code> to keep GDA disabled.</p>
+<p><code class="docutils literal notranslate"><span class="pre">FLAGCX_DEVNET_TYPE</span></code> has been removed. The GDA implementation is fixed at build time.</p>
+</div></blockquote>
 </section>
 <hr class="docutils" />
 <section id="topology-configuration">
@@ -1079,37 +1113,46 @@
 <td><p>1</p></td>
 <td><p>Number of slices for uniRunner</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_NTHREADS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_MAX_THREADS</span></code></p></td>
+<td><p>512</p></td>
+<td><p>Maximum threads per block for the uniRunner RED/IPC executor kernel; the DAG-derived launch uses a power of two and at least 32 threads</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_MAX_BLOCKS</span></code></p></td>
 <td><p>32</p></td>
-<td><p>Number of threads per block for uniRunner</p></td>
+<td><p>Maximum total RED and IPC blocks for a uniRunner launch; the DAG-derived launch may use fewer blocks</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_NBLOCKS</span></code></p></td>
-<td><p>1</p></td>
-<td><p>Number of blocks for uniRunner</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_USE_LOCRED</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_NIPCBLOCKS</span></code></p></td>
 <td><p>0</p></td>
-<td><p>When set to 1, uses local reduction in uniRunner</p></td>
+<td><p>Legacy IPC block setting; DAG-derived static IPC launches override it</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_USE_RINGAG</span></code></p></td>
-<td><p>0</p></td>
-<td><p>When set to 1, uses ring allgather in uniRunner</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_IPCCHUNKSIZE</span></code></p></td>
+<td><p>262144</p></td>
+<td><p>IPC transfer chunk size in bytes; static IPC blocks own chunks by chunk index modulo the derived IPC block count</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_USE_SLICEDAR</span></code></p></td>
-<td><p>0</p></td>
-<td><p>When set to 1, uses sliced allreduce in uniRunner</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_ALGO</span></code></p></td>
+<td><p>unset</p></td>
+<td><p>Selects the algorithm for the benchmark collective. AllReduce: 0 RingAR, 1 GroupedAR, 2 IPC Ring AR, 3 LocRed, 4 RingAG, 5 hierarchical SlicedAR, 6 SlicedAR. AllGather: 7 GroupedAG, 8 P2P. AllGatherGemm: 9 built-in, 10 DSL. GemmReduceScatter: 11 built-in, 12 DSL. Unset preserves each operation’s previous default. A value for another operation is an error.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_NREDSLICES</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_CI_UNIRUNNER_SLICED_AR_MAX_BYTES</span></code></p></td>
+<td><p>64M</p></td>
+<td><p>Common CUDA/Hygon/PPU/MUSA/MetaX experimental SlicedAR upper bound; takes precedence over platform-specific CI overrides</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_NREDSLICES</span></code></p></td>
 <td><p>0</p></td>
 <td><p>Number of reduction slices for uniRunner (0 = auto)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_REDSLICESIZE</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_REDSLICESIZE</span></code></p></td>
 <td><p>65536</p></td>
 <td><p>Reduction slice size in bytes for uniRunner</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<blockquote>
+<div><p><strong>Migration</strong>: <code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_USE_LOCRED</span></code>, <code class="docutils literal notranslate"><span class="pre">USE_RINGAG</span></code>, <code class="docutils literal notranslate"><span class="pre">USE_SLICEDAR</span></code>, <code class="docutils literal notranslate"><span class="pre">NTHREADS</span></code>, and <code class="docutils literal notranslate"><span class="pre">NBLOCKS</span></code> no longer exist. Use the numeric <code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_ALGO</span></code> selector instead. <code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_ALGO_PATH</span></code> still specifies the DSL cache directory.</p>
+<p>DAG execution requires <code class="docutils literal notranslate"><span class="pre">COMPILE_KERNEL=1</span></code> on every rank (CUDA, Hygon/DU, PPU, MUSA, or MetaX). Other platforms return <code class="docutils literal notranslate"><span class="pre">flagcxNotSupported</span></code> for these paths.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">FLAGCX_USE_HETERO_COMM=1</span></code>, DAG algorithms reject calls between <code class="docutils literal notranslate"><span class="pre">flagcxGroupStart</span></code> and <code class="docutils literal notranslate"><span class="pre">flagcxGroupEnd</span></code> with <code class="docutils literal notranslate"><span class="pre">flagcxInvalidUsage</span></code>. Use <code class="docutils literal notranslate"><span class="pre">FLAGCX_UNIRUNNER_ALGO=8</span></code> for AllGather inside a user group.</p>
+</div></blockquote>
 </section>
 <hr class="docutils" />
 <section id="network-configuration">
@@ -1134,7 +1177,7 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_GID_INDEX</span></code></p></td>
 <td><p>-1</p></td>
-<td><p>GID index for RoCE. -1 means auto-detect</p></td>
+<td><p>GID index for IB/RoCE. The default <code class="docutils literal notranslate"><span class="pre">-1</span></code> automatically ranks <code class="docutils literal notranslate"><span class="pre">ibv_query_gid_ex()</span></code> candidates when supported and otherwise uses the legacy probe; a non-negative value selects that index explicitly</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_ROCE_VERSION_NUM</span></code></p></td>
 <td><p>2</p></td>
@@ -1188,23 +1231,35 @@
 <td><p>1</p></td>
 <td><p>Number of Queue Pairs per connection</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_SPLIT_DATA_ON_QPS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_RD_ATOMIC_DEPTH</span></code></p></td>
+<td><p>16</p></td>
+<td><p>Requested per-QP RDMA Read/Atomic depth. The effective value is capped by the local HCA and the peer’s advertised responder depth</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_SPLIT_DATA_ON_QPS</span></code></p></td>
 <td><p>0</p></td>
 <td><p>When set to 1, splits data across QPs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_ADDR_FAMILY</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_ADDR_FAMILY</span></code></p></td>
 <td><p>None</p></td>
 <td><p>Address family for IB. Values: AF_IB, AF_INET, AF_INET6</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_ADDR_RANGE</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IB_ADDR_RANGE</span></code></p></td>
 <td><p>None</p></td>
 <td><p>IP address range for IB connections</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_GDR_FLUSH_DISABLE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_GDR_FLUSH_DISABLE</span></code></p></td>
 <td><p>0</p></td>
 <td><p>When set to 1, disables GDR flush operations</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IBUC_SPLIT_DATA_ON_QPS</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_GDR_READ_REQUIRES_FLUSH</span></code></p></td>
+<td><p>-1</p></td>
+<td><p>Overrides the device policy for GPUDirect RDMA READ visibility: <code class="docutils literal notranslate"><span class="pre">-1</span></code> uses the platform default, <code class="docutils literal notranslate"><span class="pre">0</span></code> disables the requirement, and <code class="docutils literal notranslate"><span class="pre">1</span></code> forces it. Forcing the requirement fails closed when the selected transport has no READ flush capability</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_GDR_WRITE_REQUIRES_FLUSH</span></code></p></td>
+<td><p>-1</p></td>
+<td><p>Overrides the device policy for incoming GPUDirect RDMA WRITE visibility: <code class="docutils literal notranslate"><span class="pre">-1</span></code> uses the platform default, <code class="docutils literal notranslate"><span class="pre">0</span></code> disables the requirement, and <code class="docutils literal notranslate"><span class="pre">1</span></code> forces it. Disabling a platform-required flush is an expert-only unsafe override</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_IBUC_SPLIT_DATA_ON_QPS</span></code></p></td>
 <td><p>0</p></td>
 <td><p>When set to 1, splits data across QPs for IBUC</p></td>
 </tr>
@@ -1352,6 +1407,46 @@
 <td><p>None</p></td>
 <td><p>Path to CCL adaptor plugin shared library</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGCX_TORCH_BACKEND</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vendor</span></code></p></td>
+<td><p>Torch plugin backend. <code class="docutils literal notranslate"><span class="pre">vendor</span></code> uses the adaptor’s native Torch package; <code class="docutils literal notranslate"><span class="pre">flagos</span></code> uses torch-fl and currently supports only Ascend, Enflame and TsingMicro</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_INSTALL_PATH</span></code></p></td>
+<td><p>None</p></td>
+<td><p>torch-fl package root containing <code class="docutils literal notranslate"><span class="pre">include/flagos.h</span></code> and <code class="docutils literal notranslate"><span class="pre">lib/libflagos.so</span></code> for <code class="docutils literal notranslate"><span class="pre">FLAGCX_TORCH_BACKEND=flagos</span></code> builds</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_INCLUDE_DIR</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Explicit directory containing <code class="docutils literal notranslate"><span class="pre">flagos.h</span></code>; overrides the include path derived from <code class="docutils literal notranslate"><span class="pre">FLAGOS_INSTALL_PATH</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGOS_LIBRARY_DIR</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Explicit directory containing <code class="docutils literal notranslate"><span class="pre">libflagos.so</span></code>; overrides the library path derived from <code class="docutils literal notranslate"><span class="pre">FLAGOS_INSTALL_PATH</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The Torch plugin supports the following backend matrix (vendor backend / flagos backend):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Adaptor</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">vendor</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">flagos</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ascend</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch_npu</span></code>, device type <code class="docutils literal notranslate"><span class="pre">npu</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch_fl</span></code>, device type <code class="docutils literal notranslate"><span class="pre">flagos</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">enflame</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch_gcu</span></code>, device type <code class="docutils literal notranslate"><span class="pre">gcu</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch_fl</span></code>, device type <code class="docutils literal notranslate"><span class="pre">flagos</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch_txda</span></code>, device type <code class="docutils literal notranslate"><span class="pre">txda</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch_fl</span></code>, device type <code class="docutils literal notranslate"><span class="pre">flagos</span></code></p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1435,6 +1530,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accl-barex-transport">ACCL/Barex transport</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-api-net">Device API Net</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#topology-configuration">Topology Configuration</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuner-configuration">Tuner Configuration</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybridrunner-configuration">HybridRunner Configuration</a></li>

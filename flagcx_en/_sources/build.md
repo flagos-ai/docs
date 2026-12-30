@@ -46,6 +46,8 @@ Device API and integration build controls include:
 - `SHMEM_HOME`: SHMEM installation path; defaults to `/usr/local/nvshmem`.
 - `USE_ACCL_BAREX=1`: enable the ACCL/Barex network adaptor.
 - `COMPILE_KERNEL=1`: compile kernel-enabled Device API components and tests.
+- `USE_XPUNETIO=1`: enable XPU NetIO GDA for inter-node Device API. Requires `GDA_PROVIDER_HOME` pointing to the XPU NetIO SDK prefix (headers, `libxpu_netio.so`, and the MLX5 provider library).
+- `FLAGCX_ADAPTOR=<adaptor>`: required alongside `FLAGCX_BITCODE_ARCH` to include device bitcode in a pip wheel. Supported adaptors and arch values: CUDA (`sm_90`, `sm_120`, …), Iluvatar (`ivcore11`), Hygon (`gfx906`), PPU. `FLAGCX_BITCODE_ADAPTOR_FLAGS` has been removed; the root Makefile now derives the adaptor and CommTraits flags automatically.
 - `HOST_CXX_STANDARD`: override the host C++ language standard when required by the build environment.
 - `HOST_CXXFLAGS`: add host compiler flags.
 - `JSON_INCLUDE_DIR`: override the JSON header include directory.
