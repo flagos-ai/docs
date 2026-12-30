@@ -25,6 +25,34 @@ chip_adaptation_guide/cloud_adaptation_guide_index.md
 chip_adaptation_guide/edge_adaptation_guide_index.md
 ```
 
+---
+
+## FlagOS 2.3 Day 0 Supported Models
+
+FlagOS 2.3 provides Day 0 adaptation support for the following 31 models across diverse AI chips:
+
+:::{div} day0-model-list
+
+MiniCPM-o4.5 · MiniMax M2.7 · Qwen3.6-35B-A3B · DeepSeek-V4 · MiniCPM5-1B · Hy-MT2-30A3 · Hy-MT2-1.8B · Hy-MT2-7B · MiniMax M3 · GLM-5.2 · Hy3 · Qwen3.8-2.4T-A95B · Qwen3.8-27B · Qwen3.8-Flash-Next · GLM-5.3-Flash · Hy4 preview · MiniCPM5-2B · Xing4.0-29B-A4B · Qwen-Image-2.1 · MiniCPM-V4.7-1B · MiniCPM-V4.7-35B-A3B · MiniMax-M3.1-Flash · MiniCPM-OCR · MiniCPM-OCR-Jev · Hy4 flash · Hy4 · Xing4.1-Preview · Innata-0 · MiniCPM5-15B-A2.5B · Qwen4-35B-A3B · streamDLM
+
+:::
+
+````{grid} 1 1 1 1
+:gutter: 3
+:class: flagos-grid-sd
+
+```{grid-item-card} FlagRelease Model Catalog
+:class-card: flagos-card-sd
+
+Discover models already migrated and validated across diverse AI chips, with download links from Hugging Face, ModelScope, and Aihuanxin.
+
++++
+{{flagrelease_url}}
+```
+````
+
+---
+
 ## FlagOS Core Libraries
 
 ````{grid} 1 1 1 1
@@ -349,38 +377,6 @@ An out-of-tree backend that builds against unmodified `llama.cpp`, bringing llam
 
 +++
 {{ggml_fl_url}}
-```
-````
-
----
-
-## FlagOS 2.3 Day 0 Supported Models
-
-FlagOS 2.3 provides Day 0 adaptation support for the following 31 models across diverse AI chips:
-
-:::{div} day0-model-list
-
-MiniCPM-o4.5 · MiniMax M2.7 · Qwen3.6-35B-A3B · DeepSeek-V4 · MiniCPM5-1B · Hy-MT2-30A3 · Hy-MT2-1.8B · Hy-MT2-7B · MiniMax M3 · GLM-5.2 · Hy3 · Qwen3.8-2.4T-A95B · Qwen3.8-27B · Qwen3.8-Flash-Next · GLM-5.3-Flash · Hy4 preview · MiniCPM5-2B · Xing4.0-29B-A4B · Qwen-Image-2.1 · MiniCPM-V4.7-1B · MiniCPM-V4.7-35B-A3B · MiniMax-M3.1-Flash · MiniCPM-OCR · MiniCPM-OCR-Jev · Hy4 flash · Hy4 · Xing4.1-Preview · Innata-0 · MiniCPM5-15B-A2.5B · Qwen4-35B-A3B · streamDLM
-
-:::
-
----
-
-## Published Models via FlagRelease
-
-FlagRelease automates cross-chip migration and release of open-source large models. Browse the full published model catalog — including per-model hardware availability, release status, and download links — in the FlagRelease documentation.
-
-````{grid} 1 1 1 1
-:gutter: 3
-:class: flagos-grid-sd
-
-```{grid-item-card} FlagRelease Model Catalog
-:class-card: flagos-card-sd
-
-Discover models already migrated and validated across diverse AI chips, with download links from Hugging Face, ModelScope, and Aihuanxin.
-
-+++
-{{flagrelease_url}}
 ```
 ````
 
