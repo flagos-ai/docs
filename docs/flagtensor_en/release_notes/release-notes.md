@@ -17,7 +17,7 @@
 - **Multi-GPU Test Runner** — `tools/run_tests.py` with live progress display and YAML-driven operator selection.
 - **CI/CD Pipeline** — Quality gates (lint/format), correctness and performance pipelines.
 
-- **Enhanced Features**
+## Changed features
 
   - Hand-optimized Triton kernels with per-architecture autotune (Ampere, Hopper).
   - Vendor-agnostic backend abstraction with 15 registered vendors.

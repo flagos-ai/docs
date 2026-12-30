@@ -14,7 +14,7 @@
 - New GEMM operators: `dgemm`, `cgemm` and `zgemm`, plus Group GEMM on the NVIDIA backend.
 - New hardware backends: Ascend and Hygon DCU, alongside NVIDIA and Iluvatar.
 
-- **Enhanced Features**
+## Changed features
 
   - All Level-2 and Level-3 operators are now at the stable stage.
   - GEMM, triangular-solve and rank-update operators have been further optimized.
@@ -26,7 +26,7 @@
 - **CI/CD Pipeline** — GitHub Actions workflow with correctness tests, performance benchmarks, and pre-commit hooks.
 - **libtuner Autotuning** — Integrated libtuner for automatic kernel configuration tuning.
 
-- **Enhanced Features**
+## Changed features
 
   - hgemm optimized with block-pointer and TMA kernel variants.
   - amax small-N path optimized for improved performance.

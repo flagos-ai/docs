@@ -14,7 +14,7 @@
 - MUSA and PPU backends, selected in the build with `-DBACKEND=MUSA|PPU`.
 - `flagfft-cli` benchmark and plan-inspection tool.
 
-- **Enhanced Features**
+## Changed features
 
   - Plan selection and mixed-radix/four-step routes for large rank-1 transforms.
 

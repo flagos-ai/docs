@@ -14,7 +14,7 @@
 - Device detection with per-operator routing to vendor backends — NVIDIA, AMD, Hygon, Iluvatar, MetaX, Enflame, Ascend, Cambricon, Moore Threads, Intel and CPU — plus the `FLAG_ATTN_BACKEND` override.
 - Operator inventory (`conf/operators.yaml`) and a multi-device test scheduler with FlagGems-compatible JSON recording.
 
-- **Enhanced Features**
+## Changed features
 
   - Dense attention occupancy handling and auxiliary outputs.
 
@@ -26,15 +26,13 @@
 - FlashAttention extended with MQA/GQA, dropout and auxiliary outputs.
 - Device metadata exposed by the package (`vendor_name`, `device`, `backend_info`).
 
-- **Enhanced Features**
+## Changed features
 
   - Piecewise Attention rewritten with the same tiled online-softmax strategy as FlashAttention.
 
 ## v0.2.0
 
-## New features
-
-- **Enhanced Features**
+## Changed features
 
   - Attention mask applied only when needed.
   - A separate kernel computes the query gradient instead of atomic read-modify-write to global memory.

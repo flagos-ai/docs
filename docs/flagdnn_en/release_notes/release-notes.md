@@ -17,7 +17,7 @@
 - New hardware backends: Ascend, Hygon DCU, Moore Threads (MUSA) and Iluvatar, plus an updated T-Head backend.
 - New convolution operators: `conv_dgrad` and `conv_wgrad`.
 
-- **Enhanced Features**
+## Changed features
 
   - Long-context causal SDPA performance, including the causal d128 backward path.
   - Performance tuning across convolution, matmul, normalization and binary operators.
@@ -41,7 +41,7 @@
 - **Operator Registry** — Added `conf/operators.yaml` for standardized operator metadata.
 - **Graph Benchmark Suite** — Comprehensive benchmark framework for graph-mode operators.
 
-- **Enhanced Features**
+## Changed features
 
   - Eager-mode operators underwent deep performance tuning and framework restructuring.
   - Triton kernel launch patterns optimized to reduce overhead.

@@ -12,7 +12,7 @@
 - New sparse operators and formats: SpMM CSR expansion, col-major and COO-optimized variants, SpMM CSC/BSR, SpMV CSC/BSR and BSR-optimized variants, and SpSV SELL.
 - Backend coverage extended to Hygon DCU, MetaX (MACA), Moore Threads (MUSA) and Ascend (CANN), with backend selection through environment variables.
 
-- **Enhanced Features**
+## Changed features
 
   - SpMV CSR, SpGEMM and SDDMM performance.
 
@@ -37,7 +37,7 @@
 - **CI/CD Pipeline** — GPU CI workflow, nightly CPU checks, release drafter, pre-commit config.
   - Supported on NVIDIA.
 
-- **Enhanced Features**
+## Changed features
 
   - SpMV CSR and COO operators underwent significant optimization and accuracy improvements.
   - SpSV CSR and COO solvers expanded with comprehensive test coverage and descriptor-based API.

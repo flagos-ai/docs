@@ -7,9 +7,7 @@
 
 ## v0.3.0
 
-## New features
-
-- **Enhanced Features**
+## Changed features
 
   - The `gain` operator treats `0 dB` as identity gain.
   - `flag_audio` can be imported without installing torchaudio; torchaudio is only required by the test helpers.
@@ -23,7 +21,7 @@
 - Audio signal processing operators with multi-backend support.
 - Complete processing chain from raw audio to model input.
 
-- **Enhanced Features**
+## Changed features
 
   - Operators underwent deep performance tuning.
   - Triton kernel call optimization for reduced launch overhead.
