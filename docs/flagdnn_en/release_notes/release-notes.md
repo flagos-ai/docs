@@ -10,8 +10,6 @@
   - The NVIDIA build can be configured without an importable torch or triton.
   - Packaging points the build images at the published FlagOS repositories instead of the previous fallback source.
 
-- Source: upstream tag compare `v0.3.0...v0.4.0` (29 commits). No FEP in the release FEP set covers FlagDNN.
-
 ## v0.3.0
 
 - **Added Features**
