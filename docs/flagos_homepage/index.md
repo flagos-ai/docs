@@ -12,7 +12,18 @@ sd_hide_title: true
 A unified, open-source system software stack designed for a variety of AI chips
 
 [FlagOS Overview](overview.md){ .flagos-outline-btn }
+[What's New in FlagOS 2.3](whats_new.md){ .flagos-outline-btn }
 :::
+
+```{toctree}
+:maxdepth: 1
+:class: flagos-guide-root-toctree
+:hidden:
+
+whats_new.md
+chip_adaptation_guide/cloud_adaptation_guide_index.md
+chip_adaptation_guide/edge_adaptation_guide_index.md
+```
 
 ## FlagOS Core Libraries
 
