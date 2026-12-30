@@ -417,7 +417,7 @@ system:
   distributed_backend: nccl
 ```
 
-**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** —— FlagTune 代价模型没有可用缓存。
+**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** —— FlagOSTune 代价模型没有可用缓存。
 
 **`ValueError: Invalid entry in hostfile`** —— 由 `flag_gems_log_path` 指向 hostfile 引起，见 8.3 节。
 

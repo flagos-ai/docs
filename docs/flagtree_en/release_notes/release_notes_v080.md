@@ -20,7 +20,7 @@
 - FLIR upgrade:
   - Ascend platform: a Tensor View dialect and its compilation-optimization path, L1 reuse and on-chip memory management, and stronger instruction vectorization. See [FLIR](/FlagTree_overview/compilation_architecture/flir.md).
   - GPGPU platform: layout inference and optimization for domestic GPGPU platforms, a layout cost model, and a Warp dialect with a Tile Op to Warp Op to TTGIR chain.
-- Compiler optimizations and FlagTune:
-  - FlagTune ranks the legal configurations of adapted kernels with a model of the kernel on that platform and measures only the kept candidates: `triton.flagtune.flagtune` replaces `triton.autotune` on adapted kernels and is enabled with `FLAGTUNE_ENABLE=1`, while tuning cost and selected-kernel latency are reported as separate measurements. See [Compiler optimizations and FlagTune](/FlagTree_overview/compilation_architecture/compiler-optimizations.md).
+- Compiler optimizations and FlagOSTune:
+  - FlagOSTune ranks the legal configurations of adapted kernels with a model of the kernel on that platform and measures only the kept candidates: `triton.flagtune.flagtune` replaces `triton.autotune` on adapted kernels and is enabled with `FLAGTUNE_ENABLE=1`, while tuning cost and selected-kernel latency are reported as separate measurements. See [Compiler optimizations and FlagOSTune](/FlagTree_overview/compilation_architecture/compiler-optimizations.md).
   - Enhanced removal of unnecessary layout conversions on NVIDIA, controlled by `FLAGTREE_RLC_ENHANCE` (enabled by default), plus explicit barrier control for warp-specialized tasks, instruction reordering and fusion on selected domestic accelerators, low-precision formats with accumulator reuse, and removal of redundant barriers and waits.
   - The optimizations cover a cumulative twenty operator/device combinations across NVIDIA, T-Head PPU, Hygon, MetaX and Moore Threads, each pair counted once.

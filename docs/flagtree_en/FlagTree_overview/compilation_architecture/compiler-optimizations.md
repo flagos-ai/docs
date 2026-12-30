@@ -1,14 +1,14 @@
-# Compiler optimizations and FlagTune
+# Compiler optimizations and FlagOSTune
 
-FlagTree 0.8.0 extends its compiler optimizations and FlagTune over key Qwen and DeepSeek operators, targeting configuration-search cost, layout conversion, scheduling, register usage and synchronization. The capabilities on this page are applied to a cumulative twenty operator/device combinations across NVIDIA, T-Head PPU, Hygon, MetaX and Moore Threads. The twenty-pair target is cumulative rather than twenty new pairs in this release, each operator/device pair is counted once regardless of the number of shapes, tuning variants or optimizations, and the five-vendor scope does not require every optimization on every vendor.
+FlagTree 0.8.0 extends its compiler optimizations and FlagOSTune over key Qwen and DeepSeek operators, targeting configuration-search cost, layout conversion, scheduling, register usage and synchronization. The capabilities on this page are applied to a cumulative twenty operator/device combinations across NVIDIA, T-Head PPU, Hygon, MetaX and Moore Threads. The twenty-pair target is cumulative rather than twenty new pairs in this release, each operator/device pair is counted once regardless of the number of shapes, tuning variants or optimizations, and the five-vendor scope does not require every optimization on every vendor.
 
-## FlagTune: model-guided autotuning
+## FlagOSTune: model-guided autotuning
 
-FlagTune ranks the legal configurations of a kernel with a model of that kernel on that platform, and measures only the candidates the model keeps. On an adapted kernel it replaces `triton.autotune`.
+FlagOSTune ranks the legal configurations of a kernel with a model of that kernel on that platform, and measures only the candidates the model keeps. On an adapted kernel it replaces `triton.autotune`.
 
 A model bundle is identified by `(platform_key, op_id, variant, dtype_key)`. The bundle supplies the parameter space, input rules, safe feature expressions, version metadata and the XGBoost model, so no prior operator registration is required and model loading is lazy.
 
-FlagTune is opt-in per process; when it is off, the decorator behaves exactly like Triton's autotuner. How to enable it, the decorator arguments, the direct proposer API and the packaging rules are described in [Use FlagTune](../../user_guide/use-flagtune.md).
+FlagOSTune is opt-in per process; when it is off, the decorator behaves exactly like Triton's autotuner. How to enable it, the decorator arguments, the direct proposer API and the packaging rules are described in [Use FlagOSTune](../../user_guide/use-flagtune.md).
 
 ## Layout conversion
 

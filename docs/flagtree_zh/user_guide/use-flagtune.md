@@ -16,7 +16,7 @@ FlagOSTune 通过**性能预测与智能搜索**，在更大的配置空间中�
 
 ![FlagOSTune 架构图](../assets/images/flagostune-architecture.png)
 
-## 启用 FlagTune 并运行在线推理
+## 启用 FlagOSTune 并运行在线推理
 
 以下示例使用 NVIDIA H20 和 BF16 标量乘法。请在已安装 PyTorch、FlagGems 和支持 `triton.flagtune` 的 FlagTree 环境中运行。先检查模型依赖和当前设备。
 
@@ -24,11 +24,11 @@ FlagOSTune 通过**性能预测与智能搜索**，在更大的配置空间中�
 python - <<'PY'
 import flag_gems, numpy, sklearn, torch, xgboost, yaml
 from triton.flagtune import __version__
-print("FlagTune", __version__, "device", flag_gems.device)
+print("FlagOSTune", __version__, "device", flag_gems.device)
 PY
 ```
 
-若无法导入 `triton.flagtune`，请先确认当前 Python 环境使用的是支持 FlagTune 的 FlagTree 版本。已安装 FlagTree 的 Python 3.12 环境可用以下命令补齐模型依赖。
+若无法导入 `triton.flagtune`，请先确认当前 Python 环境使用的是支持 FlagOSTune 的 FlagTree 版本。已安装 FlagTree 的 Python 3.12 环境可用以下命令补齐模型依赖。
 
 ```bash
 python -m pip install "numpy>=1.26.4" "PyYAML>=6" \
@@ -198,7 +198,7 @@ def mul_scalar(x, y, factor, n_elements, BLOCK_SIZE: tl.constexpr):
     tl.store(y + i, v.to(tl.float32) * factor, mask=mask)
 ```
 
-外层的 `@libentry()` 在调用时应用「启用 FlagTune」一节的调优开关。`@libtuner` 通过 `policy="flagtune"` 选择调优策略。`flagtune_op_name` 指定算子，`flagtune_expand_op_name` 指定扩展搜索空间，两者同名时可省略后者。`flagtune_op_id` 和 `flagtune_variant` 对应上一节的 `op_id` 和 `variant`。
+外层的 `@libentry()` 在调用时应用「启用 FlagOSTune」一节的调优开关。`@libtuner` 通过 `policy="flagtune"` 选择调优策略。`flagtune_op_name` 指定算子，`flagtune_expand_op_name` 指定扩展搜索空间，两者同名时可省略后者。`flagtune_op_id` 和 `flagtune_variant` 对应上一节的 `op_id` 和 `variant`。
 
 保留原有的内核调用和结果校验，将最后一行改为 `print(mul_scalar.fn.best_config)`，从 `@libentry()` 包装的调优器读取配置。在 FlagGems 仓库根目录运行以下命令。
 

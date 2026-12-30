@@ -20,7 +20,7 @@
 - FLIR 升级：
   - 昇腾平台：引入 Tensor View 方言及其编译优化链路、L1 Reuse 与片上内存管理、增强的指令向量化。参见 [FLIR](/FlagTree_overview/compilation_architecture/flir.md)。
   - GPGPU 平台：面向国产 GPGPU 平台的 Layout 推导与优化、Layout 评估代价模型，以及 Tile Op 到 Warp Op 到 TTGIR 全链路的 Warp 方言。
-- 编译器优化与 FlagTune：
-  - FlagTune 用该平台上该 kernel 的模型对已适配 kernel 的合法配置排序，只测量保留的候选：在已适配 kernel 上用 `triton.flagtune.flagtune` 替代 `triton.autotune`，通过 `FLAGTUNE_ENABLE=1` 启用；调优成本与选中 kernel 的延迟作为两项独立测量分别报告。参见[编译器优化与 FlagTune](/FlagTree_overview/compilation_architecture/compiler-optimizations.md)。
+- 编译器优化与 FlagOSTune：
+  - FlagOSTune 用该平台上该 kernel 的模型对已适配 kernel 的合法配置排序，只测量保留的候选：在已适配 kernel 上用 `triton.flagtune.flagtune` 替代 `triton.autotune`，通过 `FLAGTUNE_ENABLE=1` 启用；调优成本与选中 kernel 的延迟作为两项独立测量分别报告。参见[编译器优化与 FlagOSTune](/FlagTree_overview/compilation_architecture/compiler-optimizations.md)。
   - NVIDIA 上增强的冗余 Layout 转换去除，由 `FLAGTREE_RLC_ENHANCE` 控制（默认开启）；另有 warp 特化任务的显式 barrier 控制、所选国产加速器上的指令重排与融合、低精度格式与累加器复用，以及冗余 barrier 与等待的去除。
   - 这些优化累计覆盖二十个算子/设备组合，涉及 NVIDIA、平头哥 PPU、海光、沐曦与摩尔线程，每个组合只计一次。

@@ -417,7 +417,7 @@ system:
   distributed_backend: nccl
 ```
 
-**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** — the FlagTune cost model has no cached manifest.
+**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** — the FlagOSTune cost model has no cached manifest.
 
 **`ValueError: Invalid entry in hostfile`** — caused by `flag_gems_log_path` pointing at the hostfile, as described in section 8.3.
 

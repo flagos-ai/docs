@@ -94,8 +94,8 @@ bash tools/operator_profile/profile.sh qwen \
 graph 运行不要加 `--enforce-eager`，只有 eager 运行才需要加。不要设置
 `VLLM_USE_BREAKABLE_CUDAGRAPH`，vLLM 会保持其按模型和版本的原生选择。
 
-`USE_FLAGTUNE=0` 关闭可选的远端 FlagTune 代价模型，同时保留 FlagGems kernel 及其
-本地 Triton 自动调优，使离线运行不依赖 FlagTune 模型下载。若远端 FlagTune 模型
+`USE_FLAGTUNE=0` 关闭可选的远端 FlagOSTune 代价模型，同时保留 FlagGems kernel 及其
+本地 Triton 自动调优，使离线运行不依赖 FlagOSTune 模型下载。若远端 FlagOSTune 模型
 可用且确属测试的一部分，再去掉该变量。
 
 `serve.sh` 在启动前会删除旧的 FlagGems 证据文件。路径来自

@@ -16,7 +16,7 @@ If a matching model already exists for the target platform and operator, the off
 
 ![FlagOSTune architecture](../assets/images/flagostune-architecture.png)
 
-## Enable FlagTune and run online inference
+## Enable FlagOSTune and run online inference
 
 The example below uses an NVIDIA H20 with BF16 scalar multiplication. Run it in an environment that has PyTorch, FlagGems and a FlagTree build that provides `triton.flagtune`. First check the model dependencies and the current device.
 
@@ -24,11 +24,11 @@ The example below uses an NVIDIA H20 with BF16 scalar multiplication. Run it in 
 python - <<'PY'
 import flag_gems, numpy, sklearn, torch, xgboost, yaml
 from triton.flagtune import __version__
-print("FlagTune", __version__, "device", flag_gems.device)
+print("FlagOSTune", __version__, "device", flag_gems.device)
 PY
 ```
 
-If `triton.flagtune` cannot be imported, first confirm that the current Python environment uses a FlagTree build with FlagTune support. On a Python 3.12 environment that already has FlagTree installed, the model dependencies can be installed with the command below.
+If `triton.flagtune` cannot be imported, first confirm that the current Python environment uses a FlagTree build with FlagOSTune support. On a Python 3.12 environment that already has FlagTree installed, the model dependencies can be installed with the command below.
 
 ```bash
 python -m pip install "numpy>=1.26.4" "PyYAML>=6" \
@@ -198,7 +198,7 @@ def mul_scalar(x, y, factor, n_elements, BLOCK_SIZE: tl.constexpr):
     tl.store(y + i, v.to(tl.float32) * factor, mask=mask)
 ```
 
-The outer `@libentry()` applies the tuning switches from the "Enable FlagTune" section at call time. `@libtuner` selects the tuning policy through `policy="flagtune"`. `flagtune_op_name` names the operator and `flagtune_expand_op_name` the extended search space; the latter can be omitted when both are the same. `flagtune_op_id` and `flagtune_variant` correspond to the `op_id` and `variant` of the previous section.
+The outer `@libentry()` applies the tuning switches from the "Enable FlagOSTune" section at call time. `@libtuner` selects the tuning policy through `policy="flagtune"`. `flagtune_op_name` names the operator and `flagtune_expand_op_name` the extended search space; the latter can be omitted when both are the same. `flagtune_op_id` and `flagtune_variant` correspond to the `op_id` and `variant` of the previous section.
 
 Keep the existing kernel call and result check, and change the last line to `print(mul_scalar.fn.best_config)` to read the configuration from the tuner wrapped by `@libentry()`. Run the command below in the FlagGems repository root.
 

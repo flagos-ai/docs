@@ -1,14 +1,14 @@
-# 编译器优化与 FlagTune
+# 编译器优化与 FlagOSTune
 
-FlagTree 0.8.0 面向 Qwen 与 DeepSeek 的关键算子扩展自身的编译器优化与 FlagTune，目标是降低配置搜索成本，并优化 Layout 转换、调度、寄存器使用与同步。本页所述能力累计覆盖二十个算子/设备组合，涉及 NVIDIA、平头哥 PPU、海光、沐曦与摩尔线程。二十个组合是累计口径，不是本次发布新增二十个；每个算子/设备对只计一次，与 shape、调优变体或优化项的数量无关；五家厂商的范围也不要求每家都具备全部优化。
+FlagTree 0.8.0 面向 Qwen 与 DeepSeek 的关键算子扩展自身的编译器优化与 FlagOSTune，目标是降低配置搜索成本，并优化 Layout 转换、调度、寄存器使用与同步。本页所述能力累计覆盖二十个算子/设备组合，涉及 NVIDIA、平头哥 PPU、海光、沐曦与摩尔线程。二十个组合是累计口径，不是本次发布新增二十个；每个算子/设备对只计一次，与 shape、调优变体或优化项的数量无关；五家厂商的范围也不要求每家都具备全部优化。
 
-## FlagTune：模型引导的自动调优
+## FlagOSTune：模型引导的自动调优
 
-FlagTune 用该平台上该 kernel 的模型对合法配置排序，只测量模型保留的候选。对已适配的 kernel，它替代 `triton.autotune`。
+FlagOSTune 用该平台上该 kernel 的模型对合法配置排序，只测量模型保留的候选。对已适配的 kernel，它替代 `triton.autotune`。
 
 模型包由 `(platform_key, op_id, variant, dtype_key)` 标识。模型包提供参数空间、输入规则、安全特征表达式、版本元数据与 XGBoost 模型，因此无需预先注册算子，且模型按需加载。
 
-FlagTune 按进程按需开启；未开启时，装饰器的行为与 Triton autotuner 完全一致。启用方式、装饰器参数、直接驱动模型的 API 与分发约定见[使用 FlagTune](../../user_guide/use-flagtune.md)。
+FlagOSTune 按进程按需开启；未开启时，装饰器的行为与 Triton autotuner 完全一致。启用方式、装饰器参数、直接驱动模型的 API 与分发约定见[使用 FlagOSTune](../../user_guide/use-flagtune.md)。
 
 ## Layout 转换
 
