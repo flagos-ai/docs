@@ -59,7 +59,7 @@ Two codegen backends consume the same package descriptor: Triton (default, `--co
 | 03 | Qwen3.8 27B IQ4_XS | NVIDIA RTX 5060 Ti (SM120) | Quantized weight streaming, MTP speculation, matched benchmarking |
 | 03 | Qwen3.8 27B IQ4_XS | AMD R9700 / W7900 (RDNA4 / RDNA3) | A 64-layer IQ4 megakernel on RDNA, 1.12–1.15× llama.cpp HIP |
 
-## Release status
+## Release version
 
 FlagMega ships as the `v0.1.0` tag. See [Release notes](../release_notes/release-notes.md).
 

@@ -72,4 +72,4 @@ FlagGems-vLLM follows semantic versioning:
 - **Minor** (0.x.0): New operators, features, backward-compatible changes.
 - **Patch** (0.0.x): Bug fixes, performance improvements.
 
-Releases are coordinated with **FlagGems** (upstream dependency; the package declares `flag-gems` without a version pin, and the FlagOS release manifest pins `v5.5.0`) and **vllm-plugin-fl** (downstream consumer).
+Releases are coordinated with **FlagGems** (upstream dependency; the package declares `flag-gems` without a version pin) and **vllm-plugin-fl** (downstream consumer).

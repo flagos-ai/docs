@@ -59,7 +59,7 @@ FlagMega 是面向 FlagTree 的分阶段模型编译器与运行时。它把模�
 | 03 | Qwen3.8 27B IQ4_XS | NVIDIA RTX 5060 Ti（SM120） | 量化权重流式加载、MTP 投机、对齐的基准测试 |
 | 03 | Qwen3.8 27B IQ4_XS | AMD R9700 / W7900（RDNA4 / RDNA3） | RDNA 上的 64 层 IQ4 megakernel，为 llama.cpp HIP 的 1.12–1.15 倍 |
 
-## 发布状态
+## 发布版本
 
 FlagMega 以 `v0.1.0` 标签发布。见[发布说明](../release_notes/release-notes.md)。
 
