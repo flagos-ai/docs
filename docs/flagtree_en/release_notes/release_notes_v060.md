@@ -21,5 +21,5 @@
 - 3.3.x branch:
   - Added [ARM64 CPU](/getting_started/install-arm64-cpu.md) as a new backend that supports [TLE-CPU](/user_guide/use-tle-cpu.md).
 
-- **Enhanced Features**
-  - Enhanced FLIR.
+## Changed features
+- Enhanced FLIR.

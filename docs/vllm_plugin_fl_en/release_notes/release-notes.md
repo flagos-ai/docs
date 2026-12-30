@@ -50,12 +50,10 @@ vllm-plugin-FL v0.3.1 is the final release of the vLLM 0.24.0 line: 47 commits a
 - Three-stage CI (pull request, nightly, weekly) with diff-based platform routing and label-gated pull request tests; T-Head PPU CI added, MetaX CI enabled with vLLM bumped to 0.24.0.
 - Common attention metadata captured in accelerator graphs, and cached operators prewarmed before graph capture.
 
-- **Fixed Issues**
-
-  - Stale FlashAttention modules left after a failed Kunlunxin import, and the Kunlunxin/Ascend Triton compatibility hook.
-  - Partial RoPE for MiniMax-M3 through FL dispatch.
-  - Iluvatar multiple attention caches bound without a CUDA capability override.
-  - Ascend graph dispatch, pipeline-parallel cache and mixed-attention paths.
+- Stale FlashAttention modules left after a failed Kunlunxin import, and the Kunlunxin/Ascend Triton compatibility hook.
+- Partial RoPE for MiniMax-M3 through FL dispatch.
+- Iluvatar multiple attention caches bound without a CUDA capability override.
+- Ascend graph dispatch, pipeline-parallel cache and mixed-attention paths.
 
 ## v0.3.0
 
@@ -79,10 +77,10 @@ vllm-plugin-FL v0.2.2 requires [vllm v0.20.2](https://github.com/vllm-project/vl
 - Hygon DCU platform support with DTK container-based deployment
 - Serving-based test workflow (vllm serve + OpenAI client) for multimodal models
 
-- **Improved Features**
+## Changed features
 
-  - Extended NVIDIA platform test matrix with Qwen3.6 model coverage
-  - Updated vLLM compatibility to v0.20.x
+- Extended NVIDIA platform test matrix with Qwen3.6 model coverage
+- Updated vLLM compatibility to v0.20.x
 
 ## v0.2.1
 
@@ -112,10 +110,10 @@ vllm-plugin-FL v0.1.0+vllm0.13.0 requires [vllm v0.13.0](https://github.com/vllm
 - YAML configuration file support for complete dispatch policy override
 - Multi-process safe operator registry with thread-safe cache operations
 
-- **Improved Features**
+## Changed features
 
-  - Optimized dispatch flow with caching for resolved operators
-  - Fallback mechanism from preferred backend to available alternatives on failure
-  - Per-operator backend selection order configuration
-  - Whitelist and blacklist support for FlagGems and OOT operators
-  - Debug logging mode for dispatch system troubleshooting
+- Optimized dispatch flow with caching for resolved operators
+- Fallback mechanism from preferred backend to available alternatives on failure
+- Per-operator backend selection order configuration
+- Whitelist and blacklist support for FlagGems and OOT operators
+- Debug logging mode for dispatch system troubleshooting
