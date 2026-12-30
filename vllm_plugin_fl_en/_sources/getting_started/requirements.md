@@ -2,17 +2,6 @@
 
 ## Software Requirements
 
-The following table summarizes the required software and the version supported by each release of vllm-plugin-FL:
-
-| Requirement | v0.1.0+vllm0.13.0 | v0.2.2 (vLLM 0.20.2) | v0.3.1 (vLLM 0.24.0) | Notes |
-|-------------|----------------------|----------------------|----------------------|-------|
-| Python | 3.10 - 3.13 | 3.10 - 3.13 | 3.10 - 3.13 | Required |
-| PyTorch | >= 2.7.1 | >= 2.7.1 | >= 2.7.1 | Required |
-| vLLM | 0.13.0 | 0.20.2 | 0.24.0 | From official release (NVIDIA) or source with `VLLM_TARGET_DEVICE=empty` (non-NVIDIA) |
-| FlagGems | >= v5.0.0 | >= v5.0.0 | v5.3.4; >= v5.0.0 supported | Required for operator dispatch. The [installation](install.md) step pins `v5.3.4` (the version the upstream README installs) |
-| FlagCX | v0.13.0 | v0.13.0 | v0.13.0 | Optional, for multi-chip communication |
-| FlagTree | 0.4.0 | 0.4.0 | 0.7.0 | Built from the `0.7.0` release branch with the matching vendor backend (see the [installation](install.md) step) |
-
 ### Branch-to-vLLM mapping
 
 The plugin repository uses long-lived branches that each track one community
@@ -43,7 +32,7 @@ shared by the documented platform stacks; the
 [platform deployment guide](platform-deployment-vllm-0.32.md) for your chip is
 authoritative.
 
-| Requirement | `v0.5.0` (vLLM 0.32.0) | Notes |
+| Requirement | [`v0.5.0`](https://docs.flagos.io/projects/vllm-plugin-FL/en/latest/getting_started/platform-deployment-vllm-0.32.html) (vLLM 0.32.0) | Notes |
 |-------------|----------------------|-------|
 | Python | 3.10 - 3.13 | Supplied by the platform image, for example 3.10 on Kunlunxin P800 and 3.11 on Ascend 910C |
 | PyTorch | >= 2.9.0 | Supplied by the platform image, for example `2.9.0+cu129` on Kunlunxin P800 and `2.10.0+cpu` with torch-npu `2.10.0` on Ascend 910C |
@@ -101,20 +90,6 @@ The following table summarizes supported hardware and their verification status:
 | Enflame | S60 | — | — | Supported | Enflame GCU backend (`gcu`); see the installation guide for the container setup |
 | Alibaba PPU | PPU | — | — | Supported | Empty-mode support; source build of the FlagTree PPU backend is still in progress |
 
-```{note}
-Release scope for vllm-plugin-FL v0.5.0, per FEP
-[0140](https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md):
-on the vLLM 0.24.0 line this cycle completes adaptation for Ascend, Kunlunxin,
-Enflame, Tsingmicro and Horizon, while Moore Threads, T-Head, Hygon, MetaX and
-Iluvatar stay on the 2.2 baseline; vLLM 0.32.0 is released across the ten
-2.2-cycle vendors plus NVIDIA and AMD; the table above also lists EVAS E100/E200, which the plugin's vLLM 0.32.0 branch documents as supported, making thirteen platforms in
-the table above.
-
-Horizon is named in the FEP as part of the 0.24.0-line adaptation scope; the
-vllm-plugin-FL repository has no vendor backend, branch or deployment guide for
-it yet, so it does not appear in either table.
-```
-
 ## Supported models
 
 In theory, vllm-plugin-FL can support all models available in vLLM if no unsupported operators are involved. The following models have been end-to-end verified:
@@ -134,9 +109,3 @@ In theory, vllm-plugin-FL can support all models available in vLLM if no unsuppo
 | Qwen2.5-1.5B | Supported | [Run an inference task](run-inference-task.md) |
 
 For the dispatch API used by these models, see the [Dispatch API Reference](../reference/dispatch-api-reference.md). For the version each plugin branch pairs with, see the version table in the [installation guide](install.md).
-
-The vLLM 0.32.0 line documents its own verified model set on the
-[`0.5.0-dev` branch](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/README.md),
-which adds DeepSeek-V4-Flash (ModelSlim W8A8, Ascend TP8) alongside the models
-above. Check the model list in the branch README before planning a deployment
-on a platform that is only documented for vLLM 0.32.0.

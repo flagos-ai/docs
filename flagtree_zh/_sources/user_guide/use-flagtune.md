@@ -14,7 +14,22 @@ FlagOSTune 通过**性能预测与智能搜索**，在更大的配置空间中�
 
 如果目标平台和算子已有匹配的模型，可以跳过图中的离线训练阶段，直接启用在线调优。下面以 FlagGems 为例，介绍如何加载已发布的模型并验证调优是否生效。
 
-![FlagOSTune\_architecture\.png](图片和附件/FlagOSTune_architecture.png)
+```{mermaid}
+flowchart TB
+  subgraph OFF["离线训练 · 基于实测数据学习配置性能规律"]
+    direction LR
+    A["配置采集<br/>记录实测延迟"] --> B["组内排序<br/>同一输入下比较"] --> C["模型训练<br/>XGBoost 排序"] --> D["模型发布<br/>按平台与算子变体分发"]
+  end
+  M(["排序模型<br/>按需下载到 ~/.flagtree/flagtune_models"])
+  C --> M
+  subgraph ON["在线调优 · 缓存未命中时触发智能搜索"]
+    direction LR
+    E["首批实测<br/>缩小候选配置集合"] --> F["遗传搜索<br/>生成新配置并补测"] --> G["选优与缓存<br/>复用实测最优配置"]
+  end
+  M -->|"模型推荐 Top-K 候选"| E
+  E -.->|"首批实测结果参与最终选优"| G
+  G -.->|"缓存命中"| H["缓存命中<br/>后续调用复用已调优配置"]
+```
 
 # 启用 FlagTune 并运行在线推理
 

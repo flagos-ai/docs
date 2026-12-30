@@ -12,8 +12,8 @@
 <meta property="og:url" content="user_guide/use-flagtune.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
 <meta property="og:description" content="FlagOSTune 是面向 Triton 算子的自动调优工具，旨在 扩大配置搜索空间、降低调优开销、提升算子执行性能 。当前已支持 Nvidia、摩尔线程、沐曦、昇腾、平头哥和海光架构。 应用场景: 大模型推理过程中，批大小和序列长度的动态变化带来多样化的算子输入形状，不同硬件平台的最优配置也存在差异。 FlagOSTune 通过 性能预测与智能搜索 ，在更大的配置空间中寻找低延迟配置，同时减少候选配置的编译和实测次数，缩短首次调优时间。 整体架构: 采用 离线模型训练 + 在线智能搜索 的两阶段调优架构。FlagTree 基于设备实测数据训练 XGBoost 排序模型，在线结合模型推..." />
-<meta property="og:image" content="user_guide/user_guide/%E5%9B%BE%E7%89%87%E5%92%8C%E9%99%84%E4%BB%B6/FlagOSTune_architecture.png" />
-<meta property="og:image:alt" content="FlagOSTune_architecture.png" />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
 <meta name="description" content="FlagOSTune 是面向 Triton 算子的自动调优工具，旨在 扩大配置搜索空间、降低调优开销、提升算子执行性能 。当前已支持 Nvidia、摩尔线程、沐曦、昇腾、平头哥和海光架构。 应用场景: 大模型推理过程中，批大小和序列长度的动态变化带来多样化的算子输入形状，不同硬件平台的最优配置也存在差异。 FlagOSTune 通过 性能预测与智能搜索 ，在更大的配置空间中寻找低延迟配置，同时减少候选配置的编译和实测次数，缩短首次调优时间。 整体架构: 采用 离线模型训练 + 在线智能搜索 的两阶段调优架构。FlagTree 基于设备实测数据训练 XGBoost 排序模型，在线结合模型推..." />
 <meta name="twitter:card" content="summary_large_image" />
 
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/use-flagtune.24dab964-11bf-470c-89c1-f73520c86a3c.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/use-flagtune.f7b9d441-7aca-4376-b731-2186dc49a3e8.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/use-flagtune';</script>
@@ -693,10 +693,22 @@
 <h2><strong>整体架构</strong><a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>采用<strong>离线模型训练 + 在线智能搜索</strong>的两阶段调优架构。FlagTree 基于设备实测数据训练 XGBoost 排序模型，在线结合模型推荐与遗传算法探索高性能配置，最终由 FlagGems/Flagems-vllm算子库缓存实测最优配置，供后续调用复用。</p>
 <p>如果目标平台和算子已有匹配的模型，可以跳过图中的离线训练阶段，直接启用在线调优。下面以 FlagGems 为例，介绍如何加载已发布的模型并验证调优是否生效。</p>
-<p><a href="user_guide/%E5%9B%BE%E7%89%87%E5%92%8C%E9%99%84%E4%BB%B6/FlagOSTune_architecture.png" data-lightbox="image-set">
-<img alt="FlagOSTune_architecture.png" src="user_guide/%E5%9B%BE%E7%89%87%E5%92%8C%E9%99%84%E4%BB%B6/FlagOSTune_architecture.png" /></a>
-</p>
-</section>
+<div class="mermaid">
+            flowchart TB
+  subgraph OFF[&quot;离线训练 · 基于实测数据学习配置性能规律&quot;]
+    direction LR
+    A[&quot;配置采集&lt;br/&gt;记录实测延迟&quot;] --&gt; B[&quot;组内排序&lt;br/&gt;同一输入下比较&quot;] --&gt; C[&quot;模型训练&lt;br/&gt;XGBoost 排序&quot;] --&gt; D[&quot;模型发布&lt;br/&gt;按平台与算子变体分发&quot;]
+  end
+  M([&quot;排序模型&lt;br/&gt;按需下载到 ~/.flagtree/flagtune_models&quot;])
+  C --&gt; M
+  subgraph ON[&quot;在线调优 · 缓存未命中时触发智能搜索&quot;]
+    direction LR
+    E[&quot;首批实测&lt;br/&gt;缩小候选配置集合&quot;] --&gt; F[&quot;遗传搜索&lt;br/&gt;生成新配置并补测&quot;] --&gt; G[&quot;选优与缓存&lt;br/&gt;复用实测最优配置&quot;]
+  end
+  M --&gt;|&quot;模型推荐 Top-K 候选&quot;| E
+  E -.-&gt;|&quot;首批实测结果参与最终选优&quot;| G
+  G -.-&gt;|&quot;缓存命中&quot;| H[&quot;缓存命中&lt;br/&gt;后续调用复用已调优配置&quot;]
+        </div></section>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="flagtune">
 <h1>启用 FlagTune 并运行在线推理<a class="headerlink" href="#flagtune" title="Link to this heading">#</a></h1>

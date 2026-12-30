@@ -2,17 +2,6 @@
 
 ## 软件要求
 
-下表汇总了各版本 vllm-plugin-FL 所需的软件及其版本：
-
-| 要求 | v0.1.0+vllm0.13.0 | v0.2.2（vLLM 0.20.2） | v0.3.1（vLLM 0.24.0） | 备注 |
-|-------------|----------------------|----------------------|----------------------|-------|
-| Python | 3.10 - 3.13 | 3.10 - 3.13 | 3.10 - 3.13 | 必需 |
-| PyTorch | >= 2.7.1 | >= 2.7.1 | >= 2.7.1 | 必需 |
-| vLLM | 0.13.0 | 0.20.2 | 0.24.0 | NVIDIA 使用官方发布；非 NVIDIA 需以 `VLLM_TARGET_DEVICE=empty` 从源码安装 |
-| FlagGems | >= v5.0.0 | >= v5.0.0 | v5.3.4；支持 >= v5.0.0 | 算子调度必需。[安装](install.md)步骤固定使用 `v5.3.4`（与上游 README 一致） |
-| FlagCX | v0.13.0 | v0.13.0 | v0.13.0 | 可选，用于多芯片通信 |
-| FlagTree | 0.4.0 | 0.4.0 | 0.7.0 | 从 `0.7.0` 发版分支配合对应厂商 backend 源码编译（见[安装](install.md)步骤） |
-
 ### 分支与 vLLM 版本对应
 
 插件仓库使用长期分支，每个分支跟踪一个社区 vLLM 版本。已发布版本在对应分支上打 tag；
@@ -37,7 +26,7 @@ vLLM 0.32.0 是 vllm-plugin-FL v0.5.0 的主发布目标，通过插件仓库的
 Triton 提供方。下表汇总各平台软件栈共有的取值；你所用芯片的
 [平台部署指南](platform-deployment-vllm-0.32.md)才具有最终效力。
 
-| 要求 | `v0.5.0`（vLLM 0.32.0） | 备注 |
+| 要求 | [`v0.5.0`](https://docs.flagos.io/projects/vllm-plugin-FL/zh-cn/latest/getting_started/platform-deployment-vllm-0.32.html)（vLLM 0.32.0） | 备注 |
 |-------------|----------------------|-------|
 | Python | 3.10 - 3.13 | 由平台镜像提供，例如昆仑芯 P800 为 3.10、Ascend 910C 为 3.11 |
 | PyTorch | >= 2.9.0 | 由平台镜像提供，例如昆仑芯 P800 为 `2.9.0+cu129`、Ascend 910C 为 `2.10.0+cpu` 配 torch-npu `2.10.0` |
@@ -95,17 +84,6 @@ vLLM 0.32.0 版本线未记录 ARM64 CPU 推理。仅 CPU 主机请使用 vLLM 0
 | 燧原 | S60 | — | — | 支持 | 燧原 GCU 后端（`gcu`）；容器环境配置参见安装指南 |
 | 阿里 PPU | PPU | — | — | 支持 | empty-mode 支持；FlagTree PPU backend 源码编译仍在进行中 |
 
-```{note}
-vllm-plugin-FL v0.5.0 的发布范围，依据 FEP
-[0140](https://github.com/flagos-ai/community/blob/main/fep/sig-framework/0140-vllm-multi-version-platform-compatibility.md)：
-在 vLLM 0.24.0 版本线上，本轮完成 Ascend、昆仑芯、燧原、清微与地平线的适配，
-摩尔线程、T-Head、海光、沐曦与天数维持 2.2 基线；vLLM 0.32.0 覆盖十家 2.2 周期
-厂商加 NVIDIA 与 AMD；上表另列象帝先 EVAS E100/E200，插件 vLLM 0.32.0 分支已文档化其支持，因此共十三平台。
-
-地平线在 FEP 中列为本轮 0.24.0 线的适配对象，但 vllm-plugin-FL 仓库目前尚无
-对应的厂商后端、分支或部署指南，因此未列入上述任一表格。
-```
-
 ## 支持的模型
 
 理论上，如果不涉及不支持的算子，vllm-plugin-FL 可以支持 vLLM 中所有可用的模型。以下模型已经过端到端验证：
@@ -125,9 +103,3 @@ vllm-plugin-FL v0.5.0 的发布范围，依据 FEP
 | Qwen2.5-1.5B | 支持 | [运行推理任务](run-inference-task.md) |
 
 这些模型使用的调度 API 参见[调度 API 参考](../reference/dispatch-api-reference.md)。插件分支与 vLLM 版本的对应关系参见[安装指南](install.md)中的版本表。
-
-vLLM 0.32.0 版本线在
-[`0.5.0-dev` 分支](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/README.md)
-中记录了自己的已验证模型集合，在上述模型之外新增 DeepSeek-V4-Flash（ModelSlim
-W8A8，Ascend TP8）。若目标平台只在 vLLM 0.32.0 上有文档，规划部署前请先核对该分支
-README 的模型列表。

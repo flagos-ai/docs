@@ -12,8 +12,8 @@
 <meta property="og:url" content="user_guide/use-flagtune.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
 <meta property="og:description" content="FlagOSTune is an automatic tuning tool for Triton operators. It aims to widen the configuration search space, reduce tuning overhead and improve operator execution performance. It currently supports NVIDIA, Moore Threads, MetaX, Ascend, T-Head and Hygon architectures. When to use it: During large..." />
-<meta property="og:image" content="_images/flagostune-architecture.png" />
-<meta property="og:image:alt" content="FlagOSTune architecture" />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
 <meta name="description" content="FlagOSTune is an automatic tuning tool for Triton operators. It aims to widen the configuration search space, reduce tuning overhead and improve operator execution performance. It currently supports NVIDIA, Moore Threads, MetaX, Ascend, T-Head and Hygon architectures. When to use it: During large..." />
 <meta name="twitter:card" content="summary_large_image" />
 
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/use-flagtune.a5789662-e861-4372-8a34-14c8ba2735b8.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/use-flagtune.4c0be433-ba35-438b-832c-56a784daec85.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/use-flagtune';</script>
@@ -688,10 +688,22 @@
 <h2>Architecture<a class="headerlink" href="#architecture" title="Link to this heading">#</a></h2>
 <p>Tuning runs in two stages: <strong>offline model training plus online intelligent search</strong>. FlagTree trains an XGBoost ranking model on measured device data; online, model recommendations are combined with a genetic algorithm to explore high-performance configurations, and the FlagGems / FlagGems-vLLM operator libraries finally cache the measured best configuration for later reuse.</p>
 <p>If a matching model already exists for the target platform and operator, the offline training stage can be skipped and online tuning enabled directly. The rest of this page uses FlagGems to show how to load a published model and confirm that tuning takes effect.</p>
-<p><a href="../_images/flagostune-architecture.png" data-lightbox="image-set">
-<img alt="FlagOSTune architecture" src="../_images/flagostune-architecture.png" /></a>
-</p>
-</section>
+<div class="mermaid">
+            flowchart TB
+  subgraph OFF[&quot;Offline training · learns configuration performance patterns from measured data&quot;]
+    direction LR
+    A[&quot;Configuration collection&lt;br/&gt;records the measured latency&quot;] --&gt; B[&quot;Intra-group ranking&lt;br/&gt;compares candidates under the same input shape&quot;] --&gt; C[&quot;Model training&lt;br/&gt;trains the XGBoost ranking model&quot;] --&gt; D[&quot;Model release&lt;br/&gt;ships model packages per platform and operator variant&quot;]
+  end
+  M([&quot;Ranking model&lt;br/&gt;downloaded on demand to ~/.flagtree/flagtune_models&quot;])
+  C --&gt; M
+  subgraph ON[&quot;Online tuning · triggered by an intelligent search whenever the cache misses&quot;]
+    direction LR
+    E[&quot;First batch measurement&lt;br/&gt;narrows the candidate space&quot;] --&gt; F[&quot;Genetic search&lt;br/&gt;generates new configurations&quot;] --&gt; G[&quot;Select best and cache&lt;br/&gt;stores the fastest configuration&quot;]
+  end
+  M --&gt;|&quot;model recommends Top-K candidates&quot;| E
+  E -.-&gt;|&quot;first-batch results take part in the final selection&quot;| G
+  G -.-&gt;|&quot;cache hit&quot;| H[&quot;Cache hit&lt;br/&gt;later calls reuse the tuned configuration&quot;]
+        </div></section>
 <section id="enable-flagostune-and-run-online-inference">
 <h2>Enable FlagOSTune and run online inference<a class="headerlink" href="#enable-flagostune-and-run-online-inference" title="Link to this heading">#</a></h2>
 <p>The example below uses an NVIDIA H20 with BF16 scalar multiplication. Run it in an environment that has PyTorch, FlagGems and a FlagTree build that provides <code class="docutils literal notranslate"><span class="pre">triton.flagtune</span></code>. First check the model dependencies and the current device.</p>

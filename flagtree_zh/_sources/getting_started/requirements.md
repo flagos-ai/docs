@@ -15,7 +15,7 @@
 
 |分支|厂商|后端|Triton 版本|用户手册|
 |:-----|:-----|:------|:----------------|:--------|
-|[main](https://github.com/flagos-ai/flagtree/tree/main)|NVIDIA<br>NVIDIA TileIR<br>AMD<br>燧原（Enflame）<br>天数智芯（ILUVATAR）<br>海光信息（HYGON）<br>摩尔线程（Moore Threads）<br>阿里达摩院（DAMO ACADEMY）<br>华为昇腾（Huawei Ascend）<br>辉羲智能（Huixi）<br>沐曦股份（MetaX）<br>曦望芯科（Sunrise）<br>KLX<br>平头哥（T-Head）<br>进迭时空（SpacemiT）<br>清微智能（Tsingmicro）<br>奕行智能（EVAS Intelligence）|[nvidia](/third_party/nvidia/)<br>[tileir](/third_party/tileir/)<br>[amd](/third_party/amd/)<br>[enflame](/third_party/enflame/)<br>[iluvatar](/third_party/iluvatar/)<br>[hcu](/third_party/hcu/)<br>[mthreads](/third_party/mthreads/)<br>[damoacademy](/third_party/thrive/)<br>[ascend](/third_party/ascend/)<br>[rpu](/third_party/rpu/)<br>[metax](/third_party/metax/)<br>[sunrise](/third_party/sunrise/)<br>[xpu](/third_party/xpu/)<br>[ppu](/third_party/ppu/)<br>[spacemit](/third_party/spacemit/)<br>[tsingmicro](/third_party/tsingmicro/)<br>[evas](/third_party/evas/)|3.6|[nvidia 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-nvidia)<br>[tileir 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-tileir)<br>[amd 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-amd)<br>[enflame 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-enflame)<br>[iluvatar 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-iluvatar)<br>[hcu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-hcu)<br>[mthreads 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-mthreads)<br>-<br>[ascend 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ascend)<br>[rpu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-rpu)<br>[metax 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-metax)<br>[sunrise 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-sunrise)<br>[xpu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-xpu)<br>[ppu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ppu)<br>[spacemit 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-spacemit)<br>[tsingmicro 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-tsingmicro)<br>[evas 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-evas)|
+|[main](https://github.com/flagos-ai/flagtree/tree/main)|NVIDIA<br>NVIDIA TileIR<br>AMD<br>燧原（Enflame）<br>天数智芯（ILUVATAR）<br>海光信息（HYGON）<br>摩尔线程（Moore Threads）<br>阿里达摩院（DAMO ACADEMY）<br>华为昇腾（Huawei Ascend）<br>辉羲智能（Huixi）<br>沐曦股份（MetaX）<br>曦望芯科（Sunrise）<br>KLX<br>平头哥（T-Head）<br>进迭时空（SpacemiT）<br>清微智能（Tsingmicro）<br>奕行智能（EVAS Intelligence）|[nvidia](https://github.com/flagos-ai/FlagTree/tree/main/third_party/nvidia/)<br>[tileir](https://github.com/flagos-ai/FlagTree/tree/main/third_party/tileir/)<br>[amd](https://github.com/flagos-ai/FlagTree/tree/main/third_party/amd/)<br>[enflame](https://github.com/flagos-ai/FlagTree/tree/main/third_party/enflame/)<br>[iluvatar](https://github.com/flagos-ai/FlagTree/tree/main/third_party/iluvatar/)<br>[hcu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/hcu/)<br>[mthreads](https://github.com/flagos-ai/FlagTree/tree/main/third_party/mthreads/)<br>[damoacademy](https://github.com/flagos-ai/FlagTree/tree/main/third_party/thrive/)<br>[ascend](https://github.com/flagos-ai/FlagTree/tree/main/third_party/ascend/)<br>[rpu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/rpu/)<br>[metax](https://github.com/flagos-ai/FlagTree/tree/main/third_party/metax/)<br>[sunrise](https://github.com/flagos-ai/FlagTree/tree/main/third_party/sunrise/)<br>[xpu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/xpu/)<br>[ppu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/ppu/)<br>[spacemit](https://github.com/flagos-ai/FlagTree/tree/main/third_party/spacemit/)<br>[tsingmicro](https://github.com/flagos-ai/FlagTree/tree/main/third_party/tsingmicro/)<br>[evas](https://github.com/flagos-ai/FlagTree/tree/main/third_party/evas/)|3.6|[nvidia 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-nvidia)<br>[tileir 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-tileir)<br>[amd 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-amd)<br>[enflame 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-enflame)<br>[iluvatar 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-iluvatar)<br>[hcu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-hcu)<br>[mthreads 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-mthreads)<br>-<br>[ascend 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ascend)<br>[rpu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-rpu)<br>[metax 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-metax)<br>[sunrise 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-sunrise)<br>[xpu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-xpu)<br>[ppu 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ppu)<br>[spacemit 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-spacemit)<br>[tsingmicro 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-tsingmicro)<br>[evas 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-evas)|
 |[triton_v3.8.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.8.x)|云天励飞（Intellifusion）|[intellifusion](https://github.com/flagos-ai/FlagTree/blob/triton_v3.8.x/third_party/intellifusion/)|3.8|-|
 |[triton_v3.7.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.7.x)|清微智能（Tsingmicro）|[tsingmicro](https://github.com/flagos-ai/FlagTree/blob/triton_v3.7.x/third_party/tsingmicro/)|3.7|[tsingmicro 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-tsingmicro)|
 |[triton_v3.5.x](https://github.com/flagos-ai/flagtree/tree/triton_v3.5.x)|华为昇腾（Huawei Ascend）|[ascend](https://github.com/flagos-ai/FlagTree/blob/triton_v3.5.x/third_party/ascend/)|3.5|[ascend 手册](https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ascend)|
@@ -30,20 +30,20 @@ FlagTree 的扩展组件目前在某些后端上可用：
 
 |后端|Triton 版本|TLE Lite|TLE Struct|TLE Raw|CommonIR|
 |:-----|:-------------|:-------|:---------|:------|:--------|
-|[nvidia](/third_party/nvidia/)|3.6|✅|✅|✅|✅|
-|[amd](/third_party/amd/)|3.6|✅|✅|||
-|[enflame](/third_party/enflame/)|3.6|✅|✅|✅|✅|
-|[iluvatar](/third_party/iluvatar/)|3.6|✅|✅|✅|✅|
-|[hcu](/third_party/hcu/)|3.6|✅|✅|✅|✅|
-|[mthreads](/third_party/mthreads/)|3.6|✅|✅||✅|
-|[thrive](/third_party/thrive/)|3.6|✅|✅|||
-|[metax](/third_party/metax/)|3.6|✅|✅||✅|
-|[sunrise](/third_party/sunrise/)|3.6|✅|✅|||
-|[xpu](/third_party/xpu/)|3.6||✅|✅||
-|[ppu](/third_party/ppu/)|3.6|✅|✅|✅||
-|[spacemit](/third_party/spacemit/)|3.6|✅||||
-|[tsingmicro](/third_party/tsingmicro/)|3.7|✅|✅|||
-|[ascend](/third_party/ascend/)|3.5||✅|✅|✅|
+|[nvidia](https://github.com/flagos-ai/FlagTree/tree/main/third_party/nvidia/)|3.6|✅|✅|✅|✅|
+|[amd](https://github.com/flagos-ai/FlagTree/tree/main/third_party/amd/)|3.6|✅|✅|||
+|[enflame](https://github.com/flagos-ai/FlagTree/tree/main/third_party/enflame/)|3.6|✅|✅|✅|✅|
+|[iluvatar](https://github.com/flagos-ai/FlagTree/tree/main/third_party/iluvatar/)|3.6|✅|✅|✅|✅|
+|[hcu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/hcu/)|3.6|✅|✅|✅|✅|
+|[mthreads](https://github.com/flagos-ai/FlagTree/tree/main/third_party/mthreads/)|3.6|✅|✅||✅|
+|[thrive](https://github.com/flagos-ai/FlagTree/tree/main/third_party/thrive/)|3.6|✅|✅|||
+|[metax](https://github.com/flagos-ai/FlagTree/tree/main/third_party/metax/)|3.6|✅|✅||✅|
+|[sunrise](https://github.com/flagos-ai/FlagTree/tree/main/third_party/sunrise/)|3.6|✅|✅|||
+|[xpu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/xpu/)|3.6||✅|✅||
+|[ppu](https://github.com/flagos-ai/FlagTree/tree/main/third_party/ppu/)|3.6|✅|✅|✅||
+|[spacemit](https://github.com/flagos-ai/FlagTree/tree/main/third_party/spacemit/)|3.6|✅||||
+|[tsingmicro](https://github.com/flagos-ai/FlagTree/tree/main/third_party/tsingmicro/)|3.7|✅|✅|||
+|[ascend](https://github.com/flagos-ai/FlagTree/tree/main/third_party/ascend/)|3.5||✅|✅|✅|
 
 ## 后端集成
 
