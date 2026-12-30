@@ -136,6 +136,13 @@ try:
 except ImportError:
     print("INFO: sphinx_prompt not available")
 
+try:
+    import sphinxcontrib.mermaid
+    extensions.append("sphinxcontrib.mermaid")
+    print("INFO: sphinxcontrib.mermaid extension added")
+except ImportError:
+    print("INFO: sphinxcontrib.mermaid not available")
+
 # Define all projects with their configurations
 multiproject_projects = {
     "flagos_homepage": {

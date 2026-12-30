@@ -19,14 +19,6 @@ vllm-plugin-FL v0.5.0 targets [vLLM 0.32.0](https://github.com/vllm-project/vllm
 - NVIDIA deployments use the full official vLLM 0.32 CUDA distribution, including its native extensions, and do not build `vllm_fl._C`.
 - ARM64 CPU inference is not documented on the vLLM 0.32.0 line and remains on vLLM 0.24.0.
 
-```{note}
-In the same release cycle, the vLLM 0.24.0 line completes vendor adaptation for
-Ascend, Kunlunxin, Enflame, Tsingmicro and Horizon, while Moore Threads, T-Head,
-Hygon, MetaX and Iluvatar stay on the 2.2 baseline (FEP 0140). See
-[Requirements](../getting_started/requirements.md) for the hardware that the
-repository documents on each line.
-```
-
 ## v0.3.1
 
 vllm-plugin-FL v0.3.1 is the final release of the vLLM 0.24.0 line: 47 commits after `v0.3.0`, tagged on `main`.
