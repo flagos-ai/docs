@@ -17,12 +17,43 @@ A unified, open-source system software stack designed for a variety of AI chips
 [Edge Chip Adaptation Guide](chip_adaptation_guide/edge_adaptation_guide_index.md){ .flagos-outline-btn }
 :::
 
+::::{admonition} FlagOS ecosystem docs are available as `llms.txt` for AI coding assistants.
+:class: flagos-llms-tip flagos-banner-en
+
+Add the homepage documentation URL to Cursor, Claude Code, Copilot, or another tool that accepts documentation URLs:
+
+```{raw} html
+<div class="flagos-llms-banner">
+  <code class="flagos-llms-url"></code>
+  <button class="flagos-copy-btn" type="button">Copy URL</button>
+</div>
+```
+
+[Browse all llms.txt entries →](llms.md)
+::::
+
+::::{admonition} FlagOS 生态文档已提供 `llms.txt` 格式，供 AI 编码助手使用。
+:class: flagos-llms-tip flagos-banner-zh
+
+将以下主页文档 URL 添加到 Cursor、Claude Code、Copilot 或其他支持文档 URL 的工具中：
+
+```{raw} html
+<div class="flagos-llms-banner">
+  <code class="flagos-llms-url"></code>
+  <button class="flagos-copy-btn" type="button">复制 URL</button>
+</div>
+```
+
+[浏览所有 llms.txt 条目 →](llms.md)
+::::
+
 ```{toctree}
 :maxdepth: 1
 :class: flagos-guide-root-toctree
 :hidden:
 
 whats_new.md
+llms.md
 edge_inference/index.md
 chip_adaptation_guide/cloud_adaptation_guide_index.md
 chip_adaptation_guide/edge_adaptation_guide_index.md

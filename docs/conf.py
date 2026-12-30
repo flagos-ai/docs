@@ -690,7 +690,33 @@ multiproject_projects = {
     },
 }
 
+# sphinx-llm: when the llms-markdown builder spawns a second Sphinx process,
+# every multiproject_projects entry must resolve relative to ".".
+if "-b" in sys.argv:
+    _llms_bi = sys.argv.index("-b")
+    if _llms_bi + 1 < len(sys.argv) and sys.argv[_llms_bi + 1] == "llms-markdown":
+        for _llms_pc in multiproject_projects.values():
+            _llms_pc["path"] = "."
+
 docset = get_project(multiproject_projects)
+
+# sphinx-llm: homepage pilot — generate llms.txt alongside the HTML output.
+try:
+    import importlib as _il
+    _il.import_module("sphinx_llm.txt")
+    if docset == "flagos_homepage":
+        extensions.append("sphinx_llm.txt")
+        llms_txt_description = (
+            "FlagOS is a unified, open-source system software stack for diverse AI chips, "
+            "covering operator libraries, compiler stacks, communication libraries, "
+            "framework plugins, and platform tooling. "
+            "This is the FlagOS documentation portal."
+        )
+        llms_txt_build_parallel = False
+        llms_txt_suffix_mode = "replace"
+        llms_txt_suppress_unknown_node_warnings = ["PassthroughTextElement", "admonition"]
+except ImportError:
+    pass
 
 # ============================================================================
 # PLATFORM VERSION RESOLUTION
@@ -1031,8 +1057,7 @@ if html_theme == "pydata_sphinx_theme":
         "default_mode": "light"
     }
 
-    # No additional JS files needed for portal homepage
-    html_js_files = []
+    html_js_files = ["llms-banner.js"]
 
 else:
     # Sphinx Book Theme configuration for all other projects
