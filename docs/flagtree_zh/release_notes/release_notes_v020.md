@@ -27,10 +27,3 @@ FlagTree 继承前一版本的能力，持续集成新后端，扩展 Triton 版
 * 与 FlagGems 算子库联合共建
 
 与 [FlagGems](https://github.com/FlagOpen/FlagGems) 算子库协作，在版本适配、后端接口、注册机制和测试修改方面支持相关功能。
-
-## 展望
-
-GPGPU 后端代码将被整合，将后端差异化变更与 TritonGPU 解耦；非 GPGPU 后端将在 FLIR 基础上进行横向整合，统一设计通用 pass。<br>
-为后端厂商提供 Triton 适配版本升级指南：3.0 -> 3.1 -> 3.2 -> 3.3。<br>
-CI/CD 将新增 FlagGems 算子库功能测试。<br>
-集成 C++ Runtime 功能，降低 kernel 之外的运行时开销，使其与 CUDA 持平。<br>

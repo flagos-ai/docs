@@ -33,7 +33,3 @@ FlagTree's initial release is built on Triton 3.1, introducing support for diver
 ## Known issues
 
 * Current lack of support for triton-opt, proton, and related tools.
-
-## Looking ahead
-
-FlagTree will continue investing in the Triton ecosystem, focusing on tracking Triton version updates, integrating AI chip backends, improving compilation efficiency, and enhancing cross-platform compatibility. Additionally, FlagTree will explore balancing general usability with chip-specific optimization requirements, providing compatible language-level unified abstractions and explicit specifications for hardware storage hierarchies, parallelism levels, and acceleration units.

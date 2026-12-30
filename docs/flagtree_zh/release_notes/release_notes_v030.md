@@ -26,9 +26,3 @@ flagtree_hints 为硬件单元映射和编译转换优化选择提供引导，�
 * 与 FlagGems 算子库联合共建
 
 与 [FlagGems](https://github.com/FlagOpen/FlagGems) 算子库在版本兼容、后端接口、注册机制和测试修改方面协作，支持相关功能。
-
-## 展望
-
-完善 GPGPU 后端集成，将后端特化与主代码实现解耦，为 FlagTree 的通用扩展和优化奠定工程基础。<br>
-力争全面覆盖算子库中的各类实现风格，提升 FLIR 编译完备度以匹配多后端需求，使更多后端能够编译。<br>
-flagtree_hints 将继续沿 TritonGPU 和 Linalg 两条编译路径探索不同后端上的算子性能优化潜力。<br>
