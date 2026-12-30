@@ -1,4 +1,4 @@
-# Edge AI — On-Device Inference with FlagOS
+# Edge AI Inference
 
 FlagOS supports running quantized large models directly on edge hardware — no discrete GPU or cloud connection required. Two routes cover the main hardware families, sharing the FlagGems operator ecosystem.
 
