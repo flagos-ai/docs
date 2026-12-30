@@ -33,6 +33,7 @@ To build each project, the ``PROJECT`` environment variable is used.
    $ PROJECT=flagquantum_en make html  # build the flagquantum English project
    $ PROJECT=kernelgenbench_en make html  # build the kernelgenbench English project
    $ PROJECT=flagprism_en make html  # build the flagprism English project
+   $ PROJECT=ggml_fl_en make html  # build the ggml-fl English project
 
    $ PROJECT=flagos_zh make html  # build the Chinese project
    $ PROJECT=flagcx_zh make html  # build the flagcx Chinese project
@@ -61,6 +62,7 @@ To build each project, the ``PROJECT`` environment variable is used.
    $ PROJECT=flagquantum_zh make html  # build the flagquantum Chinese project
    $ PROJECT=kernelgenbench_zh make html  # build the kernelgenbench Chinese project
    $ PROJECT=flagprism_zh make html  # build the flagprism Chinese project
+   $ PROJECT=ggml_fl_zh make html  # build the ggml-fl Chinese project
 
 For more information read https://sphinx-multiproject.readthedocs.io/.
 """
@@ -433,6 +435,20 @@ multiproject_projects = {
         "config": {
             "project": "FlagMega 文档中心",
             "html_title": "FlagMega 文档中心",
+        },
+    },
+    "ggml_fl_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "ggml-fl Documentation",
+            "html_title": "ggml-fl Documentation",
+        },
+    },
+    "ggml_fl_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "ggml-fl 文档中心",
+            "html_title": "ggml-fl 文档中心",
         },
     },
     "lightx2v_plugin_fl_en": {
