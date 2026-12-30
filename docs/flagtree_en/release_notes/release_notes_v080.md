@@ -25,18 +25,3 @@
     - Enhanced removal of unnecessary layout conversions on NVIDIA, controlled by `FLAGTREE_RLC_ENHANCE` (enabled by default), plus explicit barrier control for warp-specialized tasks, instruction reordering and fusion on selected domestic accelerators, low-precision formats with accumulator reuse, and removal of redundant barriers and waits.
     - The optimizations cover a cumulative twenty operator/device combinations across NVIDIA, T-Head PPU, Hygon, MetaX and Moore Threads, each pair counted once.
 
-- **Release status (release manifest)**
-  - `0.8.0+triton3.5`, `0.8.0+triton3.6` and `0.8.0+triton3.7` are the three lines pinned by the GA manifest; the TLE Raw path is present for all five targets, and the 3.6 tag carries Hygon distributed primitives and cross-rank autotuning.
-  - FLIR ships Ascend TensorView lowering with lane vectorization, plus MetaX CommonIR registration.
-  - Compiler optimization coverage ships the FlagTune model packages together with the layout and scheduling passes.
-  - Device enablement ships EVAS on the Triton 3.6 line.
-  - The devtools integration covers Enflame, MetaX and Hygon through FlagPrism `v0.1.0`.
-- Source: `release/2.3/release-2.3.yaml` and FEP-0164, FEP-0165, FEP-0166, FEP-0167, FEP-0168, FEP-0170.
-- **Known issues**
-  - The XPU overlay imports `runtime`, `merge` and `source_store`, whose implementations are absent from the tagged overlay; the P800 wheel dependency that supplies those three imports is unidentified.
-  - DAMO ACADEMY communication and synchronization remain unverified, and the four-backend TLE matrix lacks correctness results and paired PyTorch timings for two fused operators per backend.
-  - The MetaX layout cost model and the Tile Op → Warp Op → TTGIR path remain unverified; matched Ascend and MetaX operator timings are missing.
-  - Package and device execution on D-Robotics S600 and Iluvatar BI300 remain unverified.
-  - Source-correlated debugger results and device profiler timings are missing for Kunlunxin and T-Head.
-- **Next release**
-  - Integrate Intellifusion on its target Triton 3.8 line; the 2.3 manifest ships the 3.5, 3.6 and 3.7 lines only.

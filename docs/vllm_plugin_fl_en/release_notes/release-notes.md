@@ -27,16 +27,6 @@ Hygon, MetaX and Iluvatar stay on the 2.2 baseline (FEP 0140). See
 repository documents on each line.
 ```
 
-- **Release status (release manifest)**
-
-  - The GA manifest carries two entries: `vllm-plugin-fl` at `v0.3.1` for the vLLM 0.24.0 line and `vllm-plugin-fl-vllm0.32` at `v0.5.0` for the vLLM 0.32.0 line. `v0.3.1` adds the five remaining vLLM 0.24 backends; `v0.5.0` releases 0.32 on the full matrix of ten vendors plus NVIDIA and AMD. Both tags ship operator profiling.
-  - The profiling exporter records kernel call counts and durations and maps the available shape and dtype metadata, so a run can be compared with a native vLLM baseline.
-  - The deployment requirements page additionally lists EVAS E100/E200 through the vendor LPU backend, which is outside the twelve-vendor matrix tracked by this release.
-
-- Source: `release/2.3/release-2.3.yaml` and FEP-0140.
-- **Known issues**
-
-  - Per-case results for the eight Ascend and Tsingmicro accuracy and performance checks are still missing from the December 28 snapshot (community #239, #240).
 ## v0.3.1
 
 vllm-plugin-FL v0.3.1 is the final release of the vLLM 0.24.0 line: 47 commits after `v0.3.0`, tagged on `main`.

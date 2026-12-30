@@ -27,11 +27,6 @@ TransformerEngine-FL v0.4.0 continues the upstream TransformerEngine synchroniza
 
   - Fused cross-entropy precision and memory usage.
 
-- **Release status (release manifest)**
-
-  - The GA manifest pins `v0.4.0` and ships the TE-FL fork with Enflame provider resolution (PR #165). The separately versioned FL plugin and the matching pinned upstream TE release are not part of this release; they are the FlagOS 2.4 scope.
-  - The Triton and CUDA FSA backends are not part of `v0.4.0`: no tagged implementation of both kernels together with their TE dispatch selector was identified, and the Megatron context-parallel prototype closed without merge (Megatron-LM-FL #88). Delivery is tracked for FlagOS 2.4 (community #244).
-- Source: `release/2.3/release-2.3.yaml` and FEP-0146, FEP-0147.
 ## v0.3.0
 
 TransformerEngine-FL v0.3.0 synchronizes with upstream NVIDIA TransformerEngine v2.17.

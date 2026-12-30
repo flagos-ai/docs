@@ -27,11 +27,6 @@ TransformerEngine-FL v0.4.0 继续同步上游 TransformerEngine，并扩展厂�
 
   - 融合 cross-entropy 的精度与显存占用。
 
-- **发布状态（发布清单）**
-
-  - GA 清单钉住 `v0.4.0`，交付的 TE-FL fork 使用燧原迁移 provider 解析后端模块（PR #165）。单独版本化的 FL 插件与配套钉住的上游 TE 版本不在本次发布内，属 FlagOS 2.4 范围。
-  - Triton 与 CUDA 两套 FSA 后端不在 `v0.4.0` 内：未找到同时包含两套 kernel 与其 TE 调度选择器的已打 tag 实现，Megatron 上下文并行原型已关闭且未合并（Megatron-LM-FL #88）。该工作列入 FlagOS 2.4（community #244）。
-- 来源：`release/2.3/release-2.3.yaml` 与 FEP-0146, FEP-0147。
 ## v0.3.0
 
 TransformerEngine-FL v0.3.0 已同步上游 NVIDIA TransformerEngine v2.17。

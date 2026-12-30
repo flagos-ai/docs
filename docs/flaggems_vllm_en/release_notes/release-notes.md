@@ -19,13 +19,6 @@ This section includes the release information for FlagGems-vLLM.
   - T-Head sparse QSA skips unselected tiles with a retuned PPU launch, and the Qwen4 HC combine norm is optimized.
   - Hygon `build_flashinfer_mixed_sparse` gets tuned `@libentry` dispatch and tile configurations.
 
-- **Release status (release manifest)**
-  - G1–G4 are implemented. FlagGems exports 295 default operators, three conditional copy overrides and 17 compatibility operators; FlagGems-vLLM exports 79 operators, and each backend has 73 tuning entries.
-  - The EPOCH100 reports cover 23 compatibility cases and 36 inference cases.
-- Source: `release/2.3/release-2.3.yaml` and FEP-0218.
-- **Known issues**
-  - G5 lacks matched EPOCH100 wheel hashes and complete CPU-reference results.
-
 ## v0.2.0
 
 - **Operator coverage**: 254 registered operators in `conf/operators.yaml` (up from 109 in v0.1.0), covering MoE, Flash Attention (standard, varlen, MLA, sparse, NSA), Flash Linear Attention (FLA/KDA), DSA/deep-sparse attention, quantization (FP8, FP4, INT8, W8A8, MXFP4), fused normalization/RoPE, activation fusions, linear algebra, and model-specific kernels for Qwen4, DeepSeek-v4, RWKV, and MiniMax M3.

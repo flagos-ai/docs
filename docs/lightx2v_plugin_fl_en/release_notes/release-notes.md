@@ -31,11 +31,3 @@ The plugin is explicit that the following are not yet established by the reposit
 - **`is_available()` behaviour** across chips whose FlagGems builds differ in what they export (`device`, `vendor_name`, `rms_norm`, `layer_norm`, `apply_rotary_pos_emb`, `ops.attention`).
 
 Any of these can change the effective performance of the backend without changing its API, which is why the version is 0.1.0 and the README calls the repository a skeleton.
-
-- **Release status (release manifest)**
-  - The plugin ships Wan T2V configurations and attention, normalization and RoPE dispatch.
-- Source: `release/2.3/release-2.3.yaml` and FEP-0143.
-- **Known issues**
-  - The release record lacks the Qwen-Image-2.1 recipe and device-level quality and generation-time comparisons.
-- **Next release**
-  - Include the MiniMax-H3 PPU recipe merged after `v0.1.0`.
