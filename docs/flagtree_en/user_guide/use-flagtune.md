@@ -14,7 +14,22 @@ Tuning runs in two stages: **offline model training plus online intelligent sear
 
 If a matching model already exists for the target platform and operator, the offline training stage can be skipped and online tuning enabled directly. The rest of this page uses FlagGems to show how to load a published model and confirm that tuning takes effect.
 
-![FlagOSTune architecture](../assets/images/flagostune-architecture.png)
+```{mermaid}
+flowchart TB
+  subgraph OFF["Offline training · learns configuration performance patterns from measured data"]
+    direction LR
+    A["Configuration collection<br/>records the measured latency"] --> B["Intra-group ranking<br/>compares candidates under the same input shape"] --> C["Model training<br/>trains the XGBoost ranking model"] --> D["Model release<br/>ships model packages per platform and operator variant"]
+  end
+  M(["Ranking model<br/>downloaded on demand to ~/.flagtree/flagtune_models"])
+  C --> M
+  subgraph ON["Online tuning · triggered by an intelligent search whenever the cache misses"]
+    direction LR
+    E["First batch measurement<br/>narrows the candidate space"] --> F["Genetic search<br/>generates new configurations"] --> G["Select best and cache<br/>stores the fastest configuration"]
+  end
+  M -->|"model recommends Top-K candidates"| E
+  E -.->|"first-batch results take part in the final selection"| G
+  G -.->|"cache hit"| H["Cache hit<br/>later calls reuse the tuned configuration"]
+```
 
 ## Enable FlagOSTune and run online inference
 
