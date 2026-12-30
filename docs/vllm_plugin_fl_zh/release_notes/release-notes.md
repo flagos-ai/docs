@@ -19,12 +19,6 @@ vllm-plugin-FL v0.5.0 面向 [vLLM 0.32.0](https://github.com/vllm-project/vllm/
 - NVIDIA 部署使用官方 vLLM 0.32 CUDA 完整发行版及其原生扩展，不再编译 `vllm_fl._C`。
 - ARM64 CPU 推理未记录在 vLLM 0.32.0 版本线上，继续保留在 vLLM 0.24.0 线上。
 
-```{note}
-在同一发布周期内，vLLM 0.24.0 版本线完成 Ascend、昆仑芯、燧原、清微与地平线
-的厂商适配，摩尔线程、T-Head、海光、沐曦与天数维持 2.2 基线（FEP 0140）。各版本线
-在仓库中有文档记录的硬件见[要求](../getting_started/requirements.md)。
-```
-
 ## v0.3.1
 
 vllm-plugin-FL v0.3.1 是 vLLM 0.24.0 版本线的收尾发布：在 `v0.3.0` 之后有 47 个提交，tag 打在 `main` 上。
