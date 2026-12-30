@@ -1,0 +1,130 @@
+# Huawei Ascend Backend Optimization Guide
+
+## 1. Hardware Architecture & Memory Hierarchy
+
+The Ascend AI Core features a heterogeneous compute pipeline: the **Cube path** executes matrix multiplications, the **Vector path** handles element-wise operations and reductions, and the **Scalar path** manages address calculations and loop control.
+Data moves from global memory (GM, typically HBM) into on-chip buffers via the Memory Transfer Engine (MTE). The Cube unit exclusively accesses L1, L0A, L0B, and L0C buffers; the Vector unit operates out of the Unified Buffer (UB).
+
+> [!IMPORTANT]
+> **UB and L0 are completely separate physical memory spaces**; **L1 is a Cube-dedicated on-chip buffer**, NOT a cross-core shared L2 cache. Composite kernels combining `tl.dot` with a Vector epilogue typically require intermediate data transfers and cross-path synchronization.
+
+| Memory Space | IR Identifier | 910B / 910_93 | 910_95 / 950 Series | Primary Purpose & Alignment |
+| :----------- | :------------ | :------------ | :------------------ | :-------------------------- |
+| GM | `gm` | Device-specific | Device-specific | Global memory, cached via L2 |
+| L1 | `cbuf` | 512 KiB | 512 KiB | Cube input buffer; plan for 32 B alignment |
+| L0A / L0B | `ca` / `cb` | 64 KiB each | 64 KiB each | Matrix A/B operand on-chip input buffers |
+| L0C | `cc` | 128 KiB | 256 KiB | Matrix accumulation output; transfers plan for 512 B alignment |
+| UB | `ub` | 192 KiB | 248 KiB usable (256 KiB nominal, 8 KiB reserved) | Vector workspace; plan for 32 B alignment |
+| BT / FP Buffer | — | 1 / 7 KiB | 1 / 7 KiB | Bias table / FixPipe intermediate buffer |
+
+- **Typical Cube Data Flow**: `GM → L1 → L0A/L0B → L0C → GM`
+- **Typical Vector Data Flow**: `GM → UB → GM`
+
+### 1.1 Core Counts & Grid Mapping
+
+Typical specifications:
+- **910B1 / 910B2**: 24 Cube / 48 Vector
+- **910B3 / 910B4**: 20 Cube / 40 Vector
+- **910_95 Series**: Configured dynamically by SKU
+
+> [!WARNING]
+> Do NOT sum the Cube and Vector core counts to configure the launch grid of a single kernel.
+
+*FlagGems* queries `num_vectorcore` for Vector kernels and `num_aicore` for matrix kernels:
+
+```python
+import torch
+import torch_npu
+import triton.runtime.driver as driver
+
+device_index = torch.npu.current_device()
+props = driver.active.utils.get_device_properties(device_index)
+vector_cores = props["num_vectorcore"]
+cube_cores = props["num_aicore"]
+```
+
+In Triton-Ascend, `coreDim = x * y * z` must not exceed **65535**. For large tensor shapes, limit the grid to the physical core count and use a grid-stride loop:
+
+```python
+import triton
+import triton.language as tl
+
+@triton.jit
+def kernel(x, y, N, BLOCK_SIZE: tl.constexpr):
+    for block in range(
+        tl.program_id(0), tl.cdiv(N, BLOCK_SIZE), tl.num_programs(0)
+    ):
+        offsets = block * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+        values = tl.load(x + offsets, mask=offsets < N, other=0)
+        tl.store(y + offsets, values, mask=offsets < N)
+
+grid = (min(triton.cdiv(N, BLOCK_SIZE), vector_cores),)
+kernel[grid](x, y, N, BLOCK_SIZE)
+```
+
+### 1.2 Tile Capacity & Memory Alignment
+
+- **UB Budgeting**: If a single tile occupied the 910B's 192 KiB UB, its theoretical capacity is 98,304 FP16/BF16 elements or 49,152 FP32 elements. In practice, simultaneously live inputs, outputs, temporaries, alignment padding, and multibuffering all consume space. If a `ub overflow` compilation error occurs, reduce `BLOCK_*` or use an internal `BLOCK_SIZE_SUB` loop.
+- **Cube Alignment**: A 512 B row corresponds to 256 FP16/BF16 or 128 FP32 elements; unaligned dimensions may trigger compiler padding and redundant memory transfers.
+
+### 1.3 910C and 950DT Hardware Specifications
+
+**Ascend910C** (A3 architecture) common SKU configurations:
+
+| SoC Version | AI Core (Cube) | Vector Core | Cube Clock | HBM Capacity | L2 Cache | UB / AI Core |
+| :---------- | :------------- | :---------- | :--------- | :----------- | :------- | :----------- |
+| `Ascend910_9362` | 20 | 40 | 1.5 GHz | 32 GiB | 168 MiB | 192 KiB |
+| `Ascend910_9372` | 20 | 40 | 1.8 GHz | 64 GiB | 192 MiB | 192 KiB |
+| `Ascend910_9381` | 24 | 48 | 1.8 GHz | 64 GiB | 192 MiB | 192 KiB |
+| `Ascend910_9382` | 24 | 48 | 1.8 GHz | 64 GiB | 192 MiB | 192 KiB |
+| `Ascend910_9391` | 24 | 48 | 1.85 GHz | 64 GiB | 192 MiB | 192 KiB |
+| `Ascend910_9392` | 24 | 48 | 1.85 GHz | 64 GiB | 192 MiB | 192 KiB |
+
+**Ascend950DT** (`Ascend950DT_9582`, CANN 9.0.0/9.1.0):
+
+| Parameter | Value |
+| :-------- | :---- |
+| `cube_core_cnt` / `vector_core_cnt` | 32 / 64 |
+| `l1_size` | 512 KiB |
+| `l2_size` | 128 MiB |
+| `ub_size` | 248 KiB (253,952 B) |
+| `cube_freq` / `vec_freq` | 1.65 GHz |
+| `memory_size` | 96 GiB |
+
+## 2. Triton Compiler & Launch Options
+
+| Option | Tuning Recommendations |
+| :----- | :--------------------- |
+| `BLOCK_SIZE`, `BLOCK_M/N/K` | Balance core occupancy, UB/L1 buffer budget, and masked tail overhead |
+| `num_warps` | Measure alongside tile sizes; SIMD semantics differ from GPU warp scheduling |
+| `num_stages` | Regulates asynchronous prefetching; confirm with your installed compiler version |
+| `compile_mode` | Default to `simd`; experiment with SIMT only for suitable workloads after verifying accuracy |
+| `multibuffer` | Test on looped kernels after checking local buffer budgets; watch for doubled UB usage |
+| `enable_flatten` | Useful for simple Vector kernels to eliminate branching overhead |
+| `enable_mixed_cv`, `sync_solver` | Enable only for composite kernels combining matrix multiplication and vector ops |
+| `enable_fp_fusion` | Re-verify numerical tolerances when toggling |
+
+## 3. Common Performance Bottlenecks & Troubleshooting
+
+| Performance Issue | Diagnosis & Mitigation |
+| :---------------- | :--------------------- |
+| **High `aiv_scalar_ratio`** | Check generated IR for scalar loops. On 910B, `int64` vector math may degrade to scalar mode; cast to `int32` where values fit. |
+| **Mask load blocks compute overlap** | Only use `tl.load(..., care_padding=False)` if padding data will never participate in reductions or unmasked stores. |
+| **Non-contiguous strided access** | Restructure tensor indices or tiling to enforce coalesced memory access. |
+| **L2 cache thrashing on large matrices** | Implement grouped scheduling; avoid calling unsupported `tl.swizzle2d` on Ascend. |
+| **Low-precision accumulation overflow** | For FP16/BF16 inputs, ensure reductions accumulate into FP32 accumulators. |
+
+## 4. Recommended Optimization Workflow
+
+1. **Classify the Compute Path**: Determine whether the kernel is Vector, Cube, or mixed; establish accuracy and latency baselines.
+2. **Ensure Coalesced Access**: Align strides and pointer offsets to maximize memory bandwidth utilization.
+3. **Budget On-chip Memory**: Fit tiles within UB (192 KiB / 248 KiB) and L1 (512 KiB) physical limits.
+4. **Explore Overlap & Pipelining**: For looped kernels, evaluate `multibuffer=True` and tune `num_stages`.
+5. **Profile on Device**: Use the Ascend Profiler to inspect Cube vs. Vector MTE utilization.
+
+## 5. References
+
+- [cannbot-knowledge: NPU compiler options](https://gitcode.com/cann/cannbot-knowledge/blob/2dc417d1e7419f7b6f2f9a926860876ef8ae0887/knowledge/ops/triton/optimizations/techniques/compile_params.md)
+- [cannbot-knowledge: performance overview](https://gitcode.com/cann/cannbot-knowledge/blob/2dc417d1e7419f7b6f2f9a926860876ef8ae0887/knowledge/ops/triton/optimizations/techniques/perf_optimization_overview.md)
+- [Triton-Ascend backend compiler (`NPUOptions`)](https://github.com/triton-lang/triton-ascend/blob/main/third_party/ascend/backend/compiler.py)
+- [Triton-Ascend: environment variables and compiler options reference](https://triton-ascend.readthedocs.io/en/v3.6.0/environment_variable_and_compiler_options_reference.html)

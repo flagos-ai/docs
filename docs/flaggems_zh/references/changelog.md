@@ -1,5 +1,28 @@
 # 变更历史
 
+## v5.5
+
+**发布日期**：2026-12-31
+
+- FlagOS 2.3 的组成部分。
+- 新增后端优化指南：
+  华为昇腾 NPU 优化（存储层级、Triton 编译器选项、性能瓶颈）、
+  海光 DCU 优化（硬件资源、DUMMA 指令形状、分组调度）。
+- 新增构建与配置选项参考：
+  完整的加速器后端矩阵、环境变量、CMake 选项、scikit-build-core 选项、外部 `libtriton_jit` 集成。
+- 新增全部支持后端的设备可见性指南。
+- 新增测试基础设施：
+  Benchmark Case API（`--list-cases`、`--case-id` 回放）、
+  动态算子覆盖（`DynamicOpOverride`、`--override`、`--override-config`）、
+  外部基线采集（`--profile-only`、`pytest_flaggems_profile_scope`）、
+  QA 验收流程、
+  参考实现即候选模式（`--ref-as-candidate`）。
+- 新增 `tools/repro_dispatch.py`，用于可复现的测试收集与派发检查。
+- 测试套件新增 CLI 选项：`--ref`、`--quick`、`--record`、`--output`、`--collect-marks`。
+- 将 `flag_gems.fused` 模块更名为 `flag_gems.deprecated`。
+- 修正平台表格中的拼写错误：`hugon` → `hygon`。
+- 更新实验性算子数量：142 → 139。
+
 ## v5.4
 
 **发布日期**：2026-09-28

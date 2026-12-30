@@ -35,6 +35,7 @@ Triton 编程语言在代码可读性、用户友好性上都有很好表现，�
 :maxdepth: 2
 
 getting-started/install
+getting-started/build-options
 ```
 
 ```{toctree}
@@ -84,6 +85,11 @@ performance/database
 
 testing/unittest
 testing/coverage
+testing/benchmark-cases
+testing/dynamic-override
+testing/external-baseline
+testing/qa-acceptance
+testing/ref-as-candidate
 ```
 
 ```{toctree}
@@ -102,12 +108,21 @@ references/test/index
 
 ```{toctree}
 :hidden:
+:caption: 优化指南
+:maxdepth: 2
+
+optimization/index
+```
+
+```{toctree}
+:hidden:
 :caption: 参与项目
 :maxdepth: 2
 
 contribution/overview
 contribution/backend
 contribution/cpp-wrapper
+contribution/device-visibility
 ```
 
 ## 支持的模型

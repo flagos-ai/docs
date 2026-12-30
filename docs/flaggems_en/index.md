@@ -25,6 +25,7 @@ FlagGems is supported by the OpenAI Triton compiler (for NVIDIA and AMD) and [Fl
 :maxdepth: 2
 
 getting-started/install
+getting-started/build-options
 ```
 
 ```{toctree}
@@ -74,6 +75,11 @@ performance/database
 
 testing/unittest
 testing/coverage
+testing/benchmark-cases
+testing/dynamic-override
+testing/external-baseline
+testing/qa-acceptance
+testing/ref-as-candidate
 ```
 
 ```{toctree}
@@ -92,12 +98,21 @@ references/test/index
 
 ```{toctree}
 :hidden:
+:caption: Optimization
+:maxdepth: 2
+
+optimization/index
+```
+
+```{toctree}
+:hidden:
 :caption: Contribution
 :maxdepth: 2
 
 contribution/overview
 contribution/backend
 contribution/cpp-wrapper
+contribution/device-visibility
 ```
 
 ## Supported Models
