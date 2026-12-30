@@ -4,7 +4,7 @@ This document lists all experimental operators in FlagGems that have achieved an
 
 ## Performance Overview
 
-- **Total Operators**: 142
+- **Total Operators**: 139
 - **Average Speedup Range**: 0.81x - 7.23x
 - **Test Environment**: Hopper GPU
 - **Filtering Criteria**: Average speedup ≥ 0.8x
