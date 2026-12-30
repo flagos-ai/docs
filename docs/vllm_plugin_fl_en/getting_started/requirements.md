@@ -120,9 +120,3 @@ In theory, vllm-plugin-FL can support all models available in vLLM if no unsuppo
 | Qwen2.5-1.5B | Supported | [Run an inference task](run-inference-task.md) |
 
 For the dispatch API used by these models, see the [Dispatch API Reference](../reference/dispatch-api-reference.md). For the version each plugin branch pairs with, see the version table in the [installation guide](install.md).
-
-The vLLM 0.32.0 line documents its own verified model set on the
-[`0.5.0-dev` branch](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/README.md),
-which adds DeepSeek-V4-Flash (ModelSlim W8A8, Ascend TP8) alongside the models
-above. Check the model list in the branch README before planning a deployment
-on a platform that is only documented for vLLM 0.32.0.

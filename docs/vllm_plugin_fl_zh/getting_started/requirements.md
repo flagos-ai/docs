@@ -114,9 +114,3 @@ vLLM 0.32.0 版本线未记录 ARM64 CPU 推理。仅 CPU 主机请使用 vLLM 0
 | Qwen2.5-1.5B | 支持 | [运行推理任务](run-inference-task.md) |
 
 这些模型使用的调度 API 参见[调度 API 参考](../reference/dispatch-api-reference.md)。插件分支与 vLLM 版本的对应关系参见[安装指南](install.md)中的版本表。
-
-vLLM 0.32.0 版本线在
-[`0.5.0-dev` 分支](https://github.com/flagos-ai/vllm-plugin-FL/blob/0.5.0-dev/README.md)
-中记录了自己的已验证模型集合，在上述模型之外新增 DeepSeek-V4-Flash（ModelSlim
-W8A8，Ascend TP8）。若目标平台只在 vLLM 0.32.0 上有文档，规划部署前请先核对该分支
-README 的模型列表。
