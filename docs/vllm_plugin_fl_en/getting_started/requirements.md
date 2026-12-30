@@ -2,17 +2,6 @@
 
 ## Software Requirements
 
-The following table summarizes the required software and the version supported by each release of vllm-plugin-FL:
-
-| Requirement | v0.1.0+vllm0.13.0 | v0.2.2 (vLLM 0.20.2) | v0.3.1 (vLLM 0.24.0) | Notes |
-|-------------|----------------------|----------------------|----------------------|-------|
-| Python | 3.10 - 3.13 | 3.10 - 3.13 | 3.10 - 3.13 | Required |
-| PyTorch | >= 2.7.1 | >= 2.7.1 | >= 2.7.1 | Required |
-| vLLM | 0.13.0 | 0.20.2 | 0.24.0 | From official release (NVIDIA) or source with `VLLM_TARGET_DEVICE=empty` (non-NVIDIA) |
-| FlagGems | >= v5.0.0 | >= v5.0.0 | v5.3.4; >= v5.0.0 supported | Required for operator dispatch. The [installation](install.md) step pins `v5.3.4` (the version the upstream README installs) |
-| FlagCX | v0.13.0 | v0.13.0 | v0.13.0 | Optional, for multi-chip communication |
-| FlagTree | 0.4.0 | 0.4.0 | 0.7.0 | Built from the `0.7.0` release branch with the matching vendor backend (see the [installation](install.md) step) |
-
 ### Branch-to-vLLM mapping
 
 The plugin repository uses long-lived branches that each track one community
