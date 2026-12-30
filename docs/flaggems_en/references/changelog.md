@@ -1,5 +1,28 @@
 # Change History
 
+## v5.5
+
+**Release date**: 2026-12-31
+
+- Part of FlagOS 2.3.
+- Added backend optimization guides:
+  Huawei Ascend NPU optimization (memory hierarchy, Triton compiler options, performance bottlenecks),
+  Hygon DCU optimization (hardware resources, DUMMA instruction shapes, grouped scheduling).
+- Added build and configuration options reference:
+  full accelerator backends matrix, environment variables, CMake options, scikit-build-core options, external `libtriton_jit` integration.
+- Added device visibility guide for all supported backends.
+- Added testing infrastructure:
+  Benchmark Case API (`--list-cases`, `--case-id` replay),
+  Dynamic operator override (`DynamicOpOverride`, `--override`, `--override-config`),
+  External baseline capture (`--profile-only`, `pytest_flaggems_profile_scope`),
+  QA acceptance workflow,
+  Reference-as-candidate mode (`--ref-as-candidate`).
+- Added `tools/repro_dispatch.py` for reproducible test collection and dispatch checks.
+- Added CLI options to test suite: `--ref`, `--quick`, `--record`, `--output`, `--collect-marks`.
+- Renamed `flag_gems.fused` module to `flag_gems.deprecated`.
+- Fixed typo in platforms table: `hugon` → `hygon`.
+- Updated experimental operator count: 142 → 139.
+
 ## v5.4
 
 **Release date**: 2026-09-28
