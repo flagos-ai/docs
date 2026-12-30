@@ -34,6 +34,10 @@ To build each project, the ``PROJECT`` environment variable is used.
    $ PROJECT=kernelgenbench_en make html  # build the kernelgenbench English project
    $ PROJECT=flagprism_en make html  # build the flagprism English project
    $ PROJECT=torch_fl_en make html  # build the torch_fl English project
+   $ PROJECT=flagcv_en make html  # build the flagcv English project
+   $ PROJECT=flagrand_en make html  # build the flagrand English project
+   $ PROJECT=flagmega_en make html  # build the flagmega English project
+   $ PROJECT=lightx2v_plugin_fl_en make html  # build the lightx2v_plugin_fl English project
 
    $ PROJECT=flagos_zh make html  # build the Chinese project
    $ PROJECT=flagcx_zh make html  # build the flagcx Chinese project
@@ -63,6 +67,10 @@ To build each project, the ``PROJECT`` environment variable is used.
    $ PROJECT=kernelgenbench_zh make html  # build the kernelgenbench Chinese project
    $ PROJECT=flagprism_zh make html  # build the flagprism Chinese project
    $ PROJECT=torch_fl_zh make html  # build the torch_fl Chinese project
+   $ PROJECT=flagcv_zh make html  # build the flagcv Chinese project
+   $ PROJECT=flagrand_zh make html  # build the flagrand Chinese project
+   $ PROJECT=flagmega_zh make html  # build the flagmega Chinese project
+   $ PROJECT=lightx2v_plugin_fl_zh make html  # build the lightx2v_plugin_fl Chinese project
 
 For more information read https://sphinx-multiproject.readthedocs.io/.
 """
@@ -353,20 +361,6 @@ multiproject_projects = {
             "html_title": "FlagQuantum 文档中心",
         },
     },
-    "flag_compressor_en": {
-        "use_config_file": False,
-        "config": {
-            "project": "FlagOS-Compressor Documentation",
-            "html_title": "FlagOS-Compressor Documentation",
-        },
-    },
-    "flag_compressor_zh": {
-        "use_config_file": False,
-        "config": {
-            "project": "FlagOS-Compressor 文档中心",
-            "html_title": "FlagOS-Compressor 文档中心",
-        },
-    },
     "kernelgenbench_en": {
         "use_config_file": False,
         "config": {
@@ -631,6 +625,62 @@ multiproject_projects = {
             "html_title": "FlagCICD 文档中心",
         },
     },
+    "flagcv_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagCV Documentation",
+            "html_title": "FlagCV Documentation",
+        },
+    },
+    "flagcv_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagCV 文档中心",
+            "html_title": "FlagCV 文档中心",
+        },
+    },
+    "flagrand_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagRAND Documentation",
+            "html_title": "FlagRAND Documentation",
+        },
+    },
+    "flagrand_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagRAND 文档中心",
+            "html_title": "FlagRAND 文档中心",
+        },
+    },
+    "flagmega_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagMega Documentation",
+            "html_title": "FlagMega Documentation",
+        },
+    },
+    "flagmega_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "FlagMega 文档中心",
+            "html_title": "FlagMega 文档中心",
+        },
+    },
+    "lightx2v_plugin_fl_en": {
+        "use_config_file": False,
+        "config": {
+            "project": "lightx2v-plugin-FL Documentation",
+            "html_title": "lightx2v-plugin-FL Documentation",
+        },
+    },
+    "lightx2v_plugin_fl_zh": {
+        "use_config_file": False,
+        "config": {
+            "project": "lightx2v-plugin-FL 文档中心",
+            "html_title": "lightx2v-plugin-FL 文档中心",
+        },
+    },
 }
 
 docset = get_project(multiproject_projects)
@@ -698,6 +748,11 @@ _RTD_SLUGS = {
     "sglang_plugin_fl":       "sglang-plugin-FL",
     "flag_compressor":        "FlagOS-Compressor",
     "ggml_flagos":            "ggml-flagos",
+    "flagcv":                 "FlagCV",
+    "flagrand":               "FlagRAND",
+    "flagmega":               "FlagMega",
+    "lightx2v_plugin_fl":     "lightx2v-plugin-FL",
+    "ggml_fl":                "ggml-fl",
 }
 
 # Build myst_substitutions: one URL variable per subproject
