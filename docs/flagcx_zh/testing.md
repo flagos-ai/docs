@@ -67,6 +67,7 @@ Device API 测试组织在两个目录中：
 | `test_device_ir_inter` | 节点间 Scalar IR 正确性测试 |
 | `test_device_ir_unified_intra` | 节点内 Unified IR 正确性测试 |
 | `test_device_ir_unified_inter` | 节点间 Unified IR 正确性测试 |
+| `test_device_api_gda` | 通过 XPU NetIO 进行 GDA 节点间 AlltoAll 正确性验证；需要 `USE_XPUNETIO=1` 构建和 `FLAGCX_GDA_ENABLE=1` |
 
 构建：
 
@@ -97,6 +98,14 @@ mpirun --allow-run-as-root -np 8 -x FLAGCX_USE_HETERO_COMM=1 -x FLAGCX_MEM_ENABL
 ```
 
 参数与性能测试相同（`-b`、`-e`、`-f`、`-w`、`-n`、`-R`、`-p`、`-s`）。
+
+Device API 基准测试的 Window 模式选择（`FLAGCX_TEST_WIN_MODE`）：
+
+- `asymmetric`（默认）：普通 IPC 可导出分配；若未设置，启动器默认将 `FLAGCX_VMM_ENABLE` 设为 0。
+- `symmetric`：支持对称/VMM 分配，通常需要 `FLAGCX_VMM_ENABLE=1`。
+- 同构 NCCL 或 NVSHMEM 后端使用显式 `symmetric` 模式，需配合 `FLAGCX_VMM_ENABLE=1`。
+
+Default 后端运行需要 `FLAGCX_USE_HETERO_COMM=1`，即使在设备相同的机器上也是如此。请求的模式不会被静默替换为另一种模式。
 
 注册模式（`-R`）：
 
