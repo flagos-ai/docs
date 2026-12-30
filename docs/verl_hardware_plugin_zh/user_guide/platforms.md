@@ -6,13 +6,22 @@
 
 | 平台 | 设备类型 | 厂商标识 | 通信 | 设备可见性变量 | 硬件探测 | Ray 资源 | IPC | 仓库指南 |
 |------|----------|----------|------|----------------|----------|----------|-----|----------|
-| NVIDIA（FlagOS） | `cuda` | `flagos` | NCCL / FlagCX | `CUDA_VISIBLE_DEVICES` | `nvidia-smi` | `GPU` | 是 | [user_guide_flagos/nvidia](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_flagos/nvidia) |
-| 沐曦 MetaX | `cuda` | `metax` | NCCL API / MCCL | `CUDA_VISIBLE_DEVICES` | `mx-smi` | `GPU` | 是 | [user_guide_metax](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_metax) |
-| 天数智芯 Iluvatar | `cuda` | `iluvatar` | NCCL API / IXCCL | `CUDA_VISIBLE_DEVICES` | `ixsmi` | `GPU` | 是 | [user_guide_iluvatar](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_iluvatar) |
-| 寒武纪 MLU | `mlu` | `cambricon` | CNCL | `MLU_VISIBLE_DEVICES` | `torch.mlu` | `MLU` | 否 | [user_guide_mlu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_mlu) |
-| 燧原 Enflame GCU | `enflame` | `enflame` | ECCL / FlagCX | - | - | - | - | [user_guide_enflame](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_enflame) |
-| Intel XPU | `xpu` | `intel` | xccl (oneCCL) | `ZE_AFFINITY_MASK` | - | - | 否 | [user_guide_xpu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_xpu) |
+| NVIDIA（FlagOS） | `cuda` | `flagos` | NCCL / FlagCX | `CUDA_VISIBLE_DEVICES` | `nvidia-smi` | `GPU` | 是 | [integrations/flagos/nvidia](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/integrations/flagos/nvidia) |
+| 沐曦 MetaX | `cuda` | `metax` | NCCL API / MCCL | `CUDA_VISIBLE_DEVICES` | `mx-smi` | `GPU` | 是 | [accelerators/metax](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/metax) |
+| 天数智芯 Iluvatar | `cuda` | `iluvatar` | NCCL API / IXCCL | `CUDA_VISIBLE_DEVICES` | `ixsmi` | `GPU` | 是 | [accelerators/iluvatar](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/iluvatar) |
+| 寒武纪 MLU | `mlu` | `cambricon` | CNCL | `MLU_VISIBLE_DEVICES` | `torch.mlu` | `MLU` | 否 | [accelerators/mlu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/mlu) |
+| 燧原 Enflame GCU | `gcu` | `enflame` | ECCL / FlagCX | - | - | - | - | [accelerators/enflame](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/enflame) |
+| 摩尔线程 MUSA | `musa` | `moore_threads` | MCCL | - | - | - | - | [accelerators/musa](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/musa) |
+| Intel XPU | `xpu` | `intel` | xccl (oneCCL) | `ZE_AFFINITY_MASK` | - | - | 否 | [accelerators/xpu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/xpu) |
+| Google TPU | `tpu` | `google` | tpu_dist | - | - | - | - | [accelerators/tpu](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/tpu) |
+| AWS Trainium | `neuron` | `aws` | Neuron collectives / NIXL | - | - | - | - | [accelerators/neuron](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/neuron) |
+| 壁仞 Biren SUPA | `supa` | `biren` | BCCL | - | - | - | - | [accelerators/supa](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/supa) |
+| AMD ROCm | - | - | RCCL；MoRI-IO 权重同步 | - | - | - | - | [accelerators/rocm](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/rocm) |
 | 华为昇腾 | `npu` | （内建） | HCCL | - | - | - | - | [verl ascend_tutorial](https://github.com/verl-project/verl/tree/main/docs/ascend_tutorial) |
+
+上游仓库把各平台指南统一放在 `docs/accelerators/<backend>/` 下，FlagOS 引擎放在 `docs/integrations/flagos/`。各平台的设备可见性变量、探测命令、Ray 资源与 IPC 支持以对应指南为准；上表在上游摘要表未给出该列时留空。
+
+仓库中的实现均为**参考实现**：它们是供厂商适配的模板，完整的生产级支持与维护需要与相应硬件厂商协作。
 
 对于 CUDA 兼容设备（沐曦、天数智芯、NVIDIA），`torch.cuda.is_available()` 在所有设备上均返回 True。平台层在首次自动检测时使用 `vendor_name` 与基于 SMI 的探测（沐曦用 `mx-smi`、NVIDIA 用 `nvidia-smi`）来选择正确引擎。
 
@@ -42,7 +51,7 @@ export MCCL_MAX_NCHANNELS=16
 
 ### 天数智芯 Iluvatar（BI-V150）
 
-使用 CoreX 基础镜像 `iluvatarcorex-4.4.0-ubuntu24-py312-base`。需要 verl > 0.8.0 以及 [verl#6086](https://github.com/verl-project/verl/pull/6086) 提供的插件注册机制。
+使用 CoreX 基础镜像 `iluvatarcorex-4.4.0-ubuntu24-py312-base`。需要 [verl#6086](https://github.com/verl-project/verl/pull/6086) 提供的插件注册机制；包的最低依赖为 verl >= 0.9.0。
 
 ### 寒武纪 MLU
 
@@ -71,14 +80,14 @@ source /opt/intel/oneapi/setvars.sh
 
 ### 燧原 Enflame GCU
 
-作为参考示例提供；完整生产级支持需要与厂商协作。
+在上游平台表中为受支持平台，指南位于 `docs/accelerators/enflame/`。与仓库内其他后端一样，该实现属于参考实现：生产级支持与维护需要与厂商协作。
 
 ## 新增平台
 
 厂商可通过以下步骤新增硬件平台：
 
-1. 在 `verl_hardware_plugin/platforms/` 下创建平台类，用 `@PlatformRegistry.register(platform="vendor_name")` 装饰。
-2. 在 `verl_hardware_plugin/engines/` 下创建 FSDP 和/或 Megatron 引擎，用 `@EngineRegistry.register(device=..., vendor=...)` 装饰。
-3. 在插件的 `__init__.py` 注册逻辑中加入设备/引擎检查。
+1. 在 `verl_hardware_plugin/accelerators/<backend>/` 下创建平台类，用 `@PlatformRegistry.register(platform="vendor_name")` 装饰。
+2. 在该后端的 `engines/` 目录下创建 FSDP 和/或 Megatron 引擎，用 `@EngineRegistry.register(device=..., vendor=...)` 装饰。
+3. 在插件根目录 `__init__.py` 的 `BACKEND_MODULES` 中登记该后端包；`load_backends()` 先导入这些包以注册平台，再导入各包的 `registration.py` 以注册引擎与可选的 profiler/rollout 钩子。
 
 带完整注释的平台模板见仓库中的[开发指南](https://github.com/verl-project/verl-hardware-plugin/blob/main/docs/development.md)。

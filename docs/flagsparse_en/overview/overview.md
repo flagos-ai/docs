@@ -1,5 +1,11 @@
 # FlagSparse Overview
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas_en/embed/flagsparse.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagSparse is part of [FlagOS](https://flagos.io/). FlagSparse is a computing library that provides sparse matrix operations and is oriented towards multiple chip backends. It defines core sparse operations such as SpMV, SpMM, SpGEMM, and SDDMM, supporting high-performance computing in fields such as scientific computing, engineering simulation, machine learning, and artificial intelligence.
 
 FlagSparse is a high-performance sparse operator library implemented using the [Triton programming language](https://github.com/triton-lang/triton) launched by OpenAI.

@@ -6,7 +6,7 @@ verl-hardware-plugin 以 Python 包形式安装，verl 通过 `verl.plugins` ent
 
 - Linux
 - Python >= 3.10
-- [verl](https://github.com/verl-project/verl) >= 0.7.0（插件注册机制由 [verl#6086](https://github.com/verl-project/verl/pull/6086) 提供；Iluvatar 使用 verl > 0.8.0）
+- [verl](https://github.com/verl-project/verl) >= 0.9.0（包声明的最低依赖；部分后端需要该版本之后引入的 API，插件注册机制本身来自 [verl#6086](https://github.com/verl-project/verl/pull/6086)）
 - 目标硬件的厂商软件栈（驱动、`torch_mlu` 等 torch 扩展，以及 CNCL/MCCL/IXCCL 等通信库）
 - （可选，FlagOS 引擎需要）[FlagCX](https://github.com/flagos-ai/FlagCX) 与 [FlagGems](https://github.com/flagos-ai/FlagGems)
 
@@ -55,14 +55,18 @@ export VERL_ENGINE_VENDOR=flagos
 
 | 平台 | 基础镜像 / 软件栈 | 平台环境变量 | 通信 | 指南 |
 |------|-------------------|--------------|------|------|
-| NVIDIA（FlagOS） | `harbor.baai.ac.cn/flagscale/flagscale-rl:dev-cu128-py3.12-*` | `VERL_ENGINE_VENDOR=flagos` | NCCL / FlagCX | [nvidia 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_flagos/nvidia) |
-| 沐曦 MetaX | MetaX Docker Hub 镜像，如 `verl:0.7.1-maca.ai3.5.3.3-torch2.8-py312-ubuntu22.04-amd64` | `VERL_PLATFORM=metax` | MCCL | [metax 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_metax) |
-| 天数智芯 Iluvatar | `harbor.baai.ac.cn/flagos21-base/iluvatarcorex-4.4.0-ubuntu24-py312-base:*` | 自动 / `iluvatar` | IXCCL | [iluvatar 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_iluvatar) |
-| 寒武纪 MLU | 寒武纪 release 镜像（联系寒武纪获取），`pytorch_infer` 环境 | 自动 / `cambricon` | CNCL | [mlu 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_mlu) |
-| 燧原 Enflame GCU | 厂商镜像 | 自动 | ECCL / FlagCX | [enflame 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_enflame) |
-| Intel XPU | oneAPI 环境（`source /opt/intel/oneapi/setvars.sh`） | `VERL_PLATFORM=intel` | xccl (oneCCL) | [xpu 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/user_guide_xpu) |
+| NVIDIA（FlagOS） | `harbor.baai.ac.cn/flagscale/flagscale-rl:dev-cu128-py3.12-*` | `VERL_ENGINE_VENDOR=flagos` | NCCL / FlagCX | [nvidia 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/integrations/flagos/nvidia) |
+| 沐曦 MetaX | MetaX Docker Hub 镜像，如 `verl:0.7.1-maca.ai3.5.3.3-torch2.8-py312-ubuntu22.04-amd64` | `VERL_PLATFORM=metax` | MCCL | [metax 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/metax) |
+| 天数智芯 Iluvatar | `harbor.baai.ac.cn/flagos21-base/iluvatarcorex-4.4.0-ubuntu24-py312-base:*` | 自动 / `iluvatar` | IXCCL | [iluvatar 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/iluvatar) |
+| 寒武纪 MLU | 寒武纪 release 镜像（联系寒武纪获取），`pytorch_infer` 环境 | 自动 / `cambricon` | CNCL | [mlu 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/mlu) |
+| 燧原 Enflame GCU | 厂商镜像 | 自动 | ECCL / FlagCX | [enflame 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/enflame) |
+| Intel XPU | oneAPI 环境（`source /opt/intel/oneapi/setvars.sh`） | `VERL_PLATFORM=intel` | xccl (oneCCL) | [xpu 指南](https://github.com/verl-project/verl-hardware-plugin/tree/main/docs/accelerators/xpu) |
 
 寒武纪 MLU 需在容器内额外安装 `numpy<2` 与 `TransferQueue`。沐曦与天数智芯容器内需有 `mx-smi` / CoreX 软件栈以供硬件自动检测。
+
+其余后端——摩尔线程 MUSA、Google TPU、AWS Trainium、壁仞 SUPA、AMD ROCm——在上游仓库 `docs/accelerators/<backend>/` 下各有独立指南；安装前请先阅读对应加速卡的指南。
+
+对于跟踪 **verl main** 的后端，请使用该 checkout 兼容性流程所测试的版本：钉住的提交记录在插件仓库的 `compat/verl-release.json` 中，具体是否需要以该后端指南为准。
 
 ## 准备数据与模型
 

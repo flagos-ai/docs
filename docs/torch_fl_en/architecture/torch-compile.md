@@ -38,7 +38,7 @@ model = torch.compile(model, backend="flagos", options={"max_autotune": True})
 - Installing it uninstalls the official `triton` and takes its place.
 - Inductor's own `import triton` therefore already resolves to FlagTree once it is installed, and nothing in Torch-FL patches `sys.modules`.
 
-The backend compiler is selected at FlagTree build time through `FLAGTREE_BACKEND` (unset for NVIDIA and AMD), not at runtime: the same Triton kernel code compiles for a different vendor backend. `is_flagtree_active()` detects a FlagTree build, and `FLAGOS_USE_FLAGTREE=1` asserts that the active Triton is FlagTree — it errors rather than silently compiling with stock Triton.
+The backend compiler is selected at FlagTree build time through `FLAGTREE_BACKEND` (unset for NVIDIA and AMD), not at runtime: the same Triton kernel code compiles for a different vendor backend. `is_flagtree_active()` detects a FlagTree build, and `FLAGOS_USE_FLAGTREE=1` asserts that the active Triton is FlagTree — it errors rather than silently compiling with stock Triton. Detection checks the active Triton package for `triton._flagtree_spec` or the legacy `triton.flagtree_spec` marker; for markerless wheels, the file list of the `flagtree` or `flagtree_metax` distribution must point to the active `triton/__init__.py`. NVIDIA and AMD builds can leave the vendor marker `triton._flagtree_backend.FLAGTREE_BACKEND` empty.
 
 Because the FlagTree install removes the existing `triton`, build it in a separate virtualenv on a machine whose `triton` is in use by FlagGems. Recent FlagTree wheels also install a real `flagtree` package (the FlagPrism debugger/profiler host); reaching FlagTree is still done through `triton`.
 

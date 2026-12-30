@@ -4,17 +4,24 @@
 
 ## 算子路径
 
-| 平台 | `FLAGOS_ACCELERATOR` | 算子路径 | 设备运行时来源 | 厂商原生内核树 | 状态 |
-|---|---|---|---|---|---|
-| NVIDIA CUDA | `cuda`（默认） | 原生 CUDA、FlagGems、生成的 CUDA boxing | `cuda` | —（走 CUDA/FlagGems 路径） | Stable |
-| PPU | `ppu` | 针对打包的 PPU libtorch 做 CUDA-ABI boxing | `cuda` + 打包的 `lib_ppu/` | —（仅 boxing） | Experimental |
-| MetaX | `metax` | 针对打包的 MACA libtorch 做 CUDA-ABI boxing | `metax` | —（手写 MetaX 内核已退役） | Stable |
-| 海光 DCU | `dcu` | 基于 hipify 后的 DTK torch 做 CUDA-ABI boxing | `cuda` + DCU DTK-core ABI shim | —（仅 boxing） | Beta |
-| Ascend | `ascend` | 厂商原生（ACLNN），FlagGems 经 FlagTree | `ascend` | `ascend` | Beta |
-| 燧原 GCU | `gcu` | 厂商原生（topsaten） | `gcu` | `gcu` | Beta |
-| 摩尔线程 MUSA | `musa` | 厂商原生（mudnn） | `musa` | `musa` | Experimental |
-| TsingMicro | `tsingmicro` | CUDA-ABI boxing（Kuiper SDK） | `tsingmicro` | — | Runtime only |
-| 地平线 BPU | `bpu` | 无逐算子内核；整图编译 | `bpu` | — | Runtime only |
+| 平台 | `FLAGOS_ACCELERATOR` | 算子路径 | 设备运行时来源 | 厂商原生内核树 | conf routes | 状态 |
+|---|---|---|---|---|---|---|
+| NVIDIA CUDA | `cuda`（默认） | 原生 CUDA、FlagGems、生成的 CUDA boxing | `cuda` | —（走 CUDA/FlagGems 路径） | 2035 | Stable |
+| PPU | `ppu` | 针对打包的 PPU libtorch 做 CUDA-ABI boxing | `cuda` + 打包的 `lib_ppu/` | —（仅 boxing） | 2045 | Experimental |
+| MetaX | `metax` | 针对打包的 MACA libtorch 做 CUDA-ABI boxing | `metax` | —（手写 MetaX 内核已退役） | 2045 | Stable |
+| 海光 DCU | `dcu` | 基于 hipify 后的 DTK torch 做 CUDA-ABI boxing | `cuda` + DCU DTK-core ABI shim | —（仅 boxing） | 2045 | Beta |
+| Ascend | `ascend` | 厂商原生（ACLNN），FlagGems 经 FlagTree | `ascend` | `ascend` | 2045 | Beta |
+| 燧原 GCU | `gcu` | 厂商原生（topsaten） | `gcu` | `gcu` | 2045 | Beta |
+| 摩尔线程 MUSA | `musa` | 厂商原生（mudnn） | `musa` | `musa` | 2045 | Experimental |
+| TsingMicro | `tsingmicro` | CUDA-ABI boxing（Kuiper SDK） | `tsingmicro` | — | 81 | Runtime only |
+| 地平线 BPU | `bpu` | 无逐算子内核；整图编译 | `bpu` | — | 2045 | Runtime only |
+| 昆仑芯 Kunlunxin（P800） | `kunlunxin` | 厂商原生（xdnn 算子库） | `kunlunxin` | `kunlunxin` | 2045 | CI yes |
+| 天数智芯 BI-V150 | `iluvatar` | FlagGems 优先 + 厂商原生内核 | `iluvatar` | `iluvatar`（FlagGems register + ixdnn/ixblas 原生内核） | 2045 | CI yes |
+| 寒武纪 MLU | `cambricon` | 厂商原生（cnrt 运行时；FlagGems 优先，CNNL 内核待补） | `cambricon` | `cambricon`（仅 FlagGems register；CNNL 内核待补） | 2045 | CI no |
+| Apple Silicon (MPS) | `apple` | 厂商原生（Metal / MPSGraph） | `apple` | `apple`（MPSGraph 优先：37 条原生路由） | 2045 | CI yes |
+
+`conf routes` 列是上游 Torch-FL 对应 lane 的 `conf` 路由数：`cuda`→`nvidia`、`ppu`→`thead`、`metax`→`metax`、`dcu`→`hygon`、`ascend`→`ascend`、`gcu`→`enflame`、`musa`→`mthreads`、`tsingmicro`→`tsingmicro`、`bpu`→`drobotics`、`kunlunxin`→`kunlunxin`、`iluvatar`→`iluvatar`、`apple`→`apple`、`cambricon`→`cambricon`。表末新增四条 lane 的状态列取自上游 CI 结果（`CI yes` / `CI no`）：上游未为这些 lane 定义成熟度档位。
+
 
 ## 内核集合
 

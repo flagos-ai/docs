@@ -1,5 +1,7 @@
 # FlagGems-vLLM 文档
 
+FlagGems-vLLM 是面向 vLLM 推理场景的高性能算子库,隶属于 [FlagOS](https://flagos.io/) 生态。它提供 254 个经过优化的 Triton/FlagTree 内核,覆盖 MoE 路由、Flash Attention 变体、量化、融合归一化/RoPE 以及模型专用算子(Qwen4、DeepSeek-v4、RWKV、MiniMax M3),支持 **17 种硬件后端**(NVIDIA、AMD、昇腾、海光、沐曦、摩尔线程、寒武纪、燧原、天数智芯、昆仑芯、平头哥、清微、壁仞、进迭时空、日出、AIPU、ARM)。
+
 ```{button-ref} getting_started/getting-started
 :ref-type: myst
 :color: primary
@@ -15,7 +17,7 @@
 :link: overview/overview
 :link-type: doc
 
-快速了解 FlagGems-vLLM 以及一些基本概念。
+介绍架构、特性以及与 FlagGems、vllm-plugin-fl 的关系。
 
 +++
 [了解更多 »](overview/overview.md)
@@ -25,7 +27,7 @@
 :link: getting_started/getting-started
 :link-type: doc
 
-概述 FlagGems-vLLM 的安装要求，并提供从安装到使用的分步说明。
+前置条件、通过 `tools/setup.sh` 或 pip 安装,以及 17 种后端的配置矩阵。
 
 +++
 [了解更多 »](getting_started/getting-started.md)
@@ -35,7 +37,7 @@
 :link: user_guide/user-guide
 :link-type: doc
 
-指导您如何在 vLLM 推理工作流中使用 FlagGems-vLLM 算子。
+基本用法、vllm-plugin-fl 集成、非 NVIDIA 后端、调试与平台支持。
 
 +++
 [了解更多 »](user_guide/user-guide.md)
@@ -45,7 +47,7 @@
 :link: user_guide/run-tests-and-benchmark
 :link-type: doc
 
-运行测试和基准来验证和衡量算子性能。
+单元测试、覆盖率、基准命令、性能结果以及 MiniMax M3 验证。
 
 +++
 [了解更多 »](user_guide/run-tests-and-benchmark.md)
@@ -54,6 +56,8 @@
 ::::
 
 ---
+
+EVAS/EPOCH100 后端支持**规划中(FEP-0218,Provisional)**,本版本尚未提供。
 
 ```{toctree}
 :caption: 📑 发布说明

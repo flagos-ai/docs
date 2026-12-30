@@ -65,21 +65,23 @@ git clone https://github.com/flagos-ai/Megatron-LM-FL.git
 
 ## 4. Install the components
 
-The tags validated on each platform (FlagTree tracks a different Triton version on Ascend):
+The tags used by the steps on this page (FlagTree tracks a different Triton version on Ascend):
 
 | Component | MetaX | Hygon | Ascend | T-Head PPU |
 |-----------|-------|-------|--------|------------|
-| Megatron-LM-FL | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| TransformerEngine-FL | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| FlagScale | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
+
+FlagScale, Megatron-LM-FL and TransformerEngine-FL rows carry each component's own latest tag. FlagGems is pinned to `v5.4.0`; its latest stable tag is `v5.5.0`.
 
 ### 4.1 Install Megatron-LM-FL
 
 ```bash
 cd /workspace/Megatron-LM-FL
-git checkout 0.3.0
+git checkout v0.4.0
 pip install . --no-build-isolation --root-user-action=ignore
 
 # Verify
@@ -88,13 +90,13 @@ megatron-core                            0.18.2+e15cb6928
 megatron-energon                         6.0.1
 ```
 
-Megatron-LM-FL v0.3.0 synchronizes with upstream Megatron-LM v0.18.2.
+Megatron-LM-FL v0.4.0 stays aligned with upstream Megatron-LM v0.18.2.
 
 ### 4.2 Install FlagScale
 
 ```bash
 cd /workspace/FlagScale
-git checkout 2.1.0
+git checkout v2.2.0
 pip install .
 
 # Verify
@@ -109,7 +111,7 @@ pip install wandb aiohttp
 
 ```bash
 cd /workspace/TransformerEngine-FL
-git checkout 0.3.0
+git checkout v0.4.0
 git submodule update --init --recursive
 TE_FL_SKIP_CUDA=1 MAX_JOBS=64 pip install -v . --no-build-isolation --root-user-action=ignore
 ```
@@ -360,7 +362,7 @@ system:
   distributed_backend: nccl
 ```
 
-**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** — the FlagTune cost model has no cached manifest.
+**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** — the FlagOSTune cost model has no cached manifest.
 
 **`ValueError: Invalid entry in hostfile`** — caused by `flag_gems_log_path` pointing at the hostfile, as described in section 7.3.
 

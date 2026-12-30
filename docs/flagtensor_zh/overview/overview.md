@@ -1,5 +1,11 @@
 # FlagTensor 概览
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas/embed/flagtensor.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagTensor 是 [FlagOS](https://flagos.io/) 的组成部分。FlagOS 是一个完全开源的系统软件栈，旨在统一模型-系统-芯片各层，营造开放协作的生态系统。它支持跨多种 AI 加速器的"一次开发，处处运行"工作流，释放硬件性能，消除 AI 芯片特定软件栈之间的碎片化，并大幅降低移植和维护 AI 工作负载的成本。
 
 FlagTensor 是一个使用 [Triton](https://github.com/openai/triton) 语言实现的高性能张量原语库。它提供常见张量原语（一元、二元和张量收缩操作）的优化实现，以 [cuTensor](https://developer.nvidia.com/cutensor) 基线为基准，在不同 GPU 架构上提供参考级正确性和具有竞争力的性能。

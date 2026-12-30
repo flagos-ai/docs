@@ -1,5 +1,11 @@
 # FlagDNN Overview
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas_en/embed/flagdnn.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagDNN is part of [FlagOS](https://flagos.io/). FlagDNN is a deep neural network computing library oriented towards multiple chip backends. It provides high-performance implementations of common deep learning operators, supporting efficient computation in fields such as deep learning, computer vision, natural language processing, and artificial intelligence.
 
 FlagDNN is a high-performance deep learning operator library implemented using the [Triton programming language](https://github.com/openai/triton) launched by OpenAI.

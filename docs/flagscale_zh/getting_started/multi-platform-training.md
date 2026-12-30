@@ -13,14 +13,14 @@ FlagScale 本身没有硬件平台要求——它通过 FlagOS 插件来编排�
 
 | 组件 | 版本 | 仓库 |
 |------|------|------|
-| FlagScale | v2.1.0 | [flagos-ai/FlagScale](https://github.com/flagos-ai/FlagScale) |
-| Megatron-LM-FL | v0.3.0 | [flagos-ai/Megatron-LM-FL](https://github.com/flagos-ai/Megatron-LM-FL) |
-| TransformerEngine-FL | v0.3.0 | [flagos-ai/TransformerEngine-FL](https://github.com/flagos-ai/TransformerEngine-FL) |
+| FlagScale | v2.2.0 | [flagos-ai/FlagScale](https://github.com/flagos-ai/FlagScale) |
+| Megatron-LM-FL | v0.4.0 | [flagos-ai/Megatron-LM-FL](https://github.com/flagos-ai/Megatron-LM-FL) |
+| TransformerEngine-FL | v0.4.0 | [flagos-ai/TransformerEngine-FL](https://github.com/flagos-ai/TransformerEngine-FL) |
 | FlagTree | 0.7.0 | [flagos-ai/FlagTree](https://github.com/flagos-ai/FlagTree) |
 | FlagGems | v5.4.0 | [flagos-ai/FlagGems](https://github.com/flagos-ai/FlagGems) |
 
 ```{note}
-以上五个组件是 FlagOS 2.2 软件栈的配套版本，需一起使用。
+以上五个组件需一起使用。FlagScale、Megatron-LM-FL 与 TransformerEngine-FL 取各自最新 tag；FlagGems 固定为 v5.4.0，其最新稳定 tag 为 v5.5.0。
 ```
 
 ---
@@ -48,7 +48,7 @@ FlagScale 通过实验级 YAML 的 `envs` 段传递设备可见性，各平台�
 
 ```bash
 cd /workspace/FlagScale
-git checkout v2.1.0
+git checkout v2.2.0
 pip install . --no-build-isolation
 ```
 

@@ -103,14 +103,18 @@ pip install .
 | 平头哥 PPU | `ppu` | `CUDA_VISIBLE_DEVICES` |
 
 ```{code-block} shell
-cd /workspace/Megatron-LM-FL && git checkout v0.3.0 && pip install . --no-build-isolation --root-user-action=ignore
-cd /workspace/TransformerEngine-FL && git checkout v0.3.0
+cd /workspace/Megatron-LM-FL && git checkout v0.4.0 && pip install . --no-build-isolation --root-user-action=ignore
+cd /workspace/TransformerEngine-FL && git checkout v0.4.0
 TE_FL_SKIP_CUDA=1 MAX_JOBS=64 pip install -v . --no-build-isolation --root-user-action=ignore
-cd /workspace/FlagScale && git checkout v2.1.0 && pip install . --no-build-isolation
+cd /workspace/FlagScale && git checkout v2.2.0 && pip install . --no-build-isolation
 ```
 
 ```{note}
 在非 NVIDIA 平台上 `TE_FL_SKIP_CUDA=1` 是必须的——否则构建会尝试编译 CUDA kernel 并失败。
+```
+
+```{note}
+以上步骤取各组件自身最新 tag：FlagScale v2.2.0、Megatron-LM-FL v0.4.0、TransformerEngine-FL v0.4.0。FlagGems 固定为 v5.4.0；其最新稳定 tag 为 v5.5.0。
 ```
 
 完整流程（含 FlagTree 与 FlagGems 算子栈、各平台问题排查）请参见[多平台训练与测试](multi-platform-training.md)。

@@ -12,19 +12,7 @@ sd_hide_title: true
 A unified, open-source system software stack designed for a variety of AI chips
 
 [FlagOS Overview](overview.md){ .flagos-outline-btn }
-[What's New in FlagOS 2.2](whats_new.md){ .flagos-outline-btn }
-[Cloud Chip Adaptation Guide](chip_adaptation_guide/cloud_adaptation_guide_index.md){ .flagos-outline-btn }
-[Edge Chip Adaptation Guide](chip_adaptation_guide/edge_adaptation_guide_index.md){ .flagos-outline-btn }
 :::
-
-```{toctree}
-:maxdepth: 1
-:class: flagos-guide-root-toctree
-
-whats_new.md
-chip_adaptation_guide/cloud_adaptation_guide_index.md
-chip_adaptation_guide/edge_adaptation_guide_index.md
-```
 
 ## FlagOS Core Libraries
 
@@ -55,25 +43,18 @@ Triton-based general-purpose operator library.
 
 Optimized vLLM operators for multiple backends.
 
-{{flaggems_vllm_url}}
-
-**FlagGems-sglang**
-
-Optimized SGLang operators for multiple backends.
-
-{{flaggems_sglang_url}}
+[View Documentation →](https://docs.flagos.io/projects/FlagGems-vllm/en/latest/)
 :::
 
 :::{div} operator-item
 **Multi-Domain Operator Libraries**
 
-- **FlagDNN** — Deep learning operators. {{flagdnn_url}}
-- **FlagBLAS** — BLAS numerical library. {{flagblas_url}}
-- **FlagFFT** — GPU FFT library. {{flagfft_url}}
-- **FlagSparse** — Sparse computation. {{flagsparse_url}}
-- **FlagTensor** — Tensor primitives. {{flagtensor_url}}
-- **FlagAttention** — Memory-efficient attention operators. {{flagattention_url}}
-- **FlagAudio** — Audio processing. {{flagaudio_url}}
+- **FlagDNN** — Deep learning operators. [View Documentation →](https://docs.flagos.io/projects/FlagDNN/en/latest/)
+- **FlagBLAS** — BLAS numerical library. [View Documentation →](https://docs.flagos.io/projects/FlagBLAS/en/latest/)
+- **FlagFFT** — GPU FFT library. [View Documentation →](https://docs.flagos.io/projects/FlagFFT/en/latest/)
+- **FlagSparse** — Sparse computation. [View Documentation →](https://docs.flagos.io/projects/FlagSparse/en/latest/)
+- **FlagTensor** — Tensor primitives. [View Documentation →](https://docs.flagos.io/projects/FlagTensor/en/latest/)
+- **FlagAudio** — Audio processing. [View Documentation →](https://docs.flagos.io/projects/FlagAudio/en/latest/)
 :::
 ```
 ````
@@ -160,13 +141,13 @@ A fork of veRL that extends the upstream library with multi-chip/multi-hardware 
 {{verl_fl_url}}
 ```
 
-```{grid-item-card} Torch-FL
+```{grid-item-card} PyTorch-Plugin-FL
 :class-card: flagos-card-sd
 
-A custom PyTorch device plugin that provides a unified `flagos` device across diverse AI chips.
+A custom PyTorch device plugin based on the PrivateUse1 extension mechanism, registering FlagGems high-performance Triton operators as the flagos device backend.
 
 +++
-{{torch_fl_url}}
+[View Documentation →](https://docs.flagos.io/projects/PyTorch-Plugin-FL/en/latest/){ .card-link-sd }
 ```
 
 ```{grid-item-card} sglang-plugin-FL
@@ -176,15 +157,6 @@ An out-of-tree (OOT) plugin for SGLang, built on FlagOS's unified multi-chip bac
 
 +++
 {{sglang_plugin_fl_url}}
-```
-
-```{grid-item-card} verl-hardware-plugin
-:class-card: flagos-card-sd
-
-Multi-chip hardware platform and engine plugins for upstream verl RL post-training workloads across NVIDIA, MetaX, Iluvatar, Cambricon MLU, Enflame, and Intel XPU hardware.
-
-+++
-{{verl_hardware_plugin_url}}
 ```
 ````
 
@@ -241,15 +213,6 @@ A benchmark framework for evaluating LLM and agent-based Triton kernel generatio
 {{kernelgenbench_url}}
 ```
 
-```{grid-item-card} FlagOS-Compressor
-:class-card: flagos-card-sd
-
-A checkpoint conversion and quantization tool for local Hugging Face model directories.
-
-+++
-{{flag_compressor_url}}
-```
-
 ```{grid-item-card} FlagOS Skills
 :class-card: flagos-card-sd
 :link: https://github.com/flagos-ai/skills
@@ -267,15 +230,6 @@ An online laboratory providing cloud-based development environments.
 
 +++
 {{onlinelaboratory_url}}
-```
-
-```{grid-item-card} FlagPrism
-:class-card: flagos-card-sd
-
-A multi-backend debugging and performance-analysis toolkit for Triton programs.
-
-+++
-{{flagprism_url}}
 ```
 ````
 

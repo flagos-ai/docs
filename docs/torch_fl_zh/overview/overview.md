@@ -1,5 +1,11 @@
 # Torch-FL 概览
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas/embed/torch-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 `torch_fl` 是基于 `PrivateUse1` 扩展机制的自定义 PyTorch 设备插件。它将 [FlagGems](https://github.com/flagos-ai/FlagGems) 高性能 Triton 算子、厂商原生算子库和 CUDA 兼容内核统一注册到同一个设备名称下：`flagos`。
 
 不同加速器厂商提供的运行时、编译器栈和 PyTorch 集成方式各不相同。Torch-FL 通过统一的运行时和算子路由层屏蔽这些差异：用户只使用标准 PyTorch API 和单一设备名称，插件根据平台能力与配置为每个算子选择内核实现。

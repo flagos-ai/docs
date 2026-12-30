@@ -1,6 +1,6 @@
 # Use TLE-Struct
 
-This section introduces how to use TLE-Struct. TLE-Struct is available on trition_3.6.x branch.
+This section introduces how to use TLE-Struct. TLE-Struct is available on `triton_v3.6.x` branch.
 
 ## GPU memory management
 
@@ -78,6 +78,25 @@ stage = tl.program_id(0) % 2
 tile = staged.slot(stage)
 tile_ptrs = tle.gpu.local_ptr(tile)
 tile_values = tl.load(tile_ptrs)
+```
+
+### tle.gpu.buffered_tensor.subslice
+
+Takes a contiguous shared-memory subview along one dimension. Unlike `slot`, it preserves the rank and the shared layout of the source buffer.
+
+- Signature: `tle.gpu.buffered_tensor.subslice(start, length, dim=-1) -> tle.gpu.buffered_tensor`
+- `start`, `length` and `dim` must be compile-time integers; `start` and `length` may also be given as tuples holding one offset and one size per dimension.
+- Only SMEM buffered tensors are supported.
+- `load(writable=True, target_shape=None) -> tl.tensor` loads the whole buffer into a register tensor, on both the native and the Common IR path.
+- `store(value: tl.tensor) -> None` stores a register tensor back into the whole buffer.
+
+```{code-block} python
+ring = tle.gpu.alloc([2, BM, BK], dtype=tl.float16, scope=tle.gpu.smem)
+stage0 = ring.slot(0)
+left_half = stage0.subslice(0, BK // 2, dim=1)
+reg_tile = left_half.load()
+reg_tile = reg_tile * 2.0
+left_half.store(reg_tile)
 ```
 
 ### tle.gpu.buffered_tensor.reshape

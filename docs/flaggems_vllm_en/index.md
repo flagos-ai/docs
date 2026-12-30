@@ -1,5 +1,7 @@
 # FlagGems-vLLM Documentation
 
+FlagGems-vLLM is a high-performance operator library for vLLM inference scenarios, part of the [FlagOS](https://flagos.io/) ecosystem. It provides 254 optimized Triton/FlagTree kernels covering MoE routing, Flash Attention variants, quantization, fused normalization/RoPE, and model-specific operators (Qwen4, DeepSeek-v4, RWKV, MiniMax M3), supporting **17 hardware backends** (NVIDIA, AMD, Ascend, Hygon, MetaX, Moore Threads, Cambricon, Enflame, Iluvatar, Kunlunxin, T-Head, Tsingmicro, Biren, SpacemiT, Sunrise, AIPU, ARM).
+
 ```{button-ref} getting_started/getting-started
 :ref-type: myst
 :color: primary
@@ -15,7 +17,7 @@ Getting Started
 :link: overview/overview
 :link-type: doc
 
-Have a quick view of FlagGems-vLLM, and also some basic concepts.
+Architecture, features, and the relationship with FlagGems and vllm-plugin-fl.
 
 +++
 [Learn more »](overview/overview.md)
@@ -25,7 +27,7 @@ Have a quick view of FlagGems-vLLM, and also some basic concepts.
 :link: getting_started/getting-started
 :link-type: doc
 
-Outlines the installation requirements for FlagGems-vLLM and provides step-by-step instructions from installation to usage.
+Prerequisites, installation via `tools/setup.sh` or pip, and the 17-backend matrix.
 
 +++
 [Learn more »](getting_started/getting-started.md)
@@ -35,7 +37,7 @@ Outlines the installation requirements for FlagGems-vLLM and provides step-by-st
 :link: user_guide/user-guide
 :link-type: doc
 
-Guides you how to use FlagGems-vLLM operators in your vLLM inference workflows.
+Basic usage, vllm-plugin-fl integration, non-NVIDIA backends, debugging, and platform support.
 
 +++
 [Learn more »](user_guide/user-guide.md)
@@ -45,7 +47,7 @@ Guides you how to use FlagGems-vLLM operators in your vLLM inference workflows.
 :link: user_guide/run-tests-and-benchmark
 :link-type: doc
 
-Run tests and benchmarks to validate and measure operator performance.
+Unit tests, coverage, benchmark commands, performance results, and MiniMax M3 validation.
 
 +++
 [Learn more »](user_guide/run-tests-and-benchmark.md)
@@ -54,6 +56,8 @@ Run tests and benchmarks to validate and measure operator performance.
 ::::
 
 ---
+
+EVAS/EPOCH100 backend support is **planned (FEP-0218, Provisional)** and is not yet available in this release.
 
 ```{toctree}
 :caption: 📑 Release Notes

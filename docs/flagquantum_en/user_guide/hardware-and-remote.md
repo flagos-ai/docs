@@ -98,6 +98,36 @@ current target snapshot proves the selection is valid and connected. One Pauli
 expectation can use the same remote entry point, with qubit-wise-commuting terms
 measured in separate sealed jobs under one physical mapping.
 
+## Resource discovery and job control
+
+Discover what a provider actually offers before submitting; a device name alone is
+not accepted as evidence of a capability.
+
+```{code-block} python
+from flagquantum.remote.qpu import QuafuProvider
+
+for device in QuafuProvider().list_devices():
+    print(device.name, device.is_simulator, device.n_qubits)
+```
+
+```{code-block} python
+from flagquantum.remote.compute import JiudingClient
+
+for resource in JiudingClient().list_resources():
+    print(resource)
+```
+
+Normalized job states are `queued`, `running`, `succeeded`, `failed`, `cancelled`
+and `unknown`. A provider `Transpiled` state maps to `queued`, never to a completed
+state, and an unknown state is never counted as success. `job.wait(timeout=...)`
+polls deliberately: a timeout leaves the task running and is neither cancellation
+nor resubmission. `job.cancel()` only requests cancellation — query `job.status()`
+afterwards to read the actual state — and closing a notebook or interrupting a cell
+does not cancel a remote task. Braket and Azure keep the same split: the offline
+preflight path runs against synthetic metadata objects with no SDK session,
+credentials or network, while SDK-backed execution is a separate path with its own
+per-provider adapter limits.
+
 ## Deployment packages
 
 `flagquantum.deployment.create_deployment_package` binds trained parameters,
@@ -118,6 +148,11 @@ if report.approved_for_submission:
 Provider support and credential behaviour vary, and no provider is
 release-certified by the capability catalog. Live provider access is required
 for remote paths and is not covered by local checks.
+
+Two different preflight paths exist and should not be conflated:
+
+- `flagquantum.services.preflight_deployment` (and `preflight_execution` in the same module) belongs to the **research capability services layer** shipped in `flagquantum==0.3.1`; it converts expected failures into structured blockers and reports whether a deployment package is approved for submission.
+- `flagquantum.runtime.planner.preflight` is the **runtime planning** path for a reusable multi-step preflight of an execution. A one-step operation should call its stable API directly (`fq.plan`, `fq.run`) rather than adding a service wrapper around it; edge adapters such as MCP, REST, CLI or Jupyter decode their request and invoke the same stable API.
 
 ## Boundaries
 

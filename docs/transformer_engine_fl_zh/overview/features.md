@@ -12,7 +12,7 @@ TransformerEngine-FL 引入了三层基于插件的算子调度系统，实现�
 
 ## 多供应商硬件支持
 
-TransformerEngine-FL 通过插件系统支持跨多个硬件供应商的 FP8 训练和推理。新的供应商后端可以通过插件发现机制添加，无需修改核心代码。
+TransformerEngine-FL 通过插件系统支持跨多个硬件供应商的 FP8 训练和推理。新的供应商后端可以通过插件发现机制添加，无需修改核心代码。v0.4.0 新增壁仞 SUPA 供应商后端、NPU 的 LayerNorm 与 `multi_tensor_adam` 实现、通过迁移 provider 解析的燧原后端模块，以及沐曦通过 `TE_METAX_TE_HOME` 支持 vanilla（>=2.13）TE 包布局。
 
 ## FP8 训练与推理
 

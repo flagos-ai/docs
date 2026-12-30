@@ -1,5 +1,11 @@
 # TransformerEngine-FL 概览
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas/embed/transformerengine-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 TransformerEngine-FL 是 [NVIDIA Transformer Engine](https://github.com/NVIDIA/TransformerEngine)（TE）的一个分支，引入了基于插件架构的多 AI 芯片支持，构建在 [FlagOS](https://github.com/flagos-ai)（统一开源 AI 系统软件栈）之上。它将 TE 的 FP8 训练和推理能力扩展到多种硬件环境中。在不改变 TE 原有接口或使用方式的情况下，相同的模型代码可以在不同 AI 芯片平台上运行 FP8 混合精度训练和推理。
 
 Transformer Engine（TE）是一个用于在 NVIDIA GPU 上加速 Transformer 模型的库，包括在 Hopper、Ada 和 Blackwell GPU 上使用 8 位浮点（FP8）精度，以更低的显存占用来提供更好的训练和推理性能。TE 提供了一系列针对流行 Transformer 架构的高度优化构建模块，以及一个类似于自动混合精度的 API，可以无缝地与您的框架特定代码一起使用。TE 还包含一个与框架无关的 C++ API，可以与其他深度学习库集成，为 Transformer 启用 FP8 支持。

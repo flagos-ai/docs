@@ -1,6 +1,6 @@
 # FlagTree extensible framework
 
-FlagTree extensible framework is specifically designed to support multi-backend compilation and three-level compiler languages, as mentioned in the [Features](features.md) section. 
+FlagTree extensible framework is specifically designed to support multi-backend compilation and three-level compiler languages, as mentioned in the [Features](../features.md) section. 
 
 - **Backend extensions**: FlagTree follows a plugin-based architecture, where each backend is self-contained in `third_party/[backend_name]/`. Each backend implements the BaseBackend interface, defines its compilation pipeline through `add_stages()`, and provides backend-specific optimizations and code generation. This design allows adding new backends without modifying the core Triton code.
 
@@ -8,6 +8,11 @@ FlagTree extensible framework is specifically designed to support multi-backend 
   - Modifications to Existing Triton Files: FlagTree incrementally extends Triton's compilation pipeline by modifying existing files. For example, `python/triton/runtime/jit.py` is extended to parse `#@hint:` comments and route TLE syntax, attaching hints to AST nodes. TTIR dialect definition files (`.td`) are extended with new attribute definitions to encode hints as MLIR attributes on operations like `tt.load`. Backend compiler files (for example, `backend/compiler.py`) are extended to register new optimization passes that process hints and TLE operations, integrating with the existing pass management infrastructure.
 
   - New Files Added: FlagTree introduces a complete TLE module as new files in `third_party/tle/`, including dialect definitions (operations like `tle.dsl_region`), transformation pass implementations (memory space assignment, async load lowering, and so on.), LLVM conversion passes, and Python language bindings. This modular design keeps TLE independent from core Triton while integrating through the extended TTIR attributes and backend pass registration mechanism, enabling features like shared memory management and pipeline optimizations without modifying the common architecture.
+
+- **Unified Python/C++ backend specialization** (mechanisms and rules: [Backend specialization](backend-specialization.md)): FlagTree 0.8.0 completes the planned specialization migration for the `hcu`, `iluvatar`, `metax`, `mthreads`, `ppu`, `xpu`, `enflame`, `rpu`, `spacemit` and `sunrise` backends, so backend-specific implementations stay in the backend directory while everything that is not overridden keeps reusing the shared code:
+  - Python specialization: backend-specific module paths and function overrides are loaded through the shared mechanism in `python/triton/_flagtree_spec.py`, and the installed package selects the intended backend implementations.
+  - C++ specialization: backend source overrides are kept under `spec_cpp/lib` and selected for the corresponding build targets through `cmake/FlagTreeBackendSpec.cmake`; backend-only sources without a shared counterpart are registered explicitly in the backend's CMake files.
+  - Documented per-backend exceptions still apply. Each migration item is validated by its build and regression results, not by the presence of the mechanism, and a shared change that touches an overridden component still requires reviewing the backend implementation.
 
 For TLE specifically, FlagTree maximizes separation between TLE language extensions (`python/triton/experimental/tle/`) and TLE MLIR dialect (`third_party/tle/`). TLE language constructs are defined in Python and integrated through the AST processing pipeline, while TLE dialect operations are implemented in C++/MLIR and integrated through the compilation pipeline. This separation allows language features and IR transformations to evolve independently, improving maintainability and enabling different backends to adopt TLE features at different stages of the compilation pipeline.
 

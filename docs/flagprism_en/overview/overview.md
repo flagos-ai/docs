@@ -11,20 +11,25 @@ FlagPrism is a multi-backend debugging and performance-analysis toolkit for Trit
 
 ## Backend support
 
-The following matrix tracks the FlagPrism enablement roadmap. It describes Debugger and Profiler integration, not the availability of the corresponding FlagTree compiler backend.
+The following matrix describes Debugger and Profiler integration, not the availability of the corresponding FlagTree compiler backend. A supported backend can still have collection limits, and its reports keep those limits explicit instead of reporting absent data as a zero measurement.
 
-| Vendor | Status |
-| --- | --- |
-| NVIDIA | In progress (target: September 2026) |
-| Huawei Ascend | Supported |
-| Moore Threads | Merging |
-| MetaX | Not started (target: October 2026) |
-| ILUVATAR | Supported |
-| Enflame | In progress (target: September 2026) |
+| Vendor | Status | Notes |
+| --- | --- | --- |
+| NVIDIA | Supported | Debugger validated on NVIDIA CUDA; Profiler `nvidia`/`cupti` with instruction sampling and hardware counters. The upstream roadmap table still lists the NVIDIA integration as in progress. |
+| Huawei Ascend | Supported | Debugger validated on Ascend/CANN9; Profiler `cann` with Detail and hardware counters. |
+| ILUVATAR | Supported | Debugger validated on Tianshu/CoreX 4.4 (LLVM 22); Profiler `tianshu` with the `--ixkn` vendor-metrics path. |
+| HYGON | Supported | Profiler `hcu` collects DTK ROCtracer device timing, occupancy and memory/API activities, and `--rocprof` per-dispatch counters; instruction-timeline clock calibration is still open. |
+| Moore Threads | Supported | Debugger validated on MUSA/mthreads 4.3.5; Profiler `mthreads` through the native MUPTI interface. |
+| Enflame | Supported | Profiler `enflame` records TOPSPTI activity and GCU300 Detail; address collection on GCU300 is limited by the SDK, so the common smoke test collects at address level 0. |
+| MetaX | Supported | Profiler `metax` reports device kernel times from MCPTI activity records; instruction timelines and achieved occupancy are unavailable, and hardware-counter ranges are session ranges rather than per-kernel values. |
+| Kunlunxin | Not available yet | FlagPrism-enabled XPU builds are not yet accepted by the build allowlist. |
+| T-Head | Not available yet | FlagPrism-enabled PPU builds are not yet accepted by the build allowlist. |
+
+This release ships the v0.1.0 tool set. The upstream roadmap table at v0.1.0 covers eight platforms: Ascend, Hygon, MetaX and ILUVATAR are enabled, NVIDIA and Enflame are in progress, Moore Threads is merging, and T-Head is not available. The table above records what the Debugger and Profiler actually collect on each backend, which is why NVIDIA reads as supported here while the upstream roadmap still lists the integration as in progress.
 
 The Debugger dynamic collection and hidden-argument launch path is validated on Ascend/CANN9, Tianshu/CoreX 4.4 (LLVM 22), MUSA/mthreads 4.3.5, and NVIDIA CUDA.
 
-The Profiler supports the `nvidia`, `cupti`, `roctracer`, `instrumentation`, `cann`, `mthreads`, and `tianshu` backends.
+The Profiler supports the `nvidia`, `cupti`, `roctracer`, `instrumentation`, `cann`, `mthreads`, `tianshu`, `metax`, `hcu` and `enflame` backends.
 
 ## Relationship to FlagTree
 

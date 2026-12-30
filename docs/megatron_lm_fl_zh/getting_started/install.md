@@ -65,21 +65,23 @@ git clone https://github.com/flagos-ai/Megatron-LM-FL.git
 
 ## 4. 安装组件
 
-各平台验证通过的版本（昇腾平台的 FlagTree 对应不同 Triton 版本）：
+本页各步骤使用的版本（昇腾平台的 FlagTree 对应不同 Triton 版本）：
 
 | 组件 | 沐曦 MetaX | 海光 Hygon | 昇腾 Ascend | 平头哥 PPU |
 |------|-----------|-----------|------------|-----------|
-| Megatron-LM-FL | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| TransformerEngine-FL | `0.3.0` | `0.3.0` | `0.3.0` | `0.3.0` |
-| FlagScale | `2.1.0` | `2.1.0` | `2.1.0` | `2.1.0` |
+| Megatron-LM-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| TransformerEngine-FL | `0.4.0` | `0.4.0` | `0.4.0` | `0.4.0` |
+| FlagScale | `2.2.0` | `2.2.0` | `2.2.0` | `2.2.0` |
 | FlagTree | `0.7.0+triton3.6` | `0.7.0+triton3.6` | `0.7.0+triton3.5` | `0.7.0+triton3.6` |
 | FlagGems | `5.4.0` | `5.4.0` | `5.4.0` | `5.4.0` |
+
+FlagScale、Megatron-LM-FL 与 TransformerEngine-FL 三行取各组件自身最新 tag；FlagGems 固定为 `v5.4.0`，其最新稳定 tag 为 `v5.5.0`。
 
 ### 4.1 安装 Megatron-LM-FL
 
 ```bash
 cd /workspace/Megatron-LM-FL
-git checkout 0.3.0
+git checkout v0.4.0
 pip install . --no-build-isolation --root-user-action=ignore
 
 # 确认版本
@@ -88,13 +90,13 @@ megatron-core                            0.18.2+e15cb6928
 megatron-energon                         6.0.1
 ```
 
-Megatron-LM-FL v0.3.0 已同步上游 Megatron-LM v0.18.2。
+Megatron-LM-FL v0.4.0 与上游 Megatron-LM v0.18.2 保持对齐。
 
 ### 4.2 安装 FlagScale
 
 ```bash
 cd /workspace/FlagScale
-git checkout 2.1.0
+git checkout v2.2.0
 pip install .
 
 # 确认版本
@@ -109,7 +111,7 @@ pip install wandb aiohttp
 
 ```bash
 cd /workspace/TransformerEngine-FL
-git checkout 0.3.0
+git checkout v0.4.0
 git submodule update --init --recursive
 TE_FL_SKIP_CUDA=1 MAX_JOBS=64 pip install -v . --no-build-isolation --root-user-action=ignore
 ```
@@ -360,7 +362,7 @@ system:
   distributed_backend: nccl
 ```
 
-**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** —— FlagTune 代价模型没有可用缓存。
+**`FlagTune ManifestFetchError: FLAGTUNE_MANIFEST_URL is not configured`** —— FlagOSTune 代价模型没有可用缓存。
 
 **`ValueError: Invalid entry in hostfile`** —— 由 `flag_gems_log_path` 指向 hostfile 引起，见 7.3 节。
 

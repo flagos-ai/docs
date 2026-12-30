@@ -1,5 +1,11 @@
 # FlagDNN 概览
 
+
+```{raw} html
+<iframe class="flagos-arch" src="../../atlas/embed/flagdnn.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+```
+
+
 FlagDNN 是 [FlagOS](https://flagos.io/) 的组成部分。FlagDNN 是一个面向多芯片后端的深度神经网络计算库，提供常见深度学习算子的高性能实现，支持深度学习、计算机视觉、自然语言处理和人工智能等领域的高效计算。
 
 FlagDNN 是使用 OpenAI 推出的 [Triton 编程语言](https://github.com/openai/triton) 实现的高性能深度学习算子库。

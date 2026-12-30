@@ -20,8 +20,10 @@ Inputs to `setup.py` and the CMake build; nothing at runtime reads them. The whe
 | `FLAGOS_ACCELERATOR` | `cuda` | Platform the wheel is built for: `cuda`, `ppu`, `metax`, `ascend`, `tsingmicro`, `dcu`, `gcu`, `musa`, `bpu` |
 | `FLAGOS_BUILD_VENDOR` | `ON`, `OFF` on `metax` | Compile the vendor's native kernels (no-op where the vendor ships none) |
 | `FLAGOS_BUILD_FLAGGEMS` | `ON`, `OFF` on `bpu` | Compile the FlagGems Python kernel wrappers |
+| `FLAGOS_BUILD_NATIVE_HOST` | `OFF` | Generate and compile FlagGems host source into the NVIDIA (or experimental MetaX/Ascend) CPU-Torch wheel. Requires published FlagGems/FlagTree wheels, Cython and the platform SDK at build time, with FlagGems C++ and TileOps disabled |
+| `FLAGOS_BUILD_NATIVE_HOST_STRICT_ROUTES` | `ON` for Native Host builds | Reject numerical CPU fallback at import. Set `0` to keep the default platform fallback for uncovered operations while using the packaged hosts on accelerated routes. `FLAGOS_DISABLE_CPU_FALLBACK=1` still enforces a strict run |
 | `FLAGOS_BUILD_FLAGGEMS_CPP` | `ON` on `cuda`, `tsingmicro` | Compile the FlagGems C++ wrapper (`liboperators.so`) |
-| `FLAGOS_BUILD_BOXING` | `ON`, `OFF` on `ascend`, `gcu`, `musa` | Compile the generated CUDA-boxing kernels |
+| `FLAGOS_BUILD_BOXING` | `OFF` | Retired: enabling this setting raises a build error. Use the platform's ordinary wheel |
 | `FLAGOS_BUILD_TILEOPS` | `ON` on `cuda` | Compile the TileOps kernel wrappers (TileLang, SM90 NVIDIA) |
 | `FLAGOS_BUILD_JOBS` | CPU count | Parallel jobs for the CMake build; `MAX_JOBS` and `CMAKE_BUILD_PARALLEL_LEVEL` are honoured as lower-priority fallbacks |
 | `FLAGOS_WHEEL_LOCAL` | SDK-derived | Local version label, e.g. `maca3.8.1.3` |
@@ -77,6 +79,7 @@ Import-time shims that adapt a vendor runtime or another framework to the `flago
 | `FLAGOS_DISABLE_APEX_COMPAT` | `0` | Disable the optional Apex multi-tensor compatibility layer |
 | `FLAGOS_DISABLE_QWENIMAGE_ROPE` | `0` | Leave `diffusers`' Qwen-Image rotary-embedding table alone, to measure the difference |
 | `FLAGOS_DISABLE_FLEX_ATTENTION_COMPAT` | `0` | Leave flex-attention's hard-coded `{cuda, cpu, xpu, hpu}` device gate in place |
+| `TORCH_DEVICE_BACKEND_AUTOLOAD` | set if unset | PyTorch's device-backend entry-point autoload (owned by PyTorch). torch_fl sets it to `0` on MUSA builds so vendor plugins such as `torch_musa` do not claim `PrivateUse1` during `import torch`; setting `0` yourself disables every backend entry point, so that process must `import torch_fl` explicitly |
 
 ## Assets, libraries and compilation
 

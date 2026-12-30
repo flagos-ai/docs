@@ -194,3 +194,24 @@ torchrun --nproc_per_node 8 --nnodes=2 --node_rank=1 \
 4. 将业务逻辑中遗留的硬件特定调用替换为平台 API。
 
 带完整注释的模板见仓库中的 `verl/plugin/platform/README.md`。
+
+## 训练引擎与 rollout 引擎
+
+verl-FL 沿用上游 verl 的引擎划分，只把面向硬件的部分替换为 FlagOS 组件。
+
+| 角色 | 引擎 | 在 verl-FL 中的对应 |
+|---|---|---|
+| 训练 | FSDP、FSDP2、Megatron-LM | Megatron 路径由 Megatron-LM-FL 与 TransformerEngine-FL 提供；FSDP 与 FSDP2 走平台抽象层 |
+| Rollout | vLLM、SGLang、Hugging Face Transformers | vLLM 通过 vllm-plugin-FL 运行；SGLang 与 HF Transformers 是受支持的 rollout 引擎 |
+| 通信 | NCCL 或 FlagCX | 上文描述的异构路径由 FlagCX 承担 |
+
+## 硬件路径
+
+| 平台 | 路径 |
+|---|---|
+| NVIDIA | 默认 CUDA 路径，使用上游引擎 |
+| AMD | ROCm kernel 路径；ROCm 的构建与调优文档由上游 verl 项目维护 |
+| 昇腾 | 按上游昇腾教程执行 |
+| FlagOS 厂商芯片 | 经平台抽象层与 FlagOS 组件栈 |
+
+上游项目提供了面向 on-policy RL 的[性能调优指南](https://verl.readthedocs.io/en/latest/perf/perf_tuning.html)；只要引擎取自上表，该指南对本 fork 同样适用。
