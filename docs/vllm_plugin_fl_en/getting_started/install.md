@@ -16,12 +16,11 @@ Pick the branch that matches your vLLM version; the branch and the vLLM version 
 | vllm-plugin-FL branch | Community vLLM version |
 |-----------------------|------------------------|
 | `release/0.2` | [v0.20.2](https://github.com/vllm-project/vllm/tree/v0.20.2) |
-| `main` | [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) |
+| `0.3.1` | [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) |
 | `0.4.0-dev` | [v0.28.0](https://github.com/vllm-project/vllm/tree/v0.28.0) |
-| `0.5.0-dev` | [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) |
+| `main` (default) | [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) |
 
-vLLM 0.32.0 is the primary release target of vllm-plugin-FL v0.5.0 and is delivered on
-`0.5.0-dev`; `main` continues to target vLLM 0.24.0. For vLLM 0.32.0, start from
+`main` targets vLLM 0.32.0, the v0.5.0 release line. For vLLM 0.32.0, start from
 the guide for your platform in
 [Platform deployment guides for vLLM 0.32](platform-deployment-vllm-0.32.md)
 instead of the generic commands below: each platform pins its own image,
@@ -30,21 +29,23 @@ precedence over the steps in this page.
 
 2.1 Install vLLM
 
-For **NVIDIA** GPUs, install vLLM from the official [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) release (optional if the correct version is already installed):
+For **NVIDIA** GPUs, install vLLM from the official [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) release (optional if the correct version is already installed):
 
 ```{code-block} shell
-pip install vllm==0.24.0
+pip install vllm==0.32.0
 ```
 
 For **non-NVIDIA** chips, install vLLM from source with the `empty` device target:
 
 ```{code-block} shell
-git clone -b v0.24.0 https://github.com/vllm-project/vllm.git
+git clone -b v0.32.0 https://github.com/vllm-project/vllm.git
 cd vllm
 VLLM_TARGET_DEVICE=empty pip install -v --no-build-isolation --no-deps .
 ```
 
-For vLLM 0.20.2, use `v0.20.2` instead of `v0.24.0` in both commands above (see {ref}`Version compatibility <version-compatibility>`).
+For an older line, use its vLLM version in both commands above and the matching
+plugin branch: vLLM 0.24.0 with `0.3.1`, or vLLM 0.20.2 with `release/0.2`
+(see {ref}`Version compatibility <version-compatibility>`).
 
 2.2 Install vllm-plugin-FL
 
@@ -53,7 +54,8 @@ Clone the repository, using the branch that matches your vLLM version (see {ref}
 ```{code-block} shell
 git clone -b main https://github.com/flagos-ai/vllm-plugin-FL
 cd vllm-plugin-FL
-# for vLLM 0.20.2, use: git clone -b release/0.2 https://github.com/flagos-ai/vllm-plugin-FL
+# for older lines, use the matching branch, e.g. -b 0.3.1 for vLLM 0.24.0
+# or -b release/0.2 for vLLM 0.20.2
 ```
 
 Install it. By default vllm-plugin-FL installs as a Python-only package:

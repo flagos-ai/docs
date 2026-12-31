@@ -4,7 +4,7 @@ This section includes the vllm-plugin-FL release information.
 
 ## v0.5.0
 
-vllm-plugin-FL v0.5.0 targets [vLLM 0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0), is tagged on the `release/v0.5.0` branch, and is the newest release. The vLLM 0.24.0 line continues on `main` and its newest release is v0.3.1.
+vllm-plugin-FL v0.5.0 targets [vLLM 0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0), is tagged on the `release/v0.5.0` branch, and is the newest release. The vLLM 0.24.0 line continues on the `0.3.1` branch and its newest release is v0.3.1.
 
 ## New features
 

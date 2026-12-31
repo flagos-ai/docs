@@ -1,21 +1,21 @@
 # Platform deployment guides for vLLM 0.32
 
 vllm-plugin-FL v0.5.0 makes vLLM 0.32.0 its primary release target. The
-vLLM 0.32.0 adaptation lives on the `0.5.0-dev` branch of the plugin
-repository; the `main` branch continues to target vLLM 0.24.0. Each supported
+vLLM 0.32.0 adaptation lives on the `main` branch of the plugin repository, the
+default branch. Each supported
 platform has a deployment guide on that branch, and the guide — not this page
 — is the source of truth for the image, driver, PyTorch, FlagTree, FlagGems,
 FlagCX and vLLM package that were validated together.
 
 Use [Requirements](requirements.md) for the version and hardware summary, and
 [Install software for running an inference task](install.md) for the generic
-flow on vLLM 0.24.0.
+flow.
 
 ## Before you start
 
 - Pick the plugin branch that matches your vLLM version. The version table in
-  [the installation guide](install.md) lists the pairing; `0.5.0-dev` is the
-  only branch that targets vLLM 0.32.0.
+  [the installation guide](install.md) lists the pairing; `main` is the branch
+  that targets vLLM 0.32.0.
 - Start from the platform guide. It pins a container image and a dependency
   set that were validated together. Do not mix packages from different
   platforms: vendor builds are published with suffixes such as `0.32.0+empty`
@@ -24,11 +24,11 @@ flow on vLLM 0.24.0.
   native extensions. Non-NVIDIA platforms build or install the vendor package
   or the `empty` target described in their own guide.
 - ARM64 CPU inference is documented for vLLM 0.24.0 only; it is not documented
-  for vLLM 0.32.0 on this branch.
+  for vLLM 0.32.0 on this line.
 
 ## Supported platforms
 
-Deployment guides are available for the following platforms on `0.5.0-dev`.
+Deployment guides are available for the following platforms on `main`.
 
 | Platform | Documented hardware | Notes | Guide |
 |----------|---------------------|-------|-------|

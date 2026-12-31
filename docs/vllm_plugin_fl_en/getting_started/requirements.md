@@ -5,15 +5,17 @@
 ### Branch-to-vLLM mapping
 
 The plugin repository uses long-lived branches that each track one community
-vLLM version. Released versions are tagged on the corresponding branch; `main`
-continues to target vLLM 0.24.0, whose newest release is v0.3.1. The `*-dev` branches below are development branches; `0.5.0-dev` is published as the `v0.5.0` tag, while `0.4.0-dev` has no tagged release.
+vLLM version. `main` is the default branch and targets vLLM 0.32.0, the v0.5.0
+release line. Older lines keep their own branches: `0.3.1` targets vLLM 0.24.0
+(releases v0.3.0 and v0.3.1), `0.4.0-dev` is a development branch for vLLM 0.28.0
+with no tagged release, and `release/0.2` targets vLLM 0.20.2.
 
 | Plugin branch | Community vLLM | Status |
 |---------------|----------------|--------|
 | `release/0.2` | v0.20.2 | Released (v0.2.x) |
-| `main` | v0.24.0 | Released (v0.3.0, v0.3.1) |
+| `0.3.1` | v0.24.0 | Released (v0.3.0, v0.3.1) |
 | `0.4.0-dev` | v0.28.0 | Development branch, unreleased |
-| `0.5.0-dev` | v0.32.0 | Published as the `v0.5.0` tag |
+| `main` (default) | v0.32.0 | Released (v0.5.0) |
 
 ### vLLM 0.28.0 development line (`0.4.0-dev`)
 
@@ -25,7 +27,7 @@ platform matrix for it; use the branch README when working from `0.4.0-dev`.
 ### vLLM 0.32.0 release line
 
 vLLM 0.32.0 is the primary release target of vllm-plugin-FL v0.5.0 and is delivered on the
-`0.5.0-dev` branch of the plugin repository and is published as the `v0.5.0` tag. Component versions are pinned per
+`main` branch of the plugin repository; v0.5.0 is released as the `v0.5.0` tag. Component versions are pinned per
 platform rather than across the whole line, because each platform image bundles
 its own PyTorch and Triton provider. The table below summarizes the values
 shared by the documented platform stacks; the
@@ -49,7 +51,7 @@ line for CPU-only hosts.
 
 ## Supported hardware platforms
 
-The plugin has two release lines. vLLM 0.32.0 is the primary target of vllm-plugin-FL v0.5.0; vLLM 0.24.0 remains the target of the `main` branch and is the line that
+The plugin has two release lines. vLLM 0.32.0 is the primary target of vllm-plugin-FL v0.5.0 and is tracked by `main`; the vLLM 0.24.0 line (`0.3.1`) is the line that
 covers ARM64 CPU hosts.
 
 ### vLLM 0.32.0 (vllm-plugin-FL v0.5.0)
