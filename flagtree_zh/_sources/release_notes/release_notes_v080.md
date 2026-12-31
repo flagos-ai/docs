@@ -8,7 +8,7 @@
 - Triton 3.7 接口兼容：
   - 分析了需要兼容的 Python API 列表，新增 plugin-fl 下一版本所需的 Triton 3.7 接口，同时保留 Triton 3.6 的接口。
   - 两套接口在同一次发布中并存，FlagGems 的算子实现无需修改。
-- FlagMega v0.1，端到端模型到 megakernel 编译器（参见 [FlagMega](../../flagmega_zh/index.html)）：
+- FlagMega v0.1，端到端模型到 megakernel 编译器（参见 [FlagMega](https://docs.flagos.io/projects/flagmega/zh-cn/latest/)）：
   - 支持将完整模型编译为单个融合的 decode kernel，覆盖主流的 Qwen3.8 与 GLM-5.3 Flash 模型。
   - 面向 batch-one（`bs=1`）decode 场景，可集成到 vLLM。支持的后端为 NVIDIA、AMD 和天数（CoreX 5.0）。
   - 支持单机多卡；在 4 卡 H800 节点上运行 GLM-5.3 Flash decode，decode 路径相比 vLLM 提升 5% 以上。该数字为 FlagOS 在 4 卡 H800 节点上的内部实测值，未在上游组件仓库中发布。
