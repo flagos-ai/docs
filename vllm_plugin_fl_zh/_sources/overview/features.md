@@ -18,7 +18,7 @@
 
 - **两条 vLLM 版本线**
 
-`main` 对应 vLLM 0.24.0，`0.5.0-dev` 对应 vLLM 0.32.0——后者是 vllm-plugin-FL v0.5.0 的主发布目标。每个平台都有一份部署指南，固定该芯片上验证过的镜像与依赖组合。参见 [vLLM 0.32 各平台部署指南](../getting_started/platform-deployment-vllm-0.32.md)。
+`main` 对应 vLLM 0.32.0——即 vllm-plugin-FL v0.5.0 的主发布目标。每个平台都有一份部署指南，固定该芯片上验证过的镜像与依赖组合。参见 [vLLM 0.32 各平台部署指南](../getting_started/platform-deployment-vllm-0.32.md)。
 
 - **算子 profiling**
 

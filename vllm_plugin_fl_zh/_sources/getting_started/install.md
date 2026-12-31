@@ -16,33 +16,33 @@ vllm-plugin-FL 通过预构建的 Docker 镜像安装。受支持的版本与硬
 | vllm-plugin-FL 分支 | 社区 vLLM 版本 |
 |-----------------------|------------------------|
 | `release/0.2` | [v0.20.2](https://github.com/vllm-project/vllm/tree/v0.20.2) |
-| `main` | [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) |
+| `0.3.1` | [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) |
 | `0.4.0-dev` | [v0.28.0](https://github.com/vllm-project/vllm/tree/v0.28.0) |
-| `0.5.0-dev` | [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) |
+| `main`（默认） | [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) |
 
-vLLM 0.32.0 是 vllm-plugin-FL v0.5.0 的主发布目标，通过 `0.5.0-dev` 分支交付；`main`
-分支继续对应 vLLM 0.24.0。使用 vLLM 0.32.0 时，请从
+`main` 分支对应 vLLM 0.32.0，即 v0.5.0 发布线。使用 vLLM 0.32.0 时，请从
 [vLLM 0.32 各平台部署指南](platform-deployment-vllm-0.32.md)中与你平台对应的
 指南开始，而不是直接使用下面的通用命令：每个平台都固定了自己的镜像、PyTorch、
 FlagTree、FlagGems、FlagCX 与 vLLM 软件包，这些固定版本优先于本页步骤。
 
 2.1 安装 vLLM
 
-对于 **NVIDIA** GPU，从官方 [v0.24.0](https://github.com/vllm-project/vllm/tree/v0.24.0) 版本安装 vLLM（如果已安装正确版本则可选）：
+对于 **NVIDIA** GPU，从官方 [v0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0) 版本安装 vLLM（如果已安装正确版本则可选）：
 
 ```{code-block} shell
-pip install vllm==0.24.0
+pip install vllm==0.32.0
 ```
 
 对于 **非 NVIDIA** 芯片，使用 `empty` 设备目标从源码安装 vLLM：
 
 ```{code-block} shell
-git clone -b v0.24.0 https://github.com/vllm-project/vllm.git
+git clone -b v0.32.0 https://github.com/vllm-project/vllm.git
 cd vllm
 VLLM_TARGET_DEVICE=empty pip install -v --no-build-isolation --no-deps .
 ```
 
-若使用 vLLM 0.20.2，请将上述两条命令中的 `v0.24.0` 替换为 `v0.20.2`（见{ref}`版本兼容性 <version-compatibility>`）。
+若使用旧版本线，请把上述两条命令中的版本换成对应的 vLLM 版本，并使用匹配的插件分支：
+vLLM 0.24.0 配 `0.3.1`，vLLM 0.20.2 配 `release/0.2`（见{ref}`版本兼容性 <version-compatibility>`）。
 
 2.2 安装 vllm-plugin-FL
 
@@ -51,7 +51,7 @@ VLLM_TARGET_DEVICE=empty pip install -v --no-build-isolation --no-deps .
 ```{code-block} shell
 git clone -b main https://github.com/flagos-ai/vllm-plugin-FL
 cd vllm-plugin-FL
-# 若使用 vLLM 0.20.2，请改用：git clone -b release/0.2 https://github.com/flagos-ai/vllm-plugin-FL
+# 若使用旧版本线，请改用匹配的分支：vLLM 0.24.0 用 -b 0.3.1，vLLM 0.20.2 用 -b release/0.2
 ```
 
 安装。默认情况下，vllm-plugin-FL 以纯 Python 包形式安装：

@@ -36,7 +36,7 @@ The workflow has four independent layers:
 
 ```{note}
 The tool README records its migration from `main` to `0.4.0-dev` and describes
-vLLM 0.28.0 specifics, while the `0.5.0-dev` README links the same workflow for
+vLLM 0.28.0 specifics, while the `main` README links the same workflow for
 vLLM 0.32.0. On the branch you use, confirm that the profiler configuration
 fields and the `/start_profile` and `/stop_profile` endpoints still behave as
 described before relying on a run as release evidence.

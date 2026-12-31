@@ -8,7 +8,7 @@ vllm-plugin-FL is a plugin for the [vLLM](https://github.com/vllm-project/vllm) 
 
 vllm-plugin-FL is installed from a Docker image and then integrates vLLM with the FlagOS operator, communication, and compiler stack on the target chip. See [Getting Started](../getting_started/getting-started.md) for the installation flow and [Features](features.md) for what the plugin provides.
 
-The plugin ships two release lines. `main` targets vLLM 0.24.0; `0.5.0-dev` targets vLLM 0.32.0, which is the primary release target of vllm-plugin-FL v0.5.0. On the vLLM 0.32.0 line, start from the deployment guide for your chip in [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
+The plugin ships two release lines. `main` targets vLLM 0.32.0, which is the primary release target of vllm-plugin-FL v0.5.0; the vLLM 0.24.0 line continues on the `0.3.1` branch. On the vLLM 0.32.0 line, start from the deployment guide for your chip in [Platform deployment guides for vLLM 0.32](../getting_started/platform-deployment-vllm-0.32.md).
 
 
 ## Runtime compatibility hooks
