@@ -4,7 +4,7 @@
 
 ## v0.5.0
 
-vllm-plugin-FL v0.5.0 面向 [vLLM 0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0)，tag 打在 `release/v0.5.0` 分支上，是最新发布。vLLM 0.24.0 版本线继续在 `main` 上，其最新发布为 v0.3.1。
+vllm-plugin-FL v0.5.0 面向 [vLLM 0.32.0](https://github.com/vllm-project/vllm/tree/v0.32.0)，tag 打在 `release/v0.5.0` 分支上，是最新发布。vLLM 0.24.0 版本线继续在 `0.3.1` 分支上，其最新发布为 v0.3.1。
 
 ## 新特性
 
