@@ -51,16 +51,16 @@ FlagMega 把一个**46 阶段白盒 Python IR 编译器**（可在任意阶段�
 
 <figure class="review-figure" markdown>
 
-[![NVIDIA H800 上的 BF16 decode 基准](models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)](https://docs.flagos.io/projects/flagmega/en/latest/models/llama3.2-1b-nvidia-h800-bf16.html)
+[![NVIDIA H800 上的 BF16 decode 基准](models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)](models/llama3.2-1b-nvidia-h800-bf16.md)
 
-<figcaption markdown>[H800 上的 Llama 3.2 1B BF16](https://docs.flagos.io/projects/flagmega/en/latest/models/llama3.2-1b-nvidia-h800-bf16.html)</figcaption>
+<figcaption markdown>[H800 上的 Llama 3.2 1B BF16](models/llama3.2-1b-nvidia-h800-bf16.md)</figcaption>
 </figure>
 
 <figure class="review-figure" markdown>
 
-[![NVIDIA RTX 5060 Ti 上的推测解码基准](models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)](https://docs.flagos.io/projects/flagmega/en/latest/models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html)
+[![NVIDIA RTX 5060 Ti 上的推测解码基准](models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)](models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md)
 
-<figcaption markdown>[RTX 5060 Ti 上的 Qwen3.8 27B IQ4_XS](https://docs.flagos.io/projects/flagmega/en/latest/models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html)</figcaption>
+<figcaption markdown>[RTX 5060 Ti 上的 Qwen3.8 27B IQ4_XS](models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md)</figcaption>
 </figure>
 
 </div>
@@ -104,8 +104,8 @@ agents/skill.md
 :maxdepth: 3
 :hidden:
 
-models/dreamwaq-espressif-esp32p4-fp32.md
 models/index.md
+models/dreamwaq-espressif-esp32p4-fp32.md
 models/llama3.2-1b-nvidia-h800-bf16.md
 models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.md
 models/qwen3-1.7b-amd-rdna-bf16.md
@@ -144,8 +144,33 @@ features/speculative-and-sampling.md
 :hidden:
 
 vendors/index.md
+vendors/matrix.md
+vendors/schedules/index.md
 vendors/listenai.md
 vendors/listenai-typed-pool-design.md
+```
+
+```{toctree}
+:caption: 目标调度
+:maxdepth: 1
+:hidden:
+
+vendors/schedules/amd-gfx1100.md
+vendors/schedules/amd-gfx1151.md
+vendors/schedules/amd-gfx1201.md
+vendors/schedules/ascend-910.md
+vendors/schedules/cpu-aarch64.md
+vendors/schedules/enflame-gcu400.md
+vendors/schedules/espressif-esp32p4.md
+vendors/schedules/hexagon-v73.md
+vendors/schedules/hexagon-v81.md
+vendors/schedules/iluvatar-bi-v150.md
+vendors/schedules/iluvatar-mr100.md
+vendors/schedules/listenai-nebula.md
+vendors/schedules/nvidia-sm120.md
+vendors/schedules/nvidia-sm89.md
+vendors/schedules/nvidia-sm90.md
+vendors/schedules/spacemit-k3.md
 ```
 
 ```{toctree}

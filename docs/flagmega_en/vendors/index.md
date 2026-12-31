@@ -3,6 +3,8 @@
 Start with a target for one architecture and one executable model. The
 [live target and extension matrix](matrix.md) shows the built-in targets, registration
 sites, source locations, placement rules, and recipes for this checkout, and the
+[live schedules & decision trees](schedules/index.md) show each target's resolved schedule
+rules, decision trees, and fusion policy. The
 [feature & backend support matrix](../features/index.md) compares capability
 dependencies and feature coverage across all built-in backends.
 
