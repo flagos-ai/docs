@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="guides/hexagon.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="FlagMega 把 GGUF decoder 模型编译成面向 Hexagon NPU（cDSP）的 C++：HVX 向量代码、HMX 矩阵 代码与 DMA。结果是一个库，llama.cpp 通过 ggml-flagos 后端运行它。本页说明各部分如何 配合，以及如何新增一颗芯片或一个模型。 想现在就跑一个模型，请跟着示例走。它逐步覆盖环境、构建与推理：,,, 示例, 芯片, 主机,,, Qwen4-35B-A3B Q4_K_M （另含 MiniCPM5 / MiniCPM-V-4.7 recipe）, Snapdragon X2 Elite Extreme， hexagon-v81, ..." />
+<meta property="og:description" content="FlagMega 可将 GGUF decoder 模型编译为面向 Hexagon NPU（cDSP）的 C++ 代码，包含 HVX 向量代码、HMX 矩阵代码与 DMA 传输。编译产物是一个独立的模型库，由 llama.cpp 通过 ggml-flagos 后端加载执行。本文说明各组件如何协同工作，以及如何扩展新芯片或新模型。 相关示例记录了早期 Hexagon 模型流水线的环境配置、构建步骤与推理流程。当前的 C++ 后端能够渲染受支持的类型化子图（包括打包后的 GGUF 投影）。完整 decoder 配方仍需为门控增量循环（gated-delta recurrence）、专家路由以及..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="FlagMega 把 GGUF decoder 模型编译成面向 Hexagon NPU（cDSP）的 C++：HVX 向量代码、HMX 矩阵 代码与 DMA。结果是一个库，llama.cpp 通过 ggml-flagos 后端运行它。本页说明各部分如何 配合，以及如何新增一颗芯片或一个模型。 想现在就跑一个模型，请跟着示例走。它逐步覆盖环境、构建与推理：,,, 示例, 芯片, 主机,,, Qwen4-35B-A3B Q4_K_M （另含 MiniCPM5 / MiniCPM-V-4.7 recipe）, Snapdragon X2 Elite Extreme， hexagon-v81, ..." />
+<meta name="description" content="FlagMega 可将 GGUF decoder 模型编译为面向 Hexagon NPU（cDSP）的 C++ 代码，包含 HVX 向量代码、HMX 矩阵代码与 DMA 传输。编译产物是一个独立的模型库，由 llama.cpp 通过 ggml-flagos 后端加载执行。本文说明各组件如何协同工作，以及如何扩展新芯片或新模型。 相关示例记录了早期 Hexagon 模型流水线的环境配置、构建步骤与推理流程。当前的 C++ 后端能够渲染受支持的类型化子图（包括打包后的 GGUF 投影）。完整 decoder 配方仍需为门控增量循环（gated-delta recurrence）、专家路由以及..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>Qualcomm Hexagon NPU &#8212; FlagMega 文档中心</title>
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/guides/hexagon.1cf39d17-8815-45b0-bedd-381776020f28.js"></script>
+    <script defer="defer" src="../_static/tippy/guides/hexagon.0d1a0b39-53e6-4f27-b687-0f5af352dc13.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guides/hexagon';</script>
@@ -79,7 +79,7 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Agent 指南" href="../agents/README.html" />
+    <link rel="next" title="Agent 接入指南" href="../agents/README.html" />
     <link rel="prev" title="分布式执行" href="distributed.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -413,47 +413,101 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="import.html">导入</a></li>
-<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与继续</a></li>
-<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serving.html">服务</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarking.html">性能基准测试</a></li>
 <li class="toctree-l1"><a class="reference internal" href="distributed.html">分布式执行</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Qualcomm Hexagon NPU</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 接入指南</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../features/index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/speculative-and-sampling.html">推测解码与采样</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../design/index.html">架构与设计评审中心</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">审阅改动</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类法</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">编译阶段</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
 </ul>
@@ -607,14 +661,14 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">什么在哪里跑</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">代码在哪里</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新增一颗芯片</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">各组件职责划分</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">代码分布</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新增一款芯片</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新增一个模型</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 规则</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建设置</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测试一次改动</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">限制</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 编写规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建环境变量</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测试变更</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">当前限制</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下一步</a></li>
 </ul>
             </nav>
@@ -629,20 +683,17 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="qualcomm-hexagon-npu">
 <h1>Qualcomm Hexagon NPU<a class="headerlink" href="#qualcomm-hexagon-npu" title="Link to this heading">#</a></h1>
-<p>FlagMega 把 GGUF decoder 模型编译成面向 Hexagon NPU（cDSP）的 C++：HVX 向量代码、HMX 矩阵
-代码与 DMA。结果是一个库，llama.cpp 通过
-<a class="reference external" href="https://github.com/flagos-ai/ggml-flagos"><code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code></a> 后端运行它。本页说明各部分如何
-配合，以及如何新增一颗芯片或一个模型。</p>
-<p>想现在就跑一个模型，请跟着示例走。它逐步覆盖环境、构建与推理：</p>
+<p>FlagMega 可将 GGUF decoder 模型编译为面向 Hexagon NPU（cDSP）的 C++ 代码，包含 HVX 向量代码、HMX 矩阵代码与 DMA 传输。编译产物是一个独立的模型库，由 llama.cpp 通过 <a class="reference external" href="https://github.com/flagos-ai/ggml-flagos"><code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code></a> 后端加载执行。本文说明各组件如何协同工作，以及如何扩展新芯片或新模型。</p>
+<p>相关示例记录了早期 Hexagon 模型流水线的环境配置、构建步骤与推理流程。当前的 C++ 后端能够渲染受支持的类型化子图（包括打包后的 GGUF 投影）。完整 decoder 配方仍需为门控增量循环（gated-delta recurrence）、专家路由以及 Hexagon prefill 注意力配置等操作提供原生 lowering。默认情况下，模型构建 CLI 要求每个选中的调用都具备有保障的向量 kernel。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>示例</p></th>
 <th class="head"><p>芯片</p></th>
-<th class="head"><p>主机</p></th>
+<th class="head"><p>宿主机</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/tree/main/examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m">Qwen4-35B-A3B Q4_K_M</a>（另含 MiniCPM5 / MiniCPM-V-4.7 recipe）</p></td>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/tree/main/examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m">Qwen4-35B-A3B Q4_K_M</a>（含 MiniCPM5 / MiniCPM-V-4.7 配方）</p></td>
 <td><p>Snapdragon X2 Elite Extreme，<code class="docutils literal notranslate"><span class="pre">hexagon-v81</span></code></p></td>
 <td><p>Windows ARM64</p></td>
 </tr>
@@ -654,48 +705,44 @@
 </table>
 </div>
 <section id="id1">
-<h2>什么在哪里跑<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<h2>各组件职责划分<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>部件</p></th>
-<th class="head"><p>由谁产出</p></th>
+<tr class="row-odd"><th class="head"><p>组件</p></th>
+<th class="head"><p>构建来源</p></th>
 <th class="head"><p>职责</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>llama.cpp，未修改</p></td>
-<td><p>它自己的构建</p></td>
-<td><p>tokenizer、采样、服务器；拥有权重与 KV cache</p></td>
+<tr class="row-even"><td><p>未修改的 llama.cpp</p></td>
+<td><p>独立构建</p></td>
+<td><p>分词器、采样、服务框架；持有权重与 KV cache</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code>，provider <code class="docutils literal notranslate"><span class="pre">hexagon</span></code></p></td>
-<td><p>它自己的构建</p></td>
-<td><p>从 llama.cpp 接收整图层并启动匹配的 program</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code>（<code class="docutils literal notranslate"><span class="pre">hexagon</span></code> provider）</p></td>
+<td><p>独立构建</p></td>
+<td><p>从 llama.cpp 接管整段 decoder 层计算图并启动对应 program</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flagmega_rt</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">runtime/native</span></code></p></td>
-<td><p>为 prompt 选择 prefill program；读取 manifest</p></td>
+<td><p>根据 prompt 选择 prefill program；读取 manifest</p></td>
 </tr>
-<tr class="row-odd"><td><p>FastRPC transport</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">runtime/device/hexagon_host</span></code>（Linux 用 <code class="docutils literal notranslate"><span class="pre">transport/</span></code>，Windows ARM64 用 <code class="docutils literal notranslate"><span class="pre">windows/</span></code>）</p></td>
-<td><p>映射 buffer 并调用 NPU</p></td>
+<tr class="row-odd"><td><p>FastRPC 传输层</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">runtime/hal/hexagon/common</span></code>（Linux 用 <code class="docutils literal notranslate"><span class="pre">transport/</span></code>，Windows ARM64 用 <code class="docutils literal notranslate"><span class="pre">windows/</span></code>）</p></td>
+<td><p>映射缓冲区并调用 NPU</p></td>
 </tr>
 <tr class="row-even"><td><p>模型库</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">build-hexagon</span></code>（<code class="docutils literal notranslate"><span class="pre">hosting/hexagon_build.py</span></code>）</p></td>
-<td><p>一个模型的全部 decode 与 prefill program；只有代码</p></td>
+<td><p>单个模型的全部 decode 与 prefill program；仅含代码</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>一个模型被切成若干 <strong>part</strong>，即 decoder layer 的区间。每个 part 被编译成若干 <strong>program</strong>：
-decode（一个 token）以及每个 chunk 大小一个 prefill program。一个 part 的所有 program 读取
-相同的权重 chunk 与相同的 KV cache，所以在 prefill 与 decode 之间切换不复制任何东西。</p>
-<p>两类 program 都来自同一套导入器与编译器流水线。Prefill 使用另一个数值 profile 并选择
-kernel 的 HMX 形式。FlagMega 的编译器决定图、内存规划、kernel 选择与 kernel 融合。内层循环
-是 <code class="docutils literal notranslate"><span class="pre">codegen/cpp/ftt/include/ftt/arch/hexagon/</span></code> 下的手写头文件。</p>
+<p>模型按 decoder 层区间切分为若干 <strong>part</strong>。每个 part 会编译为多个 <strong>program</strong>：1 个 decode program（单 token）以及每个 chunk 大小对应的 prefill program。同一 part 下的所有 program 读取相同的权重分块（chunk）与 KV cache，因此在 prefill 与 decode 之间切换无需任何拷贝。</p>
+<p>两类 program 来自同一套 importer 与编译流水线。Prefill 采用不同的数值配置（numerical profile），并选择 kernel 的 HMX 版本。FlagMega 编译器负责计算图、内存规划、kernel 选择与 kernel 融合；底层内循环则是 <code class="docutils literal notranslate"><span class="pre">src/ftt/include/ftt/arch/hexagon/</span></code> 下的手写头文件。</p>
 </section>
 <section id="id2">
-<h2>代码在哪里<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>除非以 <code class="docutils literal notranslate"><span class="pre">examples/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">tests/</span></code> 开头，路径都相对于 <code class="docutils literal notranslate"><span class="pre">src/flagmega/</span></code>。</p>
+<h2>代码分布<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>除非以 <code class="docutils literal notranslate"><span class="pre">examples/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">tests/</span></code> 开头，下表路径均相对于 <code class="docutils literal notranslate"><span class="pre">src/flagmega/</span></code>。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>路径</p></th>
@@ -703,59 +750,58 @@ kernel 的 HMX 形式。FlagMega 的编译器决定图、内存规划、kernel �
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">targets/hexagon/</span></code></p></td>
-<td><p>能力表、机器策略与 target 基类</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/targets/hexagon/{target,machine,capability}.py</span></code></p></td>
+<td><p>共享 target 基类、机器策略与能力表（capability table）</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">targets/hexagon_v73.py</span></code>、<code class="docutils literal notranslate"><span class="pre">targets/hexagon_v81.py</span></code></p></td>
-<td><p>每代芯片一个 facade</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/targets/hexagon/v73/target.py</span></code>, <code class="docutils literal notranslate"><span class="pre">compiler/targets/hexagon/v81/target.py</span></code></p></td>
+<td><p>每代芯片对应的 target facade（附 <code class="docutils literal notranslate"><span class="pre">v73.toml</span></code>、<code class="docutils literal notranslate"><span class="pre">v81.toml</span></code>）</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/build.py</span></code></p></td>
-<td><p>按架构的编译器标志；把多个 program 链接成一个库</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/core/passes/</span></code>, <code class="docutils literal notranslate"><span class="pre">compiler/ops/fused/</span></code></p></td>
+<td><p>在缓冲区规划与代码生成之前完成的 IR/TIR 算子融合（由 <code class="docutils literal notranslate"><span class="pre">arch/no-post-codegen-fusion</span></code> 强制约束）</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/hexagon_fusion.py</span></code></p></td>
-<td><p>生成的 C++ 中相邻 kernel 调用的融合</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/core/codegen/cpp/build.py</span></code></p></td>
+<td><p>各架构的编译选项；将多个 program 链接为单个库</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/templates/kernels/**/platforms/hexagon/</span></code></p></td>
-<td><p>kernel 模板</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/core/codegen/cpp/platforms/hexagon/chunks.py</span></code>, <code class="docutils literal notranslate"><span class="pre">chunk_projection.py</span></code>, <code class="docutils literal notranslate"><span class="pre">dispatch_source.py</span></code>, <code class="docutils literal notranslate"><span class="pre">launch.py</span></code></p></td>
+<td><p>原生分块 rdata 布局表、分块生命周期投影、FastRPC 分发源码与启动能力声明</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/ftt/include/ftt/arch/hexagon/</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/ops/&lt;category&gt;/codegen/cpp/templates/kernels/**/platforms/hexagon/</span></code></p></td>
+<td><p>Kernel 模板</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ftt/include/ftt/arch/hexagon/</span></code></p></td>
 <td><p>HVX、HMX 与 DMA kernel</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">importer/ggml_decoder.py</span></code>、<code class="docutils literal notranslate"><span class="pre">importer/qwen4_exp.py</span></code></p></td>
-<td><p>模型图</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/models/ggml_decoder.py</span></code>, <code class="docutils literal notranslate"><span class="pre">compiler/models/qwen4/partition.py</span></code></p></td>
+<td><p>模型计算图构建</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">importer/gguf_in_place.py</span></code></p></td>
-<td><p>读取 GGUF tensor 而不改变其字节</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/core/importer/gguf_in_place.py</span></code></p></td>
+<td><p>原位读取 GGUF 张量，不改变其原始字节</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">importer/numerics/dense_decode.py</span></code></p></td>
-<td><p>数值 profile <code class="docutils literal notranslate"><span class="pre">hexagon-decode</span></code>、<code class="docutils literal notranslate"><span class="pre">hexagon-prefill*</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compiler/core/importer/numerics/dense_decode.py</span></code></p></td>
+<td><p>数值配置 <code class="docutils literal notranslate"><span class="pre">hexagon-decode</span></code>、<code class="docutils literal notranslate"><span class="pre">hexagon-prefill*</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/hexagon_chunks.py</span></code></p></td>
-<td><p>原生分块 rdata 布局表与 chunk 生命周期规划</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hosting/hexagon_provider.py</span></code>, <code class="docutils literal notranslate"><span class="pre">hosting/hexagon_build.py</span></code></p></td>
+<td><p>ggml-flagos manifest 生成与共享的多 part 模型构建编排</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hosting/hexagon_provider.py</span></code>、<code class="docutils literal notranslate"><span class="pre">hosting/hexagon_build.py</span></code></p></td>
-<td><p>ggml-flagos manifest 与共享的多 part 模型构建编排</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">runtime/device/hexagon_host/{transport,windows}/</span></code></p></td>
-<td><p>Linux 与 Windows ARM64 的 FastRPC host/DSP transport 源码与构建脚本</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">runtime/hal/hexagon/common/{transport,windows}/</span></code></p></td>
+<td><p>Linux 与 Windows ARM64 的 FastRPC host/DSP 传输源码与构建脚本</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/models/*.json</span></code></p></td>
-<td><p>X2 Elite Extreme 构建的模型 recipe</p></td>
+<td><p>X2 Elite Extreme 构建用模型配方</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/</span></code></p></td>
-<td><p>v73 ggml <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code> 算子库 harness</p></td>
+<td><p>v73 ggml <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code> 算子库测试框架</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="id3">
-<h2>新增一颗芯片<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<h2>新增一款芯片<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <ol class="arabic">
-<li><p><strong>能力。</strong> 往 <code class="docutils literal notranslate"><span class="pre">targets/hexagon/capability.py</span></code> 加一个 <code class="docutils literal notranslate"><span class="pre">HexagonCapability</span></code> 值：架构名、
-VTCM 大小与其矩阵单元的操作数格式。</p></li>
-<li><p><strong>Facade。</strong> 复制 <code class="docutils literal notranslate"><span class="pre">targets/hexagon_v81.py</span></code>，改名字，并在 <code class="docutils literal notranslate"><span class="pre">targets/__init__.py</span></code> 注册该类。</p></li>
-<li><p><strong>构建默认值。</strong> 在 <code class="docutils literal notranslate"><span class="pre">codegen/cpp/build.py</span></code> 的 <code class="docutils literal notranslate"><span class="pre">_HEXAGON_BUILD_DEFAULTS</span></code> 加一行：</p>
+<li><p><strong>能力声明（Capability）。</strong> 在 <code class="docutils literal notranslate"><span class="pre">compiler/targets/hexagon/capability.py</span></code> 中新增一个 <code class="docutils literal notranslate"><span class="pre">HexagonCapability</span></code> 条目，声明架构名、VTCM 大小以及矩阵单元的操作数格式。</p></li>
+<li><p><strong>Facade。</strong> 复制 <code class="docutils literal notranslate"><span class="pre">compiler/targets/hexagon/v81/target.py</span></code>（以及 <code class="docutils literal notranslate"><span class="pre">v81/__init__.py</span></code> 与 <code class="docutils literal notranslate"><span class="pre">v81.toml</span></code>），修改名称，并为目标类加上 <code class="docutils literal notranslate"><span class="pre">&#64;register_builtin_target</span></code> 装饰器（由 <code class="docutils literal notranslate"><span class="pre">compiler/targets/__init__.py</span></code> 自动发现）。</p></li>
+<li><p><strong>默认构建配置。</strong> 在 <code class="docutils literal notranslate"><span class="pre">compiler/core/codegen/cpp/build.py</span></code> 的 <code class="docutils literal notranslate"><span class="pre">_HEXAGON_BUILD_DEFAULTS</span></code> 中新增一行：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>字段</p></th>
@@ -764,35 +810,28 @@ VTCM 大小与其矩阵单元的操作数格式。</p></li>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">native_hmx</span></code></p></td>
-<td><p>使用本仓库的 HMX 指令，而不是 Qualcomm 的 HexKL 插件</p></td>
+<td><p>使用本仓库内置的 HMX 指令实现，而非 Qualcomm 的 HexKL 扩展</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">w8a8_hmx</span></code></p></td>
-<td><p>启用 INT8 矩阵 projection</p></td>
+<td><p>启用 INT8 矩阵投影</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pool_parts</span></code></p></td>
-<td><p>HVX worker 数</p></td>
+<td><p>HVX 工作线程数</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </li>
-<li><p><strong>Kernel。</strong> 用 <code class="docutils literal notranslate"><span class="pre">__HEXAGON_ARCH__</span></code> 保护需要新指令集的代码。这些头文件仍必须能对每个已
-注册架构编译通过。</p></li>
-<li><p><strong>Provider。</strong> 在 <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code>
-（<code class="docutils literal notranslate"><span class="pre">ggml-flagos/providers/hexagon/core/flagos-hexagon.cpp</span></code>）中接受新的 target 名。它会
-拒绝不认识的名字。</p></li>
-<li><p><strong>Transport。</strong> 用该芯片的 <code class="docutils literal notranslate"><span class="pre">-mvNN</span></code> 标志构建 FastRPC runner。Windows 还需要签名的 catalog。</p></li>
-<li><p><strong>测试。</strong> 把 target 加进 <code class="docutils literal notranslate"><span class="pre">tests/targets/test_hexagon_target.py</span></code>、
-<code class="docutils literal notranslate"><span class="pre">tests/codegen/cpp/test_hexagon_program_library.py</span></code> 与 <code class="docutils literal notranslate"><span class="pre">tests/hosting/test_hexagon_build.py</span></code>
-的参数化用例。</p></li>
+<li><p><strong>Kernel。</strong> 对依赖新指令集的代码使用 <code class="docutils literal notranslate"><span class="pre">__HEXAGON_ARCH__</span></code> 宏进行条件保护。所有头文件必须能针对全部已注册架构正常编译。</p></li>
+<li><p><strong>Provider。</strong> 在 <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code>（<code class="docutils literal notranslate"><span class="pre">ggml-flagos/providers/hexagon/core/flagos-hexagon.cpp</span></code>）中接受新 target 名称；该模块会拒绝未知名称。</p></li>
+<li><p><strong>传输层。</strong> 使用对应芯片的 <code class="docutils literal notranslate"><span class="pre">-mvNN</span></code> 参数构建 FastRPC runner。Windows 平台还需要已签名的 catalog。</p></li>
+<li><p><strong>测试。</strong> 在 <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/targets/tests/test_hexagon_target.py</span></code>、<code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/codegen/cpp/tests/test_hexagon_program_library.py</span></code> 和 <code class="docutils literal notranslate"><span class="pre">src/flagmega/hosting/tests/test_hexagon_build.py</span></code> 的参数化用例中添加新 target。</p></li>
 </ol>
-<p>选默认值之前先测量。某一代上最快的 kernel 在另一代上可能更慢：v73 因此保留了自己的 prefill
-注意力（<code class="docutils literal notranslate"><span class="pre">attention_prefill_hmx_v73.h</span></code>）。</p>
+<p>选择默认配置前务必实测。上一代芯片最快的 kernel 在另一代上可能会变慢：v73 至今保留独立的 prefill 注意力实现（<code class="docutils literal notranslate"><span class="pre">attention_prefill_hmx_v73.h</span></code>）正是出于这个原因。</p>
 </section>
 <section id="id4">
 <h2>新增一个模型<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
-<p>如果已有导入器覆盖该架构，模型只需要一个 JSON recipe 文件（例如放在它的示例目录旁，如
-<code class="docutils literal notranslate"><span class="pre">examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/models/</span></code>）。</p>
+<p>如果已有 importer 覆盖该模型架构，那么新增模型只需编写一份 JSON 配方文件（例如放在对应示例目录下，如 <code class="docutils literal notranslate"><span class="pre">examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/models/</span></code>）。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>字段</p></th>
@@ -800,88 +839,68 @@ VTCM 大小与其矩阵单元的操作数格式。</p></li>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code>、<code class="docutils literal notranslate"><span class="pre">library</span></code></p></td>
-<td><p>输出名</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">library</span></code></p></td>
+<td><p>输出名称</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">importer</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ggml_decoder</span></code>（Qwen3、Qwen3.5、Qwen3.5-MoE、MiniCPM5-MoE）或 <code class="docutils literal notranslate"><span class="pre">qwen4_exp</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code>、<code class="docutils literal notranslate"><span class="pre">parts</span></code></p></td>
-<td><p>layer 数量，以及每个 part 的 layer 区间</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code>, <code class="docutils literal notranslate"><span class="pre">parts</span></code></p></td>
+<td><p>总层数以及每个 part 包含的层区间</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">host_embedding</span></code>、<code class="docutils literal notranslate"><span class="pre">host_output</span></code></p></td>
-<td><p>把 token embedding，或最终 norm 与 LM head，留在 CPU</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">host_embedding</span></code>, <code class="docutils literal notranslate"><span class="pre">host_output</span></code></p></td>
+<td><p>是否将 token embedding 或最终 norm 与 LM head 保留在 CPU 上执行</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpu_tensors</span></code></p></td>
-<td><p>上面两个字段留在 CPU 的 tensor 的 llama.cpp <code class="docutils literal notranslate"><span class="pre">-ot</span></code> 模式</p></td>
+<td><p>供 llama.cpp <code class="docutils literal notranslate"><span class="pre">-ot</span></code> 使用的模式，匹配上述两个字段留在 CPU 上的张量</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">context</span></code></p></td>
-<td><p>以 token 计的 KV 容量，256 的倍数；llama.cpp 必须用相同的 <code class="docutils literal notranslate"><span class="pre">-c</span></code> 运行</p></td>
+<td><p>KV 容量（token 数），须为 256 的倍数；llama.cpp 运行时必须传入相同的 <code class="docutils literal notranslate"><span class="pre">-c</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefill_sizes</span></code></p></td>
-<td><p>每个 prefill program 的 token 数，从大到小</p></td>
+<td><p>每个 prefill program 的 token 数，按从大到小排列</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numerics</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">decode</span></code> 与 <code class="docutils literal notranslate"><span class="pre">prefill</span></code> 的数值 profile</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">decode</span></code> 与 <code class="docutils literal notranslate"><span class="pre">prefill</span></code> 各自使用的数值配置</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_chunk_mib</span></code></p></td>
-<td><p>最大权重 chunk</p></td>
+<td><p>单个权重分块的最大体积</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>通过包的 CLI 入口构建它：</p>
+<p>通过包 CLI 入口进行构建：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>artifact<span class="w"> </span>build-hexagon<span class="w"> </span>--model<span class="w"> </span>/path/to/NAME.json<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--target<span class="w"> </span>hexagon-v81<span class="w"> </span>--gguf<span class="w"> </span>MODEL.gguf<span class="w"> </span>--out<span class="w"> </span>OUT
 </pre></div>
 </div>
-<p>构建需要 <code class="docutils literal notranslate"><span class="pre">HEXAGON_SDK_ROOT</span></code> 与 <code class="docutils literal notranslate"><span class="pre">HEXAGON_TOOLS_ROOT</span></code>（含 <code class="docutils literal notranslate"><span class="pre">bin/hexagon-clang++</span></code> 的目录），以及
-<code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code> 上的 llama.cpp <code class="docutils literal notranslate"><span class="pre">gguf-py</span></code>。它写出库、每个 part 一个 manifest，以及 <code class="docutils literal notranslate"><span class="pre">OUT/parts.txt</span></code>，
-<code class="docutils literal notranslate"><span class="pre">FLAGOS_HEXAGON_PARTS=&#64;OUT/parts.txt</span></code> 会把它传给 provider。</p>
-<p>如何选择切分：</p>
+<p>构建环境需要设置 <code class="docutils literal notranslate"><span class="pre">HEXAGON_SDK_ROOT</span></code> 与 <code class="docutils literal notranslate"><span class="pre">HEXAGON_TOOLS_ROOT</span></code>（包含 <code class="docutils literal notranslate"><span class="pre">bin/hexagon-clang++</span></code> 的目录），并将 llama.cpp 的 <code class="docutils literal notranslate"><span class="pre">gguf-py</span></code> 加入 <code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code>。命令会输出模型库、每个 part 的 manifest，以及供 <code class="docutils literal notranslate"><span class="pre">FLAGOS_HEXAGON_PARTS=&#64;OUT/parts.txt</span></code> 传递给 provider 的 <code class="docutils literal notranslate"><span class="pre">OUT/parts.txt</span></code>。</p>
+<p>如何选择切分方式：</p>
 <ul class="simple">
-<li><p>part 作为一个整体被映射与调用。更大的 part 意味着每 token 调用更少；更小的 part 能适应
-更紧的映射限制。</p></li>
-<li><p>链式调用中的 decode program 共享一个权重映射滑动窗口
-（<code class="docutils literal notranslate"><span class="pre">ftt/arch/hexagon/map_window.h</span></code>）：一个辅助线程在最后一个读者之后 unmap 一个 chunk，同时
-map 下一个 part 的 chunk。host 库必须在 unmap 一个 buffer 之前发送一个「无 segment」的链，
-正如 X2 Elite Extreme 示例中的 <code class="docutils literal notranslate"><span class="pre">unmap_buffer</span></code> 所做。</p></li>
-<li><p>每个 prefill 大小为每个 part 增加一个 program，这会消耗构建时间与库体积。不匹配任何大小的
-prompt 余量会被 pad 进一个 chunk，或逐 token 运行。</p></li>
+<li><p>每个 part 作为整体进行映射与调用。part 越大，每 token 调用次数越少；part 越小，越容易满足更紧张的映射上限。</p></li>
+<li><p>链式调用中的 decode program 共享一个权重映射滑动窗口（<code class="docutils literal notranslate"><span class="pre">ftt/arch/hexagon/map_window.h</span></code>）：辅助线程会在最后一个读取者完成后解除对应分块的映射，并同时映射下一个 part 的分块。宿主机库在解除缓冲区映射之前，必须先发送一条空段链（chain of no segments），正如 X2 Elite Extreme 示例中 <code class="docutils literal notranslate"><span class="pre">unmap_buffer</span></code> 所做的那样。</p></li>
+<li><p>每增加一个 prefill size 都会为每个 part 增加一个 program，从而增加构建时间和库体积。未命中任何预置大小的 prompt 余数会被填充到某个 chunk 中，或逐 token 运行。</p></li>
 </ul>
-<p><strong>新架构</strong>需要一个导入器类。仅在配置上不同的模型放在 <code class="docutils literal notranslate"><span class="pre">importer/ggml_decoder.py</span></code>。有自己
-layer 类型的模型，复制 <code class="docutils literal notranslate"><span class="pre">importer/qwen4_exp.py</span></code> 的结构。然后：</p>
+<p><strong>全新模型架构</strong>需要编写 importer 类。如果仅在配置上有所差异，优先扩展 <code class="docutils literal notranslate"><span class="pre">compiler/models/ggml_decoder.py</span></code>；若包含全新的层类型，可仿照 <code class="docutils literal notranslate"><span class="pre">compiler/models/qwen4/partition.py</span></code> 的结构实现。随后：</p>
 <ol class="arabic simple">
-<li><p>在 <code class="docutils literal notranslate"><span class="pre">importer/gguf_in_place.py</span></code> 中映射 GGUF tensor 名与 metadata。</p></li>
-<li><p>用已有操作构建图。新操作需要先有 IR 定义与通用平台的 kernel 模板，之后才有 Hexagon 版本。</p></li>
-<li><p>往测试里加一个小的合成 GGUF，并对每个 Hexagon target 编译它，就像
-<code class="docutils literal notranslate"><span class="pre">tests/hosting/test_hexagon_build.py</span></code> 所做的那样。</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">compiler/core/importer/gguf_in_place.py</span></code> 中映射 GGUF 张量名与元数据。</p></li>
+<li><p>尽量用现有算子搭建计算图。若需新增算子，必须先在 IR 中定义并提供通用平台的 kernel 模板，再补充 Hexagon 特化实现。</p></li>
+<li><p>在测试中添加一个小型合成 GGUF，并为全部 Hexagon target 执行编译测试，参考 <code class="docutils literal notranslate"><span class="pre">src/flagmega/hosting/tests/test_hexagon_build.py</span></code>。</p></li>
 </ol>
 </section>
 <section id="kernel">
-<h2>Kernel 规则<a class="headerlink" href="#kernel" title="Link to this heading">#</a></h2>
-<p>违反其中一条，kernel 仍然能编译，而且往往在大多数 token 上看起来仍然正确。</p>
+<h2>Kernel 编写规则<a class="headerlink" href="#kernel" title="Link to this heading">#</a></h2>
+<p>违反以下任意一条规则，kernel 往往依然能够通过编译，甚至在大多数 token 上看起来输出正常。</p>
 <ul class="simple">
-<li><p><strong>让 qfloat 值留在 qfloat 算术内。</strong> 从 v79 起，持有 <code class="docutils literal notranslate"><span class="pre">qf32</span></code> 或 <code class="docutils literal notranslate"><span class="pre">qf16</span></code> 结果的 HVX 寄存器有
-额外位。存储、复制，或让它经过 <code class="docutils literal notranslate"><span class="pre">vror</span></code>、<code class="docutils literal notranslate"><span class="pre">valign</span></code>、<code class="docutils literal notranslate"><span class="pre">vshuff</span></code>、<code class="docutils literal notranslate"><span class="pre">vdeal</span></code>、<code class="docutils literal notranslate"><span class="pre">vmux</span></code> 都会丢掉这些位。
-抵消之后该值可能错上若干个数量级。先转成 IEEE
-（<code class="docutils literal notranslate"><span class="pre">Q6_Vsf_equals_Vqf32</span></code>、<code class="docutils literal notranslate"><span class="pre">Q6_Vhf_equals_Vqf16</span></code>，或 <code class="docutils literal notranslate"><span class="pre">math_hvx.h</span></code> 里的 <code class="docutils literal notranslate"><span class="pre">hvx_pack_*</span></code> helper）。
-这包括以循环变量索引的数组中的累加器，因为编译器把那些留在内存里。v73 没有额外位，
-所以在 v73 上正确的 kernel 可能在 v81 上失败。</p></li>
-<li><p><strong>一次 deep HMX 乘积最多 32 对 tile</strong>（<code class="docutils literal notranslate"><span class="pre">hmx_deep_tiles</span></code>）。更长的要拆开。</p></li>
-<li><p><strong>在生成 program 时选定 kernel。</strong> <code class="docutils literal notranslate"><span class="pre">hexagon_kernel_plan.py</span></code> 求值每次调用的索引表达式并
-交出模板常量。模板不会在运行时测试布局。新 kernel 家族要把它自己的 planner 加进
-<code class="docutils literal notranslate"><span class="pre">LAYOUTS</span></code>；没有 planner 覆盖的调用会中止构建。</p></li>
-<li><p><strong>按计划布局而不是按大小配对调用。</strong> 两个同大小的 broadcast 可能对每个 token 重复同一行，
-也可能各用不同行。找不到配对伙伴的融合调用会中止 program。</p></li>
-<li><p><strong>延迟的调用不能比它的输入活得久。</strong> 内存规划会在最后一次计划使用之后复用 buffer。如果
-<code class="docutils literal notranslate"><span class="pre">hexagon_fusion.py</span></code> 把一个调用挪进更后面的调用，中间任何调用都不得写入它仍在读取的
-buffer。</p></li>
+<li><p><strong>让 qfloat 值始终停留在 qfloat 算术中。</strong> 从 v79 起，存放 <code class="docutils literal notranslate"><span class="pre">qf32</span></code> 或 <code class="docutils literal notranslate"><span class="pre">qf16</span></code> 结果的 HVX 寄存器带有额外精度位。一旦将其写回内存、拷贝，或经由 <code class="docutils literal notranslate"><span class="pre">vror</span></code>、<code class="docutils literal notranslate"><span class="pre">valign</span></code>、<code class="docutils literal notranslate"><span class="pre">vshuff</span></code>、<code class="docutils literal notranslate"><span class="pre">vdeal</span></code>、<code class="docutils literal notranslate"><span class="pre">vmux</span></code> 传递，这些额外位就会丢失；在发生大数相消（cancellation）后，结果可能偏差数个数量级。请先转换为 IEEE 格式（<code class="docutils literal notranslate"><span class="pre">Q6_Vsf_equals_Vqf32</span></code>、<code class="docutils literal notranslate"><span class="pre">Q6_Vhf_equals_Vqf16</span></code>，或 <code class="docutils literal notranslate"><span class="pre">math_hvx.h</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">hvx_pack_*</span></code> 辅助函数）。这也包括用循环变量索引的数组累加器，因为编译器会将其保存在内存中。v73 不存在这些额外位，因此在 v73 上正确的 kernel 在 v81 上可能会出错。</p></li>
+<li><p><strong>单次深度 HMX 乘加最多接受 32 对 tile</strong>（<code class="docutils literal notranslate"><span class="pre">hmx_deep_tiles</span></code>）。超过该长度必须拆分。</p></li>
+<li><p><strong>在代码生成之前确定 kernel。</strong> 目标 catalog 与 lowering 会在 C++ 渲染前确定每次调用的 kernel 族、变体及编译期布局常量，并由 <code class="docutils literal notranslate"><span class="pre">compiler/core/codegen/cpp/platforms/hexagon/launch.py</span></code> 推导经验证的启动能力标志；模板绝不在运行时判断布局。</p></li>
+<li><p><strong>在代码生成前的 IR/TIR pass 中完成融合。</strong> 所有算子融合都在缓冲区规划与 C++ 生成之前的 <code class="docutils literal notranslate"><span class="pre">compiler/core/passes/</span></code> 与 <code class="docutils literal notranslate"><span class="pre">compiler/ops/fused/</span></code> 中完成，由 <code class="docutils literal notranslate"><span class="pre">arch/no-post-codegen-fusion</span></code> 强制约束；绝不允许在缓冲区生命周期规划完成后于生成的 C++ 中重排或融合 kernel 调用。</p></li>
 </ul>
 </section>
 <section id="id5">
-<h2>构建设置<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p>默认值由 target 决定。下面这些变量可为实验覆盖它们：</p>
+<h2>构建环境变量<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>Target 会决定默认构建选项，但在实验中可通过以下环境变量覆盖：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>变量</p></th>
@@ -889,74 +908,68 @@ buffer。</p></li>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_NATIVE_HMX</span></code>、<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_W8A8_HMX</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 或 <code class="docutils literal notranslate"><span class="pre">0</span></code>：上面同名字段。v81 拒绝 <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_W8A8_HMX=0</span></code>：那些 prefill kernel 会返回 NaN</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_NATIVE_HMX</span></code>, <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_W8A8_HMX</span></code></p></td>
+<td><p>取值 <code class="docutils literal notranslate"><span class="pre">1</span></code> 或 <code class="docutils literal notranslate"><span class="pre">0</span></code>，对应上文同名字段。v81 拒绝 <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_W8A8_HMX=0</span></code>：对应 prefill kernel 会返回 NaN</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_POOL_PARTS</span></code></p></td>
-<td><p>HVX worker 数</p></td>
+<td><p>HVX 工作线程数</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_BUILD_JOBS</span></code></p></td>
 <td><p>并行编译进程数</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_LONG_CALLS</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 强制 long call；从 20 个 program 起自动启用</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 强制启用长跳转调用（long calls）；当 program 数量达到 20 时会自动启用</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_REQUIRE_KERNELS</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 在某调用没有向量 kernel、只能跑标量循环时中止构建；<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">build-hexagon</span></code> 会设置它，<code class="docutils literal notranslate"><span class="pre">0</span></code> 接受它们</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 表示当某个调用没有向量 kernel、将回退到标量循环时中止构建；<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">build-hexagon</span></code> 默认设为 <code class="docutils literal notranslate"><span class="pre">1</span></code>，设为 <code class="docutils literal notranslate"><span class="pre">0</span></code> 允许回退</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_KERNEL_PROFILE</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 加 per-kernel 周期计数器</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 添加逐 kernel 周期计数器</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HEXKL_ROOT</span></code></p></td>
-<td><p>在该路径使用 HexKL 插件做 HMX</p></td>
+<td><p>使用该路径下的 HexKL 扩展执行 HMX</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_Q4K_VRMPY</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 启用更快的 Q4_K 路径，会改变结果；默认关闭</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 启用更快的 Q4_K 路径（会改变数值结果）；默认关闭</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="id6">
-<h2>测试一次改动<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/targets/test_hexagon_target.py<span class="w"> </span>tests/codegen/cpp/test_hexagon_program_library.py<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>tests/hosting<span class="w"> </span>tests/importer/test_gguf_in_place.py<span class="w"> </span>tests/importer/test_qwen4_exp.py<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>tests/runtime/test_hexagon_runtime.py<span class="w"> </span>tests/runtime/test_native_rt.py
+<h2>测试变更<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>src/flagmega/compiler/core/targets/tests/test_hexagon_target.py<span class="w"> </span>src/flagmega/compiler/core/codegen/cpp/tests/test_hexagon_program_library.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/flagmega/hosting/tests<span class="w"> </span>src/flagmega/compiler/core/importer/tests/test_gguf_in_place.py<span class="w"> </span>src/flagmega/compiler/core/importer/tests/test_qwen4_partition.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/flagmega/runtime/hal/hexagon/tests/test_hexagon_runtime.py<span class="w"> </span>src/flagmega/runtime/core/tests/test_native_rt.py
 </pre></div>
 </div>
-<p>这些不需要 NPU，也不需要 Hexagon SDK。它们不能证明 kernel 在芯片上正确，所以 kernel 改动
-还需要在设备上跑一次：</p>
+<p>上述测试不依赖 NPU 和 Hexagon SDK，但它们无法证明 kernel 在真实芯片上的正确性，因此任何 kernel 改动都必须上板实测：</p>
 <ol class="arabic simple">
-<li><p>先单独调一个算子。一次模型构建约一小时，一次算子构建只需几秒。</p></li>
-<li><p>在比较速度之前，先把该算子的输出字节与上一版本比较。</p></li>
-<li><p>同时与参考比较，例如 CPU 上的 llama.cpp，逐 token 且用真实文本。字节完全相同并不能暴露
-两个版本共有的错误，而对 token 取平均会掩盖少数几个错的。Qwen4-35B 示例按 subpart 这样做，
-见 <a class="reference external" href="https://github.com/flagos-ai/FlagMega/tree/main/examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/check"><code class="docutils literal notranslate"><span class="pre">check/</span></code></a>
-（其 README 的「Check the NPU against the CPU」）。</p></li>
-<li><p>用 <code class="docutils literal notranslate"><span class="pre">--force</span></code> 重建模型，然后把 greedy 输出与 <code class="docutils literal notranslate"><span class="pre">llama-bench</span></code> 跟上一次构建比较。</p></li>
-<li><p>一次只跑一个 NPU 进程，benchmark 期间让 CPU 空闲。</p></li>
+<li><p>先单独调优单个算子。整模型构建约需一小时，单算子构建仅需数秒。</p></li>
+<li><p>对比性能之前，先逐字节对比该算子与上一版本的输出。</p></li>
+<li><p>同时对照参考实现（例如 CPU 上的 llama.cpp），使用真实文本逐 token 比对。字节一致无法暴露新旧版本共同存在的缺陷，而跨 token 平均值会掩盖少数错误 token。Qwen4-35B 示例使用 <a class="reference external" href="https://github.com/flagos-ai/FlagMega/tree/main/examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/check"><code class="docutils literal notranslate"><span class="pre">check/</span></code></a>（详见其 README 中 “Check the NPU against the CPU” 一节）按 subpart 执行此比对。</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">--force</span></code> 重新构建完整模型，然后与上一版本对比贪心输出与 <code class="docutils literal notranslate"><span class="pre">llama-bench</span></code> 性能。</p></li>
+<li><p>同一时间只运行一个 NPU 进程，并在基准测试期间保持 CPU 空闲。</p></li>
 </ol>
-<p>要针对 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> 的 <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code> 逐个测试 Hexagon v73 ggml 算子，在
-<code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/</span></code> 下构建硬件算子测试库（见
-<a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/tests/integration/hexagon_oplib/README.md"><code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/README.md</span></code></a>）：</p>
+<p>如需对照 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> 的 <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code> 验证单个 Hexagon v73 ggml 算子，可构建 <code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/</span></code> 下的硬件算子测试库（详见 <a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/tests/integration/hexagon_oplib/README.md"><code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/README.md</span></code></a>）：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tests/integration/hexagon_oplib/build_oplib.py<span class="w"> </span>/tmp/hexagon-oplib<span class="w"> </span>--jobs<span class="w"> </span><span class="m">8</span>
 </pre></div>
 </div>
 </section>
 <section id="id7">
-<h2>限制<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<h2>当前限制<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>一次一个 sequence，仅文本。</p></li>
-<li><p>一个库只适配一个 GGUF 文件的 tensor 类型、一个上下文大小与一组 prefill 大小。</p></li>
-<li><p>Hexagon target 只使用 C++ 后端。</p></li>
+<li><p>每次仅支持单条序列，仅支持纯文本。</p></li>
+<li><p>单个模型库绑定特定 GGUF 文件的张量类型、固定的上下文长度以及一组固定的 prefill 大小。</p></li>
+<li><p>Hexagon target 仅使用 C++ 后端。</p></li>
 </ul>
 </section>
 <section id="id8">
 <h2>下一步<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="../design/03-targets-and-codegen.html"><span class="std std-doc">目标</span></a>：target 决定什么。</p></li>
-<li><p><a class="reference internal" href="../design/05-numerics-and-gates.html"><span class="std std-doc">编译器契约</span></a>：新操作或新 kernel 必须守住的规则。</p></li>
-<li><p><a class="reference internal" href="benchmarking.html"><span class="std std-doc">基准测试</span></a>：如何报告速度。</p></li>
+<li><p><a class="reference internal" href="../design/03-targets-and-codegen.html"><span class="std std-doc">Targets</span></a>：target 负责哪些决策。</p></li>
+<li><p><a class="reference internal" href="../design/05-numerics-and-gates.html"><span class="std std-doc">编译器契约与数值门禁</span></a>：新增算子或 kernel 必须遵守的规则。</p></li>
+<li><p><a class="reference internal" href="benchmarking.html"><span class="std std-doc">性能基准测试</span></a>：如何规范报告性能数据。</p></li>
 </ul>
 </section>
 </section>
@@ -986,7 +999,7 @@ buffer。</p></li>
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Agent 指南</p>
+        <p class="prev-next-title">Agent 接入指南</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1008,14 +1021,14 @@ buffer。</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">什么在哪里跑</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">代码在哪里</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新增一颗芯片</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">各组件职责划分</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">代码分布</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新增一款芯片</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新增一个模型</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 规则</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建设置</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测试一次改动</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">限制</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 编写规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建环境变量</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测试变更</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">当前限制</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下一步</a></li>
 </ul>
   </nav></div>

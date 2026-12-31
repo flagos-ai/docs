@@ -7,17 +7,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="导入" />
+<meta property="og:title" content="模型导入（Import）" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="guides/import.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="导入把 checkpoint 变成带类型的 Python IR。它是唯一读取模型权重的阶段，也是唯一选择源运行时 数值 profile 的地方。 checkpoint 可以是什么:,,, 格式, 如何传入, Extra,,, safetensors 目录,--model /path/to/model-dir （含 config.json 与权重）,.[safetensors],, 单个 safetensors 组件,--model /path/to/component.safetensors,.[safetensors],, GGUF 文件,--model /path/to/model...." />
+<meta property="og:description" content="导入阶段将 checkpoint 转换为带类型的 Python IR。它是整个编译流程中唯一读取模型权重的阶段，也是唯一选择源运行时数值配置（numerical profile）的环节。 支持的 Checkpoint 格式:,,, 格式, 传入方式, 可选依赖 extra,,, safetensors 目录,--model /path/to/model-dir （包含 config.json 与权重）,.[safetensors],, 单个 safetensors 组件,--model /path/to/component.safetensors,.[safetensors],, GGU..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="导入把 checkpoint 变成带类型的 Python IR。它是唯一读取模型权重的阶段，也是唯一选择源运行时 数值 profile 的地方。 checkpoint 可以是什么:,,, 格式, 如何传入, Extra,,, safetensors 目录,--model /path/to/model-dir （含 config.json 与权重）,.[safetensors],, 单个 safetensors 组件,--model /path/to/component.safetensors,.[safetensors],, GGUF 文件,--model /path/to/model...." />
+<meta name="description" content="导入阶段将 checkpoint 转换为带类型的 Python IR。它是整个编译流程中唯一读取模型权重的阶段，也是唯一选择源运行时数值配置（numerical profile）的环节。 支持的 Checkpoint 格式:,,, 格式, 传入方式, 可选依赖 extra,,, safetensors 目录,--model /path/to/model-dir （包含 config.json 与权重）,.[safetensors],, 单个 safetensors 组件,--model /path/to/component.safetensors,.[safetensors],, GGU..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>导入 &#8212; FlagMega 文档中心</title>
+    <title>模型导入（Import） &#8212; FlagMega 文档中心</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/guides/import.29dbc8ee-f0ac-431b-8d27-a7bbe9e4a3e1.js"></script>
+    <script defer="defer" src="../_static/tippy/guides/import.66e52f52-80d7-4b6b-a423-5f4602b7f264.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guides/import';</script>
@@ -79,8 +79,8 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="编辑与继续" href="edit-and-resume.html" />
-    <link rel="prev" title="你的第一个模型" href="../start/first-model.html" />
+    <link rel="next" title="编辑与恢复编译" href="edit-and-resume.html" />
+    <link rel="prev" title="跑通第一个模型" href="../start/first-model.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -413,47 +413,101 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">导入</a></li>
-<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与继续</a></li>
-<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serving.html">服务</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarking.html">基准测试</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarking.html">性能基准测试</a></li>
 <li class="toctree-l1"><a class="reference internal" href="distributed.html">分布式执行</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hexagon.html">Qualcomm Hexagon NPU</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 接入指南</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../features/index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/speculative-and-sampling.html">推测解码与采样</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../design/index.html">架构与设计评审中心</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">审阅改动</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类法</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">编译阶段</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
 </ul>
@@ -597,7 +651,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>导入</h1>
+    <h1>模型导入（Import）</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -607,15 +661,15 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint">checkpoint 可以是什么</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">支持的家族</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layer">整个模型还是单个 layer</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decoder-shape">动态 decoder shape</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint">支持的 Checkpoint 格式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">支持的模型家族</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">整模型导入或单层导入</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decoder">动态 Decoder 形状</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">文生图组件</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#profile">数值 profile</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">完整性报告</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import">import 写出什么</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">常见失败</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-profile">数值配置（Numerical profile）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#integrity-reports">完整性报告（Integrity reports）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Import 的输出文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">常见报错</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">下一步</a></li>
 </ul>
             </nav>
@@ -628,22 +682,21 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="id1">
-<h1>导入<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>导入把 checkpoint 变成带类型的 Python IR。它是唯一读取模型权重的阶段，也是唯一选择源运行时
-数值 profile 的地方。</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="import">
+<h1>模型导入（Import）<a class="headerlink" href="#import" title="Link to this heading">#</a></h1>
+<p>导入阶段将 checkpoint 转换为带类型的 Python IR。它是整个编译流程中唯一读取模型权重的阶段，也是唯一选择源运行时数值配置（numerical profile）的环节。</p>
 <section id="checkpoint">
-<h2>checkpoint 可以是什么<a class="headerlink" href="#checkpoint" title="Link to this heading">#</a></h2>
+<h2>支持的 Checkpoint 格式<a class="headerlink" href="#checkpoint" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>格式</p></th>
-<th class="head"><p>如何传入</p></th>
-<th class="head"><p>Extra</p></th>
+<th class="head"><p>传入方式</p></th>
+<th class="head"><p>可选依赖 extra</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">safetensors</span></code> 目录</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--model</span> <span class="pre">/path/to/model-dir</span></code>（含 <code class="docutils literal notranslate"><span class="pre">config.json</span></code> 与权重）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--model</span> <span class="pre">/path/to/model-dir</span></code>（包含 <code class="docutils literal notranslate"><span class="pre">config.json</span></code> 与权重）</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">.[safetensors]</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>单个 <code class="docutils literal notranslate"><span class="pre">safetensors</span></code> 组件</p></td>
@@ -657,32 +710,21 @@
 </tbody>
 </table>
 </div>
-<p>导入器对目录型 checkpoint 读 <code class="docutils literal notranslate"><span class="pre">config.json</span></code>，对 GGUF 文件读 GGUF metadata。它根据
-<code class="docutils literal notranslate"><span class="pre">architectures</span></code> 与 <code class="docutils literal notranslate"><span class="pre">model_type</span></code> 解析模型家族；没有 <code class="docutils literal notranslate"><span class="pre">--arch</span></code> 标志。无 config 的 ComfyUI
-组件文件按 tensor key 识别。</p>
-<p>对于切分的 Qwen4 checkpoint，把第一个 <code class="docutils literal notranslate"><span class="pre">.gguf</span></code> 分片作为 <code class="docutils literal notranslate"><span class="pre">--model</span></code> 传入，其余编号分片留在同一
-目录。FlagMega 会从 GGUF metadata 校验切分顺序。</p>
-<p>对于带独立 per-layer embedding（PLE）表的 Qwen4 checkpoint，FlagMega 会在同一目录查找
-<code class="docutils literal notranslate"><span class="pre">ple-&lt;model&gt;.gguf</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ple-&lt;model&gt;-&lt;quant&gt;.gguf</span></code>。<code class="docutils literal notranslate"><span class="pre">&lt;model&gt;</span></code> 是去掉分片编号与量化后缀后的
-骨干文件名词干。例如 <code class="docutils literal notranslate"><span class="pre">Model-IQ4_XS-00001-of-00003.gguf</span></code> 优先配 <code class="docutils literal notranslate"><span class="pre">ple-Model-IQ4_NL.gguf</span></code>
-（历史配对）。随后 FlagMega 检查与骨干带相同量化后缀的 sidecar。若两个首选文件都不存在，
-FlagMega 使用唯一匹配的 sidecar；出现多个匹配或没有匹配时报错。PLE 表支持 <code class="docutils literal notranslate"><span class="pre">IQ4_NL</span></code>、
-<code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> 与 <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> 打包行。</p>
-<p>Qwen4 与 Qwen3.5 dense 导入器接受用于 embedding 与 projection 的 <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> GGUF 权重。
-Torch 求值可以在导入后的 IR 中解码这两种格式。Triton 代码生成拒绝 <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> embedding 与 matmul。</p>
-<p>对原生 IQ4_XS、Q4_K、Q5_K 与 Q6_K projection，decode 图按 32 元素 Q8_1 分组量化激活。
-可执行产物按 GGUF 编码存储权重。IQ4_XS projection 保留 FP32 激活 scale。Q5_K projection 使用
-DS4 布局，为激活 scale 与 group sum 各存一个独立舍入的 FP16 字段。decoder 激活与循环卷积
-state 是 FP32。注意力 K/V cache 是 FP16。</p>
+<p>Importer 会为目录形式 checkpoint 读取 <code class="docutils literal notranslate"><span class="pre">config.json</span></code>，为 GGUF 文件读取 GGUF 元数据，并根据 <code class="docutils literal notranslate"><span class="pre">architectures</span></code> 和 <code class="docutils literal notranslate"><span class="pre">model_type</span></code> 自动解析模型家族；无需 <code class="docutils literal notranslate"><span class="pre">--arch</span></code> 参数。无配置文件的 ComfyUI 组件文件会通过张量键名自动识别。</p>
+<p>对于分片（split）Qwen4 checkpoint，请将第一个 <code class="docutils literal notranslate"><span class="pre">.gguf</span></code> 分片传给 <code class="docutils literal notranslate"><span class="pre">--model</span></code>，并确保其余带编号的分片位于同一目录下。FlagMega 会依据 GGUF 元数据校验分片顺序。</p>
+<p>对于带有独立逐层嵌入（per-layer embedding，PLE）表的 Qwen4 checkpoint，FlagMega 会在同一目录下查找 <code class="docutils literal notranslate"><span class="pre">ple-&lt;model&gt;.gguf</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ple-&lt;model&gt;-&lt;quant&gt;.gguf</span></code>。其中 <code class="docutils literal notranslate"><span class="pre">&lt;model&gt;</span></code> 为主干文件名去掉分片编号和量化后缀后的词干。例如，<code class="docutils literal notranslate"><span class="pre">Model-IQ4_XS-00001-of-00003.gguf</span></code> 会优先查找历史配对文件 <code class="docutils literal notranslate"><span class="pre">ple-Model-IQ4_NL.gguf</span></code>；其次查找与主干具有相同量化后缀的旁路文件（sidecar）。如果这两个优先文件均不存在，当目录中仅有一个匹配的旁路文件时 FlagMega 会直接使用它；若存在多个匹配或完全无匹配，则会报错。PLE 表支持 <code class="docutils literal notranslate"><span class="pre">IQ4_NL</span></code>、<code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> 打包行格式。</p>
+<p>Qwen4 与 Qwen3.5 稠密模型 importer 接受 <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> GGUF 权重用于 embedding 与投影层。Torch 求值器可以在导入后的 IR 中解码这两种格式；Triton 代码生成则会拒绝 <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> 的 embedding 与 matmul。</p>
+<p>Decode 计算图会针对原生 IQ4_XS、Q4_K、Q5_K 和 Q6_K 投影，按 32 元素一组将激活量化为 Q8_1 分组。可执行产物按原始 GGUF 编码保存权重。IQ4_XS 投影保留 FP32 激活缩放因子（scale）；Q5_K 投影采用 DS4 布局，以两个独立舍入的 FP16 字段分别存放激活缩放因子与组内和（group sum）。Decoder 激活与循环卷积状态为 FP32，注意力 K/V cache 为 FP16。</p>
 </section>
-<section id="id2">
-<h2>支持的家族<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id1">
+<h2>支持的模型家族<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>FlagMega 共注册 12 个内置模型导入器：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>家族</p></th>
-<th class="head"><p>导入器</p></th>
-<th class="head"><p>Config key</p></th>
-<th class="head"><p>入口</p></th>
+<tr class="row-odd"><th class="head"><p>模型家族</p></th>
+<th class="head"><p>Importer</p></th>
+<th class="head"><p>配置键（<code class="docutils literal notranslate"><span class="pre">architectures</span></code> / <code class="docutils literal notranslate"><span class="pre">model_type</span></code>）</p></th>
+<th class="head"><p>入口函数</p></th>
 </tr>
 </thead>
 <tbody>
@@ -694,7 +736,7 @@ state 是 FP32。注意力 K/V cache 是 FP16。</p>
 <tr class="row-odd"><td><p>Qwen3</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">qwen3</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Qwen3ForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3</span></code></p></td>
-<td><p>Ragged <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+<td><p>Ragged <code class="docutils literal notranslate"><span class="pre">main</span></code>（支持原位 GGUF）</p></td>
 </tr>
 <tr class="row-even"><td><p>Qwen3.5 dense</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">qwen3.5</span></code></p></td>
@@ -703,50 +745,57 @@ state 是 FP32。注意力 K/V cache 是 FP16。</p>
 </tr>
 <tr class="row-odd"><td><p>Qwen3.5 / Qwen3.8 MoE</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">qwen3.5_moe</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForConditionalGeneration</span></code>, <code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3_5_moe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForConditionalGeneration</span></code>, <code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3_5_moe</span></code>, <code class="docutils literal notranslate"><span class="pre">qwen3_5_moe_text</span></code></p></td>
 <td><p>Ragged <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Qwen4 MoE</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">qwen4_moe</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Qwen4MoeForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen4_moe</span></code> / GGUF <code class="docutils literal notranslate"><span class="pre">qwen4exp</span></code></p></td>
-<td><p>单 token <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+<tr class="row-even"><td><p>Qwen4 dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen4ForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen4</span></code></p></td>
+<td><p>整模型 <code class="docutils literal notranslate"><span class="pre">main</span></code>（原生 GGUF）</p></td>
 </tr>
-<tr class="row-odd"><td><p>GLM5 MoE</p></td>
+<tr class="row-odd"><td><p>Qwen4 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen4_moe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen4MoeForConditionalGeneration</span></code>, <code class="docutils literal notranslate"><span class="pre">Qwen4MoeForCausalLM</span></code>, <code class="docutils literal notranslate"><span class="pre">Qwen4ExpForConditionalGeneration</span></code>, <code class="docutils literal notranslate"><span class="pre">Qwen4ExpForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen4_moe</span></code>, <code class="docutils literal notranslate"><span class="pre">qwen4_moe_text</span></code>, <code class="docutils literal notranslate"><span class="pre">qwen4_exp</span></code>, <code class="docutils literal notranslate"><span class="pre">qwen4_exp_text</span></code>, <code class="docutils literal notranslate"><span class="pre">qwen4exp</span></code></p></td>
+<td><p>单 token / 固定 token / 多分桶 <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>GLM5 MoE</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">glm5_moe</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Glm5NextForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">glm5_next_text</span></code></p></td>
 <td><p>单 token <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Qwen3-VL 文本条件</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">qwen3_vl</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3VLForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3_vl</span></code></p></td>
-<td><p>动态 <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+<tr class="row-odd"><td><p>MiniCPM5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">minicpm5_moe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MiniCPM5MoEForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">minicpm5_moe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">main</span></code>（经 <code class="docutils literal notranslate"><span class="pre">ggml_decoder</span></code> 原位 GGUF）</p></td>
 </tr>
-<tr class="row-odd"><td><p>Qwen Image 2.1 transformer</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">qwen_image_21_dit</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">QwenImage21Transformer2DModel</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen_image_21_dit</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">encode_condition</span></code>, <code class="docutils literal notranslate"><span class="pre">denoise_step</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Qwen Image 2.1 RGBA decoder</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">qwen_image_21_vae</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">AutoencoderKLQwenImage21</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen_image_21_vae</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>DFlash</p></td>
+<tr class="row-even"><td><p>DFlash</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dflash</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">DFlashForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">dflash</span></code></p></td>
-<td><p>Checkpoint 导入计划</p></td>
+<td><p>Checkpoint 导入计划 / draft <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Qwen3-VL 文本条件编码</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3_vl</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3VLForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3_vl</span></code></p></td>
+<td><p>动态 <code class="docutils literal notranslate"><span class="pre">main</span></code>（仅整模型）</p></td>
+</tr>
+<tr class="row-even"><td><p>Qwen Image 2.1 transformer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen_image_21_dit</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QwenImage21Transformer2DModel</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen_image_21_dit</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">encode_condition</span></code>, <code class="docutils literal notranslate"><span class="pre">denoise_step</span></code>（仅整模型）</p></td>
+</tr>
+<tr class="row-odd"><td><p>Qwen Image 2.1 RGBA decoder</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen_image_21_vae</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AutoencoderKLQwenImage21</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen_image_21_vae</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">main</span></code>（仅整模型）</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>分派必须唯一。两个 spec 同时匹配会抛 <code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code>；没有匹配会抛
-<code class="docutils literal notranslate"><span class="pre">FlagMega</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...</span> <span class="pre">importer</span> <span class="pre">for</span> <span class="pre">architectures=...</span></code>。</p>
-<p>在 <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code> 上，Qwen Image 2.1 通过生成的 Triton program 执行全部四个已编译阶段。
-Prefill 使用原生 NVFP4 量化与 GEMM。query token 不超过 128 时，sequence attention 让 softmax
-概率与 value 累加保持 FP32。</p>
+<p>分发结果必须唯一。若同时匹配多个规格，会抛出 <code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code>；无匹配时则抛出 <code class="docutils literal notranslate"><span class="pre">FlagMega</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...</span> <span class="pre">importer</span> <span class="pre">for</span> <span class="pre">architectures=...</span></code>。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code> 上，Qwen Image 2.1 的全部四个编译阶段均通过生成的 Triton 程序执行。Prefill 使用原生 NVFP4 量化与 GEMM；对于不超过 128 个 query token 的序列注意力，softmax 概率与 value 累加均保持在 FP32。</p>
 </section>
-<section id="layer">
-<h2>整个模型还是单个 layer<a class="headerlink" href="#layer" title="Link to this heading">#</a></h2>
+<section id="id2">
+<h2>整模型导入或单层导入<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># Layer 0 only: fast bring-up and backend probes</span>
 flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--layer<span class="w"> </span><span class="m">0</span><span class="w"> </span>--output<span class="w"> </span>layer0.py
 
@@ -754,14 +803,11 @@ flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class
 flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span>--output<span class="w"> </span>full.py
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">--layer</span></code> 默认为 0。用它来 inspect 或编译单个 decoder block。</p>
+<p><code class="docutils literal notranslate"><span class="pre">--layer</span></code> 默认值为 0，适用于快速检查或编译单个 decoder block（注意：<code class="docutils literal notranslate"><span class="pre">qwen4</span></code> 与 Qwen Image 2.1 组件仅支持 <code class="docutils literal notranslate"><span class="pre">--full-model</span></code>；<code class="docutils literal notranslate"><span class="pre">qwen3.5</span></code> 稠密模型的非原位单层导入仅支持 <code class="docutils literal notranslate"><span class="pre">--layer</span> <span class="pre">0</span></code>，而 <code class="docutils literal notranslate"><span class="pre">--full-model</span></code> 支持导入完整 decoder）。</p>
 </section>
-<section id="decoder-shape">
-<h2>动态 decoder shape<a class="headerlink" href="#decoder-shape" title="Link to this heading">#</a></h2>
-<p>Ragged 文本 decoder 接受扁平的 <code class="docutils literal notranslate"><span class="pre">input_ids[T]</span></code>、<code class="docutils literal notranslate"><span class="pre">positions[T]</span></code> 与 <code class="docutils literal notranslate"><span class="pre">logits_indices[L]</span></code>，外加
-由 scheduler 管理的 state。用 <code class="docutils literal notranslate"><span class="pre">--max-batched-tokens</span></code> 与 <code class="docutils literal notranslate"><span class="pre">--max-num-seqs</span></code> 约束 batch 上界。
-paged state 为每个活跃 sequence 使用一张 page table。最终 projection 只为 <code class="docutils literal notranslate"><span class="pre">logits_indices</span></code>
-选中的行计算 logits。</p>
+<section id="decoder">
+<h2>动态 Decoder 形状<a class="headerlink" href="#decoder" title="Link to this heading">#</a></h2>
+<p>Ragged 文本 decoder 接收扁平化的 <code class="docutils literal notranslate"><span class="pre">input_ids[T]</span></code>、<code class="docutils literal notranslate"><span class="pre">positions[T]</span></code> 和 <code class="docutils literal notranslate"><span class="pre">logits_indices[L]</span></code> 以及由调度器管理的状态张量。通过 <code class="docutils literal notranslate"><span class="pre">--max-batched-tokens</span></code> 和 <code class="docutils literal notranslate"><span class="pre">--max-num-seqs</span></code> 限定批处理上界。分页状态为每条活跃序列维护一张页表（page table）。最终输出投影仅对 <code class="docutils literal notranslate"><span class="pre">logits_indices</span></code> 选中的行计算 logits。</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span>--max-batched-tokens<span class="w"> </span><span class="m">2048</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--max-num-seqs<span class="w"> </span><span class="m">64</span><span class="w"> </span>--output<span class="w"> </span>imported.py
 flagmega<span class="w"> </span>verify<span class="w"> </span>imported.py<span class="w"> </span>--expect-stage<span class="w"> </span>imported<span class="w"> </span>--expect-dialect<span class="w"> </span>high_level
@@ -769,44 +815,35 @@ flagmega<span class="w"> </span>compile<span class="w"> </span>--input<span clas
 <span class="w">  </span>--emit-executable<span class="w"> </span>--output<span class="w"> </span>artifact
 </pre></div>
 </div>
-<p>默认声明的 token 区间是 <code class="docutils literal notranslate"><span class="pre">1</span></code>、<code class="docutils literal notranslate"><span class="pre">2–16</span></code>、<code class="docutils literal notranslate"><span class="pre">17–64</span></code> 与 <code class="docutils literal notranslate"><span class="pre">65–2048</span></code>，并裁剪到所选上界。用
-<code class="docutils literal notranslate"><span class="pre">--buckets</span> <span class="pre">1,2-16,17-64</span></code> 或 ShapeBucket/v2 JSON 文件选择不同范围。<code class="docutils literal notranslate"><span class="pre">--bucket</span> <span class="pre">decode</span></code> 为可编辑
-编译或可执行产物选择单 token 点。<code class="docutils literal notranslate"><span class="pre">--no-shape-bucket</span></code> 把整个有界区间编译进一个包。</p>
+<p>默认声明包含 <code class="docutils literal notranslate"><span class="pre">1</span></code>、<code class="docutils literal notranslate"><span class="pre">2–16</span></code>、<code class="docutils literal notranslate"><span class="pre">17–64</span></code> 和 <code class="docutils literal notranslate"><span class="pre">65–2048</span></code> 四个 token 区间，并按所选上界截断。可使用 <code class="docutils literal notranslate"><span class="pre">--buckets</span> <span class="pre">1,2-16,17-64</span></code> 或 ShapeBucket/v2 JSON 文件指定自定义区间。<code class="docutils literal notranslate"><span class="pre">--bucket</span> <span class="pre">decode</span></code> 为可编辑编译或可执行产物选择单 token 点；<code class="docutils literal notranslate"><span class="pre">--no-shape-bucket</span></code> 则将整个有界区间编译到单个包中。</p>
 </section>
 <section id="id3">
 <h2>文生图组件<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
-<p>对每个组件使用 <code class="docutils literal notranslate"><span class="pre">--full-model</span></code>。text encoder 与 VAE 暴露 <code class="docutils literal notranslate"><span class="pre">main</span></code>。transformer 暴露
-<code class="docutils literal notranslate"><span class="pre">encode_condition</span></code> 与 <code class="docutils literal notranslate"><span class="pre">denoise_step</span></code>。用 <code class="docutils literal notranslate"><span class="pre">--entry</span></code> 选择函数。transformer 接收一个有界的动态
-条件前缀与一个配置好的静态图像网格。条件 K/V 使用前导 prefix-token 轴，其后是 layer、head
-与 head width。</p>
+<p>每个组件均使用 <code class="docutils literal notranslate"><span class="pre">--full-model</span></code> 导入。文本编码器与 VAE 暴露 <code class="docutils literal notranslate"><span class="pre">main</span></code> 入口；transformer 暴露 <code class="docutils literal notranslate"><span class="pre">encode_condition</span></code> 与 <code class="docutils literal notranslate"><span class="pre">denoise_step</span></code> 入口，可通过 <code class="docutils literal notranslate"><span class="pre">--entry</span></code> 指定要编译的函数。Transformer 接收有界动态条件前缀和配置好的静态图像网格；条件 K/V 的维度顺序为前缀 token 轴在前，其后依次为层、注意力头和头维度宽度。</p>
 </section>
-<section id="profile">
-<h2>数值 profile<a class="headerlink" href="#profile" title="Link to this heading">#</a></h2>
+<section id="numerical-profile">
+<h2>数值配置（Numerical profile）<a class="headerlink" href="#numerical-profile" title="Link to this heading">#</a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--numerical-profile<span class="w"> </span>vllm-493bd8323-inductor-level3<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>imported.py
 </pre></div>
 </div>
-<p>默认是 <code class="docutils literal notranslate"><span class="pre">nncase</span></code>。profile 会被记录，之后的 <code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--input</span></code> 无法更改它。profile 承诺了什么
-见<a class="reference internal" href="../design/05-numerics-and-gates.html"><span class="std std-doc">数值契约</span></a>。</p>
+<p>默认配置为 <code class="docutils literal notranslate"><span class="pre">nncase</span></code>。该配置会被写入 IR，无法在后续 <code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--input</span></code> 时更改。关于各数值配置的契约承诺，请参阅<a class="reference internal" href="../design/05-numerics-and-gates.html"><span class="std std-doc">数值契约与门禁</span></a>。</p>
 </section>
-<section id="id4">
-<h2>完整性报告<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
-<p>目录型 checkpoint 在第一次快照时对每个源文件哈希一次。如果你已经审计过某个 checkpoint，
-可以复用结果：</p>
+<section id="integrity-reports">
+<h2>完整性报告（Integrity reports）<a class="headerlink" href="#integrity-reports" title="Link to this heading">#</a></h2>
+<p>目录形式 checkpoint 在首次快照时会对每个源文件计算一次哈希。如果你已经审计过该 checkpoint，可以直接复用审计报告：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>compile<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span>--bucket<span class="w"> </span>decode<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--checkpoint-integrity-report<span class="w"> </span>/path/to/report.json<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--emit-executable<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/artifact"</span>
 </pre></div>
 </div>
-<p>报告必须指向同一个 checkpoint，并包含成功的 SHA-256 记录。报告之后被修改的文件会被拒绝。
-摘要复用绑定到 device、inode、size、mtime 与 ctime；被复制或替换的文件不会被当作已审计的
-那个。</p>
-<p>完整性报告适用于 safetensors <strong>目录</strong>。GGUF 文件在示例需要时由它自身的哈希检查覆盖。</p>
+<p>报告必须指向同一个 checkpoint，且包含成功的 SHA-256 校验记录。报告生成后发生变更的文件会被拒绝。摘要复用绑定到文件的 device、inode、size、mtime 和 ctime；经复制或替换的文件不会被视作已审计文件。</p>
+<p>完整性报告适用于 <code class="docutils literal notranslate"><span class="pre">safetensors</span></code> <strong>目录</strong>。GGUF 文件在示例需要校验时会由其自身的哈希检查覆盖。</p>
 </section>
-<section id="import">
-<h2>import 写出什么<a class="headerlink" href="#import" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">import</span></code> 写两个文件：</p>
+<section id="id4">
+<h2>Import 的输出文件<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">import</span></code> 会写出两个文件：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>文件</p></th>
@@ -815,49 +852,49 @@ flagmega<span class="w"> </span>compile<span class="w"> </span>--input<span clas
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">imported.py</span></code></p></td>
-<td><p>可执行的 Python checkpoint</p></td>
+<td><p>可执行的 Python IR checkpoint</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imported.script</span></code>（或该 dialect 的伴随后缀）</p></td>
-<td><p>可读的文本形式</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imported.script</span></code>（或该 dialect 对应的伴随后缀）</p></td>
+<td><p>易于阅读的文本表示</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>两者是同一个 module。编辑与 resume 用 Python 文件；阅读与 review 用文本文件。</p>
+<p>两者代表同一个模块。编辑与恢复编译请使用 Python 文件；阅读与审查请使用文本文件。</p>
 </section>
 <section id="id5">
-<h2>常见失败<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<h2>常见报错<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>报错</p></th>
+<tr class="row-odd"><th class="head"><p>错误</p></th>
 <th class="head"><p>原因</p></th>
-<th class="head"><p>处理</p></th>
+<th class="head"><p>解决方法</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>找不到 <code class="docutils literal notranslate"><span class="pre">config.json</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--model</span></code> 指向了父目录或某个权重文件</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">config.json</span></code> not found</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--model</span></code> 指向了父目录或单个权重文件</p></td>
 <td><p>指向包含 <code class="docutils literal notranslate"><span class="pre">config.json</span></code> 的目录。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">has</span> <span class="pre">no</span> <span class="pre">layer</span> <span class="pre">importer</span></code></p></td>
-<td><p>家族不受支持</p></td>
-<td><p>查上表；如果它本该被支持，请带上 config key 提 issue。</p></td>
+<td><p>尚未支持的模型家族</p></td>
+<td><p>对照上表检查；如应支持，请携带配置键提交 issue。</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">has</span> <span class="pre">no</span> <span class="pre">full-model</span> <span class="pre">importer</span></code></p></td>
-<td><p>导入器只实现了 layer 导入</p></td>
-<td><p>在该家族上使用 <code class="docutils literal notranslate"><span class="pre">--layer</span></code>，或换一个带 full-model 导入器的家族。</p></td>
+<td><p>该 importer 仅实现了单层导入</p></td>
+<td><p>对该家族使用 <code class="docutils literal notranslate"><span class="pre">--layer</span></code>，或改用支持整模型导入的家族。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code></p></td>
-<td><p>registry 条目重叠</p></td>
-<td><p>上报；这是编译器 bug，不是 checkpoint 问题。</p></td>
+<td><p>注册表条目存在重叠</p></td>
+<td><p>请上报该问题；这属于编译器缺陷，而非 checkpoint 问题。</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--input</span></code> 拒绝 token 上界</p></td>
-<td><p>导入后的 tensor 类型已经编码了上界。</p></td>
-<td><p>在导入 checkpoint 时设定上界。</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--input</span></code> 拒绝 token 上界参数</p></td>
+<td><p>导入后的张量类型已经编码了边界信息</p></td>
+<td><p>请在导入 checkpoint 时设置边界参数。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--numerical-profile</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">match</span> <span class="pre">the</span> <span class="pre">saved</span> <span class="pre">IR</span></code></p></td>
-<td><p>profile 同理</p></td>
-<td><p>用想要的 profile 重新导入。</p></td>
+<td><p>同上，针对数值配置</p></td>
+<td><p>使用目标数值配置重新执行导入。</p></td>
 </tr>
 </tbody>
 </table>
@@ -866,9 +903,9 @@ flagmega<span class="w"> </span>compile<span class="w"> </span>--input<span clas
 <section id="id6">
 <h2>下一步<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="edit-and-resume.html"><span class="std std-doc">编辑与继续</span></a> —— 拿到导入后 IR 的第一件事。</p></li>
-<li><p><a class="reference internal" href="../start/first-model.html"><span class="std std-doc">第一个模型</span></a> —— 同一路径的完整演练。</p></li>
-<li><p><a class="reference internal" href="artifacts.html"><span class="std std-doc">Artifact</span></a> —— 编译产出什么。</p></li>
+<li><p><a class="reference internal" href="edit-and-resume.html"><span class="std std-doc">编辑与恢复编译</span></a> —— 拿到导入后的 IR 后第一步做什么。</p></li>
+<li><p><a class="reference internal" href="../start/first-model.html"><span class="std std-doc">第一个模型</span></a> —— 同一条路径的完整端到端演练。</p></li>
+<li><p><a class="reference internal" href="artifacts.html"><span class="std std-doc">Artifact 产物</span></a> —— 编译最终产出了什么。</p></li>
 </ul>
 </section>
 </section>
@@ -890,7 +927,7 @@ flagmega<span class="w"> </span>compile<span class="w"> </span>--input<span clas
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">你的第一个模型</p>
+        <p class="prev-next-title">跑通第一个模型</p>
       </div>
     </a>
     <a class="right-next"
@@ -898,7 +935,7 @@ flagmega<span class="w"> </span>compile<span class="w"> </span>--input<span clas
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">编辑与继续</p>
+        <p class="prev-next-title">编辑与恢复编译</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -920,15 +957,15 @@ flagmega<span class="w"> </span>compile<span class="w"> </span>--input<span clas
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint">checkpoint 可以是什么</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">支持的家族</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layer">整个模型还是单个 layer</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decoder-shape">动态 decoder shape</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint">支持的 Checkpoint 格式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">支持的模型家族</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">整模型导入或单层导入</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decoder">动态 Decoder 形状</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">文生图组件</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#profile">数值 profile</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">完整性报告</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import">import 写出什么</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">常见失败</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-profile">数值配置（Numerical profile）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#integrity-reports">完整性报告（Integrity reports）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Import 的输出文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">常见报错</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">下一步</a></li>
 </ul>
   </nav></div>

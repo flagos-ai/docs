@@ -1,0 +1,1299 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Shape、批处理与在线服务" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="features/serving-and-batching.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="阅读目标与耗时。 在 15 分钟内评审 FlagMega 如何将 AOT 静态编译与变长在线大模型推理统一起来——覆盖 Shape 分桶、统一 ABI v3 动态维度、Continuous Batching、Paged KV 与 Prefix Cache、混合注意力/循环状态管理以及多协议 HTTP 服务。 前置条件。 若需了解横向执行包 ABI 与运行时隔离契约，请配合阅读 ABI、Artifact 与运行时 及 文本推理服务指南 。 后端支持与泛化矩阵:,,,,,,,,,,,,,, Feature, 泛化性评估, 是否硬件无关 / 依赖的硬件 Capability, 当前实现限制（I..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="阅读目标与耗时。 在 15 分钟内评审 FlagMega 如何将 AOT 静态编译与变长在线大模型推理统一起来——覆盖 Shape 分桶、统一 ABI v3 动态维度、Continuous Batching、Paged KV 与 Prefix Cache、混合注意力/循环状态管理以及多协议 HTTP 服务。 前置条件。 若需了解横向执行包 ABI 与运行时隔离契约，请配合阅读 ABI、Artifact 与运行时 及 文本推理服务指南 。 后端支持与泛化矩阵:,,,,,,,,,,,,,, Feature, 泛化性评估, 是否硬件无关 / 依赖的硬件 Capability, 当前实现限制（I..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Shape、批处理与在线服务 &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/features/serving-and-batching.b79cc563-0e16-4a77-bfa9-3deb08c7f1bb.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'features/serving-and-batching';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/features/serving-and-batching.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="推测解码与采样" href="speculative-and-sampling.html" />
+    <link rel="prev" title="量化格式与权重导入" href="quantization-and-formats.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">性能基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 接入指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="speculative-and-sampling.html">推测解码与采样</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类法</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">编译阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/features/serving-and-batching.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Shape、批处理与在线服务</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">后端支持与泛化矩阵</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">职责归属与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1. Shape 分桶与多桶运行时</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">2. 运行时动态维度</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#continuous-batching-ragged">3. Continuous Batching 与 Ragged 执行</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#paged-kv-cache-prefix-cache">4. Paged KV Cache 与 Prefix Cache 复用</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">5. 混合注意力与循环状态管理</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#http">6. 多协议 HTTP 服务与精简导出</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">评审检查点与验证命令</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="shape">
+<h1>Shape、批处理与在线服务<a class="headerlink" href="#shape" title="Link to this heading">#</a></h1>
+<p><strong>阅读目标与耗时。</strong> 在 15 分钟内评审 FlagMega 如何将 AOT 静态编译与变长在线大模型推理统一起来——覆盖 Shape 分桶、统一 ABI v3 动态维度、Continuous Batching、Paged KV 与 Prefix Cache、混合注意力/循环状态管理以及多协议 HTTP 服务。</p>
+<p><strong>前置条件。</strong> 若需了解横向执行包 ABI 与运行时隔离契约，请配合阅读<a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI、Artifact 与运行时</span></a>及<a class="reference internal" href="../guides/serving.html"><span class="std std-doc">文本推理服务指南</span></a>。</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  H["L6 · HTTP 服务 · OpenAI / Anthropic / Ollama"] --&gt; M["ModelManager"]
+  M --&gt; E["ContinuousBatchEngine + Scheduler"]
+  M --&gt; G["GGML 会话 · arm-ggml / hexagon-ggml"]
+  E --&gt; B["PagedKVBlockManager + RecurrentStateSlotManager"]
+  E --&gt; X["RaggedExecutor · 固定地址暂存缓冲"]
+  X --&gt; R["L5 · MultiBucketCallGraphRuntime"]
+  R --&gt; K["L1–L4 · 静态 / 动态分桶 · Triton 或 C++ ABI"]
+</pre></div>
+</div>
+<section id="id1">
+<h2>后端支持与泛化矩阵<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>泛化性评估</p></th>
+<th class="head"><p>是否硬件无关 / 依赖的硬件 Capability</p></th>
+<th class="head"><p>当前实现限制（Implementation Limitations）</p></th>
+<th class="head"><p>回归测试</p></th>
+<th class="head"><p>NVIDIA</p></th>
+<th class="head"><p>AMD</p></th>
+<th class="head"><p>Ascend</p></th>
+<th class="head"><p>Iluvatar</p></th>
+<th class="head"><p>Enflame</p></th>
+<th class="head"><p>Hexagon</p></th>
+<th class="head"><p>CPU</p></th>
+<th class="head"><p>SpacemiT</p></th>
+<th class="head"><p>Espressif</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#shape-bucketing"><span class="xref myst"><strong>Shape Bucket 与多桶运行时</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">--bucket</span></code>、<code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code>）</p></td>
+<td><p><strong>高 · 零适配</strong>（产出 <code class="docutils literal notranslate"><span class="pre">abi.package/v1</span></code> 即可自动复用）</p></td>
+<td><p>硬件无关（IR / ABI / 多桶运行时容器均与硬件无关，按桶调度已编译 artifact）</p></td>
+<td><p>所有桶必须共享同一份标准 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 镜像与常规 scratch 内存池（不允许 workspace 含 packet 查找表或持久清零池）；动态桶受 <code class="docutils literal notranslate"><span class="pre">MAX_CUDA_GRAPH_TOKENS</span></code> 上限约束；超出已编译区间的输入直接报错，无运行时动态重编译兜底。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_shape_bucketing.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓（C++ 多桶 prefill/decode）</p></td>
+<td><p>✓</p></td>
+<td><p>✓（K3 多桶打包）</p></td>
+<td><p>✗（MCU 仅静态固定 shape）</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dynamic-dimensions"><span class="xref myst"><strong>运行时动态维度</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">native_runtime_dimensions</span></code> / 统一 <code class="docutils literal notranslate"><span class="pre">flagmega_launch</span></code> ABI v3 <code class="docutils literal notranslate"><span class="pre">flagmega_dim_t</span></code>）</p></td>
+<td><p><strong>高 · 零适配</strong>（统一 <code class="docutils literal notranslate"><span class="pre">flagmega_launch(args,</span> <span class="pre">dims,</span> <span class="pre">dim_count,</span> <span class="pre">ctx)</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code> 传参，完全架构无关）</p></td>
+<td><p>硬件无关（ABI <code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code> + 统一 <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code> 入口与 <code class="docutils literal notranslate"><span class="pre">ftt::runtime::validate_launch</span></code>/<code class="docutils literal notranslate"><span class="pre">bind_dim</span></code>）</p></td>
+<td><p>严格限定在编译期声明的 <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> 区间内（每次发射做边界检查）；Triton 与 C++ 绑定固定图流时均通过 <code class="docutils literal notranslate"><span class="pre">CallGraphCapture</span></code> 按 <code class="docutils literal notranslate"><span class="pre">(stream,</span> <span class="pre">ptrs,</span> <span class="pre">runtime_dims)</span></code> 缓存设备图（零 Padding 单图 Persistent + 设备端 <code class="docutils literal notranslate"><span class="pre">runtime_dims</span></code> 槽位已列为 TODO）；kernel tile 几何仍为静态；ESP32-P4 裸机 runner 当前仍仅构建静态张量。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_dynamic_dimensions.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓（Triton 动态维）</p></td>
+<td><p>✓</p></td>
+<td><p>✓（Triton 动态维）</p></td>
+<td><p>✓（C++ ABI v3 + Hexagon <code class="docutils literal notranslate"><span class="pre">valid_rows</span></code>）</p></td>
+<td><p>✓（C++ ABI v3 <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code>）</p></td>
+<td><p>✓（C++ ABI v3 <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code>）</p></td>
+<td><p>✗（裸机 runner 仅编译期静态 shape）</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#continuous-batching"><span class="xref myst"><strong>Continuous Batching 与 Ragged 执行</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>、<code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code>、<code class="docutils literal notranslate"><span class="pre">ragged_paged_attention</span></code>）</p></td>
+<td><p><strong>较高 · 仅少量参数/声明</strong>（Triton 走共享便携 kernel）；<strong>中 · 需微内核</strong>（C++ 需实现 ragged attention）</p></td>
+<td><p>调度器与块管理器完全硬件无关；依赖 <code class="docutils literal notranslate"><span class="pre">ragged_paged_attention</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ragged_kv_update</span></code> kernel</p></td>
+<td><p>同步单宿主机循环、decode 优先调度（<code class="docutils literal notranslate"><span class="pre">max_batched_tokens</span></code>/<code class="docutils literal notranslate"><span class="pre">max_num_seqs</span></code> 在编译期封顶）；不支持请求抢占与 CPU KV 换出（物理块不足时仅排队等待）；不支持 Prefill/Decode 分离部署、流水线并行或 token 回调内重入调度。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_continuous_batching.py</span></code></p></td>
+<td><p>✓（Triton ragged kernel）</p></td>
+<td><p>✓（便携 Triton ragged kernel）</p></td>
+<td><p>✓（便携 Triton ragged kernel）</p></td>
+<td><p>✓（便携 Triton + BI-V150 DSA 阶段）</p></td>
+<td><p>✓（便携 Triton ragged kernel）</p></td>
+<td><p>✗（尚无 Hexagon ragged attention/KV-update kernel）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">cpu_native</span></code> ragged paged attention）</p></td>
+<td><p>✗（尚无 K3 ragged attention kernel）</p></td>
+<td><p>✗（无 KV Cache 服务运行时）</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#paged-kv-prefix-cache"><span class="xref myst"><strong>Paged KV Cache 与 Prefix Cache 复用</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">PagedKVBlockManager</span></code>、LRU 淘汰）</p></td>
+<td><p><strong>高 · 零适配</strong>（纯宿主机页表与 LRU 块管理）</p></td>
+<td><p>硬件无关（宿主机页表 + <code class="docutils literal notranslate"><span class="pre">paged_attention</span></code> 状态契约）</p></td>
+<td><p>Prefix Cache 仅复用<strong>已填满的不可变整页</strong>（尾部未满页需重算）；总块数在启动时静态分配；不支持跨进程/跨节点前缀共享，也不支持换出到主存或 SSD。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_paged_kv_prefix_cache.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓（单请求 paged KV；无多请求 <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>）</p></td>
+<td><p>✓</p></td>
+<td><p>✓（单请求 paged KV）</p></td>
+<td><p>✗（无 Paged KV Cache）</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#hybrid-recurrent-state"><span class="xref myst"><strong>混合注意力与循环状态管理</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">PagedAttention</span></code> + <code class="docutils literal notranslate"><span class="pre">GDN</span></code> + <code class="docutils literal notranslate"><span class="pre">KDA</span></code> + <code class="docutils literal notranslate"><span class="pre">DSA</span> <span class="pre">Indexer</span></code> + <code class="docutils literal notranslate"><span class="pre">CompositeState</span></code>）</p></td>
+<td><p><strong>较高 · 仅少量参数/声明</strong>（Triton 有便携模板）；<strong>中 · 需微内核</strong>（极致性能或 C++ 后端）</p></td>
+<td><p>状态 schema 与宿主机生命周期管理硬件无关；依赖对应算子 kernel</p></td>
+<td><p>循环状态槽位（<code class="docutils literal notranslate"><span class="pre">RecurrentStateSlotManager</span></code>）上限编译期固定，且不支持像 KV 页那样跨请求共享前缀；高性能特化 kernel 主要集中在 NVIDIA/AMD/Ascend/Hexagon，其余后端走便携回退。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_hybrid_recurrent_state.py</span></code></p></td>
+<td><p>✓（Paged + GDN + KDA + DSA）</p></td>
+<td><p>✓（Paged + GDN；KDA/DSA 走便携 Triton）</p></td>
+<td><p>✓（Paged + GDN C220）</p></td>
+<td><p>✓（Paged + GDN + BI-V150 DSA）</p></td>
+<td><p>✓（便携 Triton kernel）</p></td>
+<td><p>✓（Paged + Hexagon GDN 卷积）</p></td>
+<td><p>✓（Paged + C++ GDN/KDA）</p></td>
+<td><p>✗（K3 尚无 GDN/KDA/DSA kernel）</p></td>
+<td><p>✗（仅支持小型前馈模型）</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#http-serving"><span class="xref myst"><strong>多协议 HTTP 推理服务</strong></span></a>（OpenAI / Anthropic / Ollama API、SSE 流式、<code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">export-serve</span></code>）</p></td>
+<td><p><strong>高 · 零适配</strong>（仅需在 <code class="docutils literal notranslate"><span class="pre">serving/registry/hardware/catalog.py</span></code> 登记）</p></td>
+<td><p>硬件无关（L6 服务层；需后端运行时或 <code class="docutils literal notranslate"><span class="pre">ggml</span></code> 会话接入）</p></td>
+<td><p>单机服务，无内置多机路由、鉴权限流或动态 LoRA 热插拔；Hexagon/ARM 的 <code class="docutils literal notranslate"><span class="pre">ggml</span></code> 会话走单请求模式，未接入 <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_http_serving.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓（通过 <code class="docutils literal notranslate"><span class="pre">hexagon_backend</span></code> / <code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code> 会话）</p></td>
+<td><p>✓（原生 C++ + <code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code> 会话）</p></td>
+<td><p>✗（尚未接入 <code class="docutils literal notranslate"><span class="pre">serving/registry/hardware</span></code> 硬件目录）</p></td>
+<td><p>✗（裸机 MCU，无 HTTP 服务）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id2">
+<h2>职责归属与非目标<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>切片</p></th>
+<th class="head"><p>负责内容</p></th>
+<th class="head"><p>不负责内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Shape 分桶与动态维度（L1–L5）</p></td>
+<td><p>经验证的区间特化、仿射工作区规划、有界运行时维度传递</p></td>
+<td><p>无界运行时 JIT 编译或动态 kernel tile 搜索</p></td>
+</tr>
+<tr class="row-odd"><td><p>批处理、分页 KV 与混合状态（L2/L5/L6）</p></td>
+<td><p>Decode 优先 ragged 调度、不可变前缀页复用、独占循环状态槽</p></td>
+<td><p>跨节点集群调度、请求抢占/CPU 换出或跨机 KV 共享</p></td>
+</tr>
+<tr class="row-even"><td><p>HTTP 服务与导出（L4/L6）</p></td>
+<td><p>多协议适配（OpenAI/Anthropic/Ollama）、生命周期管理与精简服务包</p></td>
+<td><p>多机路由负载均衡、鉴权限流或动态 LoRA 热插拔</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr class="docutils" />
+<p><a id="shape-bucketing"></a></p>
+</section>
+<section id="id3">
+<h2>1. Shape 分桶与多桶运行时<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h3>背景与动机<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<p>大模型推理跨越截然不同的形状区间：单 token Decode 受显存带宽与发射开销主导，而多 token Prefill 与推测验证受计算吞吐主导且 token 数动态变化。仅编译单一静态形状会带来严重填充浪费，而无界运行时 JIT 又会破坏 AOT 自验证与确定性内存规划。Shape 分桶将符号维度划分为少量经验证的特化桶，并在各桶间共享只读权重与临时工作区。</p>
+</section>
+<section id="id5">
+<h3>实现架构<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>层级</p></th>
+<th class="head"><p>核心模块与符号</p></th>
+<th class="head"><p>职责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>L1 Schema</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/schemas/shape_bucket.py</span></code>（<code class="docutils literal notranslate"><span class="pre">ShapeBucketSpec</span></code>、<code class="docutils literal notranslate"><span class="pre">compute_segment_list</span></code>）</p></td>
+<td><p>校验旧版 <code class="docutils literal notranslate"><span class="pre">flagmega.shape-bucket/v1</span></code> 均匀分段与新版 <code class="docutils literal notranslate"><span class="pre">v2</span></code> 显式闭区间（<code class="docutils literal notranslate"><span class="pre">ranges</span></code>、<code class="docutils literal notranslate"><span class="pre">fix_var_map</span></code>、<code class="docutils literal notranslate"><span class="pre">execution_mode</span></code>、<code class="docutils literal notranslate"><span class="pre">role</span></code> 及 <code class="docutils literal notranslate"><span class="pre">geomean</span></code>/<code class="docutils literal notranslate"><span class="pre">upper</span></code>/<code class="docutils literal notranslate"><span class="pre">midpoint</span></code> 代价点策略）。</p></td>
+</tr>
+<tr class="row-odd"><td><p>L3 Pass</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/passes/core/shape_bucket.py</span></code>（<code class="docutils literal notranslate"><span class="pre">bind_shape_buckets</span></code>、<code class="docutils literal notranslate"><span class="pre">refine_shape_bucket</span></code>）</p></td>
+<td><p>将 <code class="docutils literal notranslate"><span class="pre">DimVar</span></code> 收缩为 <code class="docutils literal notranslate"><span class="pre">DimConst</span></code> 或更窄 <code class="docutils literal notranslate"><span class="pre">DimVar(low,</span> <span class="pre">high)</span></code>，折叠张量视图，在 <code class="docutils literal notranslate"><span class="pre">tokens</span> <span class="pre">==</span> <span class="pre">1</span></code> 时恢复单 token 专家阶段，并写入 <code class="docutils literal notranslate"><span class="pre">shape_bucket_binding</span></code>（<code class="docutils literal notranslate"><span class="pre">flagmega.shape-bucket-refinement/v2</span></code>）。</p></td>
+</tr>
+<tr class="row-even"><td><p>L4 ABI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/artifacts/package/multi_bucket.py</span></code>（<code class="docutils literal notranslate"><span class="pre">bucket_abi_facts</span></code>、<code class="docutils literal notranslate"><span class="pre">workspace_layout</span></code>）</p></td>
+<td><p>校验 <code class="docutils literal notranslate"><span class="pre">abi.multi-bucket-package/v1</span></code>（<code class="docutils literal notranslate"><span class="pre">abi.multi_bucket</span></code>）、<code class="docutils literal notranslate"><span class="pre">external_shape_contract</span></code> 与 <code class="docutils literal notranslate"><span class="pre">verify_shared_staging_requests</span></code>；将定长池排在仿射池前以保持内存池基址不变。</p></td>
+</tr>
+<tr class="row-odd"><td><p>L5 运行时</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/programs/multi_bucket_runtime.py</span></code>（<code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code>）</p></td>
+<td><p>跨子桶共享单一 <code class="docutils literal notranslate"><span class="pre">SharedReadonlyPool</span></code>（<code class="docutils literal notranslate"><span class="pre">rdata</span></code>）与对齐工作区；通过 <code class="docutils literal notranslate"><span class="pre">resolve_runtime_dims</span></code> 与 <code class="docutils literal notranslate"><span class="pre">select_bucket</span></code> / <code class="docutils literal notranslate"><span class="pre">bucket_index_for</span></code> 在 <code class="docutils literal notranslate"><span class="pre">RLock</span></code> 下路由执行，并支持向小 token 桶尾部借用 Prefill 工作区。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id6">
+<h3>泛化性与当前限制<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>硬件无关与后端差异</strong>：IR Schema、区间细化、多桶 ABI 校验与 <code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code> 完全硬件无关，任何产出 <code class="docutils literal notranslate"><span class="pre">abi.package/v1</span></code> 的后端均可直接复用；仅单桶 CUDA Graph 流与内存池捕获绑定 CUDA。</p></li>
+<li><p><strong>当前限制</strong>：所有桶必须共享同一份标准 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 镜像与常规设备工作区（不允许含 <code class="docutils literal notranslate"><span class="pre">global_lut</span></code> 查找表或 <code class="docutils literal notranslate"><span class="pre">PERSISTENT_ZEROED</span></code> 持久清零池）；动态 <code class="docutils literal notranslate"><span class="pre">cuda_graph</span></code> 桶仅允许单一 <code class="docutils literal notranslate"><span class="pre">tokens</span></code> 轴且上限为 <code class="docutils literal notranslate"><span class="pre">MAX_CUDA_GRAPH_TOKENS</span> <span class="pre">=</span> <span class="pre">64</span></code>；越界维度直接抛出 <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code>，无运行时 JIT 兜底。</p></li>
+</ul>
+<p><a id="dynamic-dimensions"></a></p>
+</section>
+</section>
+<section id="id7">
+<h2>2. 运行时动态维度<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<section id="id8">
+<h3>背景与动机<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<p>纯静态分桶迫使调用方将不规则批次填充至更大分桶上限，或导致编译桶数量膨胀。有界运行时动态维度使单个已编译桶能直接执行 <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> 区间内的任意精确尺寸，在不浪费无效计算的前提下保持内存池基址与静态规划确定。</p>
+</section>
+<section id="id9">
+<h3>实现架构<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>阶段</p></th>
+<th class="head"><p>核心模块与符号</p></th>
+<th class="head"><p>实现机制</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>符号维度 IR</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/types/dim_expr.py</span></code>（<code class="docutils literal notranslate"><span class="pre">DimVar</span></code>、<code class="docutils literal notranslate"><span class="pre">DimConst</span></code>、<code class="docutils literal notranslate"><span class="pre">DimExpr</span></code>）</p></td>
+<td><p>建模有界符号轴，通过带缓存的 SymPy 化简引擎完成 <code class="docutils literal notranslate"><span class="pre">dim_expr</span></code>、<code class="docutils literal notranslate"><span class="pre">evaluate_dim</span></code>、<code class="docutils literal notranslate"><span class="pre">substitute_dim</span></code> 与 <code class="docutils literal notranslate"><span class="pre">dim_variable_bounds</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p>仿射工作区分配</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/passes/tir/bufferize/allocators/affine.py</span></code>（<code class="docutils literal notranslate"><span class="pre">allocate_affine_pool</span></code>）</p></td>
+<td><p>采用二维支配放置 <code class="docutils literal notranslate"><span class="pre">[o_i</span> <span class="pre">+</span> <span class="pre">k_i*T,</span> <span class="pre">(o_i+c_i)</span> <span class="pre">+</span> <span class="pre">(k_i+a_i)*T)</span></code> 联合排布固定与动态生命周期缓冲，证明对 <code class="docutils literal notranslate"><span class="pre">[low,</span> <span class="pre">high]</span></code> 内所有 <code class="docutils literal notranslate"><span class="pre">T</span></code> 均互不重叠。</p></td>
+</tr>
+<tr class="row-even"><td><p>执行包 ABI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/package/runtime_binding.py</span></code>（<code class="docutils literal notranslate"><span class="pre">describe_function_runtime_binding</span></code>）</p></td>
+<td><p>导出 <code class="docutils literal notranslate"><span class="pre">runtime_dim_symbols</span></code>、<code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code> 与 <code class="docutils literal notranslate"><span class="pre">external_dim_bindings</span></code>，将各符号映射为物理标量形参 <code class="docutils literal notranslate"><span class="pre">dim_&lt;symbol&gt;</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p>后端发射</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/native/include/flagmega/runtime.h</span></code>、<code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/codegen/cpp/renderer.py</span></code>、<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/backends/cpp/library.py</span></code></p></td>
+<td><p>C++ 全平台（GPU / CPU / Hexagon / K3 / MCU）与静/动态 shape 共享统一 ABI v3 入口 <code class="docutils literal notranslate"><span class="pre">flagmega_launch(void</span> <span class="pre">**arguments,</span> <span class="pre">const</span> <span class="pre">flagmega_dim_t</span> <span class="pre">*dims,</span> <span class="pre">uint32_t</span> <span class="pre">dim_count,</span> <span class="pre">const</span> <span class="pre">FlagmegaLaunchContext</span> <span class="pre">*ctx)</span></code> 与 <code class="docutils literal notranslate"><span class="pre">flagmega_dim_count()</span></code>，内部形参统一使用 64 位 <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code>；Triton 将动态维标量追加至动态发射描述符。</p></td>
+</tr>
+<tr class="row-even"><td><p>运行时校验</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/core/shape_unification.py</span></code>（<code class="docutils literal notranslate"><span class="pre">resolve_runtime_dims</span></code>）</p></td>
+<td><p>在外部输入张量上统一直接 <code class="docutils literal notranslate"><span class="pre">DimVar</span></code> 轴，校验 <code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code>、<code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">2^31</span> <span class="pre">-</span> <span class="pre">1</span></code> 与跨步，并由 <code class="docutils literal notranslate"><span class="pre">evaluate_external_shape</span></code> 推导输出形状。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id10">
+<h3>泛化性与当前限制<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>硬件无关与后端差异</strong>：<code class="docutils literal notranslate"><span class="pre">DimVar</span></code>、仿射内存池规划、<code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code>、<code class="docutils literal notranslate"><span class="pre">resolve_runtime_dims</span></code> 以及 C++ ABI v3 的 <code class="docutils literal notranslate"><span class="pre">flagmega_dim_t</span></code> / <code class="docutils literal notranslate"><span class="pre">ftt::runtime::validate_launch</span></code> / <code class="docutils literal notranslate"><span class="pre">bind_dim</span></code> 全部硬件无关，新增后端零适配继承；各平台仅负责调度执行。</p></li>
+<li><p><strong>当前限制</strong>：维度严格限定于编译期声明的 <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code>（每次发射均校验）；Triton 与 C++/FTT 现已共用 <code class="docutils literal notranslate"><span class="pre">CallGraphCapture</span></code> 托管步进图捕获（在绑定固定图流时支持按 <code class="docutils literal notranslate"><span class="pre">(stream,</span> <span class="pre">张量地址,</span> <span class="pre">runtime_dims)</span></code> 缓存动态维设备图，非托管原始图捕获仍拒绝动态维）；Kernel tile 几何仍为静态，尾部通过掩码处理。<strong>TODO（规划项）</strong>：通过 Persistent Kernel（<code class="docutils literal notranslate"><span class="pre">program_kind</span> <span class="pre">=</span> <span class="pre">&quot;persistent&quot;</span></code>）配合设备端固定地址 <code class="docutils literal notranslate"><span class="pre">runtime_dims</span></code> 标量槽位实现「零 padding 单图覆盖完整动态区间」。</p></li>
+</ul>
+<p><a id="continuous-batching"></a></p>
+</section>
+</section>
+<section id="continuous-batching-ragged">
+<h2>3. Continuous Batching 与 Ragged 执行<a class="headerlink" href="#continuous-batching-ragged" title="Link to this heading">#</a></h2>
+<section id="id11">
+<h3>背景与动机<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
+<p>静态批处理会让快序列被动等待慢序列，且把不等长提示词填充为矩形 <code class="docutils literal notranslate"><span class="pre">[B,</span> <span class="pre">S]</span></code> 张量会白白消耗算力与带宽。Continuous Batching 在每一步将活跃 Decode token 与分块 Prefill token 紧凑拼接为单一一维流 <code class="docutils literal notranslate"><span class="pre">[T]</span></code> 执行。</p>
+</section>
+<section id="id12">
+<h3>实现架构<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>组件</p></th>
+<th class="head"><p>核心模块与符号</p></th>
+<th class="head"><p>单步数据流职责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>调度器</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/scheduler.py</span></code>（<code class="docutils literal notranslate"><span class="pre">ContinuousBatchScheduler</span></code>、<code class="docutils literal notranslate"><span class="pre">BatchStepPlan</span></code>）</p></td>
+<td><p>Decode 优先与分块 Prefill 调度；独立约束 <code class="docutils literal notranslate"><span class="pre">max_batched_tokens</span></code>、<code class="docutils literal notranslate"><span class="pre">max_num_seqs</span></code>、<code class="docutils literal notranslate"><span class="pre">max_blocks_per_seq</span></code> 与 <code class="docutils literal notranslate"><span class="pre">max_logits_rows</span></code>；准入（<code class="docutils literal notranslate"><span class="pre">_admit</span></code>）按最坏情况预留 KV 页避免死锁，并打包扁平元数据（<code class="docutils literal notranslate"><span class="pre">query_start_loc</span></code>、<code class="docutils literal notranslate"><span class="pre">seq_lens</span></code>、<code class="docutils literal notranslate"><span class="pre">slot_mapping</span></code>、<code class="docutils literal notranslate"><span class="pre">block_table</span></code>、<code class="docutils literal notranslate"><span class="pre">state_slots</span></code>）。</p></td>
+</tr>
+<tr class="row-odd"><td><p>执行器</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/ragged.py</span></code>（<code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code>）</p></td>
+<td><p>校验 ragged <code class="docutils literal notranslate"><span class="pre">RefType</span></code> 入口契约（<code class="docutils literal notranslate"><span class="pre">input_ids</span></code>、<code class="docutils literal notranslate"><span class="pre">positions</span></code>、<code class="docutils literal notranslate"><span class="pre">logits_indices</span></code> 及状态）；预分配固定地址设备缓冲与 CUDA 锁页暂存缓冲（<code class="docutils literal notranslate"><span class="pre">_staging</span></code> + <code class="docutils literal notranslate"><span class="pre">_staging_event</span></code>）以保持图重放地址稳定；清零新准入循环状态槽并向 <code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code> 或单桶 ragged 运行时提交紧凑切片。</p></td>
+</tr>
+<tr class="row-even"><td><p>宿主机引擎</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/continuous.py</span></code>（<code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>）</p></td>
+<td><p>驱动同步宿主机主循环（<code class="docutils literal notranslate"><span class="pre">step</span></code>、<code class="docutils literal notranslate"><span class="pre">generate_batch</span></code>、<code class="docutils literal notranslate"><span class="pre">run_until_complete</span></code>），对选定 logit 行采样（贪心快路径或 <code class="docutils literal notranslate"><span class="pre">sample_logits</span></code>），统计 TTFT/ITL/Prefill 指标并触发 token 回调。</p></td>
+</tr>
+<tr class="row-odd"><td><p>算子核</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/ops/attention/codegen/triton/bindings/ragged.py</span></code>（<code class="docutils literal notranslate"><span class="pre">ragged_paged_attention_call</span></code>、<code class="docutils literal notranslate"><span class="pre">ragged_kv_update_call</span></code>）</p></td>
+<td><p>在一维 token 流上完成 ragged KV 写入与分页注意力计算（支持在线 softmax、<code class="docutils literal notranslate"><span class="pre">int8_g64</span></code> 量化 KV 与稀疏 DSA 索引）；CPU C++ 后端提供 <code class="docutils literal notranslate"><span class="pre">cpu_native</span></code> ragged paged attention。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id13">
+<h3>泛化性与当前限制<a class="headerlink" href="#id13" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>硬件无关与后端差异</strong>：<code class="docutils literal notranslate"><span class="pre">ContinuousBatchScheduler</span></code>、<code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code> 完全硬件无关；Triton 后端复用便携 ragged kernel，C++ 后端需实现平台 ragged 注意力算子。</p></li>
+<li><p><strong>当前限制</strong>：同步单宿主机循环、Decode 优先调度且批上限在编译期固定；不支持请求抢占或 CPU KV 换出，不支持 Prefill/Decode 分离部署、流水线并行或回调内重入调度；Hexagon 与 SpacemiT K3 尚无 ragged attention / KV 更新 kernel。</p></li>
+</ul>
+<p><a id="paged-kv-prefix-cache"></a></p>
+</section>
+</section>
+<section id="paged-kv-cache-prefix-cache">
+<h2>4. Paged KV Cache 与 Prefix Cache 复用<a class="headerlink" href="#paged-kv-cache-prefix-cache" title="Link to this heading">#</a></h2>
+<section id="id14">
+<h3>背景与动机<a class="headerlink" href="#id14" title="Link to this heading">#</a></h3>
+<p>按最大上下文连续预分配 KV Cache 会造成严重显存碎片，并在多轮对话或共享系统提示词下重复计算相同前缀。分页 KV 管理将缓存切分为定长物理块，使并发与串行请求能零拷贝共享已填满的不可变前缀页。</p>
+</section>
+<section id="id15">
+<h3>实现架构<a class="headerlink" href="#id15" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>宿主机页与前缀管理器（<code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/block_manager.py</span></code>）</strong>：<code class="docutils literal notranslate"><span class="pre">PagedKVBlockManager</span></code> 通过五组数据结构管理 <code class="docutils literal notranslate"><span class="pre">num_blocks</span></code> 个 <code class="docutils literal notranslate"><span class="pre">block_size</span></code> 大小的物理页：空闲栈（<code class="docutils literal notranslate"><span class="pre">_free</span></code>）、每请求页表（<code class="docutils literal notranslate"><span class="pre">_tables</span></code>）、引用计数（<code class="docutils literal notranslate"><span class="pre">_references</span></code>）、内容寻址前缀表（<code class="docutils literal notranslate"><span class="pre">_cache</span></code>：<code class="docutils literal notranslate"><span class="pre">(parent_sha256,</span> <span class="pre">token_block)</span> <span class="pre">-&gt;</span> <span class="pre">(page,</span> <span class="pre">hash)</span></code>）以及零引用缓存页的 <code class="docutils literal notranslate"><span class="pre">OrderedDict</span></code> LRU 队列（<code class="docutils literal notranslate"><span class="pre">_idle</span></code>）。</p></li>
+<li><p><strong>生命周期与淘汰流程</strong>：</p>
+<ol class="arabic simple">
+<li><p><strong>准入命中（<code class="docutils literal notranslate"><span class="pre">reuse_prefix</span></code>）</strong>：逐页匹配并固定已满前缀页，至少保留最后一个未缓存 token 以产出提示词 logits；命中页从 <code class="docutils literal notranslate"><span class="pre">_idle</span></code> 移出并递增 <code class="docutils literal notranslate"><span class="pre">_references</span></code>。</p></li>
+<li><p><strong>按需分配（<code class="docutils literal notranslate"><span class="pre">allocate_pages</span></code>）</strong>：优先从 <code class="docutils literal notranslate"><span class="pre">_free</span></code> 弹出空闲页，仅当 <code class="docutils literal notranslate"><span class="pre">_free</span></code> 耗尽时按 LRU 从 <code class="docutils literal notranslate"><span class="pre">_idle</span></code> 淘汰最久未用页。</p></li>
+<li><p><strong>发布（<code class="docutils literal notranslate"><span class="pre">cache_prefix</span></code>）与释放（<code class="docutils literal notranslate"><span class="pre">free_pages</span></code>）</strong>：前向步填满新整页后以链式 SHA-256 哈希发布；请求释放时引用计数归零的已缓存页转入 <code class="docutils literal notranslate"><span class="pre">_idle</span></code>，未缓存页归还 <code class="docutils literal notranslate"><span class="pre">_free</span></code>。</p></li>
+</ol>
+</li>
+<li><p><strong>物理状态 ABI（<code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/paged_attention.py</span></code>、<code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/schemas/states/paged_attention.py</span></code>）</strong>：<code class="docutils literal notranslate"><span class="pre">PagedAttentionState</span></code> 与 <code class="docutils literal notranslate"><span class="pre">PagedAttentionStateConfig</span></code> 在打包物理 KV 池上同时支持旧版单序列与 ragged 多序列契约（支持 <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>、<code class="docutils literal notranslate"><span class="pre">float16</span></code>、<code class="docutils literal notranslate"><span class="pre">kv_quant=&quot;int8_g64&quot;</span></code> 的 <code class="docutils literal notranslate"><span class="pre">uint8</span></code> 及可选 <code class="docutils literal notranslate"><span class="pre">pooled_ratio</span></code>）。</p></li>
+</ul>
+</section>
+<section id="id16">
+<h3>泛化性与当前限制<a class="headerlink" href="#id16" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>硬件无关与后端差异</strong>：页表分配、引用计数、SHA-256 前缀匹配与 LRU 淘汰全部位于宿主机侧且完全硬件无关，仅耦合 <code class="docutils literal notranslate"><span class="pre">paged_attention</span></code> 状态契约。</p></li>
+<li><p><strong>当前限制</strong>：Prefix Cache 仅复用已填满的不可变整页（尾部未满页需重算）；总块数启动时静态分配；不支持跨进程/跨节点共享或主存/SSD 溢出换出；启用 <code class="docutils literal notranslate"><span class="pre">RecurrentStateSlotManager</span></code> 时自动旁路前缀复用。</p></li>
+</ul>
+<p><a id="hybrid-recurrent-state"></a></p>
+</section>
+</section>
+<section id="id17">
+<h2>5. 混合注意力与循环状态管理<a class="headerlink" href="#id17" title="Link to this heading">#</a></h2>
+<section id="id18">
+<h3>背景与动机<a class="headerlink" href="#id18" title="Link to this heading">#</a></h3>
+<p>混合架构在分页注意力层之间交错线性/循环层（Gated DeltaNet、KDA）与稀疏注意力索引器（DSA）。循环层为每条活跃序列维护定长卷积历史与隐状态张量，需要在多请求并发下严格隔离并在编译器与运行时间保持统一的类型化 ABI。</p>
+</section>
+<section id="id19">
+<h3>实现架构<a class="headerlink" href="#id19" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>状态对象</p></th>
+<th class="head"><p>源码模块</p></th>
+<th class="head"><p>物理契约与运行时职责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GatedDeltaNetState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/gdn.py</span></code>（经由 <code class="docutils literal notranslate"><span class="pre">runtime/states/</span></code> 导出）</p></td>
+<td><p>带显式向量 lane 的打包 <code class="docutils literal notranslate"><span class="pre">convolution</span></code>（<code class="docutils literal notranslate"><span class="pre">BF16</span></code>/<code class="docutils literal notranslate"><span class="pre">FP16</span></code>/<code class="docutils literal notranslate"><span class="pre">FP32</span></code>）与 <code class="docutils literal notranslate"><span class="pre">recurrent</span></code>（<code class="docutils literal notranslate"><span class="pre">FP32</span></code>）池；配合 <code class="docutils literal notranslate"><span class="pre">GatedDeltaNetUpdates</span></code> 支持事务化推测验证提交与回滚。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KdaState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/kda.py</span></code>（经由 <code class="docutils literal notranslate"><span class="pre">runtime/states/</span></code> 导出）</p></td>
+<td><p>按非连续 <code class="docutils literal notranslate"><span class="pre">layer_ids</span></code> 索引的堆叠 <code class="docutils literal notranslate"><span class="pre">convolution</span></code> 与 <code class="docutils literal notranslate"><span class="pre">recurrent</span></code> 池（适配交错 KDA/MLA），支持分布式 <code class="docutils literal notranslate"><span class="pre">logical_types</span></code> 与 <code class="docutils literal notranslate"><span class="pre">chip_index</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DsaIndexerState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/dsa_indexer.py</span></code>（经由 <code class="docutils literal notranslate"><span class="pre">runtime/states/</span></code> 导出）</p></td>
+<td><p>打包 <code class="docutils literal notranslate"><span class="pre">BF16</span></code> 稀疏索引缓存（宽 <code class="docutils literal notranslate"><span class="pre">2*index_head_dim+1</span></code>），同时支持旧版连续与分页（<code class="docutils literal notranslate"><span class="pre">indexer_cache_pool</span></code> + <code class="docutils literal notranslate"><span class="pre">block_table</span></code>/<code class="docutils literal notranslate"><span class="pre">slot_mapping</span></code>）布局。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CompositeModelState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/states/composite.py</span></code></p></td>
+<td><p>将 <code class="docutils literal notranslate"><span class="pre">kda</span></code>、<code class="docutils literal notranslate"><span class="pre">paged</span></code>、<code class="docutils literal notranslate"><span class="pre">next_kda</span></code> 与可选 <code class="docutils literal notranslate"><span class="pre">dsa</span></code> 组合为统一的持久化复合解码状态容器。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RecurrentStateSlotManager</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/block_manager.py</span></code></p></td>
+<td><p>为每条活跃请求分配 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">max_state_slots)</span></code> 内的独占物理槽；<code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code> 将 <code class="docutils literal notranslate"><span class="pre">state_slots</span></code> 与 <code class="docutils literal notranslate"><span class="pre">query_start_loc</span></code> 绑定至 GDN/KDA 状态，并在首次准入时清零 <code class="docutils literal notranslate"><span class="pre">convolution[:,</span> <span class="pre">slot]</span></code> 与 <code class="docutils literal notranslate"><span class="pre">recurrent[:,</span> <span class="pre">slot]</span></code>（<code class="docutils literal notranslate"><span class="pre">new_state_slots</span></code>）。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id20">
+<h3>泛化性与当前限制<a class="headerlink" href="#id20" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>硬件无关与后端差异</strong>：状态 Schema、槽位管理与宿主机生命周期硬件无关；Triton 后端复用便携模板，高性能特化算子覆盖 NVIDIA、AMD、Ascend、Iluvatar、Hexagon 与 CPU。</p></li>
+<li><p><strong>当前限制</strong>：<code class="docutils literal notranslate"><span class="pre">max_state_slots</span></code> 在编译期固定；循环状态槽无法像不可变 KV 页那样跨请求共享前缀（故启用 <code class="docutils literal notranslate"><span class="pre">state_slots</span></code> 时 <code class="docutils literal notranslate"><span class="pre">ContinuousBatchScheduler</span></code> 自动关闭 KV 前缀缓存）；SpacemiT K3 与 Espressif 尚无 GDN/KDA/DSA kernel。</p></li>
+</ul>
+<p><a id="http-serving"></a></p>
+</section>
+</section>
+<section id="http">
+<h2>6. 多协议 HTTP 服务与精简导出<a class="headerlink" href="#http" title="Link to this heading">#</a></h2>
+<section id="id21">
+<h3>背景与动机<a class="headerlink" href="#id21" title="Link to this heading">#</a></h3>
+<p>上层应用与本地工具普遍采用 OpenAI、Anthropic 或 Ollama 协议，而生产与端侧部署需要剥离编译器 IR 与构建工具链、同时保留完整完整性校验的精简服务产物。</p>
+</section>
+<section id="id22">
+<h3>实现架构<a class="headerlink" href="#id22" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>模块面</p></th>
+<th class="head"><p>源码位置</p></th>
+<th class="head"><p>路由与契约</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ollama 协议</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/transport/server.py</span></code>、<code class="docutils literal notranslate"><span class="pre">serving/transport/routes_ollama.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OllamaServer</span></code>（<code class="docutils literal notranslate"><span class="pre">ThreadingHTTPServer</span></code>）提供 <code class="docutils literal notranslate"><span class="pre">/api/generate</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/chat</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/pull</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/show</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/tags</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/ps</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/delete</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/hardware</span></code>、<code class="docutils literal notranslate"><span class="pre">/api/version</span></code> 与 NDJSON 流式响应。</p></td>
+</tr>
+<tr class="row-odd"><td><p>OpenAI 协议</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/transport/routes_openai.py</span></code></p></td>
+<td><p>提供 <code class="docutils literal notranslate"><span class="pre">/v1/models</span></code>、<code class="docutils literal notranslate"><span class="pre">/v1/chat/completions</span></code>、<code class="docutils literal notranslate"><span class="pre">/v1/completions</span></code> 与 SSE 流（支持 <code class="docutils literal notranslate"><span class="pre">reasoning_content</span></code>、<code class="docutils literal notranslate"><span class="pre">tool_calls</span></code>）。</p></td>
+</tr>
+<tr class="row-even"><td><p>Anthropic 协议</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/transport/routes_anthropic.py</span></code>、<code class="docutils literal notranslate"><span class="pre">anthropic_stream.py</span></code></p></td>
+<td><p>提供 <code class="docutils literal notranslate"><span class="pre">/v1/messages</span></code> 与 <code class="docutils literal notranslate"><span class="pre">/v1/messages/count_tokens</span></code>，按 Anthropic SSE 事件格式输出。</p></td>
+</tr>
+<tr class="row-odd"><td><p>模型生命周期</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/lifecycle/manager.py</span></code>（<code class="docutils literal notranslate"><span class="pre">ModelManager</span></code>）</p></td>
+<td><p>协调 <code class="docutils literal notranslate"><span class="pre">ModelStore</span></code>、Tokenizer 加载、<code class="docutils literal notranslate"><span class="pre">keep_alive</span></code> 超时卸载、推理互斥（<code class="docutils literal notranslate"><span class="pre">_infer_lock</span></code>）与后端派发（<code class="docutils literal notranslate"><span class="pre">ArtifactBackend</span></code>、<code class="docutils literal notranslate"><span class="pre">ArmGgmlSession</span></code>、<code class="docutils literal notranslate"><span class="pre">HexagonGgmlServerSession</span></code>）。</p></td>
+</tr>
+<tr class="row-even"><td><p>精简导出</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/registry/serve_export.py</span></code>（<code class="docutils literal notranslate"><span class="pre">export_serve_artifact</span></code>）</p></td>
+<td><p>导出最小 <code class="docutils literal notranslate"><span class="pre">ServeArtifact</span></code>，预解析 kernel 启动选项、<code class="docutils literal notranslate"><span class="pre">external_writes</span></code>、<code class="docutils literal notranslate"><span class="pre">zeroed_views</span></code>、可选 <code class="docutils literal notranslate"><span class="pre">bank_graph_split_plan</span></code>、额外 C++ <code class="docutils literal notranslate"><span class="pre">--prefill-artifact</span></code> 程序或 DFlash2 资产。</p></td>
+</tr>
+<tr class="row-odd"><td><p>端侧 GGML</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/providers/arm_ggml/</span></code>、<code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/providers/hexagon/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code>（<code class="docutils literal notranslate"><span class="pre">flagmega.arm-ggml/v1</span></code>，<code class="docutils literal notranslate"><span class="pre">armv9-cix-p1</span></code> / <code class="docutils literal notranslate"><span class="pre">cpu-aarch64</span></code>）校验 SHA-256 锚定的 <code class="docutils literal notranslate"><span class="pre">arm-ggml.json</span></code> 与 9 个必选文件（<code class="docutils literal notranslate"><span class="pre">rows=[1,</span> <span class="pre">512,</span> <span class="pre">128,</span> <span class="pre">32,</span> <span class="pre">8]</span></code>），在 <code class="docutils literal notranslate"><span class="pre">0700</span></code> 临时目录渲染 <code class="docutils literal notranslate"><span class="pre">share.map</span></code> / <code class="docutils literal notranslate"><span class="pre">ggml-cpu.manifest</span></code> 并拉起受管 <code class="docutils literal notranslate"><span class="pre">llama-server</span></code>（<code class="docutils literal notranslate"><span class="pre">ArmGgmlSession</span></code>）；<code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code>（<code class="docutils literal notranslate"><span class="pre">flagmega.hexagon-ggml-serve/v1</span></code>）打包与校验解压后的 Hexagon <code class="docutils literal notranslate"><span class="pre">release.json</span></code> 运行时包（分片 manifest、DSP <code class="docutils literal notranslate"><span class="pre">libhexagon_buffer_runner_skel.so</span></code>、宿主机 DLL、<code class="docutils literal notranslate"><span class="pre">derived.bin</span></code>/<code class="docutils literal notranslate"><span class="pre">init.bin</span></code>）供 <code class="docutils literal notranslate"><span class="pre">HexagonGgmlServerSession</span></code> 加载。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id23">
+<h3>泛化性与当前限制<a class="headerlink" href="#id23" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>硬件无关与后端差异</strong>：L6 HTTP 路由、流式编码器与 <code class="docutils literal notranslate"><span class="pre">ModelManager</span></code> 硬件无关（新目标在 <code class="docutils literal notranslate"><span class="pre">serving/registry/hardware/catalog.py</span></code> 登记即可）；<code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code> 与 <code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code> 隔离了特定平台的 GGML 校验及子进程/DSP 会话逻辑。</p></li>
+<li><p><strong>当前限制</strong>：单机服务，不含内置多机路由、鉴权限流或动态 LoRA 热插拔；<code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code> 与 <code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code> 会话走单请求（<code class="docutils literal notranslate"><span class="pre">-np</span> <span class="pre">1</span></code>）路径，未接入 <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>；SpacemiT K3 尚未接入 HTTP 硬件目录。</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id24">
+<h2>评审检查点与验证命令<a class="headerlink" href="#id24" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/features/serving/<span class="w"> </span>-q
+flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">"</span><span class="nv">$ARTIFACT</span><span class="s2">"</span><span class="w"> </span>--json
+flagmega<span class="w"> </span>artifact<span class="w"> </span>export-serve<span class="w"> </span><span class="s2">"</span><span class="nv">$ARTIFACT</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$SERVE_BUNDLE</span><span class="s2">"</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">系统底座：ABI、Artifact 与运行时</span></a></p></li>
+<li><p><a class="reference internal" href="../guides/serving.html"><span class="std std-doc">工作流指南：文本推理服务</span></a> · <a class="reference internal" href="../reference/artifact-format.html"><span class="std std-doc">Artifact 格式参考</span></a> · <a class="reference internal" href="../reference/cli.html"><span class="std std-doc">CLI 命令参考</span></a></p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/abi.html"><span class="std std-doc">代码图谱：ABI</span></a> · <a class="reference internal" href="../atlas/subsystems/runtime.html"><span class="std std-doc">Runtime</span></a> · <a class="reference internal" href="../atlas/subsystems/tooling.html"><span class="std std-doc">Tooling</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="quantization-and-formats.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">量化格式与权重导入</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="speculative-and-sampling.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">推测解码与采样</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">后端支持与泛化矩阵</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">职责归属与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1. Shape 分桶与多桶运行时</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">2. 运行时动态维度</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#continuous-batching-ragged">3. Continuous Batching 与 Ragged 执行</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#paged-kv-cache-prefix-cache">4. Paged KV Cache 与 Prefix Cache 复用</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">5. 混合注意力与循环状态管理</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#http">6. 多协议 HTTP 服务与精简导出</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">背景与动机</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">实现架构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">泛化性与当前限制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">评审检查点与验证命令</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/features/serving-and-batching.html">English</a></body>
+</html>

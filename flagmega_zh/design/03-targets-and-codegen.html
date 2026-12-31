@@ -7,17 +7,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="目标、codegen 后端与 microkernel" />
+<meta property="og:title" content="Target、代码生成后端与微内核" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="design/03-targets-and-codegen.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="收获与耗时。 读完这 12 分钟，你将能够追踪一次 kernel 选择：从目标能力出发， 经过 catalog 与 renderer，到执行包。 前置条件。 先读 流水线与选择 和 厂商接入 。 flagmega query 命令需要一份源码 checkout。 目标名与 codegen 后端描述的是两种不同的选择。目标可以为设备放置并准备一个操作； 后端则在其 catalog 与下降支持被选中的实现时把它发射出来。 负责范围与非目标:,,, 所有者, 负责, 不负责,,, TargetMachine, 能力事实、拓扑、架构，以及由硬件推导出的规划约束, 面向特定负载的整套策略,, Ta..." />
+<meta property="og:description" content="阅读目标与耗时。 在 12 分钟内，你将能够把一次 kernel 选择从 target 能力一路追踪过实现 catalog 与渲染器，直至最终执行包。 前置条件。 请先阅读 管线与选择 以及 厂商集成指南 。运行 flagmega query 命令需使用本地源码检出。 Target 名称与代码生成后端代表两个不同维度的决策：target 负责为目标设备放置并准备算子，而后端则在自身 catalog 与 lowering 支持所选实现时负责发射代码。 职责归属与非目标:,,, 所有者, 负责内容, 不负责内容,,, TargetMachine, 硬件能力事实、拓扑、架构以及由硬件导出的规划..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="收获与耗时。 读完这 12 分钟，你将能够追踪一次 kernel 选择：从目标能力出发， 经过 catalog 与 renderer，到执行包。 前置条件。 先读 流水线与选择 和 厂商接入 。 flagmega query 命令需要一份源码 checkout。 目标名与 codegen 后端描述的是两种不同的选择。目标可以为设备放置并准备一个操作； 后端则在其 catalog 与下降支持被选中的实现时把它发射出来。 负责范围与非目标:,,, 所有者, 负责, 不负责,,, TargetMachine, 能力事实、拓扑、架构，以及由硬件推导出的规划约束, 面向特定负载的整套策略,, Ta..." />
+<meta name="description" content="阅读目标与耗时。 在 12 分钟内，你将能够把一次 kernel 选择从 target 能力一路追踪过实现 catalog 与渲染器，直至最终执行包。 前置条件。 请先阅读 管线与选择 以及 厂商集成指南 。运行 flagmega query 命令需使用本地源码检出。 Target 名称与代码生成后端代表两个不同维度的决策：target 负责为目标设备放置并准备算子，而后端则在自身 catalog 与 lowering 支持所选实现时负责发射代码。 职责归属与非目标:,,, 所有者, 负责内容, 不负责内容,,, TargetMachine, 硬件能力事实、拓扑、架构以及由硬件导出的规划..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>目标、codegen 后端与 microkernel &#8212; FlagMega 文档中心</title>
+    <title>Target、代码生成后端与微内核 &#8212; FlagMega 文档中心</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/design/03-targets-and-codegen.7b85f29c-e008-4824-8adc-5d197b9165bd.js"></script>
+    <script defer="defer" src="../_static/tippy/design/03-targets-and-codegen.5ee5b412-9fa8-40e5-ba5f-aec5915508bc.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'design/03-targets-and-codegen';</script>
@@ -79,8 +79,8 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="ABI、自校验 v2 artifact 与运行时隔离" href="04-abi-artifacts-and-runtime.html" />
-    <link rel="prev" title="分阶段流水线、重写与选择" href="02-pipeline-and-selection.html" />
+    <link rel="next" title="ABI、自验证 v2 Artifact 与运行时隔离" href="04-abi-artifacts-and-runtime.html" />
+    <link rel="prev" title="分阶段管线、重写与选择" href="02-pipeline-and-selection.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -413,47 +413,101 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">导入</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与继续</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">性能基准测试</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">分布式执行</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 接入指南</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../features/index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/speculative-and-sampling.html">推测解码与采样</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="index.html">架构与设计评审中心</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">审阅改动</a></li>
-<li class="toctree-l1"><a class="reference internal" href="00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="00-architecture.html">系统分层与五轴分类法</a></li>
 <li class="toctree-l1"><a class="reference internal" href="01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
-<li class="toctree-l1"><a class="reference internal" href="02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">目标、codegen 后端与 microkernel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
-<li class="toctree-l1"><a class="reference internal" href="05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">编译阶段</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
 </ul>
@@ -597,7 +651,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>目标、codegen 后端与 microkernel</h1>
+    <h1>Target、代码生成后端与微内核</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -607,21 +661,21 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">负责范围与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">职责归属与非目标</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">关键权衡与不变量</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">通过共享执行包选择后端</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">12 类导入层级</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">三种设备代码</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import">12 类别的 Import 层级结构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">三类设备代码</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 家族</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">目标准入与启动几何</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Target 准入与启动几何</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ftt">FTT</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">代码强制的护栏</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">深入阅读</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">代码级强制护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">深入查看</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下一步</a></li>
 </ul>
             </nav>
         </div>
@@ -633,78 +687,71 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="codegen-microkernel">
-<h1>目标、codegen 后端与 microkernel<a class="headerlink" href="#codegen-microkernel" title="Link to this heading">#</a></h1>
-<p><strong>收获与耗时。</strong> 读完这 12 分钟，你将能够追踪一次 kernel 选择：从目标能力出发，
-经过 catalog 与 renderer，到执行包。</p>
-<p><strong>前置条件。</strong> 先读<a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">流水线与选择</span></a>和
-<a class="reference internal" href="../vendors/index.html"><span class="std std-doc">厂商接入</span></a>。<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">query</span></code> 命令需要一份源码 checkout。</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="target">
+<h1>Target、代码生成后端与微内核<a class="headerlink" href="#target" title="Link to this heading">#</a></h1>
+<p><strong>阅读目标与耗时。</strong> 在 12 分钟内，你将能够把一次 kernel 选择从 target 能力一路追踪过实现 catalog 与渲染器，直至最终执行包。</p>
+<p><strong>前置条件。</strong> 请先阅读<a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">管线与选择</span></a>以及<a class="reference internal" href="../vendors/index.html"><span class="std std-doc">厂商集成指南</span></a>。运行 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">query</span></code> 命令需使用本地源码检出。</p>
 <div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  H["CompilerHost"] --&gt; T["Target · compile policy"]
-  M["TargetMachine · capabilities and topology"] --&gt; T
-  T --&gt; C["Backend implementation catalog"]
-  C --&gt; P["Propose and select implementation"]
-  P --&gt; ABI["Bufferized TIR and execution package"]
-  ABI --&gt; TR["Triton · TLE kernels"]
-  ABI --&gt; CPP["C++ · FTT source and library"]
-  TR --&gt; A["Verified artifact"]
+  H["CompilerHost"] --&gt; T["Target · 编译策略"]
+  M["TargetMachine · 能力与拓扑"] --&gt; T
+  T --&gt; C["后端实现 Catalog"]
+  C --&gt; P["提案与选择实现"]
+  P --&gt; ABI["Bufferized TIR 与执行包"]
+  ABI --&gt; TR["Triton · TLE kernel"]
+  ABI --&gt; CPP["C++ · FTT 源码与库"]
+  TR --&gt; A["已验证 Artifact"]
   CPP --&gt; A
 </pre></div>
 </div>
-<p>目标名与 codegen 后端描述的是两种不同的选择。目标可以为设备放置并准备一个操作；
-后端则在其 catalog 与下降支持被选中的实现时把它发射出来。</p>
+<p>Target 名称与代码生成后端代表两个不同维度的决策：target 负责为目标设备放置并准备算子，而后端则在自身 catalog 与 lowering 支持所选实现时负责发射代码。</p>
+<p><a id="owns-and-non-goals"></a></p>
 <section id="id1">
-<h2>负责范围与非目标<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<h2>职责归属与非目标<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>所有者</p></th>
-<th class="head"><p>负责</p></th>
-<th class="head"><p>不负责</p></th>
+<th class="head"><p>负责内容</p></th>
+<th class="head"><p>不负责内容</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TargetMachine</span></code></p></td>
-<td><p>能力事实、拓扑、架构，以及由硬件推导出的规划约束</p></td>
-<td><p>面向特定负载的整套策略</p></td>
+<td><p>硬件能力事实、拓扑、架构以及由硬件导出的规划约束</p></td>
+<td><p>针对特定工作负载的整套编译策略</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Target</span></code></p></td>
-<td><p>放置、可用 program、策略钩子与目标扩展 pass</p></td>
+<td><p>放置策略、合格程序集、策略钩子以及 target 扩展 pass</p></td>
 <td><p>模板源码与运行时准入</p></td>
 </tr>
-<tr class="row-even"><td><p>实现 catalog</p></td>
-<td><p>后端特定的实现 ID、家族与查找过滤器</p></td>
-<td><p>图重写的顺序</p></td>
+<tr class="row-even"><td><p>实现 Catalog</p></td>
+<td><p>后端特定的实现 ID、所属家族与查询过滤条件</p></td>
+<td><p>计算图重写顺序</p></td>
 </tr>
-<tr class="row-odd"><td><p>renderer 与模板</p></td>
-<td><p>从选定绑定与启动事实出发的具体发射</p></td>
-<td><p>隐式候选选择或数值策略变更</p></td>
+<tr class="row-odd"><td><p>渲染器与模板</p></td>
+<td><p>基于已选绑定与启动事实执行具体源码发射</p></td>
+<td><p>隐式候选选择或修改数值策略</p></td>
 </tr>
-<tr class="row-even"><td><p>运行时 kernel</p></td>
-<td><p>由运行时 adapter 拥有的设备工作，例如运行时数据搬运 helper</p></td>
+<tr class="row-even"><td><p>运行时 Kernel</p></td>
+<td><p>归属运行时适配器的设备任务（例如运行时数据搬运辅助 kernel）</p></td>
 <td><p>编译器模板展开</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p><a id="key-trade-offs-and-invariants"></a></p>
 </section>
 <section id="id2">
 <h2>关键权衡与不变量<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p><a id="backend-choice-through-a-shared-package"></a></p>
 <section id="id3">
 <h3>通过共享执行包选择后端<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
-<p>Triton 用 Triton Language Extensions (TLE) 发射 Python kernel。C++ 后端用 FTT 发射
-源码并构建原生库。两者消费同一套 buffer plan 与调用 ABI 词汇表，只是绑定、启动
-事实与源码段是后端特定的。评审一次后端改动时，对照为它提供 buffer 与调度的执行包。
-<code class="docutils literal notranslate"><span class="pre">examples/06-dreamwaq/esp32p4/</span></code> 下的 ESP32-P4 DreamWaQ 示例会构建一个带连续只读
-镜像的可执行 bFLT runner。该 runner 从同一套包 ABI 绑定 tensor 与 pool，并在
-ESP32-P4 时钟上记录算子时间戳。</p>
-<p>硬件能力是候选的准入条件，同时 catalog 也必须为被选中的后端提供一个实现。可选变体
-通过正常的提议与选择路径进入编译。声明的 workspace 与同步需求必须在 renderer 消费
-它们之前到达 bufferization。</p>
+<p>Triton 后端使用 Triton Language Extensions（TLE）发射 Python kernel；C++ 后端使用 FTT 发射源码并构建原生库。两者消费同一套 buffer-plan 与调用 ABI 词表，同时携带各自后端专属的绑定、启动事实与源码区段。评审后端改动时，应对照为其提供缓冲区与调度的执行包。<code class="docutils literal notranslate"><span class="pre">examples/06-dreamwaq/esp32p4/</span></code> 下的 ESP32-P4 DreamWaQ 示例构建了一个带连续只读镜像的可执行 bFLT runner，该 runner 从同一套执行包 ABI 绑定张量与内存池，并在 ESP32-P4 时钟上记录算子时间戳。</p>
+<p>硬件能力是候选合法的前提，同时 catalog 也必须为所选后端提供对应实现。可选变体需经由常规提案与选择路径进入编译；声明的工作空间与同步需求必须在渲染器消费前送达缓冲区分配（bufferization）阶段。</p>
+<p><a id="a-12-category-import-hierarchy"></a></p>
 </section>
-<section id="id4">
-<h3>12 类导入层级<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
-<p>从共享 helper 往上读这些层级。跨类别的 renderer 导入指向下方层级，而同一类别内部的
-导入必须保持无环。</p>
+<section id="import">
+<h3>12 类别的 Import 层级结构<a class="headerlink" href="#import" title="Link to this heading">#</a></h3>
+<p>自底向上阅读下图的共享辅助层级：跨类别的渲染器 import 只能向下层指向，同一类别内部的 import 则必须保持无环。</p>
 <div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
   H["matmul · attention · recurrent · moe · residual · embedding · sampling"]
   Q["quantized · norm"]
@@ -714,172 +761,107 @@ ESP32-P4 时钟上记录算子时间戳。</p>
   H --&gt; Q --&gt; E --&gt; D --&gt; C
 </pre></div>
 </div>
-<p>这 12 个类别维护在 <code class="docutils literal notranslate"><span class="pre">flagmega.codegen.categories</span></code> 中。上图按允许的导入层级排列它们，
-其中包含共享 helper 层。</p>
+<p>这 12 个类别统一维护在 <code class="docutils literal notranslate"><span class="pre">flagmega.compiler.core.codegen.categories</span></code> 中；上图按允许的 import 层级（含共享辅助层）对其进行了排序。</p>
+<p><a id="three-kinds-of-device-code"></a></p>
 </section>
-<section id="id5">
-<h3>三种设备代码<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<section id="id4">
+<h3>三类设备代码<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>种类</p></th>
+<tr class="row-odd"><th class="head"><p>类型</p></th>
 <th class="head"><p>放置位置</p></th>
-<th class="head"><p>评审者检查</p></th>
+<th class="head"><p>评审检查项</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Microkernel</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">codegen/triton/microkernels/&lt;category&gt;/</span></code>，带平台变体</p></td>
-<td><p>被选中的家族、可接受的 shape 与格式、声明的资源</p></td>
+<tr class="row-even"><td><p>微内核（Microkernel）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">compiler/ops/&lt;category&gt;/codegen/triton/templates/</span></code>（含平台变体）</p></td>
+<td><p>所选家族、合法形状与格式以及声明的资源需求</p></td>
 </tr>
-<tr class="row-odd"><td><p>模板</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">codegen/triton/kernels/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">codegen/cpp/templates/kernels/</span></code></p></td>
-<td><p>显式绑定参数与启动假设、规范家族、合法的 Jinja AST</p></td>
+<tr class="row-odd"><td><p>模板（Template）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">compiler/ops/&lt;category&gt;/codegen/triton/templates/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">compiler/ops/&lt;category&gt;/codegen/cpp/templates/kernels/</span></code></p></td>
+<td><p>显式绑定参数与启动假设、规范家族归属以及合法的 Jinja AST</p></td>
 </tr>
-<tr class="row-even"><td><p>运行时 kernel</p></td>
+<tr class="row-even"><td><p>运行时 Kernel</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">runtime/backends/</span></code> 下的后端运行时 kernel 包</p></td>
-<td><p>运行时拥有该操作，且在阻断编译器导入时仍能执行它</p></td>
+<td><p>该操作归运行时所有，且在屏蔽编译器 import 时仍可执行</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>评审量化变体时，沿着数据类型从 IR 声明与 catalog 条件一路追到模板。scale 舍入的
-改动属于显式的数值契约；模板用可用的设备指令去实现那份契约。</p>
+<p>评审量化变体时，应将数据类型从 IR 声明和 catalog 条件一路追踪到模板内部。缩放因子舍入方式的变更属于显式数值契约，模板的职责仅在于利用可用设备指令落实该契约。</p>
+<p><a id="kernel-families"></a></p>
 </section>
 </section>
 <section id="kernel">
 <h2>Kernel 家族<a class="headerlink" href="#kernel" title="Link to this heading">#</a></h2>
-<p>Triton kernel 家族位于 <code class="docutils literal notranslate"><span class="pre">codegen/triton/kernels/&lt;category&gt;/&lt;family&gt;/</span></code>。目标变体用
-<code class="docutils literal notranslate"><span class="pre">platforms/&lt;vendor&gt;/&lt;arch&gt;/</span></code>，跨家族的 partial 用 <code class="docutils literal notranslate"><span class="pre">kernels/_shared/</span></code>。相关的
-<code class="docutils literal notranslate"><span class="pre">renderers/</span></code>、<code class="docutils literal notranslate"><span class="pre">candidates/</span></code>、<code class="docutils literal notranslate"><span class="pre">microkernels/</span></code> 与 <code class="docutils literal notranslate"><span class="pre">catalogs/</span></code> 遵循同样的类别划分。
-特定格式的 renderer 用 <code class="docutils literal notranslate"><span class="pre">renderers/quantized/&lt;format&gt;/</span></code>。原生 CUDA helper 属于
-<code class="docutils literal notranslate"><span class="pre">codegen/triton/assets/cuda/&lt;vendor&gt;/&lt;arch&gt;/</span></code>。运行时 helper 用
-<code class="docutils literal notranslate"><span class="pre">runtime/backends/triton/kernels/</span></code>，其中便携与厂商目录分开。具体路径见
-<a class="reference external" href="../vendors/matrix.md#five-axis-placement"><span class="xref myst">实时放置矩阵</span></a>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">compiler/ops/&lt;category&gt;/codegen/triton/</span></code> 下的 Triton 家族模块将语义算子及其启动与操作数契约绑定到共享源码，公共模板存放在 <code class="docutils literal notranslate"><span class="pre">families/templates/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">kernels/&lt;category&gt;/&lt;family&gt;/</span></code>。实现 ID 继续在 checkpoint 中唯一标识调度方案，模板配方则将该 ID 绑定到 tile 几何、操作数搬运或归约顺序等参数。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>家族</p></th>
-<th class="head"><p>变体</p></th>
-<th class="head"><p>思路</p></th>
+<tr class="row-odd"><th class="head"><p>算子或家族</p></th>
+<th class="head"><p>模板行为</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Dense matmul</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packed_k_major_mma_prefetch</span></code></p></td>
-<td><p>XOR-swizzled 共享预取，保持同一 K32 MMA 顺序</p></td>
+<td><p>打包 BF16 MMA 在直接、分级预取与有序累加等调度方案间共享同一个点积主体。</p></td>
 </tr>
-<tr class="row-odd"><td><p>Dense matmul</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packed_k_major_mma_accumulator</span></code></p></td>
-<td><p>split-K 分区用 FP32 <code class="docutils literal notranslate"><span class="pre">add_rn</span></code> 合并</p></td>
+<tr class="row-odd"><td><p>Embedding</p></td>
+<td><p>通用行索引与格式加载逻辑调用选定的码本查表原语。</p></td>
 </tr>
-<tr class="row-even"><td><p>Block FP8</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_wgmma</span></code></p></td>
-<td><p>全 grid raw dot，有序 scale 合并</p></td>
+<tr class="row-even"><td><p>Paged attention</p></td>
+<td><p>所有者局部 kernel 遍历因果前缀或传入的稀疏索引行。</p></td>
 </tr>
-<tr class="row-odd"><td><p>Partitioned linear</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">mma</span></code>, <code class="docutils literal notranslate"><span class="pre">wgmma_local</span></code></p></td>
-<td><p>每个 K 部分一次 BF16 舍入，FP32 求和</p></td>
+<tr class="row-odd"><td><p>Grouped matmul 与 MoE</p></td>
+<td><p>路由、选中专家投影与加权归约各自使用独立启动任务。</p></td>
 </tr>
-<tr class="row-even"><td><p>Partitioned block-scaled linear</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
-<td><p>K128 部分独立舍入；<code class="docutils literal notranslate"><span class="pre">P</span></code> 保持可见</p></td>
-</tr>
-<tr class="row-odd"><td><p>Matmul GLU</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_wgmma</span></code></p></td>
-<td><p>两阶段屏障，有序合并</p></td>
-</tr>
-<tr class="row-even"><td><p>Sparse experts gate/up</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_wgmma</span></code></p></td>
-<td><p>分布式 K128 raw dot，保留合并</p></td>
-</tr>
-<tr class="row-odd"><td><p>Sparse experts gate/up</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">complete_k_wgmma</span></code></p></td>
-<td><p>只量化一次，单个全 K 累加器</p></td>
-</tr>
-<tr class="row-even"><td><p>KDA input projection</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">wgmma_local</span></code>, <code class="docutils literal notranslate"><span class="pre">wgmma</span></code>, <code class="docutils literal notranslate"><span class="pre">mma</span></code></p></td>
-<td><p>六个投影，64 行任务，TMA 双缓冲</p></td>
-</tr>
-<tr class="row-odd"><td><p>mHC pre</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_stream_fma</span></code>, <code class="docutils literal notranslate"><span class="pre">cooperative_contiguous_tf32</span></code></p></td>
-<td><p>三个阶段，两次 grid 屏障</p></td>
-</tr>
-<tr class="row-even"><td><p>FTT</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&lt;ftt/ftt.h&gt;</span></code></p></td>
-<td><p>面向 C++ codegen 的静态 shape 与向量 API</p></td>
+<tr class="row-even"><td><p>Greedy sampling</p></td>
+<td><p>单个模板同时处理分布式与普通两阶段归约，并采用最小索引平局决胜。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>这些变体是显式选择的。Dense 预取保持 K32 MMA 顺序，累加器变体按升序合并等长的 K
-切分。SM90 block FP8 与 FP8 GLU 把 FP32 raw dot 与 scale 发布到声明的 scratch，并
-保持有序的 scale 合并。Partitioned BF16 linear 在 FP32 求和之前先对每个连续 K 部分
-舍入。它的 FP8 对应版本暴露分区维度，并对每个完整的 K128 部分单独舍入。Sparse
-expert gate/up 可以发布 partial 做有序合并，也可以只发布一次量化激活、供全 K 输出
-任务使用。KDA 的 WGMMA 变体需要完整的 K512 tile，MMA 路径处理带 mask 的 K32 尾部。
-协作式 mHC pre 用屏障与芯片可见存储把投影、合并与折叠分开。</p>
-<section id="id6">
-<h3>目标准入与启动几何<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
-<p>目标策略连同实现候选一起选择合法的向量化、打包、分布与 bufferization。NVIDIA 与
-RDNA 用拓扑、tile 几何，以及寄存器、共享内存和缓存代价给候选排序。普通的单芯片
-BF16 与 FP16 投影可以用独立 CTA 任务和 split-KV attention。在 Hopper 上，对离线
-打包的投影，估算可能偏好带 TMA 的协作路径。显式有损重量化要走数值门禁。RDNA3 支持
-软件 GGUF 反量化，而原生 FP8 与动态 FP8 expert 路径需要相应能力。SM90 的 routed-bank
-与 shared-expert PTX kernel 需要显式 catalog 注册与硬件支持。</p>
-<p><code class="docutils literal notranslate"><span class="pre">launch.&lt;node&gt;</span></code> 提议点可以在 <code class="docutils literal notranslate"><span class="pre">selected_tir_variants</span></code> 中记录一个替代项。手工编写的
-候选把 <code class="docutils literal notranslate"><span class="pre">LaunchGeometry(...).to_data()</span></code> 绑定到它被选中的 <code class="docutils literal notranslate"><span class="pre">tir.&lt;node&gt;</span></code> 身份上。内置
-策略会保留已评审的几何，除非某个合法替代项能至少改善 2% 的估算周期数。warp 数是
-<code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">32]</span></code> 内的 2 的幂，并受 kernel 最小值约束；<code class="docutils literal notranslate"><span class="pre">maxnreg</span></code> 是 <code class="docutils literal notranslate"><span class="pre">[8,</span> <span class="pre">256]</span></code> 内 8 的倍数。
-更小的 <code class="docutils literal notranslate"><span class="pre">max_ctas</span></code> 需要动态 mesh 与持久任务映射。<code class="docutils literal notranslate"><span class="pre">lower-tir</span></code> 在分布之后应用该选择。
-<code class="docutils literal notranslate"><span class="pre">ScheduleGeometry</span></code> v2 还描述 tile、切分、staging 与传输。<code class="docutils literal notranslate"><span class="pre">StagedTaskLaunchRecipe</span></code> 对照
-设备 SM 数量解析 grid，<code class="docutils literal notranslate"><span class="pre">validate_resources</span></code> 检查资源上限。</p>
-<p>实现在分配之前，会在其带类型的内存效应中声明 <code class="docutils literal notranslate"><span class="pre">source_memory_scope</span></code> 与逐输入的
-<code class="docutils literal notranslate"><span class="pre">source_memory_scopes</span></code>。推断出的覆盖会保留任何语义可见性要求。私有激活需要一个
-同所有者的完整副本，且 pool 索引正确。peer 读取的权重与跨阶段 scratch 保留其
-共享 scope。</p>
+<p><a id="target-admission-and-launch-geometry"></a></p>
+<section id="id5">
+<h3>Target 准入与启动几何<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<p>Target 策略会协同选择合法的向量化、打包、分布、缓冲分配方案以及实现候选。每个目标均在 <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/targets/&lt;vendor&gt;/&lt;arch&gt;.toml</span></code> 中声明硬件资源上限（<code class="docutils literal notranslate"><span class="pre">max_blocks_per_unit</span></code>、可选 <code class="docutils literal notranslate"><span class="pre">max_warps_per_block</span></code>）、<code class="docutils literal notranslate"><span class="pre">[calibration]</span></code> 启动开销及声明式 <code class="docutils literal notranslate"><span class="pre">[[schedule_rules]]</span></code>；可移植代价与调度模块（<code class="docutils literal notranslate"><span class="pre">cost_model.py</span></code>、<code class="docutils literal notranslate"><span class="pre">scheduler.py</span></code>、<code class="docutils literal notranslate"><span class="pre">contracts/schedule_*.py</span></code>）直接消费这些配置而不包含厂商分支（由 <code class="docutils literal notranslate"><span class="pre">arch/schedule-config-purity</span></code> 门禁强制检查）。常规单芯片 BF16 与 FP16 投影可使用独立 CTA 任务；在 Hopper 上，针对离线打包且启用 TMA 的投影，代价估算可能更倾向协作路径。显式有损重定量化必须通过数值门禁检验。实现 catalog 只准入能力与操作数契约匹配当前 target 的调度方案。</p>
+<p><code class="docutils literal notranslate"><span class="pre">launch.&lt;node&gt;</span></code> 提案点可在 <code class="docutils literal notranslate"><span class="pre">selected_tir_variants</span></code> 中记录备选方案。人工编写的候选将 <code class="docutils literal notranslate"><span class="pre">LaunchGeometry(...).to_data()</span></code> 绑定到所选 <code class="docutils literal notranslate"><span class="pre">tir.&lt;node&gt;</span></code> 标识。内置策略会保留经过评审的几何参数，除非某个合法备选方案能把估算周期降低至少 2%。Warp 数量须为 <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">32]</span></code> 内的 2 的幂且不低于 kernel 最小值，<code class="docutils literal notranslate"><span class="pre">maxnreg</span></code> 须为 <code class="docutils literal notranslate"><span class="pre">[8,</span> <span class="pre">256]</span></code> 内 8 的倍数；更小的 <code class="docutils literal notranslate"><span class="pre">max_ctas</span></code> 要求动态网格与持久化任务映射。<code class="docutils literal notranslate"><span class="pre">lower-tir</span></code> 会在分布规划后应用该选择。<code class="docutils literal notranslate"><span class="pre">ScheduleGeometry</span></code> v2 还描述了 tile、split、分级预取与数据搬运；<code class="docutils literal notranslate"><span class="pre">StagedTaskLaunchRecipe</span></code> 依据设备 SM 数量解析网格，并由 <code class="docutils literal notranslate"><span class="pre">validate_resources</span></code> 校验资源上限。</p>
+<p>各实现必须在内存分配前，在其类型化内存副作用中声明 <code class="docutils literal notranslate"><span class="pre">source_memory_scope</span></code> 与逐输入的 <code class="docutils literal notranslate"><span class="pre">source_memory_scopes</span></code>。推断覆写会保留所有语义可见性要求；私有激活需要带正确内存池索引的完整同所有者副本，而对端读取权重与跨阶段临时缓冲区则保留共享作用域。</p>
+<p><a id="ftt"></a></p>
 </section>
 <section id="ftt">
 <h3>FTT<a class="headerlink" href="#ftt" title="Link to this heading">#</a></h3>
-<p>FTT 的公共头文件暴露定长 shape view、带 lane 感知的 <code class="docutils literal notranslate"><span class="pre">cast_elem</span></code>、load、store、
-归约与 <code class="docutils literal notranslate"><span class="pre">vmma</span></code>。架构分派通过 <code class="docutils literal notranslate"><span class="pre">&lt;ftt/ftt.h&gt;</span></code> 选择
-<code class="docutils literal notranslate"><span class="pre">arch/&lt;vendor&gt;/{arch_types,primitive_ops}.h</span></code>。头文件库在其第三方许可证中保留上游
-声明。</p>
-<p>C++ renderer 把共享描述符投影成标量线程跨步循环，并在需要处投影成 CTA 共享归约。
-它的表达式翻译器在证明索引非负之后允许整数除法，并映射 Triton 的逐元素布尔运算符。
-不支持的表达式、缺失的 C++ 模板，或不支持的描述符特性（例如生产者/消费者流水线
-与 host tensor 描述符）都会导致编译错误。该库暴露
-<code class="docutils literal notranslate"><span class="pre">flagmega_launch(void</span> <span class="pre">**arguments,</span> <span class="pre">void</span> <span class="pre">*stream)</span></code>，并在启动前报告其参数个数与 ABI
-版本。当厂商编译器无法提供 C++ 资源时，这些资源不被报告。BI-V150 的 Qwen3 1.7B
-检查在 9 token 与 47 token 生成上验证了与 Triton 的 greedy token 一致性。</p>
-<p>外部 host 注册一个 <code class="docutils literal notranslate"><span class="pre">CodegenBackend</span></code>，在 <code class="docutils literal notranslate"><span class="pre">CompileOptions</span></code> 中选择它的名字，并把该后端
-传给 artifact 的写入与加载。后端声明它的附加段，并在 reader 校验完 IR 与 digest 之后
-校验自己的描述符。</p>
+<p>FTT 公共头文件暴露了定形视图、感知 lane 的 <code class="docutils literal notranslate"><span class="pre">cast_elem</span></code>、加载、存储、归约以及 <code class="docutils literal notranslate"><span class="pre">vmma</span></code>。架构分发通过 <code class="docutils literal notranslate"><span class="pre">&lt;ftt/ftt.h&gt;</span></code> 选择 <code class="docutils literal notranslate"><span class="pre">arch/&lt;vendor&gt;/{arch_types,primitive_ops}.h</span></code>。头文件库在第三方许可证中保留上游声明。</p>
+<p>C++ 渲染器将共享描述符投影为标量线程跨步循环，并在需要时生成 CTA 共享归约。其表达式翻译器在证明索引非负后允许整数除法，并映射 Triton 的逐元素布尔算子。不受支持的表达式、缺失的 C++ 模板或不受支持的描述符特性（如生产者/消费者流水线与主机张量描述符）会直接触发编译错误。生成的原生库暴露统一的 ABI v3 入口 <code class="docutils literal notranslate"><span class="pre">flagmega_launch(void</span> <span class="pre">**arguments,</span> <span class="pre">const</span> <span class="pre">flagmega_dim_t</span> <span class="pre">*dims,</span> <span class="pre">uint32_t</span> <span class="pre">dim_count,</span> <span class="pre">const</span> <span class="pre">FlagmegaLaunchContext</span> <span class="pre">*ctx)</span></code>，并在启动前上报参数个数、动态维数与 ABI 版本。当厂商编译器无法提供资源统计时，C++ 资源字段保持未上报。在 BI-V150 Qwen3 1.7B 验证中，C++ 后端在 9-token 与 47-token 生成长度上均与 Triton 保持贪心 token 完全一致。</p>
+<p>外部 Host 可注册自定义 <code class="docutils literal notranslate"><span class="pre">CodegenBackend</span></code>，在 <code class="docutils literal notranslate"><span class="pre">CompileOptions</span></code> 中指定其名称，并将该后端传入 artifact 写出与加载流程。后端需声明其附加区段，并在读取器校验完 IR 与摘要后验证自身描述符。</p>
+<p><a id="code-enforced-guardrails"></a></p>
 </section>
 </section>
-<section id="id7">
-<h2>代码强制的护栏<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<section id="id6">
+<h2>代码级强制护栏<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>lint<span class="w"> </span>--rule<span class="w"> </span>arch/plugin-isolation<span class="w"> </span>--rule<span class="w"> </span>arch/layer-dag<span class="w"> </span>--json
 flagmega<span class="w"> </span>lint<span class="w"> </span>--rule<span class="w"> </span>taxonomy/platform-placement<span class="w"> </span>--rule<span class="w"> </span>static/jinja-ast<span class="w"> </span>--json
 flagmega<span class="w"> </span>query<span class="w"> </span>target<span class="w"> </span>nvidia-sm120<span class="w"> </span>--json
-flagmega<span class="w"> </span>query<span class="w"> </span>where<span class="w"> </span>--role<span class="w"> </span>microkernel<span class="w"> </span>--platform<span class="w"> </span>nvidia/sm120<span class="w"> </span>--category<span class="w"> </span>quantized<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>where<span class="w"> </span>--role<span class="w"> </span>microkernel<span class="w"> </span>--platform<span class="w"> </span>nvidia/sm120<span class="w"> </span>--category<span class="w"> </span>matmul<span class="w"> </span>--json
 flagmega<span class="w"> </span>query<span class="w"> </span>ext<span class="w"> </span>CodegenBackend<span class="w"> </span>--json
 </pre></div>
 </div>
-<p>从目标查询开始，一处看全 machine、策略、catalog 与 HAL。评审实现时，要放在真正
-发射它的那个后端下评审。</p>
+<p>先从 <code class="docutils literal notranslate"><span class="pre">query</span> <span class="pre">target</span></code> 入手，即可在一处总览 machine、策略、catalog 与 HAL；随后在实际发射代码的后端下评审具体实现。</p>
+<p><a id="drill-down"></a></p>
+</section>
+<section id="id7">
+<h2>深入查看<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../atlas/subsystems/targets.html#core-types"><span class="std std-ref">Targets</span></a>：查看 machine 与策略声明。</p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/codegen-triton.html#file-placement"><span class="std std-ref">Triton codegen</span></a>：查看渲染器、候选与模板放置。</p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html#module-inventory"><span class="std std-ref">C++ codegen</span></a>：查看 FTT 发射与原生入口。</p></li>
+<li><p><a class="reference internal" href="../atlas/radar.html#highest-fan-out"><span class="std std-ref">Review Radar</span></a>：定位值得检视的高扇出依赖模块。</p></li>
+</ul>
+<p><a id="next"></a></p>
 </section>
 <section id="id8">
-<h2>深入阅读<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><a class="reference external" href="../atlas/subsystems/targets.md#core-types"><span class="xref myst">目标</span></a>——machine 与策略声明。</p></li>
-<li><p><a class="reference external" href="../atlas/subsystems/codegen-triton.md#file-placement"><span class="xref myst">Triton codegen</span></a>——renderer、候选与模板。</p></li>
-<li><p><a class="reference external" href="../atlas/subsystems/codegen-cpp.md#module-inventory"><span class="xref myst">C++ codegen</span></a>——FTT 发射与原生入口。</p></li>
-<li><p><a class="reference external" href="../atlas/radar.md#highest-fan-out"><span class="xref myst">Review Radar</span></a>——值得检查的高依赖模块。</p></li>
-</ul>
-</section>
-<section id="id9">
-<h2>下一步<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
-<p>读 <a class="reference internal" href="04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI、artifact 与运行时</span></a>，评审发射器必须交给
-独立运行时的东西。</p>
+<h2>下一步<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<p>继续阅读<a class="reference internal" href="04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI、自验证 v2 Artifact 与运行时隔离</span></a>，了解发射器必须向独立运行时交付哪些契约。</p>
 </section>
 </section>
 
@@ -900,7 +882,7 @@ flagmega<span class="w"> </span>query<span class="w"> </span>ext<span class="w">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">分阶段流水线、重写与选择</p>
+        <p class="prev-next-title">分阶段管线、重写与选择</p>
       </div>
     </a>
     <a class="right-next"
@@ -908,7 +890,7 @@ flagmega<span class="w"> </span>query<span class="w"> </span>ext<span class="w">
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">ABI、自校验 v2 artifact 与运行时隔离</p>
+        <p class="prev-next-title">ABI、自验证 v2 Artifact 与运行时隔离</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -930,21 +912,21 @@ flagmega<span class="w"> </span>query<span class="w"> </span>ext<span class="w">
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">负责范围与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">职责归属与非目标</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">关键权衡与不变量</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">通过共享执行包选择后端</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">12 类导入层级</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">三种设备代码</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import">12 类别的 Import 层级结构</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">三类设备代码</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 家族</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">目标准入与启动几何</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Target 准入与启动几何</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ftt">FTT</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">代码强制的护栏</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">深入阅读</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">代码级强制护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">深入查看</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下一步</a></li>
 </ul>
   </nav></div>
 

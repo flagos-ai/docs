@@ -1,140 +1,139 @@
-# 架构与设计评审中心
+# 特性与架构评审中心
 
-**收益与时间。** 10 分钟之后，你就能把一处改动从它的层边界追踪到负责它的模块、
-它的符号，以及评审它所需要的证据。
+**阅读目标与耗时。** 在 10 分钟内从具体 Feature 的纵向全链路切入完成评审——核查各后端支持矩阵、
+泛化成本、已知限制与回归测试——并进一步验证改动是否遵守 L0–L6 分层边界与实时源码依赖图。
 
-**前置条件。** 如果你刚接触分阶段编译器，先看[流水线总览](../design/02-pipeline-and-selection.md)。
-浏览器端可以走完整个流程。CLI 示例需要一个源码 checkout 和
-[FlagMega 安装](../start/installation.md)。
+**前置条件。** 评审 PR 前可先查看[变更评审指南](../guides/reviewing-changes.md)，
+或直接从[特性矩阵与泛化总览](../features/index.md)进入目标 Feature 域。
+
+<a id="three-zoom-levels"></a>
+## 三个缩放层级
+
+<div class="grid cards review-cards" markdown="1">
+
+- **缩放层级 1 · 垂直 Feature 评审**
+
+    从[8 个 Feature 评审域](#feature-reviews)切入，端到端审视一项能力如何穿过
+    IR → Pass → ABI → Codegen → Runtime/HAL → Serving，并查看本域后端支持表、已知限制与 `tests/features/` 回归测试。
+
+- **缩放层级 2 · 横向架构底座**
+
+    查阅[系统底座契约](#core-foundations)，确认 L0–L6 依赖方向、Core 与 Slice 隔离、ABI/Artifact 契约及数值门禁。
+
+- **缩放层级 3 · 实时代码图谱与评审雷达**
+
+    下钻至[代码图谱](../atlas/index.md)核对真实 import 边、类型继承与逐文件符号链接，或用[评审雷达](../atlas/radar.md)定位耦合、体量与复杂度热点。
+
+</div>
+
+<a id="feature-reviews"></a>
+## Feature 评审域
+
+FlagMega 评审文档以 **8 个高内聚的垂直 Feature 域**为主轴，与 `tests/features/` 保持 1 对 1 映射。
+跨领域泛化分级与 9 大后端列定义见[特性矩阵与泛化总览](../features/index.md)。
+
+| Feature 域 | 纵向切片覆盖范围 | 回归测试与图谱下钻 |
+| --- | --- | --- |
+| [**1. 编译器核心、IR 与架构治理**](../features/compiler-core.md) | 12 阶段可编辑 Python IR、E-graph 重写融合、数值校验、候选代价模型、静态内存规划、`lint`/`query`/`opt`。 | `tests/features/compiler_core/` · [IR](../atlas/subsystems/ir.md) · [Passes](../atlas/subsystems/passes.md) · [Tooling](../atlas/subsystems/tooling.md) |
+| [**2. 代码生成后端与产物打包**](../features/backends-and-packaging.md) | Triton/TLE、C++/FTT 预编译后端、嵌入式 `bFLT`/SPERT ELF64 打包、`--topology`、`--placement`。 | `tests/features/backends/` · [Targets](../atlas/subsystems/targets.md) · [Triton](../atlas/subsystems/codegen-triton.md) · [C++](../atlas/subsystems/codegen-cpp.md) |
+| [**3. Shape、批处理与在线服务**](../features/serving-and-batching.md) | Shape 分桶、统一 ABI v3 动态维度、Continuous Batching、Paged KV 与 Prefix Cache、混合 GDN/KDA/DSA 状态、多协议 HTTP 服务。 | `tests/features/serving/` · [ABI](../atlas/subsystems/abi.md) · [Runtime](../atlas/subsystems/runtime.md) · [推理服务指南](../guides/serving.md) |
+| [**4. 执行模型与硬件加速**](../features/execution-and-acceleration.md) | 协作网格 Megakernel、多程序 DAG、PDL、设备图捕获、TMA、硬件矩阵引擎、L2 预取、算子 Profiling 与图追踪。 | `tests/features/execution/` · [Targets](../atlas/subsystems/targets.md) · [Runtime](../atlas/subsystems/runtime.md) |
+| [**5. 内存管理与权重卸载**](../features/memory-and-offloading.md) | 正交 `HostHal × DeviceHal`、`mmap` 驻留、MoE 冷专家异步卸载、设备侧专家 LRU 缓存、宿主机托管查表、Hexagon 分块 `rdata`、SSD 缺口。 | `tests/features/memory_offloading/` · [Runtime](../atlas/subsystems/runtime.md) · [Artifacts](../atlas/subsystems/artifacts.md) |
+| [**6. 推测解码与采样**](../features/speculative-and-sampling.md) | 可配置采样、MTP 推测解码、DFlash2 编译式草稿器、事务式多状态校验与回滚。 | `tests/features/speculative/` · [Runtime](../atlas/subsystems/runtime.md) · [Tooling](../atlas/subsystems/tooling.md) |
+| [**7. 量化格式与权重导入**](../features/quantization-and-formats.md) | Safetensors/GGUF 导入、Block-FP8、NVFP4、GGUF/K-Quant、IQ4_XS、端侧分组整数量化、INT8 KV Cache。 | `tests/features/quantization/` · [Weight quantization](../atlas/subsystems/weight_quantization.md) · [Importers](../atlas/subsystems/importer.md) |
+| [**8. 多芯片分布式执行**](../features/distributed.md) | Mesh 张量并行、`distributed.*` 显式 Boxing、多芯片 `rdata` v4、FlagCX 集合通信与跨芯片完成契约。 | `tests/features/distributed/` · [多卡分布式指南](../guides/distributed.md) · [Runtime](../atlas/subsystems/runtime.md) |
+
+<a id="core-foundations"></a>
+## 系统底座契约
+
+横向架构契约为所有 Feature 守住无环分层与核心纯净边界。
 
 ```mermaid
 flowchart TD
-  L6["L6 · Hosts, CLI, serving, query"]
-  L5["L5 · Call graph, adapters, device HAL"]
-  L4["L4 · Dialects, importers, targets, backends"]
-  R["L4 · Artifact reader"]
-  L3["L3 · Common passes, stages, selection"]
-  L2["L2 · ABI, evaluator, rewrites, e-graph"]
-  L1["L1 · Typed IR and extension contracts"]
-  L0["L0 · I/O and integrity"]
+  L6["L6 · Host、CLI、Serving 与查询工具"]
+  L5["L5 · 调用图运行时、适配器、设备 HAL 与垂直切片"]
+  L4["L4 · Dialect、Importer、Target 与代码生成后端"]
+  R["L4 · Artifact 读取器"]
+  L3["L3 · 通用 Pass、Stage 与选择机制"]
+  L2["L2 · ABI、求值器、重写引擎与 E-Graph"]
+  L1["L1 · 类型化 IR 与扩展契约"]
+  L0["L0 · I/O 与完整性校验"]
 
   L6 --> L5 & L4
-  L5 -->|"reads package"| R
+  L5 -->|"读取执行包"| R
   L5 --> L2
   L4 --> L3 & L2
   R --> L2
   L3 --> L2 --> L1 --> L0
 ```
 
-箭头表示被选中的依赖方向。[分层评审](00-architecture.md)解释了允许的边界。
-[实时分层图](../atlas/index.md#layer-dependencies)统计的是构建本站所用 checkout 中
-实际的 import 数量。
+图中箭头展示代表性依赖方向，[实时分层依赖图](../atlas/index.md#layer-dependencies)统计构建本站所用源码检出中的实际 import 次数。
 
-## 三个缩放层级
-
-<div class="grid cards review-cards" markdown="1">
-
-- **Zoom 1 · 宏观设计**
-
-    从[设计评审](#design-reviews)中选一个边界，找出该改动需要保持的不变量。
-
-- **Zoom 2 · 子系统模块与类型图谱**
-
-    打开某个[子系统](../atlas/index.md#subsystems)，查看它的子包依赖、
-    关键类型与放置表。
-
-- **Zoom 3 · 模块与函数清单**
-
-    在子系统清单中展开某个文件，查看签名与源码行。用
-    [Review Radar](../atlas/radar.md)找出值得检查的耦合、体积与复杂度。
-
-</div>
-
-## 负责范围与非目标
-
-| 评审面 | 负责 | 不负责 |
-| --- | --- | --- |
-| 设计 | 理由、边界、权衡与评审问题 | 当前的文件与符号清单 |
-| Code Atlas | import 边、被选中的类型层级、逐文件符号与源码链接 | 数值等价性或基准结论 |
-| Review Radar | 可观测源码属性的排序 | 对架构给出通过/不通过的判定 |
-| 基准画廊 | 某个特定负载与设备上的已发布证据 | 对其他目标或场景的性能预测 |
-
-## 关键权衡与不变量
-
-设计页解释一个边界为什么存在。图谱页在构建时从源码派生，其 GitHub 链接指向评审所用的
-源码版本。共享的自省引擎同时为本地 checkout 上的 `flagmega query` 服务。
-
-一条 import 边只定位一个依赖。要判断它是否应该在那里，需要检查层契约和具体的调用点。
-高扇入的协议可能标志着一个稳定的共享边界，而高扇出的注册表可能只是在做它所在层本身
-负责的组装。
-
-每张图都带有自己的负载与测量边界。下面两个系统跑的是不同的模型和目标，所以请在各自
-示例的语境里评审每一次对比。
-
-## 设计评审
-
-| 评审 | 子系统下钻 |
+| 底座契约 | 子系统下钻 |
 | --- | --- |
-| [系统分层与分类](00-architecture.md) | [I/O 与错误](../atlas/subsystems/io.md) · [模式匹配与契约](../atlas/subsystems/contracts.md) |
-| [核心 IR、融合与 dialect](01-ir-and-dialects.md) | [核心 IR](../atlas/subsystems/ir.md) · [Dialect](../atlas/subsystems/dialects.md) |
-| [分阶段流水线、重写与选择](02-pipeline-and-selection.md) | [Pass 与阶段](../atlas/subsystems/passes.md) · [求值与重写引擎](../atlas/subsystems/engines.md) · [导入器](../atlas/subsystems/importer.md) |
-| [目标、codegen 与 microkernel](03-targets-and-codegen.md) | [目标](../atlas/subsystems/targets.md) · [共享 codegen](../atlas/subsystems/codegen.md) · [Triton](../atlas/subsystems/codegen-triton.md) · [C++](../atlas/subsystems/codegen-cpp.md) |
-| [ABI、artifact 与运行时](04-abi-artifacts-and-runtime.md) | [ABI](../atlas/subsystems/abi.md) · [Artifact](../atlas/subsystems/artifacts.md) · [运行时](../atlas/subsystems/runtime.md) |
-| [数值契约、lint 与 query](05-numerics-and-gates.md) | [宿主与工具](../atlas/subsystems/tooling.md) · [Review Radar](../atlas/radar.md) |
+| [系统分层与五轴分类法](00-architecture.md) | [I/O and errors](../atlas/subsystems/io.md) · [Pattern matching and contracts](../atlas/subsystems/contracts.md) |
+| [核心 IR、融合与 Dialect](01-ir-and-dialects.md) | [Core IR](../atlas/subsystems/ir.md) · [Dialects](../atlas/subsystems/dialects.md) |
+| [分阶段管线、重写与选择](02-pipeline-and-selection.md) | [Passes and stages](../atlas/subsystems/passes.md) · [Evaluation and rewrite engines](../atlas/subsystems/engines.md) · [Importers](../atlas/subsystems/importer.md) |
+| [Target、代码生成后端与微内核](03-targets-and-codegen.md) | [Targets](../atlas/subsystems/targets.md) · [Shared codegen](../atlas/subsystems/codegen.md) · [Triton](../atlas/subsystems/codegen-triton.md) · [C++](../atlas/subsystems/codegen-cpp.md) |
+| [ABI、自验证 v2 Artifact 与运行时隔离](04-abi-artifacts-and-runtime.md) | [ABI](../atlas/subsystems/abi.md) · [Artifacts](../atlas/subsystems/artifacts.md) · [Runtime](../atlas/subsystems/runtime.md) |
+| [数值契约、Lint 门禁与 Agent 查询](05-numerics-and-gates.md) | [Hosts and tooling](../atlas/subsystems/tooling.md) · [Review Radar](../atlas/radar.md) |
 
-## 已发布基准画廊
+<a id="owns-and-non-goals"></a>
+## 职责归属与非目标
 
-这些 SVG 复制自 `flagmega opt figures publish` 产出的示例包。
-打开原始尺寸的 SVG 可以看清密集的 trace 标签，打开示例可以看到运行、门禁与
-复现命令。
+| 评审界面 | 负责内容 | 不负责内容 |
+| --- | --- | --- |
+| Feature 评审文档 | 端到端纵向设计、后端支持矩阵、泛化成本、已知限制与 `tests/features/` 映射 | 实时文件与符号清单 |
+| 系统底座契约 | 横向分层不变量、扩展协议、ABI 与数值门禁 | 单一特性的产品路线 |
+| 代码图谱（Code Atlas） | import 依赖边、关键类型继承关系、逐文件符号及源码链接 | 数值等价性或基准测试结论 |
+| 评审雷达（Review Radar） | 可观测源码指标的排序视图 | 对架构做出通过/不通过的最终裁定 |
+| 基准测试图集（Benchmark gallery） | 针对特定工作负载与设备的已发布实测证据 | 对其他 target 或上下文的性能预测 |
+
+<a id="published-benchmark-gallery"></a>
+## 已发布基准测试图集
+
+以下 SVG 均从 `flagmega opt figures publish` 生成的示例产物包中复制而来。如需查看密集的 trace 标签，请打开原始尺寸 SVG；如需查看多次运行记录、门禁结果与复现命令，请查阅对应示例页面。
 
 ### NVIDIA RTX 5060 Ti · Qwen3.8 27B IQ4_XS
 
 <figure class="review-figure" markdown="1">
-![RTX 5060 Ti 上按 MTP 深度实测的 decode 吞吐](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)
+![RTX 5060 Ti 上不同 MTP 深度的实测 decode 吞吐量](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)
 <figcaption markdown="1">
-FlagMega `g003` 对比 `llama.cpp@aa631e0`，单张 16 GB SM120 GPU，FlagTree
-`649f646c0dc5ef4c563f153425113215be359304`。batch-one greedy 扫描在共享的 32 token prefill
-之后，用 127 个计时输出 token 测量五个 MTP 深度下主机可见的
-decode。虚线柱表示 Strata 端到端测量不可用。
-[Open SVG](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg) ·
-[Method and runs](https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md)
+在单张 16 GB SM120 GPU（FlagTree `649f646c0dc5ef4c563f153425113215be359304`）上对比 FlagMega `g003` 与 `llama.cpp@aa631e0`。该 batch=1 贪心采样扫描覆盖 5 个 MTP 深度，在共享 32-token prefill 后对 127 个输出 token 测量主机侧可见的 decode 耗时。虚线柱表示缺少 Strata 端到端测量值。
+[打开 SVG](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg) ·
+[方法与运行记录](https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md)
 </figcaption>
 </figure>
 
 <figure class="review-figure" markdown="1">
-![一个 Qwen3.8 校验步的设备程序时间线](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/graph-trace.svg)
+![Qwen3.8 单次验证步的设备程序时间线](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/graph-trace.svg)
 <figcaption markdown="1">
-`g003` 的 `verify_t6` trace 展示了一次多行校验步期间的设备活动。
-吞吐图涵盖了整个推测解码过程中的 draft、acceptance、状态提交与主机回读。
-[Open SVG](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/graph-trace.svg)
+`g003` 的 `verify_t6` trace 展示了单次多行验证步中的设备活动情况。上方吞吐量图表涵盖完整推测解码运行中的 draft、接受判定、状态提交与主机回读。
+[打开 SVG](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/graph-trace.svg)
 </figcaption>
 </figure>
 
 ### NVIDIA H800 · Llama 3.2 1B BF16
 
 <figure class="review-figure" markdown="1">
-![H800 上实测的 BF16 decode 吞吐](../models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)
+![H800 上实测的 BF16 decode 吞吐量](../models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)
 <figcaption markdown="1">
-FlagMega `g008` 对比 Hazy Megakernels `7309cec8`，单张 H800 (SM90)，FlagTree
-`32c8240b9201d92dbe1d39c822543a3869d62334`。中位数覆盖五次主机可见的
-batch-one greedy BF16 decode：32 token 输入、256 token 输出、CUDA Graph 重放、
-向主机投递 token 以及流同步。
-[Open SVG](../models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg) ·
-[Method and runs](https://github.com/flagos-ai/FlagMega/blob/main/examples/01-llama3.2-1b/nvidia-h800-bf16/README.md)
+在单张 H800（SM90，FlagTree `32c8240b9201d92dbe1d39c822543a3869d62334`）上对比 FlagMega `g008` 与 Hazy Megakernels `7309cec8`。中位数取自 5 次主机侧可见的 batch=1 贪心 BF16 decode 运行，输入 32 token、输出 256 token，包含 CUDA Graph 回放、token 传回主机及流同步。
+[打开 SVG](../models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg) ·
+[方法与运行记录](https://github.com/flagos-ai/FlagMega/blob/main/examples/01-llama3.2-1b/nvidia-h800-bf16/README.md)
 </figcaption>
 </figure>
 
 <figure class="review-figure" markdown="1">
-![一个 H800 BF16 decode 步的设备程序时间线](../models/assets/llama3.2-1b-nvidia-h800-bf16/graph-trace.svg)
+![H800 单次 BF16 decode 步的设备程序时间线](../models/assets/llama3.2-1b-nvidia-h800-bf16/graph-trace.svg)
 <figcaption markdown="1">
-一个 `g008` 设备步展示了相对于同一时钟的程序活动。图例区分了记录区间、
-包络与推断区间。请用端到端运行来评估主机可见的性能。
-[Open SVG](../models/assets/llama3.2-1b-nvidia-h800-bf16/graph-trace.svg)
+单次 `g008` 设备步在统一时钟下展示了各程序的执行活动。图例区分了实测区间、包络区间与推断范围；评估主机侧可见性能请以上述端到端运行结果为准。
+[打开 SVG](../models/assets/llama3.2-1b-nvidia-h800-bf16/graph-trace.svg)
 </figcaption>
 </figure>
 
-## 代码强制的护栏
+<a id="code-enforced-guardrails"></a>
+## 代码级强制护栏
 
 ```sh
 flagmega lint --json
@@ -143,11 +142,9 @@ flagmega query symbols runtime.programs.call_graph_runtime --json
 flagmega query radar --top 15 --json
 ```
 
-用 `arch/layer-dag` 检查 import 方向，用 `arch/runtime-isolation` 检查无编译器的
-运行时边界。[CLI 参考](../reference/cli.md#query)列出了针对算子、阶段、目标、协议与
-放置的源码查询。
+使用 `arch/layer-dag` 检查 import 方向，使用 `arch/module-slice-boundaries` 检查 Core 与垂直切片隔离，使用 `arch/runtime-isolation` 检查无编译器依赖的运行时边界。[CLI 参考](../reference/cli.md#query)列出了面向 op、stage、target、protocol 和文件放置的源码查询命令。
 
+<a id="next"></a>
 ## 下一步
 
-打开[系统分层与分类](00-architecture.md)阅读 import 契约，或者用
-[Code Atlas](../atlas/index.md)从你正在评审的子系统开始。
+打开[特性矩阵与泛化总览](../features/index.md)端到端评审目标能力，按[变更评审指南](../guides/reviewing-changes.md)核查 PR，或进入 [Code Atlas](../atlas/index.md) 查看实时代码图谱。

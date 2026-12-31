@@ -1,0 +1,1167 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="内存管理与权重卸载" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="features/memory-and-offloading.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="阅读目标与耗时。 在 15 分钟内评审 FlagMega 如何管理超出设备显存的权重——涵盖正交的 HostHal × DeviceHal 抽象、只读 rdata mmap 驻留、MoE 冷专家异步预取、设备侧专家 LRU 缓存、宿主机托管查表、Hexagon 分块流式释放以及当前空白的直接 SSD/NVMe 卸载。 前置条件。 请结合阅读 ABI、Artifact 与运行时 与 系统分层规范 。采样与推测解码（原第 08 章第二部分）已独立成篇，见 推测解码与采样 。 后端支持与泛化矩阵:,,,,,,,,,,,,,, Feature, 泛化性评估, 是否硬件无关 / 依赖的硬件 Cap..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="阅读目标与耗时。 在 15 分钟内评审 FlagMega 如何管理超出设备显存的权重——涵盖正交的 HostHal × DeviceHal 抽象、只读 rdata mmap 驻留、MoE 冷专家异步预取、设备侧专家 LRU 缓存、宿主机托管查表、Hexagon 分块流式释放以及当前空白的直接 SSD/NVMe 卸载。 前置条件。 请结合阅读 ABI、Artifact 与运行时 与 系统分层规范 。采样与推测解码（原第 08 章第二部分）已独立成篇，见 推测解码与采样 。 后端支持与泛化矩阵:,,,,,,,,,,,,,, Feature, 泛化性评估, 是否硬件无关 / 依赖的硬件 Cap..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>内存管理与权重卸载 &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/features/memory-and-offloading.abf0a88a-9ca7-497b-ac26-ae999fe7ca18.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'features/memory-and-offloading';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/features/memory-and-offloading.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="量化格式与权重导入" href="quantization-and-formats.html" />
+    <link rel="prev" title="执行模型与硬件加速" href="execution-and-acceleration.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">性能基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 接入指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="speculative-and-sampling.html">推测解码与采样</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类法</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">编译阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/features/memory-and-offloading.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>内存管理与权重卸载</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">后端支持与泛化矩阵</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hosthal-devicehal">1. 正交的 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 内存与搬运抽象</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rdata-mmap">2. 只读 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 零拷贝 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 驻留</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moe-pinned-bank">3. MoE 冷专家宿主机卸载与 Pinned Bank 异步预取</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lru">4. 设备侧专家 LRU 缓存</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#host-staged-lookup-tables">5. 宿主机托管查表（Host-Staged Lookup Tables）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rdata-fastrpc">6. 分块 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 流式释放与 FastRPC 卸载</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ssd-nvme">7. 直接 SSD / NVMe 异步卸载（当前空白与演进路线）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">评审检查点与验证命令</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>内存管理与权重卸载<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p><strong>阅读目标与耗时。</strong> 在 15 分钟内评审 FlagMega 如何管理超出设备显存的权重——涵盖正交的 <code class="docutils literal notranslate"><span class="pre">HostHal</span> <span class="pre">×</span> <span class="pre">DeviceHal</span></code> 抽象、只读 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 驻留、MoE 冷专家异步预取、设备侧专家 LRU 缓存、宿主机托管查表、Hexagon 分块流式释放以及当前空白的直接 SSD/NVMe 卸载。</p>
+<p><strong>前置条件。</strong> 请结合阅读<a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI、Artifact 与运行时</span></a>与<a class="reference internal" href="../design/00-architecture.html"><span class="std std-doc">系统分层规范</span></a>。采样与推测解码（原第 08 章第二部分）已独立成篇，见<a class="reference internal" href="speculative-and-sampling.html"><span class="std std-doc">推测解码与采样</span></a>。</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  subgraph Compiler["编译期卸载规划（L1–L3，模型无关）"]
+    C0["导入期纯语义 IR\nnn.moe_route + nn.grouped_matmul"] --&gt; C1["plan_offload Pass\n--offload / --weight-budget-mib"]
+    C1 --&gt; C2["TieredWeightBank +\nmem.bank_resolve / bank_stage_async / bank_wait"]
+    C2 --&gt; C3["保持不变的 nn.grouped_matmul\n（BankSliceView 间接寻址）"]
+  end
+  subgraph HAL["正交 HostHal x DeviceHal（L5）"]
+    H1["HostHal（OS 侧）\nmmap / madvise / mlock / pread"]
+    H2["DeviceHal（设备侧）\npin_host / stream / event / 异步 DMA / VMM"]
+  end
+  subgraph Mem["内存与权重流式切片（L5）"]
+    M1["只读 rdata mmap 驻留"] --&gt; M2["宿主机托管查表"]
+    M1 --&gt; M3["MoE 冷专家异步卸载与 LRU 缓存"]
+    M1 --&gt; M4["Hexagon 分块 rdata 与 FastRPC"]
+    M5["直接 SSD/NVMe 异步卸载（未来层）"] -.-&gt; M3
+  end
+  C3 --&gt; M3
+  H1 --&gt; M1 &amp; M2
+  H2 --&gt; M3
+</pre></div>
+</div>
+<section id="id2">
+<h2>后端支持与泛化矩阵<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>泛化性评估</p></th>
+<th class="head"><p>是否硬件无关 / 依赖的硬件 Capability</p></th>
+<th class="head"><p>当前实现限制（Implementation Limitations）</p></th>
+<th class="head"><p>回归测试</p></th>
+<th class="head"><p>NVIDIA</p></th>
+<th class="head"><p>AMD</p></th>
+<th class="head"><p>Ascend</p></th>
+<th class="head"><p>Iluvatar</p></th>
+<th class="head"><p>Enflame</p></th>
+<th class="head"><p>Hexagon</p></th>
+<th class="head"><p>CPU</p></th>
+<th class="head"><p>SpacemiT</p></th>
+<th class="head"><p>Espressif</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#hal-host-device-split"><span class="xref myst"><strong>正交 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 内存与搬运抽象</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">runtime/hal/host/</span></code>、<code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 异步 DMA / 锁页 / 可选 VMM）</p></td>
+<td><p><strong>高 · 零适配</strong>（OS 侧 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code>）；<strong>较高 · 仅少量参数/声明</strong>（新 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 仅约 50 行 DMA + 锁页）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">HostHal</span></code> 封装 OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code>/<code class="docutils literal notranslate"><span class="pre">madvise</span></code>/<code class="docutils literal notranslate"><span class="pre">mlock</span></code>/<code class="docutils literal notranslate"><span class="pre">pread</span></code>；<code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 封装异步 DMA、IOMMU 锁页、<code class="docutils literal notranslate"><span class="pre">is_unified_memory</span></code> 及可选 VMM</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">arch/no-direct-driver-in-memory</span></code> 禁止 <code class="docutils literal notranslate"><span class="pre">runtime/memory/**</span></code> 直接调用 <code class="docutils literal notranslate"><span class="pre">libcuda</span></code>/<code class="docutils literal notranslate"><span class="pre">libc</span></code>；Windows/macOS <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> 与 Ascend/Iluvatar/Enflame 异步 DMA 钩子待按需接入。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_hal_host_device_memory.py</span></code></p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">NvidiaDeviceHal</span></code> DMA/锁页/VMM）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">AmdDeviceHal</span></code> HIP DMA/锁页）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code>；<code class="docutils literal notranslate"><span class="pre">AscendDeviceHal</span></code> DMA 钩子待接入）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code>；<code class="docutils literal notranslate"><span class="pre">IluvatarDeviceHal</span></code> DMA 钩子待接入）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code>；<code class="docutils literal notranslate"><span class="pre">EnflameDeviceHal</span></code> DMA 钩子待接入）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + FastRPC）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">CpuDeviceHal</span></code> 统一内存零拷贝）</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">SpacemitDeviceHal</span></code> 统一内存零拷贝）</p></td>
+<td><p>✗（裸机 MCU）</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#mmap-residency"><span class="xref myst"><strong>只读 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 零拷贝 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 驻留</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">readonly/residency.py</span></code>、<code class="docutils literal notranslate"><span class="pre">HostHal</span></code> <code class="docutils literal notranslate"><span class="pre">MADV_WILLNEED</span></code> / <code class="docutils literal notranslate"><span class="pre">MADV_HUGEPAGE</span></code>）</p></td>
+<td><p><strong>高 · 零适配</strong>（共享 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 路径）</p></td>
+<td><p>经 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> 调用 OS 能力（<code class="docutils literal notranslate"><span class="pre">mmap</span></code> / <code class="docutils literal notranslate"><span class="pre">madvise</span></code> / <code class="docutils literal notranslate"><span class="pre">mlock</span></code>）；硬件无关</p></td>
+<td><p>映射镜像严格只读（不可原地重排）；冷盘缺页仍会在 OS 缺页中断路径同步阻塞，无显式异步 IO 预取队列。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_mmap_residency.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓（映射分块 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 镜像）</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✗（连续静态镜像直接载入 MCU）</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#moe-cold-expert-offload"><span class="xref myst"><strong>MoE 冷专家宿主机卸载与 Pinned Bank 异步预取</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">plan_offload</span></code> Pass、<code class="docutils literal notranslate"><span class="pre">mem.bank_*</span></code> IR 原语、<code class="docutils literal notranslate"><span class="pre">TieredWeightBank</span></code>、<code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code>）</p></td>
+<td><p><strong>较高 · 仅少量参数/声明</strong>（IR/规划/运行时基于 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code>）；<strong>中 · 需微内核或 HAL 适配</strong>（峰值间接槽位 <code class="docutils literal notranslate"><span class="pre">grouped_matmul</span></code> 微内核）</p></td>
+<td><p>编译选项驱动（<code class="docutils literal notranslate"><span class="pre">--offload</span></code> / <code class="docutils literal notranslate"><span class="pre">--weight-budget-mib</span></code>）；<code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code>/<code class="docutils literal notranslate"><span class="pre">bank_stage_async</span></code>/<code class="docutils literal notranslate"><span class="pre">bank_wait</span></code> IR 原语 + <code class="docutils literal notranslate"><span class="pre">TieredWeightBank</span></code> + <code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_async_offload</span></code></p></td>
+<td><p>暂存槽位固定上限（<code class="docutils literal notranslate"><span class="pre">STAGE_SLOTS=8</span></code>、<code class="docutils literal notranslate"><span class="pre">MAX_STAGE_SLOTS=32</span></code>），prefill 稀疏准入受限于 <code class="docutils literal notranslate"><span class="pre">PREFILL_ADMIT_MAX_TOKENS=512</span></code> / <code class="docutils literal notranslate"><span class="pre">MAX_SPARSE_ADMIT_PER_LAYER=24</span></code>、lookahead 阈值 8192 token；未命中受 PCIe H2D 带宽与锁页主存制约；C++ 后端暂未接入专家库。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_moe_cold_expert_offload.py</span></code></p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">sm120</span></code> Triton NVFP4 + 通用 <code class="docutils literal notranslate"><span class="pre">mem.bank_*</span></code>/<code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 路径；C++ 后端 ✗）</p></td>
+<td><p>✓（IR/规划与 <code class="docutils literal notranslate"><span class="pre">AmdDeviceHal</span></code> 异步 DMA 就绪；间接槽位微内核待补）</p></td>
+<td><p>✗（<code class="docutils literal notranslate"><span class="pre">AscendDeviceHal</span></code> 异步 DMA 钩子待接入）</p></td>
+<td><p>✗（<code class="docutils literal notranslate"><span class="pre">IluvatarDeviceHal</span></code> 异步 DMA 钩子待接入）</p></td>
+<td><p>✗（<code class="docutils literal notranslate"><span class="pre">EnflameDeviceHal</span></code> 异步 DMA 钩子待接入）</p></td>
+<td><p>✗（DSP 使用分块 <code class="docutils literal notranslate"><span class="pre">rdata</span></code>，无 GPU 专家库）</p></td>
+<td><p>✗（权重已在主存；<code class="docutils literal notranslate"><span class="pre">is_unified_memory=True</span></code>）</p></td>
+<td><p>✗（权重在主存；<code class="docutils literal notranslate"><span class="pre">is_unified_memory=True</span></code>）</p></td>
+<td><p>✗（无 MoE 卸载）</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expert-lru-cache"><span class="xref myst"><strong>设备侧专家 LRU 缓存</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">expert_cache</span></code>、<code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code> CLOCK 缓存、可选 VMM <code class="docutils literal notranslate"><span class="pre">TailBorrowController</span></code>）</p></td>
+<td><p><strong>中 · 需微内核或 HAL 适配</strong>（IR/运行时表与 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> VMM 通用；CLOCK 更新核需按目标/格式提供）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code> <code class="docutils literal notranslate"><span class="pre">effect(&quot;read_write&quot;,</span> <span class="pre">&quot;bank_cache&quot;)</span></code> + <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 锁页/DMA + 可选 <code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_vmm</span></code></p></td>
+<td><p>偏移表后缀受编译期 <code class="docutils literal notranslate"><span class="pre">MAX_SLOTS=256</span></code> 硬上限限制；CLOCK 更新核当前已实现 <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code> Triton；尚无多卡缓存协同。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_expert_lru_cache.py</span></code></p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">sm120</span></code> Triton + VMM 尾部借用；<code class="docutils literal notranslate"><span class="pre">sm89</span></code>/<code class="docutils literal notranslate"><span class="pre">sm90</span></code> 及 C++ ✗）</p></td>
+<td><p>✗（尚无 AMD 间接槽位 CLOCK 核）</p></td>
+<td><p>✗（未针对 Ascend 接入）</p></td>
+<td><p>✗（未针对 Iluvatar 接入）</p></td>
+<td><p>✗（未针对 Enflame 接入）</p></td>
+<td><p>✗（不适用）</p></td>
+<td><p>✗（不适用）</p></td>
+<td><p>✗（不适用）</p></td>
+<td><p>✗（不适用）</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#host-staged-tables"><span class="xref myst"><strong>宿主机托管查表（Host-Staged Lookup Tables）</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">runtime/host_staged/</span></code>、<code class="docutils literal notranslate"><span class="pre">memory/host_tables/</span></code>——基于 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 的超大 Embedding / PLE / N-gram 表）</p></td>
+<td><p><strong>高 · 零适配</strong>（通用宿主机 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 查表 + <code class="docutils literal notranslate"><span class="pre">device_namespace</span></code> 上传）</p></td>
+<td><p>硬件无关的宿主机 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 查表器 + 通用设备上传（<code class="docutils literal notranslate"><span class="pre">device_namespace</span></code>）；支持 GGUF/FP8/Q8_0 按行解码</p></td>
+<td><p>面向 batch-one 有状态 decode 入口设计（Embedding / PLE / N-gram）；每步在宿主机 CPU 上按行解码再 H2D 拷贝；未接入多请求 <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_host_staged_tables.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓（<code class="docutils literal notranslate"><span class="pre">hexagon_pipeline.py</span></code> 支持 PLE GGUF 托管）</p></td>
+<td><p>✓</p></td>
+<td><p>✗（未接入 K3 宿主机 runner）</p></td>
+<td><p>✗（无宿主机查表）</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hexagon-chunked-rdata"><span class="xref myst"><strong>分块 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 流式释放与 FastRPC 卸载</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">hexagon_chunks</span></code>、<code class="docutils literal notranslate"><span class="pre">flagmega_rdata_chunk_table</span></code>）</p></td>
+<td><p><strong>低 · 强绑定硬件/格式</strong>（Hexagon DSP FastRPC 内存模型）</p></td>
+<td><p>依赖 Hexagon DSP FastRPC 内存注册与最后读取者释放回调</p></td>
+<td><p>强绑定 Hexagon 分块表与 FastRPC ABI；分块边界与最后读取者释放点在编译期静态固定，面向顺序 DSP 执行。</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_hexagon_chunked_rdata.py</span></code></p></td>
+<td><p>✗（使用统一显存 / 锁页主机专家库）</p></td>
+<td><p>✗（使用显存）</p></td>
+<td><p>✗（使用 HBM）</p></td>
+<td><p>✗（使用显存）</p></td>
+<td><p>✗（使用 HBM）</p></td>
+<td><p>✓（按 FastRPC 限制切分 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 并按生命周期释放）</p></td>
+<td><p>✗（统一宿主机地址空间）</p></td>
+<td><p>✗（统一宿主机地址空间）</p></td>
+<td><p>✗（单块连续镜像）</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ssd-offloading"><span class="xref myst"><strong>直接 SSD / NVMe 异步卸载</strong></span></a>（<code class="docutils literal notranslate"><span class="pre">O_DIRECT</span></code> / <code class="docutils literal notranslate"><span class="pre">io_uring</span></code> / GPUDirect Storage / SSD KV 缓存层）</p></td>
+<td><p><strong>未实现</strong></p></td>
+<td><p><strong>尚未实现</strong>（需独立异步块存储 IO 引擎与权重/KV 分级调度器）</p></td>
+<td><p>完全未实现：模型体积超过宿主机内存时无法绕过 OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 抖动做异步 NVMe 流式加载，KV Cache 也无法溢出到 SSD。</p></td>
+<td><p>—（尚未实现）</p></td>
+<td><p>✗（尚未实现；当前磁盘按需换页仅依赖 OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 页缓存）</p></td>
+<td><p>✗（尚未实现）</p></td>
+<td><p>✗（尚未实现）</p></td>
+<td><p>✗（尚未实现）</p></td>
+<td><p>✗（尚未实现）</p></td>
+<td><p>✗（尚未实现）</p></td>
+<td><p>✗（尚未实现）</p></td>
+<td><p>✗（尚未实现）</p></td>
+<td><p>✗（尚未实现）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr class="docutils" />
+<p><a id="hal-host-device-split"></a></p>
+</section>
+<section id="hosthal-devicehal">
+<h2>1. 正交的 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 内存与搬运抽象<a class="headerlink" href="#hosthal-devicehal" title="Link to this heading">#</a></h2>
+<p><strong>背景与动机。</strong> 权重卸载同时跨越两条正交轴：<strong>宿主机 OS 轴</strong>（Linux / Windows / macOS 的
+虚拟内存映射、页缓存提示与块存储 IO）和<strong>加速器驱动轴</strong>（DMA 拷贝流、锁页主机页表注册与
+可选虚拟显存 VMM）。若在 <code class="docutils literal notranslate"><span class="pre">runtime/memory/</span></code> 中直接混写 <code class="docutils literal notranslate"><span class="pre">libc.so.6</span></code> 与 <code class="docutils literal notranslate"><span class="pre">libcuda.so.1</span></code> 调用，
+既会导致 <code class="docutils literal notranslate"><span class="pre">OS</span> <span class="pre">×</span> <span class="pre">Vendor</span></code> 组合膨胀，也会让非 NVIDIA 后端无法复用卸载调度器。</p>
+<p><strong>实现架构。</strong></p>
+<ul class="simple">
+<li><p><strong>宿主机轴 — <code class="docutils literal notranslate"><span class="pre">HostHal</span></code></strong>（<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/host/base.py</span></code>、<code class="docutils literal notranslate"><span class="pre">linux.py</span></code>）：</p>
+<ul>
+<li><p>统一封装与加速卡无关的 OS 内存/文件原语：<code class="docutils literal notranslate"><span class="pre">map_readonly</span></code>、<code class="docutils literal notranslate"><span class="pre">unmap</span></code>、<code class="docutils literal notranslate"><span class="pre">advise_memory</span></code>
+（<code class="docutils literal notranslate"><span class="pre">WILLNEED</span></code>、<code class="docutils literal notranslate"><span class="pre">RANDOM</span></code>、<code class="docutils literal notranslate"><span class="pre">DONTNEED</span></code>、<code class="docutils literal notranslate"><span class="pre">HUGEPAGE</span></code>、<code class="docutils literal notranslate"><span class="pre">COLLAPSE</span></code>、<code class="docutils literal notranslate"><span class="pre">POPULATE_READ</span></code>）、
+<code class="docutils literal notranslate"><span class="pre">lock_pages</span></code>（<code class="docutils literal notranslate"><span class="pre">mlock</span></code>）、<code class="docutils literal notranslate"><span class="pre">advise_file</span></code>（<code class="docutils literal notranslate"><span class="pre">posix_fadvise</span></code>）、<code class="docutils literal notranslate"><span class="pre">pread</span></code> 及匿名大页分配。</p></li>
+<li><p>同 OS 下的全部加速器后端（NVIDIA、AMD、Ascend、Iluvatar、Enflame、Hexagon、CPU、
+SpacemiT）零改动共享同一份 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code>。</p></li>
+</ul>
+</li>
+<li><p><strong>设备轴 — <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code></strong>（<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/base.py</span></code>、
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/&lt;vendor&gt;/</span></code>）：</p>
+<ul>
+<li><p>统一封装加速器专有的搬运与驻留原语，按能力分层、可选降级：</p>
+<ul>
+<li><p><strong>统一内存声明：</strong> <code class="docutils literal notranslate"><span class="pre">is_unified_memory</span></code>（CPU / SpacemiT / UMA 目标为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，
+主机锁页与 H2D DMA 自动退化为零拷贝 no-op）。</p></li>
+<li><p><strong>异步搬运与同步（卸载必需，每后端约 30 行）：</strong> <code class="docutils literal notranslate"><span class="pre">supports_async_offload</span></code>、
+<code class="docutils literal notranslate"><span class="pre">create_stream</span></code>、<code class="docutils literal notranslate"><span class="pre">create_event</span></code>、<code class="docutils literal notranslate"><span class="pre">record_event</span></code>、<code class="docutils literal notranslate"><span class="pre">wait_event</span></code>、<code class="docutils literal notranslate"><span class="pre">synchronize</span></code>、
+<code class="docutils literal notranslate"><span class="pre">mem_info</span></code>、<code class="docutils literal notranslate"><span class="pre">memcpy_h2d_async</span></code>、<code class="docutils literal notranslate"><span class="pre">memcpy_d2h_async</span></code>、<code class="docutils literal notranslate"><span class="pre">memcpy_d2d_async</span></code>。</p></li>
+<li><p><strong>DMA 锁页主机内存（卸载必需，每后端约 20 行）：</strong> <code class="docutils literal notranslate"><span class="pre">alloc_pinned</span></code>、<code class="docutils literal notranslate"><span class="pre">free_pinned</span></code>、
+<code class="docutils literal notranslate"><span class="pre">register_host</span></code>、<code class="docutils literal notranslate"><span class="pre">unregister_host</span></code>、<code class="docutils literal notranslate"><span class="pre">host_device_pointer</span></code>（硬件不支持 UVA 零拷贝时
+返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>，上层自动走显式 staging 拷贝）。注意 OS 的 <code class="docutils literal notranslate"><span class="pre">HostHal.lock_pages</span></code>（防换出
+到 swap）与 <code class="docutils literal notranslate"><span class="pre">DeviceHal.register_host</span></code>（写入加速卡 IOMMU/DMA 页表）职责严格分离。</p></li>
+<li><p><strong>弹性 VMM（可选）：</strong> <code class="docutils literal notranslate"><span class="pre">supports_vmm</span></code>、<code class="docutils literal notranslate"><span class="pre">vmm_granularity</span></code>、<code class="docutils literal notranslate"><span class="pre">vmm_reserve_va</span></code>、
+<code class="docutils literal notranslate"><span class="pre">vmm_create_physical</span></code>、<code class="docutils literal notranslate"><span class="pre">vmm_map</span></code>、<code class="docutils literal notranslate"><span class="pre">vmm_unmap</span></code>、<code class="docutils literal notranslate"><span class="pre">vmm_set_access</span></code>、
+<code class="docutils literal notranslate"><span class="pre">vmm_release_physical</span></code>、<code class="docutils literal notranslate"><span class="pre">vmm_free_va</span></code>。不支持 VMM 的后端返回 <code class="docutils literal notranslate"><span class="pre">False</span></code> 自动跳过尾部借用。</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>架构 Lint 守护：</strong> 规则 <code class="docutils literal notranslate"><span class="pre">arch/no-direct-driver-in-memory</span></code> 禁止 <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/**</span></code>
+直接 <code class="docutils literal notranslate"><span class="pre">ctypes.CDLL(&quot;libcuda...&quot;)</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ctypes.CDLL(&quot;libc...&quot;)</span></code>，强制 OS 系统调用收口到
+<code class="docutils literal notranslate"><span class="pre">runtime/hal/host/</span></code>、厂商驱动调用收口到 <code class="docutils literal notranslate"><span class="pre">runtime/hal/&lt;vendor&gt;/</span></code>。</p></li>
+</ul>
+<p><a id="mmap-residency"></a></p>
+</section>
+<section id="rdata-mmap">
+<h2>2. 只读 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 零拷贝 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 驻留<a class="headerlink" href="#rdata-mmap" title="Link to this heading">#</a></h2>
+<p><strong>背景与动机。</strong> 打包后的只读权重镜像（<code class="docutils literal notranslate"><span class="pre">rdata</span></code>）体积可达数十 GiB；加载时拷入私有堆会倍增
+多进程 RSS 并拖慢启动。只读 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 可让多个推理进程直接共享 OS 页缓存中的热页。</p>
+<p><strong>实现架构。</strong></p>
+<ul class="simple">
+<li><p><strong>核心模块：</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/readonly/residency.py</span></code>（<code class="docutils literal notranslate"><span class="pre">_map_readonly_rdata</span></code>、
+<code class="docutils literal notranslate"><span class="pre">_rdata_memory_actions</span></code>、<code class="docutils literal notranslate"><span class="pre">_apply_rdata_memory_policy</span></code>、<code class="docutils literal notranslate"><span class="pre">_copy_rdata_to_anonymous_huge_pages</span></code>、
+<code class="docutils literal notranslate"><span class="pre">_stream_readonly_image</span></code>），全部 OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code>/<code class="docutils literal notranslate"><span class="pre">madvise</span></code>/<code class="docutils literal notranslate"><span class="pre">mlock</span></code>/<code class="docutils literal notranslate"><span class="pre">posix_fadvise</span></code> 调用委托给
+<code class="docutils literal notranslate"><span class="pre">HostHal</span></code>。</p></li>
+<li><p><strong>默认零拷贝路径：</strong> 通过 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> 只读映射已校验 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 并以 <code class="docutils literal notranslate"><span class="pre">torch.frombuffer</span></code>
+暴露视图，写入会直接触发页故障以保护不可变权重。</p></li>
+<li><p><strong>按张量驻留策略：</strong> 通过 <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_WILLNEED_TENSORS</span></code>、<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_MLOCK_TENSORS</span></code>、
+<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_THP_TENSORS</span></code>、<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_EXCLUDE_TENSORS</span></code> 或全镜像
+<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_ANON_THP=1</span></code> 调用 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> 的 <code class="docutils literal notranslate"><span class="pre">advise_memory</span></code>、<code class="docutils literal notranslate"><span class="pre">lock_pages</span></code> 或页对齐匿名
+大页重映射，拷贝后恢复只读并调用 <code class="docutils literal notranslate"><span class="pre">advise_file(DONTNEED)</span></code> 释放文件页缓存；ROCm 经
+<code class="docutils literal notranslate"><span class="pre">_stream_readonly_image</span></code> 通过 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 锁页缓冲分块上卡。</p></li>
+</ul>
+<p><strong>泛化性与限制。</strong> 评为 <strong>高 · 零适配</strong>。覆盖所有共享 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> 的后端；镜像严格只读（不可原地重排），冷盘缺页仍会在 OS 缺页中断路径同步阻塞。</p>
+<p><a id="moe-cold-expert-offload"></a></p>
+</section>
+<section id="moe-pinned-bank">
+<h2>3. MoE 冷专家宿主机卸载与 Pinned Bank 异步预取<a class="headerlink" href="#moe-pinned-bank" title="Link to this heading">#</a></h2>
+<p><strong>背景与动机。</strong> 稀疏 MoE 权重常超出单卡显存，而每步仅激活少量专家。将热专家常驻显存、冷专家
+留在锁页主存中异步搬运，可在显存受限的 GPU 上运行超大 MoE 模型。</p>
+<p><strong>实现架构。</strong></p>
+<ul class="simple">
+<li><p><strong>编译期模型无关 IR 设计：</strong></p>
+<ul>
+<li><p><strong>导入期纯语义 IR：</strong> 各模型导入器只产出标准的 <code class="docutils literal notranslate"><span class="pre">nn.moe_route</span></code> →
+<code class="docutils literal notranslate"><span class="pre">nn.grouped_matmul(x,</span> <span class="pre">W[E,</span> <span class="pre">N,</span> <span class="pre">K],</span> <span class="pre">expert_ids)</span></code> → <code class="docutils literal notranslate"><span class="pre">nn.moe_combine</span></code>，不含任何卸载特判或
+厂商专属 Op。</p></li>
+<li><p><strong>编译选项驱动（<code class="docutils literal notranslate"><span class="pre">CompileOptions</span></code>）：</strong> <code class="docutils literal notranslate"><span class="pre">--offload</span> <span class="pre">{none,auto,host}</span></code>、
+<code class="docutils literal notranslate"><span class="pre">--weight-budget-mib</span> <span class="pre">&lt;MiB&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">--expert-profile</span> <span class="pre">&lt;path&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">--dynamic-expert-slots</span> <span class="pre">&lt;N&gt;</span></code>。</p></li>
+<li><p><strong>通用 <code class="docutils literal notranslate"><span class="pre">plan_offload</span></code> Pass（位于 <code class="docutils literal notranslate"><span class="pre">plan-layout</span></code> 阶段）：</strong> 比较模型总权重字节数与单卡
+有效显存预算。预算充足时为空操作；超限时自动识别按第 0 维稀疏索引的 <code class="docutils literal notranslate"><span class="pre">[E,</span> <span class="pre">...]</span></code> 专家权重，
+将其迁入格式无关的 <code class="docutils literal notranslate"><span class="pre">TieredWeightBank</span></code>（<code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/bufferization/memory_pool.py</span></code>，
+通过 <code class="docutils literal notranslate"><span class="pre">BlockFormatTrait</span></code> 推导 NVFP4 / Q4_0 / Q6_K / FP8 / BF16 等任意格式的对齐槽布局），
+并在图中显式插入三个硬件/格式无关的 IR 原语（<code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/ops/mem/</span></code>）：</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mem.bank_resolve(bank_ref,</span> <span class="pre">ids,</span> <span class="pre">layer_id)</span></code> —— 查 <code class="docutils literal notranslate"><span class="pre">&lt;layer,</span> <span class="pre">expert&gt;</span></code> 常驻/缓存表得到
+命中槽地址（可选带 <code class="docutils literal notranslate"><span class="pre">effect(&quot;read_write&quot;,</span> <span class="pre">&quot;bank_cache&quot;)</span></code> 更新设备侧 CLOCK 缓存）并生成
+冷搬运计划 <code class="docutils literal notranslate"><span class="pre">miss_plan</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mem.bank_stage_async(bank_ref,</span> <span class="pre">miss_plan,</span> <span class="pre">stage_buf)</span></code> —— 发起异步主存（或未来 NVMe）
+搬运到 <code class="docutils literal notranslate"><span class="pre">stage_buf</span></code> 并返回异步完成令牌，将异步窗口显式暴露给调度器，使 <code class="docutils literal notranslate"><span class="pre">shared_expert</span></code>
+或常驻专家计算与 H2D 搬运自动重叠。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mem.bank_wait(token,</span> <span class="pre">resident_addrs,</span> <span class="pre">stage_buf)</span></code> —— 同步等待搬运完成并输出
+<code class="docutils literal notranslate"><span class="pre">BankSliceView</span></code>，直接喂给<strong>保持不变的</strong> <code class="docutils literal notranslate"><span class="pre">nn.grouped_matmul</span></code> 计算 Op。</p></li>
+</ol>
+</li>
+<li><p><strong>多 Bucket 与单阶段 Kernel 选择统一：</strong> <code class="docutils literal notranslate"><span class="pre">small_t</span></code>（CUDA Graph）bucket 中
+<code class="docutils literal notranslate"><span class="pre">mem.bank_stage_async</span></code> 下沉为无宿主机同步的设备零拷贝 / mapped-ring 路径；<code class="docutils literal notranslate"><span class="pre">prefill</span></code>
+（动态 Eager）bucket 中下沉为 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 异步拷贝流批量搬运与跨层预取。<code class="docutils literal notranslate"><span class="pre">nn.grouped_matmul</span></code>
+通过统一的 <code class="docutils literal notranslate"><span class="pre">families/</span> <span class="pre">+</span> <span class="pre">&lt;arch&gt;.toml</span></code> 单阶段规则选择支持间接槽位寻址的 kernel variant。</p></li>
+</ul>
+</li>
+<li><p><strong>运行时编排（基于 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code>）：</strong></p>
+<ul>
+<li><p><strong>核心模块：</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/offload/stager.py</span></code>（<code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code>）、
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/offload/plan.py</span></code>、<code class="docutils literal notranslate"><span class="pre">lookahead.py</span></code> 与
+<code class="docutils literal notranslate"><span class="pre">admission.py</span></code>，全部异步拷贝/流/事件/锁页均通过 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 调用。</p></li>
+<li><p><strong>多 Bank 异步重叠：</strong> 优先分配 4 组 bank × <code class="docutils literal notranslate"><span class="pre">MAX_STAGE_SLOTS=32</span></code> 设备暂存槽，显存紧张时
+回落至 2 组 bank × <code class="docutils literal notranslate"><span class="pre">STAGE_SLOTS=8</span></code>；在 <code class="docutils literal notranslate"><span class="pre">copy_stream</span></code> 上发起 <code class="docutils literal notranslate"><span class="pre">DeviceHal.memcpy_h2d_async</span></code>，
+借助 <code class="docutils literal notranslate"><span class="pre">cold_copied</span></code>/<code class="docutils literal notranslate"><span class="pre">cold_consumed</span></code> 事件与计算流上的常驻 MMA 并行重叠。</p></li>
+<li><p><strong>双模式预取与准入：</strong> 稀疏模式逐层快照冷路由、支持跨层预拷贝（<code class="docutils literal notranslate"><span class="pre">COPY_AHEAD_MIN_TOKENS=256</span></code>、
+<code class="docutils literal notranslate"><span class="pre">COPY_AHEAD_EXPERTS=16</span></code>），并在 <code class="docutils literal notranslate"><span class="pre">active_tokens</span> <span class="pre">&lt;</span> <span class="pre">PREFILL_ADMIT_MAX_TOKENS</span></code>（512，每层最多
+<code class="docutils literal notranslate"><span class="pre">MAX_SPARSE_ADMIT_PER_LAYER=24</span></code>）时将热专家 D2D 晋升；达到 <code class="docutils literal notranslate"><span class="pre">LOOKAHEAD_TOKEN_THRESHOLD=8192</span></code>
+时 <code class="docutils literal notranslate"><span class="pre">begin_prefill</span></code> 切入稠密前瞻，第 0 层前一次回读驻留表后跨层无同步预取。</p></li>
+</ul>
+</li>
+</ul>
+<p><strong>泛化性与限制。</strong> IR/规划/运行时编排为<strong>较高 · 仅少量参数/声明</strong>（任意后端在 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 实现
+<code class="docutils literal notranslate"><span class="pre">supports_async_offload</span></code> 与锁页内存即可复用整套 <code class="docutils literal notranslate"><span class="pre">plan_offload</span></code>、<code class="docutils literal notranslate"><span class="pre">mem.bank_*</span></code> 与
+<code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code>）；峰值间接槽位 <code class="docutils literal notranslate"><span class="pre">grouped_matmul</span></code> 微内核为<strong>中 · 需微内核或 HAL 适配</strong>。
+未命中仍受 PCIe H2D 带宽与锁页主存制约；C++ / FTT 后端暂未接入专家库执行。</p>
+<p><a id="expert-lru-cache"></a></p>
+</section>
+<section id="lru">
+<h2>4. 设备侧专家 LRU 缓存<a class="headerlink" href="#lru" title="Link to this heading">#</a></h2>
+<p><strong>背景与动机。</strong> 静态热/冷专家划分在话题切换时命中率骤降。在常驻显存区维护设备侧缓存，可随
+路由局部性动态置换专家而不引入逐 token 宿主机同步。</p>
+<p><strong>实现架构。</strong></p>
+<ul class="simple">
+<li><p><strong>核心模块：</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/contracts/expert_cache.py</span></code>（<code class="docutils literal notranslate"><span class="pre">MAX_SLOTS=256</span></code>、<code class="docutils literal notranslate"><span class="pre">REFERENCE_WORDS=4</span></code>、
+<code class="docutils literal notranslate"><span class="pre">SLOT_COUNT</span></code>、<code class="docutils literal notranslate"><span class="pre">FIRST_SLOT</span></code>、<code class="docutils literal notranslate"><span class="pre">HAND</span></code>、<code class="docutils literal notranslate"><span class="pre">HITS</span></code>、<code class="docutils literal notranslate"><span class="pre">MISSES</span></code>、<code class="docutils literal notranslate"><span class="pre">COPY_MASK</span></code>、<code class="docutils literal notranslate"><span class="pre">REFERENCES</span></code>、
+<code class="docutils literal notranslate"><span class="pre">CACHE_HEADER=11</span></code>）与 <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/offload/expert_cache.py</span></code>（<code class="docutils literal notranslate"><span class="pre">cache_tables</span></code>、
+<code class="docutils literal notranslate"><span class="pre">cold_slot_sources</span></code>、<code class="docutils literal notranslate"><span class="pre">TailBorrowController</span></code>）。</p></li>
+<li><p><strong>偏移表后缀与 CLOCK：</strong> <code class="docutils literal notranslate"><span class="pre">cache_tables</span></code> 在 <code class="docutils literal notranslate"><span class="pre">&lt;layer,</span> <span class="pre">expert&gt;</span></code> 偏移表后追加 <code class="docutils literal notranslate"><span class="pre">resident_address</span></code>
+与每层二次机会 CLOCK（近似 LRU）元数据，并在通过 <code class="docutils literal notranslate"><span class="pre">DeviceHal.alloc_pinned</span></code> 分配的锁页主存中
+建立动态核心槽影子副本以防淘汰丢数；在 IR 上由带 <code class="docutils literal notranslate"><span class="pre">effect(&quot;read_write&quot;,</span> <span class="pre">&quot;bank_cache&quot;)</span></code> 的
+<code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code> 显式建模。</p></li>
+<li><p><strong>尾部显存借用（可选 <code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_vmm</span></code>）：</strong> <code class="docutils literal notranslate"><span class="pre">TailBorrowController</span></code> 将尾部常驻槽临时借给
+prefill 临时区或弹性 VMM KV 页（<code class="docutils literal notranslate"><span class="pre">borrow_kv_pages</span></code>、<code class="docutils literal notranslate"><span class="pre">return_kv_page</span></code>），借出时置冷偏移，归还时
+通过 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 异步拷贝恢复权重并修复 CLOCK 不变量（<code class="docutils literal notranslate"><span class="pre">_restore_clock_slots</span></code>）；在
+<code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_vmm</span> <span class="pre">==</span> <span class="pre">False</span></code> 的后端自动安全跳过。</p></li>
+</ul>
+<p><strong>泛化性与限制。</strong> 评为 <strong>中 · 需微内核或 HAL 适配</strong>。受编译期 <code class="docutils literal notranslate"><span class="pre">MAX_SLOTS=256</span></code> 硬上限约束；对应目标与量化格式需提供 CLOCK 更新与间接槽位微内核，尚无多卡缓存协同。</p>
+<p><a id="host-staged-tables"></a></p>
+</section>
+<section id="host-staged-lookup-tables">
+<h2>5. 宿主机托管查表（Host-Staged Lookup Tables）<a class="headerlink" href="#host-staged-lookup-tables" title="Link to this heading">#</a></h2>
+<p><strong>背景与动机。</strong> 超大 Embedding、逐层嵌入（PLE）与 N-gram 哈希表占用数 GiB，但每步仅访问
+极少数行。在宿主机按行查表解码后上传，可为计算权重与 KV Cache 腾出显存。</p>
+<p><strong>实现架构。</strong></p>
+<ul class="simple">
+<li><p><strong>核心模块：</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/host_staged/decode_entry.py</span></code>（<code class="docutils literal notranslate"><span class="pre">HostStagedDecodeEntry</span></code>）、
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/host_tables/</span></code>（<code class="docutils literal notranslate"><span class="pre">store.py</span></code>、<code class="docutils literal notranslate"><span class="pre">embeddings.py</span></code>、<code class="docutils literal notranslate"><span class="pre">pages.py</span></code>）、
+<code class="docutils literal notranslate"><span class="pre">HostTablePages</span></code>、<code class="docutils literal notranslate"><span class="pre">_HostRowFile</span></code>、<code class="docutils literal notranslate"><span class="pre">_populate_lookup_mapping</span></code> 与 <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/host_tables/{gguf_tables,gguf_decoding,ngram_hash}.py</span></code>
+（<code class="docutils literal notranslate"><span class="pre">PleGgufHostTable</span></code>、<code class="docutils literal notranslate"><span class="pre">TokenEmbedGgufHostTable</span></code>、<code class="docutils literal notranslate"><span class="pre">ngram_rows</span></code>）。</p></li>
+<li><p><strong>页管理与解码流：</strong> 校验 <code class="docutils literal notranslate"><span class="pre">manifest[&quot;host_staging&quot;]</span></code> 并绑定 <code class="docutils literal notranslate"><span class="pre">ArtifactHostLookupTable</span></code> /
+<code class="docutils literal notranslate"><span class="pre">ArtifactHostTokenEmbedding</span></code> / <code class="docutils literal notranslate"><span class="pre">ExternalHostTokenEmbedding</span></code>；decode 离散查表设 <code class="docutils literal notranslate"><span class="pre">MADV_RANDOM</span></code>，
+批处理将行区间排序合并后批量 <code class="docutils literal notranslate"><span class="pre">MADV_WILLNEED</span></code> / <code class="docutils literal notranslate"><span class="pre">POSIX_FADV_WILLNEED</span></code>（支持 <code class="docutils literal notranslate"><span class="pre">mlock</span></code> /
+<code class="docutils literal notranslate"><span class="pre">MADV_POPULATE_READ</span></code> 锁页），在 CPU 解码 FP8/Q8_0/GGUF 行后经 <code class="docutils literal notranslate"><span class="pre">device_namespace</span></code> 上传。</p></li>
+</ul>
+<p><strong>泛化性与限制。</strong> 评为 <strong>高 · 零适配</strong>。通用于 GPU、CPU 与 Hexagon PLE 流水线，但面向 batch-one 有状态 decode（未接入 <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code> 与 SpacemiT K3），行解码与 H2D 拷贝在宿主机 CPU 执行。</p>
+<p><a id="hexagon-chunked-rdata"></a></p>
+</section>
+<section id="rdata-fastrpc">
+<h2>6. 分块 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 流式释放与 FastRPC 卸载<a class="headerlink" href="#rdata-fastrpc" title="Link to this heading">#</a></h2>
+<p><strong>背景与动机。</strong> Hexagon DSP 的 32 位 FastRPC 映射空间仅约 2.75 GB，无法装下完整模型分段；
+按段同步映射/解除又会增加约 0.3 ms 延迟。</p>
+<p><strong>实现架构。</strong></p>
+<ul class="simple">
+<li><p><strong>核心模块：</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/codegen/cpp/platforms/hexagon/chunks.py</span></code>（<code class="docutils literal notranslate"><span class="pre">chunks_of</span></code>、
+<code class="docutils literal notranslate"><span class="pre">chunk_table</span></code>、<code class="docutils literal notranslate"><span class="pre">TABLE_MAGIC</span></code>、<code class="docutils literal notranslate"><span class="pre">TABLE_SYMBOL=&quot;flagmega_rdata_chunk_table&quot;</span></code>、
+<code class="docutils literal notranslate"><span class="pre">plan_finished_chunks</span></code>）、<code class="docutils literal notranslate"><span class="pre">chunk_projection.py</span></code>（<code class="docutils literal notranslate"><span class="pre">attach_hexagon_rdata_chunks</span></code>）与
+<code class="docutils literal notranslate"><span class="pre">src/ftt/include/ftt/arch/hexagon/memory.h</span></code>。</p></li>
+<li><p><strong>分块表与投影：</strong> <code class="docutils literal notranslate"><span class="pre">chunks_of</span></code> 在层边界（可按 <code class="docutils literal notranslate"><span class="pre">max_chunk_bytes</span></code> 合并）及独立权重（<code class="docutils literal notranslate"><span class="pre">token_embd</span></code>、
+<code class="docutils literal notranslate"><span class="pre">output_norm</span></code>）处切分 <code class="docutils literal notranslate"><span class="pre">rdata</span></code>，改写为附加参数 <code class="docutils literal notranslate"><span class="pre">ftt_rdata_chunk[k]</span></code>，并嵌入带校验和的
+<code class="docutils literal notranslate"><span class="pre">flagmega_rdata_chunk_table</span></code>（1–4096 块），由 <code class="docutils literal notranslate"><span class="pre">fmr_manifest_check_library</span></code> 与 manifest 核验。</p></li>
+<li><p><strong>最后读取者释放：</strong> <code class="docutils literal notranslate"><span class="pre">plan_finished_chunks</span></code> 为每块最后一个消费者插入 <code class="docutils literal notranslate"><span class="pre">ftt_hexagon_chunk_done(base)</span></code>；
+DSP 侧 QuRT 后台线程 <code class="docutils literal notranslate"><span class="pre">ftt_window_worker</span></code> 将活跃映射控制在 <code class="docutils literal notranslate"><span class="pre">window_bytes_max</span> <span class="pre">=</span> <span class="pre">2500</span> <span class="pre">MiB</span></code> 内，
+及时解除已完成块并通过 <code class="docutils literal notranslate"><span class="pre">__wrap_HAP_mmap</span></code> 预映射下一段权重。</p></li>
+</ul>
+<p><strong>泛化性与限制。</strong> 评为 <strong>低 · 强绑定硬件/格式</strong>。强绑定 Hexagon FastRPC 模型，分块边界与释放点在编译期静态固定。</p>
+<p><a id="ssd-offloading"></a></p>
+</section>
+<section id="ssd-nvme">
+<h2>7. 直接 SSD / NVMe 异步卸载（当前空白与演进路线）<a class="headerlink" href="#ssd-nvme" title="Link to this heading">#</a></h2>
+<p><strong>背景与动机。</strong> 当权重与超长上下文 KV Cache 同时超出显存与宿主机内存时，系统需要绕过 OS 页
+故障停顿，实现直接异步 NVMe 权重流式加载与 SSD KV 分级溢出。</p>
+<p><strong>实现架构（当前空白与演进路线）。</strong></p>
+<ul class="simple">
+<li><p><strong>当前状态：</strong> <strong>尚未实现。</strong> <code class="docutils literal notranslate"><span class="pre">readonly/residency.py</span></code> 与 <code class="docutils literal notranslate"><span class="pre">host_tables/pages.py</span></code> 的磁盘读取完全
+依赖 Linux <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 页缓存及尽力而为的 <code class="docutils literal notranslate"><span class="pre">MADV_WILLNEED</span></code> / <code class="docutils literal notranslate"><span class="pre">POSIX_FADV_WILLNEED</span></code> 提示。</p></li>
+<li><p><strong>与显式异步 IO 的差异：</strong> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 在冷块上同步缺页阻塞，模型超出主存时会引发双份缓冲与内核
+不可控换页抖动，缺少有界队列深度的异步完成调度与 NVMe-to-GPU DMA 直通，也无 KV SSD 溢出层。</p></li>
+<li><p><strong>所需抽象层：</strong>（1）L0/L5 <code class="docutils literal notranslate"><span class="pre">O_DIRECT</span></code> + <code class="docutils literal notranslate"><span class="pre">io_uring</span></code>（可选 GPUDirect Storage）异步块 IO 引擎与
+对齐锁页环形缓冲；（2）带显式完成栅栏的权重预取器对接 <code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code> 与
+<code class="docutils literal notranslate"><span class="pre">HostTablePages</span></code>；（3）在 <code class="docutils literal notranslate"><span class="pre">PagedKVBlockManager</span></code> 下扩展支持请求挂起/换入的 SSD KV 层。</p></li>
+</ul>
+<p><strong>泛化性与限制。</strong> 标为 <strong>未实现</strong>。在此之前，超出主存的模型有 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 抖动风险，KV Cache 亦仅限常驻显存。</p>
+</section>
+<hr class="docutils" />
+<section id="id3">
+<h2>评审检查点与验证命令<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/features/memory_offloading/<span class="w"> </span>-q
+flagmega<span class="w"> </span>lint<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>deps<span class="w"> </span>runtime.offload<span class="w"> </span>--json
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">系统底座：ABI、Artifact 与运行时</span></a></p></li>
+<li><p><a class="reference internal" href="../guides/hexagon.html"><span class="std std-doc">工作流指南：Hexagon 部署</span></a></p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/runtime.html"><span class="std std-doc">代码图谱：Runtime</span></a> · <a class="reference internal" href="../atlas/subsystems/artifacts.html"><span class="std std-doc">Artifacts</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="execution-and-acceleration.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">执行模型与硬件加速</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="quantization-and-formats.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">量化格式与权重导入</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">后端支持与泛化矩阵</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hosthal-devicehal">1. 正交的 <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 内存与搬运抽象</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rdata-mmap">2. 只读 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 零拷贝 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 驻留</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moe-pinned-bank">3. MoE 冷专家宿主机卸载与 Pinned Bank 异步预取</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lru">4. 设备侧专家 LRU 缓存</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#host-staged-lookup-tables">5. 宿主机托管查表（Host-Staged Lookup Tables）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rdata-fastrpc">6. 分块 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> 流式释放与 FastRPC 卸载</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ssd-nvme">7. 直接 SSD / NVMe 异步卸载（当前空白与演进路线）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">评审检查点与验证命令</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/features/memory-and-offloading.html">English</a></body>
+</html>

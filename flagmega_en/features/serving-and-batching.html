@@ -1,0 +1,1299 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Shape, Batching & Serving" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="features/serving-and-batching.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Outcome and time. In 15 minutes you will review how FlagMega unifies ahead-of-time static compilation with variable-shape online LLM serving—covering shape bucketing, unified ABI v3 dynamic dimensions, continuous batching, paged KV and prefix caching, hybrid recurrent states, and multi-protocol H..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Outcome and time. In 15 minutes you will review how FlagMega unifies ahead-of-time static compilation with variable-shape online LLM serving—covering shape bucketing, unified ABI v3 dynamic dimensions, continuous batching, paged KV and prefix caching, hybrid recurrent states, and multi-protocol H..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Shape, Batching &amp; Serving &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/features/serving-and-batching.8c97992e-ba27-4617-ac18-6d0ba7177d95.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'features/serving-and-batching';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/features/serving-and-batching.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Speculative Decoding &amp; Sampling" href="speculative-and-sampling.html" />
+    <link rel="prev" title="Quantization &amp; Checkpoint Formats" href="quantization-and-formats.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Models &amp; Artifacts</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Feature Matrix &amp; Generalization Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compiler-core.html">Compiler Core, IR &amp; Governance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backends-and-packaging.html">Codegen Backends &amp; Packaging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">Multi-Chip Distributed Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="execution-and-acceleration.html">Execution &amp; Hardware Acceleration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="memory-and-offloading.html">Memory &amp; Weight Offloading</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantization-and-formats.html">Quantization &amp; Checkpoint Formats</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Shape, Batching &amp; Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="speculative-and-sampling.html">Speculative Decoding &amp; Sampling</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">Integrate a hardware backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI typed pool design</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">Feature &amp; Architecture Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Code Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">Compiler stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/features/serving-and-batching.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Shape, Batching & Serving</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-support-generalization-matrix">Backend Support &amp; Generalization Matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and Non-Goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shape-bucketing-multi-bucket-runtime">1. Shape Bucketing &amp; Multi-Bucket Runtime</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#background-motivation">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-architecture">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generalization-limitations">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-dynamic-dimensions">2. Runtime Dynamic Dimensions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#continuous-batching-ragged-execution">3. Continuous Batching &amp; Ragged Execution</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#paged-kv-cache-prefix-cache-reuse">4. Paged KV Cache &amp; Prefix Cache Reuse</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybrid-attention-recurrent-state-management">5. Hybrid Attention &amp; Recurrent State Management</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-protocol-http-serving-export">6. Multi-Protocol HTTP Serving &amp; Export</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-checkpoints-verification">Review Checkpoints &amp; Verification</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="shape-batching-serving">
+<h1>Shape, Batching &amp; Serving<a class="headerlink" href="#shape-batching-serving" title="Link to this heading">#</a></h1>
+<p><strong>Outcome and time.</strong> In 15 minutes you will review how FlagMega unifies ahead-of-time static compilation with variable-shape online LLM serving—covering shape bucketing, unified ABI v3 dynamic dimensions, continuous batching, paged KV and prefix caching, hybrid recurrent states, and multi-protocol HTTP serving.</p>
+<p><strong>Prerequisites.</strong> For the horizontal package ABI and runtime isolation contracts, see <a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI, Artifacts &amp; Runtime</span></a> and the <a class="reference internal" href="../guides/serving.html"><span class="std std-doc">Serving workflow guide</span></a>.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  H["L6 · HTTP Server · OpenAI / Anthropic / Ollama"] --&gt; M["ModelManager"]
+  M --&gt; E["ContinuousBatchEngine + Scheduler"]
+  M --&gt; G["GGML Sessions · arm-ggml / hexagon-ggml"]
+  E --&gt; B["PagedKVBlockManager + RecurrentStateSlotManager"]
+  E --&gt; X["RaggedExecutor · Stable Staging Buffers"]
+  X --&gt; R["L5 · MultiBucketCallGraphRuntime"]
+  R --&gt; K["L1–L4 · Static / Dynamic Buckets · Triton or C++ ABI"]
+</pre></div>
+</div>
+<section id="backend-support-generalization-matrix">
+<h2>Backend Support &amp; Generalization Matrix<a class="headerlink" href="#backend-support-generalization-matrix" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Generalization Rating</p></th>
+<th class="head"><p>Hardware-Agnostic / Capability Dependency</p></th>
+<th class="head"><p>Implementation Limitations</p></th>
+<th class="head"><p>Regression Test</p></th>
+<th class="head"><p>NVIDIA</p></th>
+<th class="head"><p>AMD</p></th>
+<th class="head"><p>Ascend</p></th>
+<th class="head"><p>Iluvatar</p></th>
+<th class="head"><p>Enflame</p></th>
+<th class="head"><p>Hexagon</p></th>
+<th class="head"><p>CPU</p></th>
+<th class="head"><p>SpacemiT</p></th>
+<th class="head"><p>Espressif</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#shape-bucketing"><span class="xref myst"><strong>Shape Bucketing &amp; Multi-Bucket Runtime</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">--bucket</span></code>, <code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code>)</p></td>
+<td><p><strong>High · Zero-effort</strong> (fully generic for any backend emitting <code class="docutils literal notranslate"><span class="pre">abi.package/v1</span></code>)</p></td>
+<td><p>Hardware-agnostic IR/ABI/runtime container; executes per-bucket compiled artifacts</p></td>
+<td><p>All buckets must share one canonical <code class="docutils literal notranslate"><span class="pre">rdata</span></code> image and ordinary device scratch pools (no packet lookup tables or persistent zeroed workspaces); dynamic buckets are bounded by <code class="docutils literal notranslate"><span class="pre">MAX_CUDA_GRAPH_TOKENS</span></code>; inputs outside compiled intervals fail at runtime with no dynamic recompilation fallback.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_shape_bucketing.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (C++ multi-bucket prefill/decode)</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (K3 multi-bucket package)</p></td>
+<td><p>✗ (Fixed static shape MCU image)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dynamic-dimensions"><span class="xref myst"><strong>Runtime Dynamic Dimensions</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">native_runtime_dimensions</span></code> / unified <code class="docutils literal notranslate"><span class="pre">flagmega_launch</span></code> ABI v3 <code class="docutils literal notranslate"><span class="pre">flagmega_dim_t</span></code>)</p></td>
+<td><p><strong>High · Zero-effort</strong> (architecture-agnostic <code class="docutils literal notranslate"><span class="pre">flagmega_launch(args,</span> <span class="pre">dims,</span> <span class="pre">dim_count,</span> <span class="pre">ctx)</span></code> + <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code>)</p></td>
+<td><p>Hardware-agnostic ABI (<code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code>) + unified <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code> entry &amp; <code class="docutils literal notranslate"><span class="pre">ftt::runtime::validate_launch</span></code>/<code class="docutils literal notranslate"><span class="pre">bind_dim</span></code></p></td>
+<td><p>Strictly constrained to compile-time <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> bounds (validated on every launch); managed step-graph capture on both Triton and C++ caches per <code class="docutils literal notranslate"><span class="pre">(stream,</span> <span class="pre">ptrs,</span> <span class="pre">runtime_dims)</span></code> when bound to a fixed graph stream (zero-padding single-graph persistent + device-side <code class="docutils literal notranslate"><span class="pre">runtime_dims</span></code> slot is planned TODO); kernel tile geometry stays static; ESP32-P4 bare-metal runner currently builds static tensors only.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_dynamic_dimensions.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (Triton dynamic dims)</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (Triton dynamic dims)</p></td>
+<td><p>✓ (C++ ABI v3 + Hexagon <code class="docutils literal notranslate"><span class="pre">valid_rows</span></code>)</p></td>
+<td><p>✓ (C++ ABI v3 <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code>)</p></td>
+<td><p>✓ (C++ ABI v3 <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code>)</p></td>
+<td><p>✗ (Bare-metal runner uses static compile-time shapes)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#continuous-batching"><span class="xref myst"><strong>Continuous Batching &amp; Ragged Execution</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>, <code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code>, <code class="docutils literal notranslate"><span class="pre">ragged_paged_attention</span></code>)</p></td>
+<td><p><strong>Good · Config / Params</strong> on Triton (shared portable ragged kernel); <strong>Medium · Kernel / HAL</strong> on C++ (needs ragged attention kernel)</p></td>
+<td><p>Scheduler &amp; block manager are hardware-agnostic; requires <code class="docutils literal notranslate"><span class="pre">ragged_paged_attention</span></code> + <code class="docutils literal notranslate"><span class="pre">ragged_kv_update</span></code> kernels</p></td>
+<td><p>Synchronous single-host-loop decode-first scheduler (<code class="docutils literal notranslate"><span class="pre">max_batched_tokens</span></code>/<code class="docutils literal notranslate"><span class="pre">max_num_seqs</span></code> bounded at compile time); no request preemption or CPU KV swap-out (waiting requests queue until pages free); no disaggregated prefill/decode; no pipeline parallelism or re-entrant callback stepping.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_continuous_batching.py</span></code></p></td>
+<td><p>✓ (Triton ragged kernels)</p></td>
+<td><p>✓ (Portable Triton ragged kernels)</p></td>
+<td><p>✓ (Portable Triton ragged kernels)</p></td>
+<td><p>✓ (Portable Triton + BI-V150 DSA phases)</p></td>
+<td><p>✓ (Portable Triton ragged kernels)</p></td>
+<td><p>✗ (No Hexagon ragged attention/KV-update kernel)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">cpu_native</span></code> ragged paged attention)</p></td>
+<td><p>✗ (No K3 ragged attention kernel)</p></td>
+<td><p>✗ (No KV-cache serving runtime)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#paged-kv-prefix-cache"><span class="xref myst"><strong>Paged KV Cache &amp; Prefix Cache Reuse</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">PagedKVBlockManager</span></code>, LRU eviction)</p></td>
+<td><p><strong>High · Zero-effort</strong> (100% host-side page table &amp; LRU manager)</p></td>
+<td><p>Hardware-agnostic host page table + <code class="docutils literal notranslate"><span class="pre">paged_attention</span></code> state contract</p></td>
+<td><p>Prefix cache shares only <strong>full immutable pages</strong> (partial trailing blocks are recomputed); fixed total block pool allocated upfront; no cross-process/distributed prefix sharing or host/SSD KV spillover.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_paged_kv_prefix_cache.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (Single-request paged KV; no multi-request <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>)</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (Single-request paged KV)</p></td>
+<td><p>✗ (No paged KV cache)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#hybrid-recurrent-state"><span class="xref myst"><strong>Hybrid Attention + Recurrent State</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">PagedAttention</span></code> + <code class="docutils literal notranslate"><span class="pre">GDN</span></code> + <code class="docutils literal notranslate"><span class="pre">KDA</span></code> + <code class="docutils literal notranslate"><span class="pre">DSA</span> <span class="pre">Indexer</span></code> + <code class="docutils literal notranslate"><span class="pre">CompositeState</span></code>)</p></td>
+<td><p><strong>Good · Config / Params</strong> on Triton (portable kernels); <strong>Medium · Kernel / HAL</strong> for peak tuning / C++ targets</p></td>
+<td><p>State schema &amp; host lifecycle are hardware-agnostic; requires matching GDN/KDA/DSA kernels</p></td>
+<td><p>Recurrent state slots (<code class="docutils literal notranslate"><span class="pre">RecurrentStateSlotManager</span></code>) have a fixed compile-time maximum and do not support prefix-cache sharing across requests (unlike immutable KV pages); performance-tuned kernels exist primarily on NVIDIA/AMD/Ascend/Hexagon while other targets rely on portable fallbacks.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_hybrid_recurrent_state.py</span></code></p></td>
+<td><p>✓ (Paged + GDN + KDA + DSA)</p></td>
+<td><p>✓ (Paged + GDN; KDA/DSA portable Triton)</p></td>
+<td><p>✓ (Paged + GDN C220)</p></td>
+<td><p>✓ (Paged + GDN + BI-V150 DSA)</p></td>
+<td><p>✓ (Portable Triton kernels)</p></td>
+<td><p>✓ (Paged + Hexagon GDN conv)</p></td>
+<td><p>✓ (Paged + C++ GDN/KDA)</p></td>
+<td><p>✗ (No GDN/KDA/DSA kernels on K3)</p></td>
+<td><p>✗ (Embedded feedforward/small models only)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#http-serving"><span class="xref myst"><strong>Multi-Protocol HTTP Serving</strong></span></a> (OpenAI / Anthropic / Ollama API, SSE streaming, <code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">export-serve</span></code>)</p></td>
+<td><p><strong>High · Zero-effort</strong> (register target in <code class="docutils literal notranslate"><span class="pre">serving/registry/hardware/catalog.py</span></code>)</p></td>
+<td><p>Hardware-agnostic L6 serving server; requires a loaded runtime or <code class="docutils literal notranslate"><span class="pre">ggml</span></code> session</p></td>
+<td><p>Single-node server without built-in multi-node routing, auth/rate-limiting, or dynamic LoRA hot-swapping; Hexagon/ARM <code class="docutils literal notranslate"><span class="pre">ggml</span></code> sessions use single-request paths rather than <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/serving/test_http_serving.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (Via <code class="docutils literal notranslate"><span class="pre">hexagon_backend</span></code> / <code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code> session)</p></td>
+<td><p>✓ (Native C++ + <code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code> session)</p></td>
+<td><p>✗ (Not wired into HTTP <code class="docutils literal notranslate"><span class="pre">serving/registry/hardware</span></code> hardware catalog)</p></td>
+<td><p>✗ (Bare-metal MCU, no HTTP server)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="owns-and-non-goals">
+<h2>Owns and Non-Goals<a class="headerlink" href="#owns-and-non-goals" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Slice</p></th>
+<th class="head"><p>Owns</p></th>
+<th class="head"><p>Does Not Own</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Shape Bucketing &amp; Dynamic Dims (L1–L5)</p></td>
+<td><p>Verified interval specialization, affine scratch layout, bounded runtime dimension passing</p></td>
+<td><p>Unbounded runtime JIT compilation or dynamic kernel tile search</p></td>
+</tr>
+<tr class="row-odd"><td><p>Batching, Paged KV &amp; Hybrid States (L2/L5/L6)</p></td>
+<td><p>Decode-first ragged scheduling, immutable prefix-page sharing, isolated recurrent state slots</p></td>
+<td><p>Distributed cluster scheduling, preemption/CPU swap, or cross-node KV sharing</p></td>
+</tr>
+<tr class="row-even"><td><p>HTTP Serving &amp; Export (L4/L6)</p></td>
+<td><p>Multi-protocol wire adapters (OpenAI/Anthropic/Ollama), lifecycle management, minimal serve bundles</p></td>
+<td><p>Multi-node load balancing, authentication/rate limiting, or dynamic LoRA hot-swapping</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr class="docutils" />
+<p><a id="shape-bucketing"></a></p>
+</section>
+<section id="shape-bucketing-multi-bucket-runtime">
+<h2>1. Shape Bucketing &amp; Multi-Bucket Runtime<a class="headerlink" href="#shape-bucketing-multi-bucket-runtime" title="Link to this heading">#</a></h2>
+<section id="background-motivation">
+<h3>Background &amp; Motivation<a class="headerlink" href="#background-motivation" title="Link to this heading">#</a></h3>
+<p>LLM inference spans incompatible regimes: single-token decode (memory-bound, launch-latency sensitive) versus multi-token prefill and speculative verification (compute-bound, variable token counts). Compiling one static shape wastes FLOPs on padding, while unrestricted runtime JIT breaks AOT verification and deterministic memory planning. Shape bucketing partitions symbolic extents into a small set of verified specializations that share weights and scratch memory.</p>
+</section>
+<section id="implementation-architecture">
+<h3>Implementation Architecture<a class="headerlink" href="#implementation-architecture" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Layer</p></th>
+<th class="head"><p>Key Module &amp; Symbols</p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>L1 Schema</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/schemas/shape_bucket.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ShapeBucketSpec</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_segment_list</span></code>)</p></td>
+<td><p>Validates <code class="docutils literal notranslate"><span class="pre">flagmega.shape-bucket/v1</span></code> uniform segments and <code class="docutils literal notranslate"><span class="pre">v2</span></code> explicit inclusive intervals (<code class="docutils literal notranslate"><span class="pre">ranges</span></code>, <code class="docutils literal notranslate"><span class="pre">fix_var_map</span></code>, <code class="docutils literal notranslate"><span class="pre">execution_mode</span></code>, <code class="docutils literal notranslate"><span class="pre">role</span></code>, <code class="docutils literal notranslate"><span class="pre">cost_point_policy</span></code> in <code class="docutils literal notranslate"><span class="pre">geomean</span></code>/<code class="docutils literal notranslate"><span class="pre">upper</span></code>/<code class="docutils literal notranslate"><span class="pre">midpoint</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p>L3 Pass</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/passes/core/shape_bucket.py</span></code> (<code class="docutils literal notranslate"><span class="pre">bind_shape_buckets</span></code>, <code class="docutils literal notranslate"><span class="pre">refine_shape_bucket</span></code>)</p></td>
+<td><p>Narrows <code class="docutils literal notranslate"><span class="pre">DimVar</span></code> to <code class="docutils literal notranslate"><span class="pre">DimConst</span></code> or tighter <code class="docutils literal notranslate"><span class="pre">DimVar(low,</span> <span class="pre">high)</span></code>, folds tensor views, restores singleton expert stages at <code class="docutils literal notranslate"><span class="pre">tokens</span> <span class="pre">==</span> <span class="pre">1</span></code>, and writes <code class="docutils literal notranslate"><span class="pre">shape_bucket_binding</span></code> (<code class="docutils literal notranslate"><span class="pre">flagmega.shape-bucket-refinement/v2</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p>L4 ABI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/artifacts/package/multi_bucket.py</span></code> (<code class="docutils literal notranslate"><span class="pre">bucket_abi_facts</span></code>, <code class="docutils literal notranslate"><span class="pre">workspace_layout</span></code>)</p></td>
+<td><p>Verifies <code class="docutils literal notranslate"><span class="pre">abi.multi-bucket-package/v1</span></code> (<code class="docutils literal notranslate"><span class="pre">abi.multi_bucket</span></code>), <code class="docutils literal notranslate"><span class="pre">external_shape_contract</span></code>, and <code class="docutils literal notranslate"><span class="pre">verify_shared_staging_requests</span></code>; places fixed pools before affine pools so pool base pointers stay invariant across token counts.</p></td>
+</tr>
+<tr class="row-odd"><td><p>L5 Runtime</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/programs/multi_bucket_runtime.py</span></code> (<code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code>)</p></td>
+<td><p>Shares one <code class="docutils literal notranslate"><span class="pre">SharedReadonlyPool</span></code> (<code class="docutils literal notranslate"><span class="pre">rdata</span></code>) and aligned scratch arena across child runtimes; routes calls via <code class="docutils literal notranslate"><span class="pre">resolve_runtime_dims</span></code> and <code class="docutils literal notranslate"><span class="pre">select_bucket</span></code> / <code class="docutils literal notranslate"><span class="pre">bucket_index_for</span></code> under <code class="docutils literal notranslate"><span class="pre">RLock</span></code>, with optional prefill workspace borrowing from small-token tail pools.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="generalization-limitations">
+<h3>Generalization &amp; Limitations<a class="headerlink" href="#generalization-limitations" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Portability</strong>: IR schemas, interval refinement, multi-bucket ABI checks, and <code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code> are hardware-agnostic and work for any backend emitting <code class="docutils literal notranslate"><span class="pre">abi.package/v1</span></code>; only per-bucket CUDA Graph stream/pool capture is CUDA-specific.</p></li>
+<li><p><strong>Limitations</strong>: All buckets must share one canonical <code class="docutils literal notranslate"><span class="pre">rdata</span></code> image and ordinary device scratch pools (no <code class="docutils literal notranslate"><span class="pre">global_lut</span></code> packet tables or <code class="docutils literal notranslate"><span class="pre">PERSISTENT_ZEROED</span></code> scratch pools); dynamic <code class="docutils literal notranslate"><span class="pre">cuda_graph</span></code> buckets require a single <code class="docutils literal notranslate"><span class="pre">tokens</span></code> axis bounded by <code class="docutils literal notranslate"><span class="pre">MAX_CUDA_GRAPH_TOKENS</span> <span class="pre">=</span> <span class="pre">64</span></code>; inputs outside compiled intervals raise <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code> with no JIT fallback.</p></li>
+</ul>
+<p><a id="dynamic-dimensions"></a></p>
+</section>
+</section>
+<section id="runtime-dynamic-dimensions">
+<h2>2. Runtime Dynamic Dimensions<a class="headerlink" href="#runtime-dynamic-dimensions" title="Link to this heading">#</a></h2>
+<section id="id1">
+<h3>Background &amp; Motivation<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<p>Static-point buckets force callers either to pad ragged batches up to the next ceiling or to compile an excessive number of buckets. Bounded runtime dimensions let a single compiled bucket execute any exact extent inside <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> without wasting compute or moving pool base addresses.</p>
+</section>
+<section id="id2">
+<h3>Implementation Architecture<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Key Module &amp; Symbols</p></th>
+<th class="head"><p>Mechanism</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Symbolic IR</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/types/dim_expr.py</span></code> (<code class="docutils literal notranslate"><span class="pre">DimVar</span></code>, <code class="docutils literal notranslate"><span class="pre">DimConst</span></code>, <code class="docutils literal notranslate"><span class="pre">DimExpr</span></code>)</p></td>
+<td><p>Represents bounded axes with cached SymPy-backed simplification (<code class="docutils literal notranslate"><span class="pre">dim_expr</span></code>, <code class="docutils literal notranslate"><span class="pre">evaluate_dim</span></code>, <code class="docutils literal notranslate"><span class="pre">substitute_dim</span></code>, <code class="docutils literal notranslate"><span class="pre">dim_variable_bounds</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Affine Allocation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/passes/tir/bufferize/allocators/affine.py</span></code> (<code class="docutils literal notranslate"><span class="pre">allocate_affine_pool</span></code>)</p></td>
+<td><p>Packs fixed and dynamic lifetimes under 2-component dominance <code class="docutils literal notranslate"><span class="pre">[o_i</span> <span class="pre">+</span> <span class="pre">k_i*T,</span> <span class="pre">(o_i+c_i)</span> <span class="pre">+</span> <span class="pre">(k_i+a_i)*T)</span></code>, proving non-overlap for every <code class="docutils literal notranslate"><span class="pre">T</span></code> in <code class="docutils literal notranslate"><span class="pre">[low,</span> <span class="pre">high]</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Package ABI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/package/runtime_binding.py</span></code> (<code class="docutils literal notranslate"><span class="pre">describe_function_runtime_binding</span></code>)</p></td>
+<td><p>Emits <code class="docutils literal notranslate"><span class="pre">runtime_dim_symbols</span></code>, <code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code>, and <code class="docutils literal notranslate"><span class="pre">external_dim_bindings</span></code>, mapping each symbol to physical scalar parameter <code class="docutils literal notranslate"><span class="pre">dim_&lt;symbol&gt;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Backend Launch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/native/include/flagmega/runtime.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/codegen/cpp/renderer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/backends/cpp/library.py</span></code></p></td>
+<td><p>All C++ targets (GPU / CPU / Hexagon / K3 / MCU) and both static and dynamic shapes share one unified ABI v3 entry <code class="docutils literal notranslate"><span class="pre">flagmega_launch(void</span> <span class="pre">**arguments,</span> <span class="pre">const</span> <span class="pre">flagmega_dim_t</span> <span class="pre">*dims,</span> <span class="pre">uint32_t</span> <span class="pre">dim_count,</span> <span class="pre">const</span> <span class="pre">FlagmegaLaunchContext</span> <span class="pre">*ctx)</span></code> plus <code class="docutils literal notranslate"><span class="pre">flagmega_dim_count()</span></code>, binding 64-bit <code class="docutils literal notranslate"><span class="pre">ftt::dim_t</span></code> formals; Triton appends runtime dim scalars to dynamic launch descriptors.</p></td>
+</tr>
+<tr class="row-even"><td><p>Runtime Check</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/core/shape_unification.py</span></code> (<code class="docutils literal notranslate"><span class="pre">resolve_runtime_dims</span></code>)</p></td>
+<td><p>Unifies direct <code class="docutils literal notranslate"><span class="pre">DimVar</span></code> axes across external tensors, enforces <code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">2^31</span> <span class="pre">-</span> <span class="pre">1</span></code>, validates strides, and evaluates output shapes via <code class="docutils literal notranslate"><span class="pre">evaluate_external_shape</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id3">
+<h3>Generalization &amp; Limitations<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Portability</strong>: <code class="docutils literal notranslate"><span class="pre">DimVar</span></code>, affine pool planning, <code class="docutils literal notranslate"><span class="pre">dim_bounds</span></code>, <code class="docutils literal notranslate"><span class="pre">resolve_runtime_dims</span></code>, and the C++ ABI v3 <code class="docutils literal notranslate"><span class="pre">flagmega_dim_t</span></code> / <code class="docutils literal notranslate"><span class="pre">ftt::runtime::validate_launch</span></code> / <code class="docutils literal notranslate"><span class="pre">bind_dim</span></code> contract are completely hardware-agnostic and inherited automatically by new backends.</p></li>
+<li><p><strong>Limitations</strong>: Extents are strictly bounded by compile-time <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> (validated on every launch); managed step-graph capture for dynamic dims (shared by both Triton and C++/FTT via <code class="docutils literal notranslate"><span class="pre">CallGraphCapture</span></code> when bound to a fixed graph stream) caches one device graph per distinct <code class="docutils literal notranslate"><span class="pre">(stream,</span> <span class="pre">tensor</span> <span class="pre">addresses,</span> <span class="pre">runtime_dims)</span></code> tuple, while raw unmanaged capture around dynamic dims is rejected; kernel tile geometry stays static with masked tails. <strong>TODO (Planned)</strong>: zero-padding single-graph dynamic execution via persistent kernels (<code class="docutils literal notranslate"><span class="pre">program_kind</span> <span class="pre">=</span> <span class="pre">&quot;persistent&quot;</span></code>) reading <code class="docutils literal notranslate"><span class="pre">runtime_dims</span></code> from a fixed device-side scalar slot buffer.</p></li>
+</ul>
+<p><a id="continuous-batching"></a></p>
+</section>
+</section>
+<section id="continuous-batching-ragged-execution">
+<h2>3. Continuous Batching &amp; Ragged Execution<a class="headerlink" href="#continuous-batching-ragged-execution" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h3>Background &amp; Motivation<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<p>Static batching stalls fast sequences behind slow ones and wastes compute padding unequal prompts into rectangular <code class="docutils literal notranslate"><span class="pre">[B,</span> <span class="pre">S]</span></code> grids. Continuous batching packs active decode tokens and chunked prefill tokens from mixed requests into a single compact 1D stream <code class="docutils literal notranslate"><span class="pre">[T]</span></code> each step.</p>
+</section>
+<section id="id5">
+<h3>Implementation Architecture<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Key Module &amp; Symbols</p></th>
+<th class="head"><p>Role in Step Data Flow</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Scheduler</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/scheduler.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ContinuousBatchScheduler</span></code>, <code class="docutils literal notranslate"><span class="pre">BatchStepPlan</span></code>)</p></td>
+<td><p>Decode-first scheduling with chunked prefill; independently enforces <code class="docutils literal notranslate"><span class="pre">max_batched_tokens</span></code>, <code class="docutils literal notranslate"><span class="pre">max_num_seqs</span></code>, <code class="docutils literal notranslate"><span class="pre">max_blocks_per_seq</span></code>, and <code class="docutils literal notranslate"><span class="pre">max_logits_rows</span></code>; reserves worst-case KV pages on <code class="docutils literal notranslate"><span class="pre">_admit</span></code> to prevent deadlock and packs flat metadata (<code class="docutils literal notranslate"><span class="pre">query_start_loc</span></code>, <code class="docutils literal notranslate"><span class="pre">seq_lens</span></code>, <code class="docutils literal notranslate"><span class="pre">slot_mapping</span></code>, <code class="docutils literal notranslate"><span class="pre">block_table</span></code>, <code class="docutils literal notranslate"><span class="pre">state_slots</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Executor</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/ragged.py</span></code> (<code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code>)</p></td>
+<td><p>Validates ragged <code class="docutils literal notranslate"><span class="pre">RefType</span></code> entry contracts (<code class="docutils literal notranslate"><span class="pre">input_ids</span></code>, <code class="docutils literal notranslate"><span class="pre">positions</span></code>, <code class="docutils literal notranslate"><span class="pre">logits_indices</span></code>, states); pre-allocates fixed-address device buffers and CUDA pinned staging (<code class="docutils literal notranslate"><span class="pre">_staging</span></code> + <code class="docutils literal notranslate"><span class="pre">_staging_event</span></code>) for stable graph addresses; zeroes newly admitted recurrent slots and submits compact slices to <code class="docutils literal notranslate"><span class="pre">MultiBucketCallGraphRuntime</span></code> or a single ragged runtime.</p></td>
+</tr>
+<tr class="row-even"><td><p>Host Engine</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/continuous.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>)</p></td>
+<td><p>Drives the synchronous host loop (<code class="docutils literal notranslate"><span class="pre">step</span></code>, <code class="docutils literal notranslate"><span class="pre">generate_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">run_until_complete</span></code>), samples selected logit rows (greedy fast path or <code class="docutils literal notranslate"><span class="pre">sample_logits</span></code>), tracks TTFT/ITL/prefill metrics, and invokes token callbacks.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Kernels</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/ops/attention/codegen/triton/bindings/ragged.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ragged_paged_attention_call</span></code>, <code class="docutils literal notranslate"><span class="pre">ragged_kv_update_call</span></code>)</p></td>
+<td><p>Lowers ragged KV writes and paged attention over 1D token streams (supporting online softmax, <code class="docutils literal notranslate"><span class="pre">int8_g64</span></code> quantized KV, and sparse DSA indices); CPU C++ provides <code class="docutils literal notranslate"><span class="pre">cpu_native</span></code> ragged paged attention.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id6">
+<h3>Generalization &amp; Limitations<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Portability</strong>: <code class="docutils literal notranslate"><span class="pre">ContinuousBatchScheduler</span></code>, <code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code>, and <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code> are hardware-agnostic; Triton targets share portable ragged kernels, whereas C++ targets require a platform ragged attention kernel.</p></li>
+<li><p><strong>Limitations</strong>: Synchronous single-host-loop decode-first scheduler with compile-time ceilings; no request preemption or CPU KV swap-out; no disaggregated prefill/decode, pipeline parallelism, or re-entrant callback stepping; Hexagon and SpacemiT K3 lack ragged attention/KV-update kernels.</p></li>
+</ul>
+<p><a id="paged-kv-prefix-cache"></a></p>
+</section>
+</section>
+<section id="paged-kv-cache-prefix-cache-reuse">
+<h2>4. Paged KV Cache &amp; Prefix Cache Reuse<a class="headerlink" href="#paged-kv-cache-prefix-cache-reuse" title="Link to this heading">#</a></h2>
+<section id="id7">
+<h3>Background &amp; Motivation<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<p>Contiguous per-request KV buffers fragment device memory and repeatedly recompute shared system prompts across chats. Paged KV storage partitions the pool into fixed-size physical blocks and enables zero-copy sharing of immutable full prefix pages across concurrent and sequential requests.</p>
+</section>
+<section id="id8">
+<h3>Implementation Architecture<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Host Block &amp; Prefix Manager (<code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/block_manager.py</span></code>)</strong>: <code class="docutils literal notranslate"><span class="pre">PagedKVBlockManager</span></code> tracks <code class="docutils literal notranslate"><span class="pre">num_blocks</span></code> physical pages of <code class="docutils literal notranslate"><span class="pre">block_size</span></code> tokens via five structures: free stack (<code class="docutils literal notranslate"><span class="pre">_free</span></code>), per-request page tables (<code class="docutils literal notranslate"><span class="pre">_tables</span></code>), per-page refcounts (<code class="docutils literal notranslate"><span class="pre">_references</span></code>), content-addressed prefix map (<code class="docutils literal notranslate"><span class="pre">_cache</span></code>: <code class="docutils literal notranslate"><span class="pre">(parent_sha256,</span> <span class="pre">token_block)</span> <span class="pre">-&gt;</span> <span class="pre">(page,</span> <span class="pre">hash)</span></code>), and an <code class="docutils literal notranslate"><span class="pre">OrderedDict</span></code> LRU queue (<code class="docutils literal notranslate"><span class="pre">_idle</span></code>) of unreferenced cached pages.</p></li>
+<li><p><strong>Lifecycle &amp; Eviction</strong>:</p>
+<ol class="arabic simple">
+<li><p><strong>Admission (<code class="docutils literal notranslate"><span class="pre">reuse_prefix</span></code>)</strong>: Walks full prompt pages while keeping at least one trailing token uncached so prompt logits are still produced; removes hit pages from <code class="docutils literal notranslate"><span class="pre">_idle</span></code> and increments <code class="docutils literal notranslate"><span class="pre">_references</span></code>.</p></li>
+<li><p><strong>Allocation (<code class="docutils literal notranslate"><span class="pre">allocate_pages</span></code>)</strong>: Consumes <code class="docutils literal notranslate"><span class="pre">_free</span></code> first and evicts the oldest <code class="docutils literal notranslate"><span class="pre">_idle</span></code> page only when <code class="docutils literal notranslate"><span class="pre">_free</span></code> is empty.</p></li>
+<li><p><strong>Publication (<code class="docutils literal notranslate"><span class="pre">cache_prefix</span></code>) &amp; Release (<code class="docutils literal notranslate"><span class="pre">free_pages</span></code>)</strong>: After forward completion finishes a full page, publishes it with a chained SHA-256 hash; on release, pages dropping to zero refs enter <code class="docutils literal notranslate"><span class="pre">_idle</span></code> (if cached) or return to <code class="docutils literal notranslate"><span class="pre">_free</span></code>.</p></li>
+</ol>
+</li>
+<li><p><strong>Physical State ABI (<code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/paged_attention.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/schemas/states/paged_attention.py</span></code>)</strong>: <code class="docutils literal notranslate"><span class="pre">PagedAttentionState</span></code> and <code class="docutils literal notranslate"><span class="pre">PagedAttentionStateConfig</span></code> cover legacy single-sequence and ragged multi-sequence contracts over the packed physical KV pool (<code class="docutils literal notranslate"><span class="pre">bfloat16</span></code>, <code class="docutils literal notranslate"><span class="pre">float16</span></code>, or <code class="docutils literal notranslate"><span class="pre">uint8</span></code> with <code class="docutils literal notranslate"><span class="pre">kv_quant=&quot;int8_g64&quot;</span></code>, plus optional <code class="docutils literal notranslate"><span class="pre">pooled_ratio</span></code>).</p></li>
+</ul>
+</section>
+<section id="id9">
+<h3>Generalization &amp; Limitations<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Portability</strong>: Page allocation, refcounting, SHA-256 prefix indexing, and LRU eviction are 100% host-side and hardware-agnostic, coupled only to the <code class="docutils literal notranslate"><span class="pre">paged_attention</span></code> state contract.</p></li>
+<li><p><strong>Limitations</strong>: Prefix reuse applies only to full immutable pages (partial trailing blocks are recomputed); total block count is statically allocated upfront; no cross-process/distributed prefix sharing or host/SSD spillover; bypassed automatically when <code class="docutils literal notranslate"><span class="pre">RecurrentStateSlotManager</span></code> is active.</p></li>
+</ul>
+<p><a id="hybrid-recurrent-state"></a></p>
+</section>
+</section>
+<section id="hybrid-attention-recurrent-state-management">
+<h2>5. Hybrid Attention &amp; Recurrent State Management<a class="headerlink" href="#hybrid-attention-recurrent-state-management" title="Link to this heading">#</a></h2>
+<section id="id10">
+<h3>Background &amp; Motivation<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
+<p>Hybrid LLMs interleave paged attention with linear/recurrent layers (Gated DeltaNet, KDA) and sparse attention indexers (DSA). Recurrent layers hold fixed-size per-sequence convolution and hidden states that must stay isolated per active request while obeying one typed compiler-to-runtime ABI.</p>
+</section>
+<section id="id11">
+<h3>Implementation Architecture<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>State Object</p></th>
+<th class="head"><p>Source Module</p></th>
+<th class="head"><p>Physical Contract &amp; Runtime Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GatedDeltaNetState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/gdn.py</span></code> (re-exported via <code class="docutils literal notranslate"><span class="pre">runtime/states/</span></code>)</p></td>
+<td><p>Packed <code class="docutils literal notranslate"><span class="pre">convolution</span></code> (<code class="docutils literal notranslate"><span class="pre">BF16</span></code>/<code class="docutils literal notranslate"><span class="pre">FP16</span></code>/<code class="docutils literal notranslate"><span class="pre">FP32</span></code>) and <code class="docutils literal notranslate"><span class="pre">recurrent</span></code> (<code class="docutils literal notranslate"><span class="pre">FP32</span></code>) pools with explicit vector lanes; pairs with <code class="docutils literal notranslate"><span class="pre">GatedDeltaNetUpdates</span></code> for transactional speculative verification commit/rollback.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KdaState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/kda.py</span></code> (re-exported via <code class="docutils literal notranslate"><span class="pre">runtime/states/</span></code>)</p></td>
+<td><p>Stacked <code class="docutils literal notranslate"><span class="pre">convolution</span></code> and <code class="docutils literal notranslate"><span class="pre">recurrent</span></code> pools keyed by non-contiguous <code class="docutils literal notranslate"><span class="pre">layer_ids</span></code> (interleaved KDA/MLA) with optional distributed <code class="docutils literal notranslate"><span class="pre">logical_types</span></code> and <code class="docutils literal notranslate"><span class="pre">chip_index</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DsaIndexerState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/states/dsa_indexer.py</span></code> (re-exported via <code class="docutils literal notranslate"><span class="pre">runtime/states/</span></code>)</p></td>
+<td><p>Packed <code class="docutils literal notranslate"><span class="pre">BF16</span></code> indexer cache (<code class="docutils literal notranslate"><span class="pre">2*index_head_dim+1</span></code>) supporting both legacy contiguous and paged (<code class="docutils literal notranslate"><span class="pre">indexer_cache_pool</span></code> + <code class="docutils literal notranslate"><span class="pre">block_table</span></code>/<code class="docutils literal notranslate"><span class="pre">slot_mapping</span></code>) layouts.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CompositeModelState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/states/composite.py</span></code></p></td>
+<td><p>Composes <code class="docutils literal notranslate"><span class="pre">kda</span></code>, <code class="docutils literal notranslate"><span class="pre">paged</span></code>, <code class="docutils literal notranslate"><span class="pre">next_kda</span></code>, and optional <code class="docutils literal notranslate"><span class="pre">dsa</span></code> into one persistent decode state container.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RecurrentStateSlotManager</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/engine/block_manager.py</span></code></p></td>
+<td><p>Allocates one exclusive slot in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">max_state_slots)</span></code> per active request; <code class="docutils literal notranslate"><span class="pre">RaggedExecutor</span></code> binds <code class="docutils literal notranslate"><span class="pre">state_slots</span></code> + <code class="docutils literal notranslate"><span class="pre">query_start_loc</span></code> and zeroes <code class="docutils literal notranslate"><span class="pre">convolution[:,</span> <span class="pre">slot]</span></code> / <code class="docutils literal notranslate"><span class="pre">recurrent[:,</span> <span class="pre">slot]</span></code> on first admission (<code class="docutils literal notranslate"><span class="pre">new_state_slots</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id12">
+<h3>Generalization &amp; Limitations<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Portability</strong>: State schemas, slot management, and host lifecycle are hardware-agnostic; Triton targets share portable templates while tuned kernels target NVIDIA, AMD, Ascend, Iluvatar, Hexagon, and CPU.</p></li>
+<li><p><strong>Limitations</strong>: <code class="docutils literal notranslate"><span class="pre">max_state_slots</span></code> is compile-time fixed; recurrent slots cannot share prefixes across requests (causing <code class="docutils literal notranslate"><span class="pre">ContinuousBatchScheduler</span></code> to disable KV prefix caching when <code class="docutils literal notranslate"><span class="pre">state_slots</span></code> is active); SpacemiT K3 and Espressif lack GDN/KDA/DSA kernels.</p></li>
+</ul>
+<p><a id="http-serving"></a></p>
+</section>
+</section>
+<section id="multi-protocol-http-serving-export">
+<h2>6. Multi-Protocol HTTP Serving &amp; Export<a class="headerlink" href="#multi-protocol-http-serving-export" title="Link to this heading">#</a></h2>
+<section id="id13">
+<h3>Background &amp; Motivation<a class="headerlink" href="#id13" title="Link to this heading">#</a></h3>
+<p>Applications and local tooling expect OpenAI, Anthropic, or Ollama wire protocols, while production and edge deployments need minimal, integrity-verified serve-only bundles stripped of compiler IR and build toolchains.</p>
+</section>
+<section id="id14">
+<h3>Implementation Architecture<a class="headerlink" href="#id14" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Surface</p></th>
+<th class="head"><p>Modules</p></th>
+<th class="head"><p>Routes / Contract</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ollama API</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/transport/server.py</span></code>, <code class="docutils literal notranslate"><span class="pre">serving/transport/routes_ollama.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OllamaServer</span></code> (<code class="docutils literal notranslate"><span class="pre">ThreadingHTTPServer</span></code>) serves <code class="docutils literal notranslate"><span class="pre">/api/generate</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/chat</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/pull</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/show</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/tags</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/ps</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/delete</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/hardware</span></code>, <code class="docutils literal notranslate"><span class="pre">/api/version</span></code> with NDJSON streaming.</p></td>
+</tr>
+<tr class="row-odd"><td><p>OpenAI API</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/transport/routes_openai.py</span></code></p></td>
+<td><p>Serves <code class="docutils literal notranslate"><span class="pre">/v1/models</span></code>, <code class="docutils literal notranslate"><span class="pre">/v1/chat/completions</span></code>, <code class="docutils literal notranslate"><span class="pre">/v1/completions</span></code> with SSE streaming (<code class="docutils literal notranslate"><span class="pre">reasoning_content</span></code>, <code class="docutils literal notranslate"><span class="pre">tool_calls</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p>Anthropic API</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/transport/routes_anthropic.py</span></code>, <code class="docutils literal notranslate"><span class="pre">anthropic_stream.py</span></code></p></td>
+<td><p>Serves <code class="docutils literal notranslate"><span class="pre">/v1/messages</span></code> and <code class="docutils literal notranslate"><span class="pre">/v1/messages/count_tokens</span></code> with Anthropic SSE event framing.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Model Manager</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/lifecycle/manager.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ModelManager</span></code>)</p></td>
+<td><p>Coordinates <code class="docutils literal notranslate"><span class="pre">ModelStore</span></code>, tokenizer loading, <code class="docutils literal notranslate"><span class="pre">keep_alive</span></code> TTL eviction, serialized inference (<code class="docutils literal notranslate"><span class="pre">_infer_lock</span></code>), and backend dispatch (<code class="docutils literal notranslate"><span class="pre">ArtifactBackend</span></code>, <code class="docutils literal notranslate"><span class="pre">ArmGgmlSession</span></code>, <code class="docutils literal notranslate"><span class="pre">HexagonGgmlServerSession</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p>Serve Export</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/registry/serve_export.py</span></code> (<code class="docutils literal notranslate"><span class="pre">export_serve_artifact</span></code>)</p></td>
+<td><p>Emits minimal <code class="docutils literal notranslate"><span class="pre">ServeArtifact</span></code> directories with pre-resolved launch options, <code class="docutils literal notranslate"><span class="pre">external_writes</span></code>, <code class="docutils literal notranslate"><span class="pre">zeroed_views</span></code>, optional <code class="docutils literal notranslate"><span class="pre">bank_graph_split_plan</span></code>, extra C++ <code class="docutils literal notranslate"><span class="pre">--prefill-artifact</span></code> programs, or DFlash2 assets.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Edge GGML</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/providers/arm_ggml/</span></code>, <code class="docutils literal notranslate"><span class="pre">src/flagmega/serving/providers/hexagon/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code> (<code class="docutils literal notranslate"><span class="pre">flagmega.arm-ggml/v1</span></code>, <code class="docutils literal notranslate"><span class="pre">armv9-cix-p1</span></code> / <code class="docutils literal notranslate"><span class="pre">cpu-aarch64</span></code>) verifies SHA-256-pinned <code class="docutils literal notranslate"><span class="pre">arm-ggml.json</span></code> + 9 files (<code class="docutils literal notranslate"><span class="pre">rows=[1,</span> <span class="pre">512,</span> <span class="pre">128,</span> <span class="pre">32,</span> <span class="pre">8]</span></code>), renders private <code class="docutils literal notranslate"><span class="pre">0700</span></code> <code class="docutils literal notranslate"><span class="pre">share.map</span></code>/<code class="docutils literal notranslate"><span class="pre">ggml-cpu.manifest</span></code>, and launches managed <code class="docutils literal notranslate"><span class="pre">llama-server</span></code> (<code class="docutils literal notranslate"><span class="pre">ArmGgmlSession</span></code>); <code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code> (<code class="docutils literal notranslate"><span class="pre">flagmega.hexagon-ggml-serve/v1</span></code>) packs/verifies unpacked Hexagon <code class="docutils literal notranslate"><span class="pre">release.json</span></code> bundles (subpart manifests, DSP <code class="docutils literal notranslate"><span class="pre">libhexagon_buffer_runner_skel.so</span></code>, host DLLs, <code class="docutils literal notranslate"><span class="pre">derived.bin</span></code>/<code class="docutils literal notranslate"><span class="pre">init.bin</span></code>) for <code class="docutils literal notranslate"><span class="pre">HexagonGgmlServerSession</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id15">
+<h3>Generalization &amp; Limitations<a class="headerlink" href="#id15" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Portability</strong>: L6 HTTP routing, streaming encoders, and <code class="docutils literal notranslate"><span class="pre">ModelManager</span></code> are hardware-agnostic (new targets register in <code class="docutils literal notranslate"><span class="pre">serving/registry/hardware/catalog.py</span></code>); <code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code> and <code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code> isolate platform-specific GGML verification and subprocess/DSP sessions.</p></li>
+<li><p><strong>Limitations</strong>: Single-node server without built-in multi-node routing, authentication, rate limiting, or dynamic LoRA hot-swapping; <code class="docutils literal notranslate"><span class="pre">arm_ggml</span></code> and <code class="docutils literal notranslate"><span class="pre">hexagon_ggml</span></code> sessions use single-request (<code class="docutils literal notranslate"><span class="pre">-np</span> <span class="pre">1</span></code>) execution rather than <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>; SpacemiT K3 is not wired into the HTTP hardware catalog.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="review-checkpoints-verification">
+<h2>Review Checkpoints &amp; Verification<a class="headerlink" href="#review-checkpoints-verification" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/features/serving/<span class="w"> </span>-q
+flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">"</span><span class="nv">$ARTIFACT</span><span class="s2">"</span><span class="w"> </span>--json
+flagmega<span class="w"> </span>artifact<span class="w"> </span>export-serve<span class="w"> </span><span class="s2">"</span><span class="nv">$ARTIFACT</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$SERVE_BUNDLE</span><span class="s2">"</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">Core Foundations: ABI, Artifacts &amp; Runtime</span></a></p></li>
+<li><p><a class="reference internal" href="../guides/serving.html"><span class="std std-doc">Workflow Guide: Serving Text</span></a> · <a class="reference internal" href="../reference/artifact-format.html"><span class="std std-doc">Artifact Format Reference</span></a> · <a class="reference internal" href="../reference/cli.html"><span class="std std-doc">CLI Reference</span></a></p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/abi.html"><span class="std std-doc">Code Atlas: ABI</span></a> · <a class="reference internal" href="../atlas/subsystems/runtime.html"><span class="std std-doc">Runtime</span></a> · <a class="reference internal" href="../atlas/subsystems/tooling.html"><span class="std std-doc">Tooling</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="quantization-and-formats.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Quantization &amp; Checkpoint Formats</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="speculative-and-sampling.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Speculative Decoding &amp; Sampling</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-support-generalization-matrix">Backend Support &amp; Generalization Matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and Non-Goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shape-bucketing-multi-bucket-runtime">1. Shape Bucketing &amp; Multi-Bucket Runtime</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#background-motivation">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-architecture">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generalization-limitations">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-dynamic-dimensions">2. Runtime Dynamic Dimensions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#continuous-batching-ragged-execution">3. Continuous Batching &amp; Ragged Execution</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#paged-kv-cache-prefix-cache-reuse">4. Paged KV Cache &amp; Prefix Cache Reuse</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybrid-attention-recurrent-state-management">5. Hybrid Attention &amp; Recurrent State Management</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-protocol-http-serving-export">6. Multi-Protocol HTTP Serving &amp; Export</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-checkpoints-verification">Review Checkpoints &amp; Verification</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_zh/features/serving-and-batching.html">中文</a></body>
+</html>

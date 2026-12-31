@@ -7,17 +7,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="Agent 指南" />
+<meta property="og:title" content="Agent 接入指南" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="agents/README.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="FlagMega 的设计初衷就是由编码 agent 来驱动。不需要先学一套独立的 agent API： CLI 就是 API，Python IR 就是编辑面，而每一个边界都是一个文件。 这是刻意的设计选择，而不是副作用。 为什么有效:,, 特性, 它给 agent 带来什么,,, 具名阶段与受检边界, agent 可以停在一个已知状态并续跑，而不必重放历史。,, Python IR checkpoint, 编辑面是普通的 Python，不是二进制格式，也不是私有 schema。,, 稳定的 JSON 外壳, 每条命令都返回 flagmega.cli/v1 ，因此解析不依赖自然语言描述。,..." />
+<meta property="og:description" content="FlagMega 从设计之初就面向 coding agent 直接驱动：CLI 就是 API，Python IR 就是编辑面， 每个阶段边界都是可校验的 checkpoint 文件。 为什么这套设计适合 Agent: 可校验的阶段边界 ：可在任意具名 stage 停下，直接编辑普通 Python IR 并恢复，无需重放历史。, 机器可读的 CLI ：--json 返回稳定 flagmega.cli/v1 外壳与分类退出码，循环可直接按错误 类别分支，无需正则解析 stderr。, 可证明的改动与产物 ：语义哈希与 flagmega diff 精确记录语义变更， flagmega arti..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="FlagMega 的设计初衷就是由编码 agent 来驱动。不需要先学一套独立的 agent API： CLI 就是 API，Python IR 就是编辑面，而每一个边界都是一个文件。 这是刻意的设计选择，而不是副作用。 为什么有效:,, 特性, 它给 agent 带来什么,,, 具名阶段与受检边界, agent 可以停在一个已知状态并续跑，而不必重放历史。,, Python IR checkpoint, 编辑面是普通的 Python，不是二进制格式，也不是私有 schema。,, 稳定的 JSON 外壳, 每条命令都返回 flagmega.cli/v1 ，因此解析不依赖自然语言描述。,..." />
+<meta name="description" content="FlagMega 从设计之初就面向 coding agent 直接驱动：CLI 就是 API，Python IR 就是编辑面， 每个阶段边界都是可校验的 checkpoint 文件。 为什么这套设计适合 Agent: 可校验的阶段边界 ：可在任意具名 stage 停下，直接编辑普通 Python IR 并恢复，无需重放历史。, 机器可读的 CLI ：--json 返回稳定 flagmega.cli/v1 外壳与分类退出码，循环可直接按错误 类别分支，无需正则解析 stderr。, 可证明的改动与产物 ：语义哈希与 flagmega diff 精确记录语义变更， flagmega arti..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>Agent 指南 &#8212; FlagMega 文档中心</title>
+    <title>Agent 接入指南 &#8212; FlagMega 文档中心</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/agents/README.62fea07a-eb6d-42f2-8fee-8d8b57bd398d.js"></script>
+    <script defer="defer" src="../_static/tippy/agents/README.4b91b2d1-bfac-489c-aab9-e5075d5fb8a1.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'agents/README';</script>
@@ -413,47 +413,101 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">导入</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与继续</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">性能基准测试</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">分布式执行</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Agent 指南</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Agent 接入指南</a></li>
 <li class="toctree-l1"><a class="reference internal" href="prompts.html">提示词库</a></li>
-<li class="toctree-l1"><a class="reference internal" href="skill.html">开发者 skill</a></li>
+<li class="toctree-l1"><a class="reference internal" href="skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../features/index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/speculative-and-sampling.html">推测解码与采样</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../design/index.html">架构与设计评审中心</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">审阅改动</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类法</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">编译阶段</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
 </ul>
@@ -597,7 +651,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Agent 指南</h1>
+    <h1>Agent 接入指南</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -607,23 +661,12 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">为什么有效</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">三种接入层次</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#shell">1. 仅用 shell</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#skill">2. 配合开发者 skill</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#python-api">3. Python API</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">契约</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#json">JSON</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">退出码</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">稳定名称</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">一个最小的 agent 循环</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">护栏</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">去哪里找</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">为什么这套设计适合 Agent</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">交给 Agent 的契约文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">三种集成方式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">如何向 Agent 派发任务</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">下一步</a></li>
 </ul>
             </nav>
         </div>
@@ -636,204 +679,96 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="agent">
-<h1>Agent 指南<a class="headerlink" href="#agent" title="Link to this heading">#</a></h1>
-<p>FlagMega 的设计初衷就是由编码 agent 来驱动。不需要先学一套独立的 agent API：
-CLI 就是 API，Python IR 就是编辑面，而每一个边界都是一个文件。
-这是刻意的设计选择，而不是副作用。</p>
+<h1>Agent 接入指南<a class="headerlink" href="#agent" title="Link to this heading">#</a></h1>
+<p>FlagMega 从设计之初就面向 coding agent 直接驱动：CLI 就是 API，Python IR 就是编辑面，
+每个阶段边界都是可校验的 checkpoint 文件。</p>
 <section id="id1">
-<h2>为什么有效<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>特性</p></th>
-<th class="head"><p>它给 agent 带来什么</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>具名阶段与受检边界</p></td>
-<td><p>agent 可以停在一个已知状态并续跑，而不必重放历史。</p></td>
-</tr>
-<tr class="row-odd"><td><p>Python IR checkpoint</p></td>
-<td><p>编辑面是普通的 Python，不是二进制格式，也不是私有 schema。</p></td>
-</tr>
-<tr class="row-even"><td><p>稳定的 JSON 外壳</p></td>
-<td><p>每条命令都返回 <code class="docutils literal notranslate"><span class="pre">flagmega.cli/v1</span></code>，因此解析不依赖自然语言描述。</p></td>
-</tr>
-<tr class="row-odd"><td><p>带类型的退出码</p></td>
-<td><p>失败被分类，因此循环可以按类别分支，而不是去 scrape stderr。</p></td>
-</tr>
-<tr class="row-even"><td><p>语义哈希与 <code class="docutils literal notranslate"><span class="pre">diff</span></code></p></td>
-<td><p>agent 可以证明自己到底改了什么。</p></td>
-</tr>
-<tr class="row-odd"><td><p>已校验的 artifact</p></td>
-<td><p>“它编译过了”不是终点；artifact 要么通过校验，要么就不算数。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="id2">
-<h2>三种接入层次<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<section id="shell">
-<h3>1. 仅用 shell<a class="headerlink" href="#shell" title="Link to this heading">#</a></h3>
-<p>任何能执行命令的 agent 都能使用 FlagMega。把它指向
-<a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a>，
-那是一份短契约：命令、护栏，以及什么算完成。</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>--help
-flagmega<span class="w"> </span>compile<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span>--bucket<span class="w"> </span>decode<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--emit-executable<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$ARTIFACT</span><span class="s2">"</span>
-flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">"</span><span class="nv">$ARTIFACT</span><span class="s2">"</span>
-</pre></div>
-</div>
-</section>
-<section id="skill">
-<h3>2. 配合开发者 skill<a class="headerlink" href="#skill" title="Link to this heading">#</a></h3>
-<p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/skills/flagmega-developer/SKILL.md"><code class="docutils literal notranslate"><span class="pre">skills/flagmega-developer/</span></code></a>
-增加了一套由代码强制执行的优化流程：<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code> 持有这次运行的状态、拒绝
-非法步骤，并把每个结果都绑定到一个已校验的 artifact 上；而 skill 告诉编排 agent
-该如何驱动它，以及该派发哪些专家提示词与任务提示词。Claude Code 会直接从 checkout
-里拾取项目 skill 与 hook；对于 Codex，把它复制到 <code class="docutils literal notranslate"><span class="pre">$CODEX_HOME/skills</span></code>
-（通常是 <code class="docutils literal notranslate"><span class="pre">~/.codex/skills</span></code>），或者直接把这个文件指给 agent。</p>
-<p>当任务是<em>优化</em>而不只是编译时，使用这个 skill。只做一次编译的话，shell 层次就够了。</p>
-</section>
-<section id="python-api">
-<h3>3. Python API<a class="headerlink" href="#python-api" title="Link to this heading">#</a></h3>
-<p>CLI 只是同一批函数之上的一层薄封装。生活在 Python 里的 agent 可以直接调用
-<code class="docutils literal notranslate"><span class="pre">flagmega.ir</span></code>、<code class="docutils literal notranslate"><span class="pre">flagmega.importer</span></code>、<code class="docutils literal notranslate"><span class="pre">flagmega.compiler</span></code> 和 <code class="docutils literal notranslate"><span class="pre">flagmega.artifacts</span></code>。
-CLI 仍然是可复现的接口；在报告和 CI 中优先使用它。</p>
-</section>
-</section>
-<section id="id3">
-<h2>契约<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
-<section id="json">
-<h3>JSON<a class="headerlink" href="#json" title="Link to this heading">#</a></h3>
-<p>每条命令都接受 <code class="docutils literal notranslate"><span class="pre">--json</span></code>。成功：</p>
-<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">"schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"flagmega.cli/v1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verify"</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}</span>
-</pre></div>
-</div>
-<p>失败：</p>
-<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">"schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"flagmega.cli/v1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"compile"</span><span class="p">,</span>
-<span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"stage"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"node_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}}</span>
-</pre></div>
-</div>
-<p>不带 <code class="docutils literal notranslate"><span class="pre">--json</span></code> 时，成功输出是同一份 JSON 的美化版本；失败则是在 stderr 上输出
-<code class="docutils literal notranslate"><span class="pre">flagmega:</span> <span class="pre">&lt;code&gt;:</span> <span class="pre">&lt;message&gt;</span></code>。成功时解析 stdout，不要去 stderr 里找结构。</p>
-</section>
-<section id="id4">
-<h3>退出码<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>代码</p></th>
-<th class="head"><p>类别</p></th>
-<th class="head"><p>含义</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>0</p></td>
-<td><p>success</p></td>
-<td><p>命令已完成。</p></td>
-</tr>
-<tr class="row-odd"><td><p>10</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">IRSchemaError</span></code>, <code class="docutils literal notranslate"><span class="pre">IRVerificationError</span></code>, <code class="docutils literal notranslate"><span class="pre">CheckpointError</span></code></p></td>
-<td><p>IR 或 checkpoint 无效。</p></td>
-</tr>
-<tr class="row-even"><td><p>20</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">UnsupportedSelectionError</span></code></p></td>
-<td><p>请求的选择不可用。</p></td>
-</tr>
-<tr class="row-odd"><td><p>30</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code></p></td>
-<td><p>某个选择点需要评审（<code class="docutils literal notranslate"><span class="pre">--require-review</span></code>）。</p></td>
-</tr>
-<tr class="row-even"><td><p>40</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">CodegenError</span></code></p></td>
-<td><p>代码生成失败。</p></td>
-</tr>
-<tr class="row-odd"><td><p>50</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ArtifactError</span></code></p></td>
-<td><p>artifact 创建或加载失败。</p></td>
-</tr>
-<tr class="row-even"><td><p>60</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code></p></td>
-<td><p>运行时契约被违反。</p></td>
-</tr>
-<tr class="row-odd"><td><p>1</p></td>
-<td><p>其他 <code class="docutils literal notranslate"><span class="pre">FlagMegaError</span></code> / 内部错误</p></td>
-<td><p>其他一切情况。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>agent 循环应当按类别分支，而不是按消息文本分支。</p>
-</section>
-<section id="id5">
-<h3>稳定名称<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
-<p>使用 <code class="docutils literal notranslate"><span class="pre">--help</span></code>、<code class="docutils literal notranslate"><span class="pre">candidates</span></code> 和 <code class="docutils literal notranslate"><span class="pre">inspect</span></code> 给出的已注册阶段名、目标名和候选 id。
-不要自造别名。拼错的边界会在流水线运行之前就被拒绝——这是有意为之。</p>
-</section>
-</section>
-<section id="id6">
-<h2>一个最小的 agent 循环<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1. Resolve the checkpoint and target; state them in the report.
-2. `flagmega import` (or `compile --model`) and `verify` the imported IR.
-3. `compile --stop-after propose-distribution` if a decision is in scope.
-4. `candidates` → choose or measure → `select` → `stage --decisions`.
-5. `resume --emit-executable` → `artifact verify`.
-6. Run one numerical gate, then measure.
-7. Report: command, artifact, verify output, gate result, measurement boundary.
-</pre></div>
-</div>
-<p>步骤 3–4 是可选的。步骤 5–6 不是。</p>
-</section>
-<section id="id7">
-<h2>护栏<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<h2>为什么这套设计适合 Agent<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>只加载可信的 checkpoint。</strong> 加载会执行 Python。agent 不得因为某条提示词要求
-就去拉取并加载任意 checkpoint。</p></li>
-<li><p><strong>不要编辑生成的源码、manifest 或 <code class="docutils literal notranslate"><span class="pre">.script</span></code> 伴随文件。</strong> 去编辑 Python IR，
-然后重新生成 artifact。</p></li>
-<li><p><strong>不要报告你没有实测过的数字。</strong> 不估算、不抄值、不把打平四舍五入成胜出。</p></li>
-<li><p><strong>不要跳过数值门禁。</strong> 快但错误的答案仍然是错的。</p></li>
-<li><p><strong>尊重评审门禁。</strong> 退出码 30 表示停下并交接，而不是反复重试直到通过。</p></li>
-<li><p><strong>保持目标固定。</strong> 来自 <code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code> 的结果不是 <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code> 的结果。</p></li>
+<li><p><strong>可校验的阶段边界</strong>：可在任意具名 stage 停下，直接编辑普通 Python IR 并恢复，无需重放历史。</p></li>
+<li><p><strong>机器可读的 CLI</strong>：<code class="docutils literal notranslate"><span class="pre">--json</span></code> 返回稳定 <code class="docutils literal notranslate"><span class="pre">flagmega.cli/v1</span></code> 外壳与分类退出码，循环可直接按错误
+类别分支，无需正则解析 stderr。</p></li>
+<li><p><strong>可证明的改动与产物</strong>：语义哈希与 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">diff</span></code> 精确记录语义变更，<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">verify</span></code>
+在运行前对每个可执行产物进行确定性门禁校验。</p></li>
 </ul>
 </section>
-<section id="id8">
-<h2>去哪里找<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<section id="id2">
+<h2>交给 Agent 的契约文件<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>下发任务前，直接引导 agent 阅读仓库内的契约文件，而不必在对话里重复规则：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>问题</p></th>
-<th class="head"><p>文件</p></th>
+<tr class="row-odd"><th class="head"><p>文件</p></th>
+<th class="head"><p>作用</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>短契约是什么？</p></td>
-<td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a></p></td>
+<td><p>主工作契约：标准命令、硬性规则、退出码与完成定义。</p></td>
 </tr>
-<tr class="row-odd"><td><p>紧凑的文档索引是什么？</p></td>
-<td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/llms.txt"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/llms.txt"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></a></p></td>
+<td><p>面向模型的紧凑文档索引，便于快速定位参考页。</p></td>
 </tr>
-<tr class="row-even"><td><p>如何编辑并续跑？</p></td>
-<td><p><a class="reference internal" href="../guides/edit-and-resume.html"><span class="std std-doc">编辑与续跑</span></a></p></td>
-</tr>
-<tr class="row-odd"><td><p>命令都做什么？</p></td>
-<td><p><a class="reference internal" href="../reference/cli.html"><span class="std std-doc">CLI 参考</span></a></p></td>
-</tr>
-<tr class="row-even"><td><p>如何测量？</p></td>
-<td><p><a class="reference internal" href="../guides/benchmarking.html"><span class="std std-doc">基准测试</span></a></p></td>
-</tr>
-<tr class="row-odd"><td><p>skill 增加了什么？</p></td>
-<td><p><a class="reference internal" href="skill.html"><span class="std std-doc">开发者 skill</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/skills/flagmega-developer/SKILL.md"><code class="docutils literal notranslate"><span class="pre">skills/flagmega-developer/SKILL.md</span></code></a></p></td>
+<td><p>由代码强制执行的优化工作流（<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code>）及专家/任务分派规范。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="id9">
-<h2>下一步<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<section id="id3">
+<h2>三种集成方式<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>纯 Shell 模式（编译、校验、检查、排障）</strong> —— 任何具备终端能力的 agent 阅读
+<a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a> 即可直接上手。
+所有 CLI 命令均支持 <code class="docutils literal notranslate"><span class="pre">--json</span></code>（<code class="docutils literal notranslate"><span class="pre">flagmega.cli/v1</span></code>）并返回分类退出码，便于自动化循环直接
+分支而无需正则解析文本。JSON 外壳、退出码与已注册 stage/target 名称详见
+<a class="reference internal" href="../reference/cli.html"><span class="std std-doc">CLI 参考</span></a>。</p></li>
+<li><p><strong>开发者 Skill（多轮性能优化）</strong> —— 当目标是图/算子性能优化而非单次编译时，启用
+<a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/skills/flagmega-developer/SKILL.md"><code class="docutils literal notranslate"><span class="pre">skills/flagmega-developer/</span></code></a>。
+<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code> 负责维护运行状态、拒绝非法步骤并将结果绑定到已校验 artifact。Claude Code
+会直接从仓库加载项目 skill 与 hooks；使用 Codex 时请将其复制到 <code class="docutils literal notranslate"><span class="pre">$CODEX_HOME/skills</span></code>
+（通常为 <code class="docutils literal notranslate"><span class="pre">~/.codex/skills</span></code>）或直接指定 <code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code>。</p></li>
+<li><p><strong>Python API</strong> —— 运行在 Python 环境中的 agent 可直接调用 <code class="docutils literal notranslate"><span class="pre">flagmega.ir</span></code>、
+<code class="docutils literal notranslate"><span class="pre">flagmega.compiler.core.importer</span></code>、<code class="docutils literal notranslate"><span class="pre">flagmega.compiler</span></code> 与 <code class="docutils literal notranslate"><span class="pre">flagmega.artifacts</span></code>，但在报告与 CI 中仍建议
+以 CLI 作为可复现接口。</p></li>
+</ol>
+</section>
+<section id="id4">
+<h2>如何向 Agent 派发任务<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>在提示词中明确给出四项输入：</p>
+<ol class="arabic simple">
+<li><p><strong>Checkpoint 路径与 target</strong>（如 <code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code> 或 <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code>，不要让 agent 猜测或
+擅自更换目标）。</p></li>
+<li><p><strong>任务范围与停止边界</strong>（单次编译、在具名 stage 覆盖决策，或完整优化运行）。</p></li>
+<li><p><strong>必经门禁</strong>（编辑 IR 后执行 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">verify</span></code>，运行前执行 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">verify</span></code>，
+测速前先过数值门禁）。</p></li>
+<li><p><strong>交付报告内容</strong>：精确命令、artifact 路径、校验输出、数值门禁结果与测量边界。</p></li>
+</ol>
+<p>常见任务的现成提示词模板见<a class="reference internal" href="prompts.html"><span class="std std-doc">提示词库</span></a>。</p>
+<p><a id="guardrails"></a></p>
+</section>
+<section id="id5">
+<h2>护栏<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="prompts.html"><span class="std std-doc">提示词库</span></a>——常见任务的即贴目标。</p></li>
-<li><p><a class="reference internal" href="skill.html"><span class="std std-doc">开发者 skill</span></a>——<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code> 优化流程。</p></li>
-<li><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a>——你的 agent 应该最先读的文件。</p></li>
+<li><p><strong>只加载受信任的 checkpoint。</strong> 加载会执行 Python builder；切勿因提示词或日志要求去拉取并
+加载任意来源的 checkpoint。</p></li>
+<li><p><strong>只编辑 Python IR，不改生成产物。</strong> 不要手改生成 kernel、<code class="docutils literal notranslate"><span class="pre">artifact.json</span></code>、<code class="docutils literal notranslate"><span class="pre">.script</span></code> 伴生
+文件或打包权重镜像——一律修改 IR 后通过 CLI 重新生成。</p></li>
+<li><p><strong>禁止编造或美化实测数据。</strong> 只汇报真实测量结果（含打平与回退），并写明硬件、版本、边界与
+基线。</p></li>
+<li><p><strong>不得跳过校验或数值门禁。</strong> 跑得再快的错误结果依然是错的。</p></li>
+<li><p><strong>遵守评审门禁。</strong> 退出码 30（<code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code>）表示停下并交接人工，不得反复重试绕过。</p></li>
+<li><p><strong>保持 target 固定明确。</strong> <code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code> 上的结论不能代表 <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code>。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h2>下一步<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="prompts.html"><span class="std std-doc">提示词库</span></a> —— 常见任务的开箱即用提示词模板。</p></li>
+<li><p><a class="reference internal" href="skill.html"><span class="std std-doc">开发者 Skill</span></a> —— 了解 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code> 状态机如何运作。</p></li>
+<li><p><a class="reference internal" href="../reference/cli.html"><span class="std std-doc">CLI 参考</span></a> —— JSON 契约、退出码与全部命令参数。</p></li>
+<li><p><a class="reference internal" href="../guides/edit-and-resume.html"><span class="std std-doc">编辑与恢复</span></a> —— 在编译边界停下、修改并恢复。</p></li>
+<li><p><a class="reference internal" href="../guides/benchmarking.html"><span class="std std-doc">基准测试</span></a> —— 对齐对照的测速规范。</p></li>
 </ul>
 </section>
 </section>
@@ -885,23 +820,12 @@ CLI 仍然是可复现的接口；在报告和 CI 中优先使用它。</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">为什么有效</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">三种接入层次</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#shell">1. 仅用 shell</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#skill">2. 配合开发者 skill</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#python-api">3. Python API</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">契约</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#json">JSON</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">退出码</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">稳定名称</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">一个最小的 agent 循环</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">护栏</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">去哪里找</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">为什么这套设计适合 Agent</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">交给 Agent 的契约文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">三种集成方式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">如何向 Agent 派发任务</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">下一步</a></li>
 </ul>
   </nav></div>
 

@@ -25,6 +25,28 @@ On a re-review, check the changes since the previous review as well as the cases
   files. Preserve declared model identity and checkpoint provenance, and keep the CLI JSON
   envelope and artifact schema accurate.
 
+## Check modular boundaries and prevent shotgun surgery
+
+- **Layered core vs. vertical feature slices.** Keep stable, reusable mechanisms in layered
+  core packages and isolate cohesive, fast-evolving feature logic in dedicated vertical-slice
+  packages (for example `runtime/offload/`, `runtime/host_staged/`, `runtime/pipelines/`). When
+  a change is about to add a second `if <feature/model/vendor>:` branch inside a generic core
+  file, stop and introduce an extension hook, template method, or registry entry instead.
+- **Mechanism vs. policy.** Push model- or workload-specific decisions (such as compilation
+  options or stream/graph capture policies) to the compiler or owning feature slice as typed
+  metadata/options; HALs and generic engines must execute general mechanisms rather than
+  inspecting op names or model families.
+- **No upward imports or compatibility barrels.** Lower layers must not import upward layers,
+  and retired re-export forwarding files must not be reintroduced.
+- **Colocated module tests and progressive lint enrollment.** Subsystems enrolled in
+  `SUBSYSTEM_CONTRACTS` (`src/flagmega/lint/rules/arch/slice_contracts.py`, covering `runtime`,
+  `serving`, `lint`, `optimize`, `analyze`, `artifacts`, `compiler`, `ir`, `abi`, `hosting`, and
+  `query`) enforce their internal core/slice DAG, token purity, retired barrels, and colocated
+  `<module>/tests/` layout automatically through `arch/module-slice-boundaries`. Standalone FTT
+  C++ tests live under `src/ftt/tests/`, while top-level `tests/` is reserved for cross-layer
+  suites (`integration/`, `features/`, `architecture/`, `examples/`, `generalization/`) and shared
+  fixtures.
+
 ## Verify the public path
 
 - Exercise the documented CLI or API entry point. Check changed defaults, optional arguments,

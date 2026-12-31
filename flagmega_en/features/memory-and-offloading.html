@@ -1,0 +1,1206 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Memory & Weight Offloading" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="features/memory-and-offloading.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Outcome and time. In 15 minutes you will review how FlagMega streams and caches weights beyond device memory—covering the orthogonal HostHal × DeviceHal abstraction, read-only rdata mmap residency, MoE cold-expert staging, device expert LRU caching, host-staged lookup tables, Hexagon chunked rdat..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Outcome and time. In 15 minutes you will review how FlagMega streams and caches weights beyond device memory—covering the orthogonal HostHal × DeviceHal abstraction, read-only rdata mmap residency, MoE cold-expert staging, device expert LRU caching, host-staged lookup tables, Hexagon chunked rdat..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Memory &amp; Weight Offloading &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/features/memory-and-offloading.3ba3f33e-76ef-4190-94e3-a41543453d22.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'features/memory-and-offloading';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/features/memory-and-offloading.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Quantization &amp; Checkpoint Formats" href="quantization-and-formats.html" />
+    <link rel="prev" title="Execution &amp; Hardware Acceleration" href="execution-and-acceleration.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Models &amp; Artifacts</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Feature Matrix &amp; Generalization Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compiler-core.html">Compiler Core, IR &amp; Governance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backends-and-packaging.html">Codegen Backends &amp; Packaging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">Multi-Chip Distributed Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="execution-and-acceleration.html">Execution &amp; Hardware Acceleration</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Memory &amp; Weight Offloading</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantization-and-formats.html">Quantization &amp; Checkpoint Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving-and-batching.html">Shape, Batching &amp; Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="speculative-and-sampling.html">Speculative Decoding &amp; Sampling</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">Integrate a hardware backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI typed pool design</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">Feature &amp; Architecture Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Code Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">Compiler stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/features/memory-and-offloading.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Memory & Weight Offloading</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-support-generalization-matrix">Backend Support &amp; Generalization Matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#orthogonal-hosthal-devicehal-memory-abstraction">1. Orthogonal <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> Memory Abstraction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-copy-read-only-rdata-mmap-residency">2. Zero-Copy Read-Only <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> Residency</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moe-cold-expert-host-offloading-async-pinned-bank-staging">3. MoE Cold-Expert Host Offloading &amp; Async Pinned Bank Staging</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-expert-lru-cache">4. Device Expert LRU Cache</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#host-staged-lookup-tables">5. Host-Staged Lookup Tables</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chunked-rdata-streaming-fastrpc-offload">6. Chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code> Streaming &amp; FastRPC Offload</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#direct-ssd-nvme-async-offloading-current-gap-roadmap">7. Direct SSD / NVMe Async Offloading (Current Gap &amp; Roadmap)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-checkpoints-verification">Review Checkpoints &amp; Verification</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="memory-weight-offloading">
+<h1>Memory &amp; Weight Offloading<a class="headerlink" href="#memory-weight-offloading" title="Link to this heading">#</a></h1>
+<p><strong>Outcome and time.</strong> In 15 minutes you will review how FlagMega streams and caches weights beyond device memory—covering the orthogonal <code class="docutils literal notranslate"><span class="pre">HostHal</span> <span class="pre">×</span> <span class="pre">DeviceHal</span></code> abstraction, read-only <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> residency, MoE cold-expert staging, device expert LRU caching, host-staged lookup tables, Hexagon chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code> streaming, and the explicit direct SSD/NVMe gap.</p>
+<p><strong>Prerequisites.</strong> See <a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI, Artifacts &amp; Runtime</span></a> and <a class="reference internal" href="../design/00-architecture.html"><span class="std std-doc">System Layering</span></a>. For sampling and speculative decoding (previously co-located in the old chapter 08), see <a class="reference internal" href="speculative-and-sampling.html"><span class="std std-doc">Speculative Decoding &amp; Sampling</span></a>.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  subgraph Compiler["Compile-Time Offload Planning (L1–L3)"]
+    C0["Pure Imported IR\nnn.moe_route + nn.grouped_matmul"] --&gt; C1["plan_offload Pass\n--offload / --weight-budget-mib"]
+    C1 --&gt; C2["TieredWeightBank +\nmem.bank_resolve / bank_stage_async / bank_wait"]
+    C2 --&gt; C3["Unchanged nn.grouped_matmul\n(BankSliceView)"]
+  end
+  subgraph HAL["Orthogonal HostHal x DeviceHal (L5)"]
+    H1["HostHal (OS)\nmmap / madvise / mlock / pread"]
+    H2["DeviceHal (Accelerator)\npin_host / stream / event / async DMA / VMM"]
+  end
+  subgraph Mem["Memory &amp; Weight Streaming Slices (L5)"]
+    M1["rdata mmap Residency"] --&gt; M2["Host-Staged Tables"]
+    M1 --&gt; M3["MoE Cold-Expert Stager &amp; LRU Cache"]
+    M1 --&gt; M4["Hexagon Chunked rdata + FastRPC"]
+    M5["Direct SSD/NVMe Offload (Future Tier)"] -.-&gt; M3
+  end
+  C3 --&gt; M3
+  H1 --&gt; M1 &amp; M2
+  H2 --&gt; M3
+</pre></div>
+</div>
+<section id="backend-support-generalization-matrix">
+<h2>Backend Support &amp; Generalization Matrix<a class="headerlink" href="#backend-support-generalization-matrix" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Generalization Rating</p></th>
+<th class="head"><p>Hardware-Agnostic / Capability Dependency</p></th>
+<th class="head"><p>Implementation Limitations</p></th>
+<th class="head"><p>Regression Test</p></th>
+<th class="head"><p>NVIDIA</p></th>
+<th class="head"><p>AMD</p></th>
+<th class="head"><p>Ascend</p></th>
+<th class="head"><p>Iluvatar</p></th>
+<th class="head"><p>Enflame</p></th>
+<th class="head"><p>Hexagon</p></th>
+<th class="head"><p>CPU</p></th>
+<th class="head"><p>SpacemiT</p></th>
+<th class="head"><p>Espressif</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#hal-host-device-split"><span class="xref myst"><strong>Orthogonal <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> Memory &amp; Transfer Abstraction</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">runtime/hal/host/</span></code>, <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> async DMA / pinning / optional VMM)</p></td>
+<td><p><strong>High · Zero-effort</strong> for OS <code class="docutils literal notranslate"><span class="pre">HostHal</span></code>; <strong>Good · Config / Params</strong> for new <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> (~50 LOC DMA + pinning)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">HostHal</span></code> abstracts OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code>/<code class="docutils literal notranslate"><span class="pre">madvise</span></code>/<code class="docutils literal notranslate"><span class="pre">mlock</span></code>/<code class="docutils literal notranslate"><span class="pre">pread</span></code>; <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> abstracts async DMA, IOMMU host pinning, <code class="docutils literal notranslate"><span class="pre">is_unified_memory</span></code>, and optional VMM</p></td>
+<td><p>Direct <code class="docutils literal notranslate"><span class="pre">libcuda</span></code>/<code class="docutils literal notranslate"><span class="pre">libc</span></code> calls inside <code class="docutils literal notranslate"><span class="pre">runtime/memory/**</span></code> are forbidden by <code class="docutils literal notranslate"><span class="pre">arch/no-direct-driver-in-memory</span></code>; Windows/macOS <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> and Ascend/Iluvatar/Enflame async DMA hooks are optional stubs until wired.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_hal_host_device_memory.py</span></code></p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">NvidiaDeviceHal</span></code> DMA/pinning/VMM)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">AmdDeviceHal</span></code> HIP DMA/pinning)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code>; <code class="docutils literal notranslate"><span class="pre">AscendDeviceHal</span></code> DMA hook pending)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code>; <code class="docutils literal notranslate"><span class="pre">IluvatarDeviceHal</span></code> DMA hook pending)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code>; <code class="docutils literal notranslate"><span class="pre">EnflameDeviceHal</span></code> DMA hook pending)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + FastRPC)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">CpuDeviceHal</span></code> unified zero-copy)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">LinuxHostHal</span></code> + <code class="docutils literal notranslate"><span class="pre">SpacemitDeviceHal</span></code> unified zero-copy)</p></td>
+<td><p>✗ (Bare-metal MCU)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#mmap-residency"><span class="xref myst"><strong>Zero-Copy Read-Only <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> Residency</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">readonly/residency.py</span></code>, <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> <code class="docutils literal notranslate"><span class="pre">MADV_WILLNEED</span></code> / <code class="docutils literal notranslate"><span class="pre">MADV_HUGEPAGE</span></code>)</p></td>
+<td><p><strong>High · Zero-effort</strong> (shared <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> path)</p></td>
+<td><p>OS capability via <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> (<code class="docutils literal notranslate"><span class="pre">mmap</span></code> / <code class="docutils literal notranslate"><span class="pre">madvise</span></code> / <code class="docutils literal notranslate"><span class="pre">mlock</span></code>); hardware-agnostic</p></td>
+<td><p>Mapped image is strictly read-only (no in-place permutation); cold disk reads stall synchronously on OS page faults with no explicit async IO queue.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_mmap_residency.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (Maps chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code> images)</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✗ (Contiguous static image loaded directly to MCU)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#moe-cold-expert-offload"><span class="xref myst"><strong>MoE Cold-Expert Host Offloading &amp; Async Pinned Bank Staging</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">plan_offload</span></code> pass, <code class="docutils literal notranslate"><span class="pre">mem.bank_*</span></code> IR ops, <code class="docutils literal notranslate"><span class="pre">TieredWeightBank</span></code>, <code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code>)</p></td>
+<td><p><strong>Good · Config / Params</strong> for IR/planning/runtime (<code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> async DMA); <strong>Medium · Kernel / HAL</strong> for peak indirect-bank <code class="docutils literal notranslate"><span class="pre">grouped_matmul</span></code> microkernels</p></td>
+<td><p>Compiler-option driven (<code class="docutils literal notranslate"><span class="pre">--offload</span></code> / <code class="docutils literal notranslate"><span class="pre">--weight-budget-mib</span></code>); <code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code>/<code class="docutils literal notranslate"><span class="pre">bank_stage_async</span></code>/<code class="docutils literal notranslate"><span class="pre">bank_wait</span></code> IR ops + <code class="docutils literal notranslate"><span class="pre">TieredWeightBank</span></code> + <code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_async_offload</span></code></p></td>
+<td><p>Bounded staging slots (<code class="docutils literal notranslate"><span class="pre">STAGE_SLOTS=8</span></code>, <code class="docutils literal notranslate"><span class="pre">MAX_STAGE_SLOTS=32</span></code>), prefill admission capped (<code class="docutils literal notranslate"><span class="pre">PREFILL_ADMIT_MAX_TOKENS=512</span></code>, <code class="docutils literal notranslate"><span class="pre">MAX_SPARSE_ADMIT_PER_LAYER=24</span></code>), lookahead threshold 8192 tokens; misses are PCIe H2D bound and need pinned host RAM; C++ backend expert bank not yet wired.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_moe_cold_expert_offload.py</span></code></p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">sm120</span></code> Triton NVFP4 + generic <code class="docutils literal notranslate"><span class="pre">mem.bank_*</span></code> / <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> path; C++ backend ✗)</p></td>
+<td><p>✓ (IR/planning + <code class="docutils literal notranslate"><span class="pre">AmdDeviceHal</span></code> async DMA ready; indirect-bank microkernel pending)</p></td>
+<td><p>✗ (<code class="docutils literal notranslate"><span class="pre">AscendDeviceHal</span></code> async DMA hook pending)</p></td>
+<td><p>✗ (<code class="docutils literal notranslate"><span class="pre">IluvatarDeviceHal</span></code> async DMA hook pending)</p></td>
+<td><p>✗ (<code class="docutils literal notranslate"><span class="pre">EnflameDeviceHal</span></code> async DMA hook pending)</p></td>
+<td><p>✗ (DSP uses chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code>, not GPU expert bank)</p></td>
+<td><p>✗ (Weights already in host RAM; <code class="docutils literal notranslate"><span class="pre">is_unified_memory=True</span></code>)</p></td>
+<td><p>✗ (Weights in host RAM; <code class="docutils literal notranslate"><span class="pre">is_unified_memory=True</span></code>)</p></td>
+<td><p>✗ (No MoE offloading)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expert-lru-cache"><span class="xref myst"><strong>Device Expert LRU Cache</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">expert_cache</span></code>, <code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code> CLOCK cache, optional VMM <code class="docutils literal notranslate"><span class="pre">TailBorrowController</span></code>)</p></td>
+<td><p><strong>Medium · Kernel / HAL</strong> (IR/runtime table &amp; <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> VMM are generic; CLOCK update kernel is target/format-specific)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code> <code class="docutils literal notranslate"><span class="pre">effect(&quot;read_write&quot;,</span> <span class="pre">&quot;bank_cache&quot;)</span></code> + <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> pinning/DMA + optional <code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_vmm</span></code></p></td>
+<td><p>Fixed compile-time <code class="docutils literal notranslate"><span class="pre">MAX_SLOTS=256</span></code> offset-table suffix; CLOCK update kernel currently implemented for <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code> Triton; no multi-GPU cache coherence yet.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_expert_lru_cache.py</span></code></p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">sm120</span></code> Triton + VMM tail borrow; <code class="docutils literal notranslate"><span class="pre">sm89</span></code>/<code class="docutils literal notranslate"><span class="pre">sm90</span></code> / C++ ✗)</p></td>
+<td><p>✗ (Indirect-bank CLOCK kernel not yet added)</p></td>
+<td><p>✗ (Not wired for Ascend)</p></td>
+<td><p>✗ (Not wired for Iluvatar)</p></td>
+<td><p>✗ (Not wired for Enflame)</p></td>
+<td><p>✗ (Not applicable)</p></td>
+<td><p>✗ (Not applicable)</p></td>
+<td><p>✗ (Not applicable)</p></td>
+<td><p>✗ (Not applicable)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#host-staged-tables"><span class="xref myst"><strong>Host-Staged Lookup Tables</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">runtime/host_staged/</span></code>, <code class="docutils literal notranslate"><span class="pre">memory/host_tables/</span></code> — <code class="docutils literal notranslate"><span class="pre">mmap</span></code>-backed giant embeddings / PLE / N-gram tables)</p></td>
+<td><p><strong>High · Zero-effort</strong> (generic host <code class="docutils literal notranslate"><span class="pre">mmap</span></code> reader + <code class="docutils literal notranslate"><span class="pre">device_namespace</span></code> H2D copy)</p></td>
+<td><p>Hardware-agnostic host <code class="docutils literal notranslate"><span class="pre">mmap</span></code> table reader + device upload (<code class="docutils literal notranslate"><span class="pre">device_namespace</span></code>); supports GGUF/FP8/Q8_0 row decoding</p></td>
+<td><p>Tailored for batch-one stateful decode entries (embeddings / PLE / N-gram); per-step row decode &amp; H2D copy run on host CPU; not integrated with multi-request <code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_host_staged_tables.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓ (PLE GGUF staging in <code class="docutils literal notranslate"><span class="pre">hexagon_pipeline.py</span></code>)</p></td>
+<td><p>✓</p></td>
+<td><p>✗ (Not wired into K3 host runner)</p></td>
+<td><p>✗ (No host table staging)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hexagon-chunked-rdata"><span class="xref myst"><strong>Chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code> Streaming &amp; FastRPC Offload</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">hexagon_chunks</span></code>, <code class="docutils literal notranslate"><span class="pre">flagmega_rdata_chunk_table</span></code>)</p></td>
+<td><p><strong>Low · Hardware-Bound</strong> (Hexagon FastRPC DSP memory model)</p></td>
+<td><p>Requires Hexagon DSP FastRPC memory registration &amp; chunk release callback</p></td>
+<td><p>Hexagon-specific chunk table &amp; FastRPC ABI; chunk boundaries and last-reader release hooks are fixed at compile time for sequential DSP execution.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/memory_offloading/test_hexagon_chunked_rdata.py</span></code></p></td>
+<td><p>✗ (Uses unified VRAM / pinned host bank)</p></td>
+<td><p>✗ (Uses VRAM)</p></td>
+<td><p>✗ (Uses HBM)</p></td>
+<td><p>✗ (Uses VRAM)</p></td>
+<td><p>✗ (Uses HBM)</p></td>
+<td><p>✓ (Splits <code class="docutils literal notranslate"><span class="pre">rdata</span></code> into FastRPC-sized chunks with last-reader release)</p></td>
+<td><p>✗ (Single host address space)</p></td>
+<td><p>✗ (Single host address space)</p></td>
+<td><p>✗ (Single contiguous image)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ssd-offloading"><span class="xref myst"><strong>Direct SSD / NVMe Async Offloading</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">O_DIRECT</span></code> / <code class="docutils literal notranslate"><span class="pre">io_uring</span></code> / GPUDirect Storage / SSD KV-cache tier)</p></td>
+<td><p><strong>N/A · Unimplemented</strong></p></td>
+<td><p><strong>Not implemented</strong> (Requires async block-storage IO engine &amp; KV/weight tiering scheduler)</p></td>
+<td><p>Entirely unimplemented: models exceeding host RAM cannot stream asynchronously from NVMe without OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code> thrashing, and KV cache cannot spill to SSD.</p></td>
+<td><p>— (Not implemented)</p></td>
+<td><p>✗ (Not implemented; disk paging relies on OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code> page cache)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+<td><p>✗ (Not implemented)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr class="docutils" />
+<p><a id="hal-host-device-split"></a></p>
+</section>
+<section id="orthogonal-hosthal-devicehal-memory-abstraction">
+<h2>1. Orthogonal <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> Memory Abstraction<a class="headerlink" href="#orthogonal-hosthal-devicehal-memory-abstraction" title="Link to this heading">#</a></h2>
+<p><strong>Background &amp; Motivation.</strong> Offloading mixes two orthogonal platform axes: the <strong>host OS</strong>
+(Linux / Windows / macOS virtual memory, page cache hints, and block IO) and the
+<strong>accelerator driver</strong> (DMA copy streams, pinned host page-table registration, and optional
+virtual memory management). Mixing OS <code class="docutils literal notranslate"><span class="pre">libc</span></code> calls and vendor <code class="docutils literal notranslate"><span class="pre">libcuda</span></code> calls directly
+inside <code class="docutils literal notranslate"><span class="pre">runtime/memory/</span></code> prevents non-NVIDIA backends from reusing host staging and cold-bank
+scheduling.</p>
+<p><strong>Implementation Architecture.</strong></p>
+<ul class="simple">
+<li><p><strong>Host axis — <code class="docutils literal notranslate"><span class="pre">HostHal</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/host/base.py</span></code>, <code class="docutils literal notranslate"><span class="pre">linux.py</span></code>):</p>
+<ul>
+<li><p>Encapsulates OS-only memory and storage primitives: <code class="docutils literal notranslate"><span class="pre">map_readonly</span></code>, <code class="docutils literal notranslate"><span class="pre">unmap</span></code>,
+<code class="docutils literal notranslate"><span class="pre">advise_memory</span></code> (<code class="docutils literal notranslate"><span class="pre">WILLNEED</span></code>, <code class="docutils literal notranslate"><span class="pre">RANDOM</span></code>, <code class="docutils literal notranslate"><span class="pre">DONTNEED</span></code>, <code class="docutils literal notranslate"><span class="pre">HUGEPAGE</span></code>, <code class="docutils literal notranslate"><span class="pre">COLLAPSE</span></code>,
+<code class="docutils literal notranslate"><span class="pre">POPULATE_READ</span></code>), <code class="docutils literal notranslate"><span class="pre">lock_pages</span></code> (<code class="docutils literal notranslate"><span class="pre">mlock</span></code>), <code class="docutils literal notranslate"><span class="pre">advise_file</span></code> (<code class="docutils literal notranslate"><span class="pre">posix_fadvise</span></code>), <code class="docutils literal notranslate"><span class="pre">pread</span></code>, and
+anonymous huge-page allocation.</p></li>
+<li><p>Shared zero-effort across all accelerator targets running on the same OS (NVIDIA, AMD,
+Ascend, Iluvatar, Enflame, Hexagon, CPU, SpacemiT).</p></li>
+</ul>
+</li>
+<li><p><strong>Device axis — <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/base.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/&lt;vendor&gt;/</span></code>):</p>
+<ul>
+<li><p>Encapsulates accelerator-only memory transfer and residency primitives:</p>
+<ul>
+<li><p><strong>Unified-memory declaration:</strong> <code class="docutils literal notranslate"><span class="pre">is_unified_memory</span></code> (<code class="docutils literal notranslate"><span class="pre">True</span></code> on CPU / SpacemiT / UMA
+targets, turning host registration and H2D DMA into zero-copy no-ops).</p></li>
+<li><p><strong>Async transfer &amp; sync (required for offloading, ~30 LOC/vendor):</strong>
+<code class="docutils literal notranslate"><span class="pre">supports_async_offload</span></code>, <code class="docutils literal notranslate"><span class="pre">create_stream</span></code>, <code class="docutils literal notranslate"><span class="pre">create_event</span></code>, <code class="docutils literal notranslate"><span class="pre">record_event</span></code>,
+<code class="docutils literal notranslate"><span class="pre">wait_event</span></code>, <code class="docutils literal notranslate"><span class="pre">synchronize</span></code>, <code class="docutils literal notranslate"><span class="pre">mem_info</span></code>, <code class="docutils literal notranslate"><span class="pre">memcpy_h2d_async</span></code>, <code class="docutils literal notranslate"><span class="pre">memcpy_d2h_async</span></code>,
+<code class="docutils literal notranslate"><span class="pre">memcpy_d2d_async</span></code>.</p></li>
+<li><p><strong>Device-DMA host pinning (required for offloading, ~20 LOC/vendor):</strong> <code class="docutils literal notranslate"><span class="pre">alloc_pinned</span></code>,
+<code class="docutils literal notranslate"><span class="pre">free_pinned</span></code>, <code class="docutils literal notranslate"><span class="pre">register_host</span></code>, <code class="docutils literal notranslate"><span class="pre">unregister_host</span></code>, <code class="docutils literal notranslate"><span class="pre">host_device_pointer</span></code> (returns
+<code class="docutils literal notranslate"><span class="pre">None</span></code> when hardware lacks UVA zero-copy so callers automatically fall back to staged
+H2D copies). Note that OS <code class="docutils literal notranslate"><span class="pre">HostHal.lock_pages</span></code> (<code class="docutils literal notranslate"><span class="pre">mlock</span></code>) is distinct from
+<code class="docutils literal notranslate"><span class="pre">DeviceHal.register_host</span></code> (IOMMU/DMA page-table pinning).</p></li>
+<li><p><strong>Elastic VMM (optional):</strong> <code class="docutils literal notranslate"><span class="pre">supports_vmm</span></code>, <code class="docutils literal notranslate"><span class="pre">vmm_granularity</span></code>, <code class="docutils literal notranslate"><span class="pre">vmm_reserve_va</span></code>,
+<code class="docutils literal notranslate"><span class="pre">vmm_create_physical</span></code>, <code class="docutils literal notranslate"><span class="pre">vmm_map</span></code>, <code class="docutils literal notranslate"><span class="pre">vmm_unmap</span></code>, <code class="docutils literal notranslate"><span class="pre">vmm_set_access</span></code>, <code class="docutils literal notranslate"><span class="pre">vmm_release_physical</span></code>,
+<code class="docutils literal notranslate"><span class="pre">vmm_free_va</span></code>. Backends returning <code class="docutils literal notranslate"><span class="pre">supports_vmm</span> <span class="pre">=</span> <span class="pre">False</span></code> gracefully skip tail-borrowing
+and use fixed allocations.</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Architectural enforcement:</strong> Lint rule <code class="docutils literal notranslate"><span class="pre">arch/no-direct-driver-in-memory</span></code> forbids direct
+<code class="docutils literal notranslate"><span class="pre">ctypes.CDLL(&quot;libcuda...&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">ctypes.CDLL(&quot;libc...&quot;)</span></code> inside <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/**</span></code>;
+all OS syscalls live under <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/host/</span></code> and all vendor driver calls
+live under <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/hal/&lt;vendor&gt;/</span></code>.</p></li>
+</ul>
+<p><a id="mmap-residency"></a></p>
+</section>
+<section id="zero-copy-read-only-rdata-mmap-residency">
+<h2>2. Zero-Copy Read-Only <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> Residency<a class="headerlink" href="#zero-copy-read-only-rdata-mmap-residency" title="Link to this heading">#</a></h2>
+<p><strong>Background &amp; Motivation.</strong> Packed <code class="docutils literal notranslate"><span class="pre">rdata</span></code> weight images span gigabytes; copying them
+into private heap memory duplicates RSS across serving processes and slows cold starts.
+Read-only <code class="docutils literal notranslate"><span class="pre">mmap</span></code> lets multiple processes share hot OS page-cache pages directly.</p>
+<p><strong>Implementation Architecture.</strong></p>
+<ul class="simple">
+<li><p><strong>Module:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/readonly/residency.py</span></code> (<code class="docutils literal notranslate"><span class="pre">_map_readonly_rdata</span></code>,
+<code class="docutils literal notranslate"><span class="pre">_rdata_memory_actions</span></code>, <code class="docutils literal notranslate"><span class="pre">_apply_rdata_memory_policy</span></code>, <code class="docutils literal notranslate"><span class="pre">_copy_rdata_to_anonymous_huge_pages</span></code>,
+<code class="docutils literal notranslate"><span class="pre">_stream_readonly_image</span></code>), delegating OS <code class="docutils literal notranslate"><span class="pre">mmap</span></code>/<code class="docutils literal notranslate"><span class="pre">madvise</span></code>/<code class="docutils literal notranslate"><span class="pre">mlock</span></code>/<code class="docutils literal notranslate"><span class="pre">posix_fadvise</span></code> calls to
+<code class="docutils literal notranslate"><span class="pre">HostHal</span></code>.</p></li>
+<li><p><strong>Default path:</strong> Maps verified <code class="docutils literal notranslate"><span class="pre">rdata</span></code> read-only via <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> and wraps it with
+<code class="docutils literal notranslate"><span class="pre">torch.frombuffer</span></code> (zero copy); writes fault instead of corrupting immutable bytes.</p></li>
+<li><p><strong>Per-tensor policy:</strong> Env filters (<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_WILLNEED_TENSORS</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_MLOCK_TENSORS</span></code>, <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_THP_TENSORS</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_EXCLUDE_TENSORS</span></code>, or <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDATA_ANON_THP=1</span></code>) invoke <code class="docutils literal notranslate"><span class="pre">HostHal</span></code>
+<code class="docutils literal notranslate"><span class="pre">advise_memory</span></code>, <code class="docutils literal notranslate"><span class="pre">lock_pages</span></code>, or page-aligned anonymous huge-page remaps followed by
+read-only protection and <code class="docutils literal notranslate"><span class="pre">advise_file(DONTNEED)</span></code>. ROCm uses <code class="docutils literal notranslate"><span class="pre">_stream_readonly_image</span></code> with
+a 256 MiB pinned buffer via <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> to avoid anonymous-pinning blowup.</p></li>
+</ul>
+<p><strong>Generalization &amp; Limitations.</strong> Rated <strong>High · Zero-effort</strong>. Portable across all targets
+sharing a <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> implementation, forbids in-place weight permutation, and blocks
+synchronously on OS page faults when pages are cold on disk.</p>
+<p><a id="moe-cold-expert-offload"></a></p>
+</section>
+<section id="moe-cold-expert-host-offloading-async-pinned-bank-staging">
+<h2>3. MoE Cold-Expert Host Offloading &amp; Async Pinned Bank Staging<a class="headerlink" href="#moe-cold-expert-host-offloading-async-pinned-bank-staging" title="Link to this heading">#</a></h2>
+<p><strong>Background &amp; Motivation.</strong> Sparse MoE checkpoints can exceed single-GPU VRAM while
+activating only a fraction of experts per token. Keeping hot experts resident and streaming
+cold experts from pinned host RAM unlocks large MoE execution on constrained GPUs.</p>
+<p><strong>Implementation Architecture.</strong></p>
+<ul class="simple">
+<li><p><strong>Compile-time, model-agnostic IR design:</strong></p>
+<ul>
+<li><p><strong>Pure <code class="docutils literal notranslate"><span class="pre">imported</span></code> IR:</strong> Model importers emit standard <code class="docutils literal notranslate"><span class="pre">nn.moe_route</span></code> →
+<code class="docutils literal notranslate"><span class="pre">nn.grouped_matmul(x,</span> <span class="pre">W[E,</span> <span class="pre">N,</span> <span class="pre">K],</span> <span class="pre">expert_ids)</span></code> → <code class="docutils literal notranslate"><span class="pre">nn.moe_combine</span></code> with zero offloading
+flags or backend-specific ops.</p></li>
+<li><p><strong>Compiler-option trigger (<code class="docutils literal notranslate"><span class="pre">CompileOptions</span></code>):</strong> <code class="docutils literal notranslate"><span class="pre">--offload</span> <span class="pre">{none,auto,host}</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--weight-budget-mib</span> <span class="pre">&lt;MiB&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">--expert-profile</span> <span class="pre">&lt;path&gt;</span></code>, and <code class="docutils literal notranslate"><span class="pre">--dynamic-expert-slots</span> <span class="pre">&lt;N&gt;</span></code>.</p></li>
+<li><p><strong>Generic <code class="docutils literal notranslate"><span class="pre">plan_offload</span></code> pass (inside <code class="docutils literal notranslate"><span class="pre">plan-layout</span></code>):</strong> Compares total weight bytes
+against the effective per-chip budget. When weights fit, the pass is a no-op. When they
+exceed budget, it promotes indexed <code class="docutils literal notranslate"><span class="pre">[E,</span> <span class="pre">...]</span></code> expert weights into a format-agnostic
+<code class="docutils literal notranslate"><span class="pre">TieredWeightBank</span></code> (<code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/bufferization/memory_pool.py</span></code>, deriving aligned slot
+geometry via <code class="docutils literal notranslate"><span class="pre">BlockFormatTrait</span></code> for NVFP4, Q4_0, Q6_K, FP8, BF16, etc.) and rewrites the
+graph with three explicit, hardware-agnostic IR ops (<code class="docutils literal notranslate"><span class="pre">src/flagmega/ir/ops/mem/</span></code>):</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mem.bank_resolve(bank_ref,</span> <span class="pre">ids,</span> <span class="pre">layer_id)</span></code> — resolves <code class="docutils literal notranslate"><span class="pre">&lt;layer,</span> <span class="pre">expert&gt;</span></code> hits into
+device slot addresses (optionally updating device CLOCK cache state via
+<code class="docutils literal notranslate"><span class="pre">effect(&quot;read_write&quot;,</span> <span class="pre">&quot;bank_cache&quot;)</span></code>) and produces a cold <code class="docutils literal notranslate"><span class="pre">miss_plan</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mem.bank_stage_async(bank_ref,</span> <span class="pre">miss_plan,</span> <span class="pre">stage_buf)</span></code> — launches asynchronous host
+(or future NVMe) staging into <code class="docutils literal notranslate"><span class="pre">stage_buf</span></code> and returns an async completion token,
+exposing explicit overlap windows so the scheduler places <code class="docutils literal notranslate"><span class="pre">shared_expert</span></code> or resident
+compute concurrently between launch and wait.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mem.bank_wait(token,</span> <span class="pre">resident_addrs,</span> <span class="pre">stage_buf)</span></code> — synchronizes staging completion
+and yields a <code class="docutils literal notranslate"><span class="pre">BankSliceView</span></code> consumed by the <strong>unchanged</strong> <code class="docutils literal notranslate"><span class="pre">nn.grouped_matmul</span></code> op.</p></li>
+</ol>
+</li>
+<li><p><strong>Unified bucket &amp; single-stage kernel selection:</strong> In <code class="docutils literal notranslate"><span class="pre">small_t</span></code> (CUDA Graph) buckets,
+<code class="docutils literal notranslate"><span class="pre">mem.bank_stage_async</span></code> lowers to host-sync-free device zero-copy / mapped-ring access; in
+<code class="docutils literal notranslate"><span class="pre">prefill</span></code> (dynamic eager) buckets, it lowers to <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> async copy-stream staging
+with cross-layer lookahead. <code class="docutils literal notranslate"><span class="pre">nn.grouped_matmul</span></code> selects its indirect-bank variant via the
+standard single-stage <code class="docutils literal notranslate"><span class="pre">families/</span> <span class="pre">+</span> <span class="pre">&lt;arch&gt;.toml</span></code> rules.</p></li>
+</ul>
+</li>
+<li><p><strong>Runtime orchestration (<code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code>-backed):</strong></p>
+<ul>
+<li><p><strong>Modules:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/offload/stager.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code>),
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/offload/plan.py</span></code>, <code class="docutils literal notranslate"><span class="pre">lookahead.py</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">admission.py</span></code>, backed by <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> stream/event/async-DMA primitives
+and <code class="docutils literal notranslate"><span class="pre">source_bank_storage.py</span></code> pinned-host allocations via <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code>.</p></li>
+<li><p><strong>Staged banks &amp; overlap:</strong> Allocates multi-bank device staging—preferring 4 banks ×
+<code class="docutils literal notranslate"><span class="pre">MAX_STAGE_SLOTS=32</span></code> and falling back to 2 banks × <code class="docutils literal notranslate"><span class="pre">STAGE_SLOTS=8</span></code> when VRAM is tight—and
+overlaps <code class="docutils literal notranslate"><span class="pre">DeviceHal.memcpy_h2d_async</span></code> on <code class="docutils literal notranslate"><span class="pre">copy_stream</span></code> with resident MMA via
+<code class="docutils literal notranslate"><span class="pre">cold_copied</span></code> / <code class="docutils literal notranslate"><span class="pre">cold_consumed</span></code> events.</p></li>
+<li><p><strong>Prefill modes &amp; admission:</strong> Sparse staging snapshots cold routes per layer, supports
+copy-ahead (<code class="docutils literal notranslate"><span class="pre">COPY_AHEAD_MIN_TOKENS=256</span></code>, <code class="docutils literal notranslate"><span class="pre">COPY_AHEAD_EXPERTS=16</span></code>), and D2D-promotes hot
+experts when <code class="docutils literal notranslate"><span class="pre">active_tokens</span> <span class="pre">&lt;</span> <span class="pre">PREFILL_ADMIT_MAX_TOKENS</span></code> (512, max
+<code class="docutils literal notranslate"><span class="pre">MAX_SPARSE_ADMIT_PER_LAYER=24</span></code>). At <code class="docutils literal notranslate"><span class="pre">LOOKAHEAD_TOKEN_THRESHOLD=8192</span></code>, <code class="docutils literal notranslate"><span class="pre">begin_prefill</span></code>
+reads residency once before layer 0 and prefetches chunks across layers without per-layer
+syncs.</p></li>
+</ul>
+</li>
+</ul>
+<p><strong>Generalization &amp; Limitations.</strong> <strong>Good · Config / Params</strong> for IR/planning/runtime
+(any target whose <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> implements <code class="docutils literal notranslate"><span class="pre">supports_async_offload</span></code> + pinned memory reuses the
+entire <code class="docutils literal notranslate"><span class="pre">plan_offload</span></code> pass, <code class="docutils literal notranslate"><span class="pre">mem.bank_*</span></code> ops, and <code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code>), and
+<strong>Medium · Kernel / HAL</strong> for peak indirect-bank <code class="docutils literal notranslate"><span class="pre">grouped_matmul</span></code> microkernels. Misses remain
+PCIe H2D bandwidth bound and require sufficient pinned host RAM; direct <code class="docutils literal notranslate"><span class="pre">C++</span> <span class="pre">/</span> <span class="pre">FTT</span></code> expert
+bank execution is not yet wired.</p>
+<p><a id="expert-lru-cache"></a></p>
+</section>
+<section id="device-expert-lru-cache">
+<h2>4. Device Expert LRU Cache<a class="headerlink" href="#device-expert-lru-cache" title="Link to this heading">#</a></h2>
+<p><strong>Background &amp; Motivation.</strong> Static hot/cold splits degrade when prompt topics shift. A
+device-side cache inside the resident VRAM arena adapts to routing skew without host stalls.</p>
+<p><strong>Implementation Architecture.</strong></p>
+<ul class="simple">
+<li><p><strong>Modules:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/contracts/expert_cache.py</span></code> (<code class="docutils literal notranslate"><span class="pre">MAX_SLOTS=256</span></code>,
+<code class="docutils literal notranslate"><span class="pre">REFERENCE_WORDS=4</span></code>, <code class="docutils literal notranslate"><span class="pre">SLOT_COUNT</span></code>, <code class="docutils literal notranslate"><span class="pre">FIRST_SLOT</span></code>, <code class="docutils literal notranslate"><span class="pre">HAND</span></code>, <code class="docutils literal notranslate"><span class="pre">HITS</span></code>, <code class="docutils literal notranslate"><span class="pre">MISSES</span></code>, <code class="docutils literal notranslate"><span class="pre">COPY_MASK</span></code>,
+<code class="docutils literal notranslate"><span class="pre">REFERENCES</span></code>, <code class="docutils literal notranslate"><span class="pre">CACHE_HEADER=11</span></code>) and <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/offload/expert_cache.py</span></code>
+(<code class="docutils literal notranslate"><span class="pre">cache_tables</span></code>, <code class="docutils literal notranslate"><span class="pre">cold_slot_sources</span></code>, <code class="docutils literal notranslate"><span class="pre">TailBorrowController</span></code>).</p></li>
+<li><p><strong>Offset-table suffix &amp; CLOCK:</strong> <code class="docutils literal notranslate"><span class="pre">cache_tables</span></code> appends <code class="docutils literal notranslate"><span class="pre">resident_address</span></code> and per-layer
+second-chance CLOCK metadata after the <code class="docutils literal notranslate"><span class="pre">&lt;layer,</span> <span class="pre">expert&gt;</span></code> offset prefix, plus host shadow
+copies of dynamic core slots (allocated via <code class="docutils literal notranslate"><span class="pre">DeviceHal.alloc_pinned</span></code>) so evicted victims
+remain recoverable. Exposed in IR via <code class="docutils literal notranslate"><span class="pre">mem.bank_resolve</span></code> with <code class="docutils literal notranslate"><span class="pre">effect(&quot;read_write&quot;,</span> <span class="pre">&quot;bank_cache&quot;)</span></code>.</p></li>
+<li><p><strong>VRAM tail borrowing (optional <code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_vmm</span></code>):</strong> <code class="docutils literal notranslate"><span class="pre">TailBorrowController</span></code>
+temporarily lends tail resident slots to prefill scratch or elastic VMM KV pages
+(<code class="docutils literal notranslate"><span class="pre">borrow_kv_pages</span></code>, <code class="docutils literal notranslate"><span class="pre">return_kv_page</span></code>), evicting tail offsets on borrow and restoring
+weights plus CLOCK invariants (<code class="docutils literal notranslate"><span class="pre">_restore_clock_slots</span></code>) via <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> async D2D/H2D
+copies. On targets where <code class="docutils literal notranslate"><span class="pre">DeviceHal.supports_vmm</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, tail borrowing is cleanly
+skipped.</p></li>
+</ul>
+<p><strong>Generalization &amp; Limitations.</strong> Rated <strong>Medium · Kernel / HAL</strong>. Bounded by compile-time
+<code class="docutils literal notranslate"><span class="pre">MAX_SLOTS=256</span></code>; CLOCK update kernels and indirect-bank microkernels must exist for the
+active target/quant format, with no multi-GPU cache coherence yet.</p>
+<p><a id="host-staged-tables"></a></p>
+</section>
+<section id="host-staged-lookup-tables">
+<h2>5. Host-Staged Lookup Tables<a class="headerlink" href="#host-staged-lookup-tables" title="Link to this heading">#</a></h2>
+<p><strong>Background &amp; Motivation.</strong> Giant token embeddings, Per-Layer Embedding (PLE) tables, and
+N-gram hash tables span gigabytes yet touch only a few rows per token. Staging active rows
+from host memory preserves device VRAM for compute weights and KV caches.</p>
+<p><strong>Implementation Architecture.</strong></p>
+<ul class="simple">
+<li><p><strong>Modules:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/host_staged/decode_entry.py</span></code> (<code class="docutils literal notranslate"><span class="pre">HostStagedDecodeEntry</span></code>),
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/host_tables/</span></code> (<code class="docutils literal notranslate"><span class="pre">store.py</span></code>, <code class="docutils literal notranslate"><span class="pre">embeddings.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pages.py</span></code>),
+<code class="docutils literal notranslate"><span class="pre">HostTablePages</span></code>, <code class="docutils literal notranslate"><span class="pre">_HostRowFile</span></code>, <code class="docutils literal notranslate"><span class="pre">_populate_lookup_mapping</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/memory/host_tables/{gguf_tables,gguf_decoding,ngram_hash}.py</span></code>
+(<code class="docutils literal notranslate"><span class="pre">PleGgufHostTable</span></code>, <code class="docutils literal notranslate"><span class="pre">TokenEmbedGgufHostTable</span></code>, <code class="docutils literal notranslate"><span class="pre">ngram_rows</span></code>).</p></li>
+<li><p><strong>Page &amp; decode flow:</strong> Verifies <code class="docutils literal notranslate"><span class="pre">manifest[&quot;host_staging&quot;]</span></code>, binds <code class="docutils literal notranslate"><span class="pre">ArtifactHostLookupTable</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">ArtifactHostTokenEmbedding</span></code> / <code class="docutils literal notranslate"><span class="pre">ExternalHostTokenEmbedding</span></code>, maps shards with
+<code class="docutils literal notranslate"><span class="pre">MADV_RANDOM</span></code> for decode or coalesced <code class="docutils literal notranslate"><span class="pre">MADV_WILLNEED</span></code> / <code class="docutils literal notranslate"><span class="pre">POSIX_FADV_WILLNEED</span></code> for batches
+(optionally locking RAM via <code class="docutils literal notranslate"><span class="pre">mlock</span></code> / <code class="docutils literal notranslate"><span class="pre">MADV_POPULATE_READ</span></code>), decodes FP8/Q8_0/GGUF rows
+on CPU, and uploads active rows via <code class="docutils literal notranslate"><span class="pre">device_namespace</span></code>.</p></li>
+</ul>
+<p><strong>Generalization &amp; Limitations.</strong> Rated <strong>High · Zero-effort</strong>. Works across GPU, CPU, and
+Hexagon PLE pipelines, but targets batch-one stateful decode (not integrated into
+<code class="docutils literal notranslate"><span class="pre">ContinuousBatchEngine</span></code> or SpacemiT K3) with CPU-side row decode.</p>
+<p><a id="hexagon-chunked-rdata"></a></p>
+</section>
+<section id="chunked-rdata-streaming-fastrpc-offload">
+<h2>6. Chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code> Streaming &amp; FastRPC Offload<a class="headerlink" href="#chunked-rdata-streaming-fastrpc-offload" title="Link to this heading">#</a></h2>
+<p><strong>Background &amp; Motivation.</strong> Hexagon DSPs have a ~2.75 GB 32-bit FastRPC mapping space—too
+small for a full model part—while synchronous per-part map/unmap adds ~0.3 ms overhead.</p>
+<p><strong>Implementation Architecture.</strong></p>
+<ul class="simple">
+<li><p><strong>Modules:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/codegen/cpp/platforms/hexagon/chunks.py</span></code> (<code class="docutils literal notranslate"><span class="pre">chunks_of</span></code>,
+<code class="docutils literal notranslate"><span class="pre">chunk_table</span></code>, <code class="docutils literal notranslate"><span class="pre">TABLE_MAGIC</span></code>, <code class="docutils literal notranslate"><span class="pre">TABLE_SYMBOL=&quot;flagmega_rdata_chunk_table&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">plan_finished_chunks</span></code>), <code class="docutils literal notranslate"><span class="pre">chunk_projection.py</span></code> (<code class="docutils literal notranslate"><span class="pre">attach_hexagon_rdata_chunks</span></code>), and
+<code class="docutils literal notranslate"><span class="pre">src/ftt/include/ftt/arch/hexagon/memory.h</span></code>.</p></li>
+<li><p><strong>Chunk table &amp; projection:</strong> <code class="docutils literal notranslate"><span class="pre">chunks_of</span></code> splits <code class="docutils literal notranslate"><span class="pre">rdata</span></code> at layer boundaries (or
+<code class="docutils literal notranslate"><span class="pre">max_chunk_bytes</span></code>) and standalone weights (<code class="docutils literal notranslate"><span class="pre">token_embd</span></code>, <code class="docutils literal notranslate"><span class="pre">output_norm</span></code>), rewriting refs
+to <code class="docutils literal notranslate"><span class="pre">ftt_rdata_chunk[k]</span></code> launch args. The checksummed <code class="docutils literal notranslate"><span class="pre">flagmega_rdata_chunk_table</span></code>
+(1–4096 chunks) is verified against the manifest by <code class="docutils literal notranslate"><span class="pre">fmr_manifest_check_library</span></code>.</p></li>
+<li><p><strong>Last-reader release:</strong> <code class="docutils literal notranslate"><span class="pre">plan_finished_chunks</span></code> tags each chunk’s last consumer with
+<code class="docutils literal notranslate"><span class="pre">ftt_hexagon_chunk_done(base)</span></code>. On DSP, QuRT thread <code class="docutils literal notranslate"><span class="pre">ftt_window_worker</span></code> caps active
+mappings at <code class="docutils literal notranslate"><span class="pre">window_bytes_max</span> <span class="pre">=</span> <span class="pre">2500</span> <span class="pre">MiB</span></code>, unmapping finished chunks and pre-mapping the
+next program’s chunks via <code class="docutils literal notranslate"><span class="pre">__wrap_HAP_mmap</span></code>.</p></li>
+</ul>
+<p><strong>Generalization &amp; Limitations.</strong> Rated <strong>Low · Hardware-Bound</strong>. Tied to Hexagon FastRPC
+memory semantics with compile-time chunk boundaries for sequential DSP runs.</p>
+<p><a id="ssd-offloading"></a></p>
+</section>
+<section id="direct-ssd-nvme-async-offloading-current-gap-roadmap">
+<h2>7. Direct SSD / NVMe Async Offloading (Current Gap &amp; Roadmap)<a class="headerlink" href="#direct-ssd-nvme-async-offloading-current-gap-roadmap" title="Link to this heading">#</a></h2>
+<p><strong>Background &amp; Motivation.</strong> When weights plus long-context KV caches exceed both VRAM and
+host DRAM, inference needs direct async NVMe streaming and SSD KV spillover without OS
+page-fault stalls.</p>
+<p><strong>Implementation Architecture (Current Gap &amp; Roadmap).</strong></p>
+<ul class="simple">
+<li><p><strong>Current status:</strong> <strong>Not implemented.</strong> Disk-backed access in <code class="docutils literal notranslate"><span class="pre">readonly/residency.py</span></code>
+and <code class="docutils literal notranslate"><span class="pre">host_tables/pages.py</span></code> relies purely on Linux <code class="docutils literal notranslate"><span class="pre">mmap</span></code> page cache plus best-effort
+<code class="docutils literal notranslate"><span class="pre">MADV_WILLNEED</span></code> / <code class="docutils literal notranslate"><span class="pre">POSIX_FADV_WILLNEED</span></code> hints.</p></li>
+<li><p><strong>Why <code class="docutils literal notranslate"><span class="pre">mmap</span></code> is insufficient:</strong> Cold reads stall synchronously on page faults, models
+exceeding host RAM trigger kernel double-buffering and eviction thrashing, there is no
+bounded-depth async completion queue or NVMe-to-GPU DMA bypass, and KV blocks cannot
+spill below VRAM.</p></li>
+<li><p><strong>Required layers:</strong> (1) L0/L5 <code class="docutils literal notranslate"><span class="pre">O_DIRECT</span></code> + <code class="docutils literal notranslate"><span class="pre">io_uring</span></code> (optional GPUDirect Storage) async
+block engine with aligned pinned ring buffers; (2) explicit-fence weight streamer feeding
+<code class="docutils literal notranslate"><span class="pre">ColdExpertPrefillStager</span></code> and <code class="docutils literal notranslate"><span class="pre">HostTablePages</span></code>; (3) SSD KV tier extending
+<code class="docutils literal notranslate"><span class="pre">PagedKVBlockManager</span></code> with non-blocking request pause/swap-in.</p></li>
+</ul>
+<p><strong>Generalization &amp; Limitations.</strong> <strong>N/A · Unimplemented</strong>. Models larger than host RAM risk
+<code class="docutils literal notranslate"><span class="pre">mmap</span></code> thrashing and KV caches remain strictly VRAM-resident.</p>
+</section>
+<hr class="docutils" />
+<section id="review-checkpoints-verification">
+<h2>Review Checkpoints &amp; Verification<a class="headerlink" href="#review-checkpoints-verification" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/features/memory_offloading/<span class="w"> </span>-q
+flagmega<span class="w"> </span>lint<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>deps<span class="w"> </span>runtime.offload<span class="w"> </span>--json
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">Core Foundations: ABI, Artifacts &amp; Runtime</span></a></p></li>
+<li><p><a class="reference internal" href="../guides/hexagon.html"><span class="std std-doc">Workflow Guide: Hexagon Deployment</span></a></p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/runtime.html"><span class="std std-doc">Code Atlas: Runtime</span></a> · <a class="reference internal" href="../atlas/subsystems/artifacts.html"><span class="std std-doc">Artifacts</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="execution-and-acceleration.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Execution &amp; Hardware Acceleration</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="quantization-and-formats.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Quantization &amp; Checkpoint Formats</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-support-generalization-matrix">Backend Support &amp; Generalization Matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#orthogonal-hosthal-devicehal-memory-abstraction">1. Orthogonal <code class="docutils literal notranslate"><span class="pre">HostHal</span></code> × <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> Memory Abstraction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-copy-read-only-rdata-mmap-residency">2. Zero-Copy Read-Only <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> Residency</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moe-cold-expert-host-offloading-async-pinned-bank-staging">3. MoE Cold-Expert Host Offloading &amp; Async Pinned Bank Staging</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-expert-lru-cache">4. Device Expert LRU Cache</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#host-staged-lookup-tables">5. Host-Staged Lookup Tables</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chunked-rdata-streaming-fastrpc-offload">6. Chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code> Streaming &amp; FastRPC Offload</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#direct-ssd-nvme-async-offloading-current-gap-roadmap">7. Direct SSD / NVMe Async Offloading (Current Gap &amp; Roadmap)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-checkpoints-verification">Review Checkpoints &amp; Verification</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_zh/features/memory-and-offloading.html">中文</a></body>
+</html>

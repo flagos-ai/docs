@@ -30,7 +30,7 @@ and timing boundary before collecting runs.
 | --- | --- | --- |
 | Import profile | Source-runtime behavior, profile revision, and observable numerical choices recorded in IR | Bitwise identity across every backend and relaxed rewrite |
 | `MaterializationContract/v2` | Versioned storage representation and numerical preparation of readonly values | Inference-time sampling choices |
-| `flagmega lint` | Architecture, taxonomy, static checks, and coding style | Model-level numerical acceptance |
+| `flagmega lint` | Architecture, taxonomy, static checks, coding style, size/surface budgets, and debt ratchet | Model-level numerical acceptance |
 | `flagmega opt gate` | Required verified evidence and recorded decisions for an optimization run | Replacing evidence with a measured-looking summary |
 | `flagmega query` | Read-only source and registry lookup with paths and line numbers | Executing a pass, applying a selection, or certifying correctness |
 
@@ -73,13 +73,12 @@ followed by a widening cast with this form is a relaxed transform.
 ## Activation quantization
 
 Quantizing a projection's activations is a numerical choice, so it is an attribute of the
-projection in the typed IR (`activation_quantization` on `math.block_scaled_matmul` and
-`nn.matmul_glu`), part of the semantic hash, kept by every checkpoint and resume, and sealed
+projection in the typed IR (`activation_quantization` on `math.matmul`), part of the semantic hash, kept by every checkpoint and resume, and sealed
 in the artifact's IR. Templates implement the choice the IR makes; they do not make it.
 
 | Value | Weights | Contract |
 | --- | --- | --- |
-| `dynamic_fp8` (default) | FP8 E4M3 | Per-block dynamic FP8 activations |
+| `dynamic_fp8` | FP8 E4M3 | Per-block dynamic FP8 activations |
 | `dynamic_fp8_sm90` | FP8 E4M3 | SM90 reciprocal FP8 quantization, BF16 input |
 | `none` | FP8 E4M3 | Original activations |
 | `q8_1_rne` | native IQ4_XS | Per group of 32 BF16 activations: `inverse = fl32(127 / amax)` (correctly rounded FP32 quotient), `q = rne(fl32(x * inverse))` (the product rounded to FP32, then half to even, as INT8), `scale = fp16(fl32(amax / 127))`; llama.cpp's MMVQ `q8_1` activation format. Native weight scales are unchanged. |
@@ -120,14 +119,18 @@ actual hardware and stated workload, including repeated runs and results inside 
 
 ```sh
 flagmega lint --json
-flagmega lint --pack arch --pack taxonomy --pack static --pack style --json
+flagmega lint --pack arch --pack taxonomy --pack static --pack style --pack budget --pack ratchet --json
 flagmega opt gate --work-dir "$RUN" --stage done --json
 ```
 
-The full lint command runs 16 rules in four packs. `arch` checks layers and isolation
-(5 rules), `taxonomy` checks placement and names (7), `static` checks templates, stubs,
-and safety (3), and `style` runs the repository's Ruff gate (1). The optimization gate
-evaluates recorded evidence for the existing run at `RUN`.
+The full lint command runs **28 rules across six packs**: `arch` checks layer DAG,
+isolation, and purity (14 rules, including `arch/portable-template-purity`,
+`arch/schedule-config-purity`, and `arch/abi-and-core-purity`), `taxonomy` checks placement and names (7 rules), `static`
+checks templates, stubs, and safety (3 rules), `style` runs the repository's Ruff gate
+(1 rule), `budget` enforces file/directory size and core surface ceilings (2 rules), and
+`ratchet` validates debt-ledger monotonicity (1 rule). See the
+[CLI lint reference](../reference/cli.md#lint) for the full rule list. The optimization
+gate evaluates recorded evidence for the existing run at `RUN`.
 
 ### Progressive disclosure for agents
 

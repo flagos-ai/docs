@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="troubleshooting.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="由外向内排查：安装 → 导入 → 编译 → codegen → artifact → 运行时。每一层都有各自的报错， CLI 的退出码会告诉你是哪一层失败。 安装: import triton 时报 GLIBCXX_3.4.30 not found: FlagTree 的 libtriton.so 是针对比你的环境 libstdc++ 更新的 C++ 运行时构建的。 如果缺 GLIBCXX_3.4.30 ： 往环境里装一个更新的 libstdcxx-ng （Conda： conda install -c conda-forge libstdcxx-ng ），或, 在编译会话中把 LD_L..." />
+<meta property="og:description" content="排查问题建议由外向内逐层定位：安装 → 导入 → 编译 → 代码生成 → artifact → 运行时。每一层 都有各自明确的报错信息，CLI 的退出码也能直接告诉你失败发生在哪一层。 安装: 导入 triton 时提示 GLIBCXX_3.4.30 not found: FlagTree 的 libtriton.so 是针对比你当前环境更新的 C++ 运行时（ libstdc++ ）编译的。 如果输出中缺少 GLIBCXX_3.4.30 ： 在当前环境中安装更新版本的 libstdcxx-ng （Conda 环境可执行： conda install -c conda-forge lib..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="由外向内排查：安装 → 导入 → 编译 → codegen → artifact → 运行时。每一层都有各自的报错， CLI 的退出码会告诉你是哪一层失败。 安装: import triton 时报 GLIBCXX_3.4.30 not found: FlagTree 的 libtriton.so 是针对比你的环境 libstdc++ 更新的 C++ 运行时构建的。 如果缺 GLIBCXX_3.4.30 ： 往环境里装一个更新的 libstdcxx-ng （Conda： conda install -c conda-forge libstdcxx-ng ），或, 在编译会话中把 LD_L..." />
+<meta name="description" content="排查问题建议由外向内逐层定位：安装 → 导入 → 编译 → 代码生成 → artifact → 运行时。每一层 都有各自明确的报错信息，CLI 的退出码也能直接告诉你失败发生在哪一层。 安装: 导入 triton 时提示 GLIBCXX_3.4.30 not found: FlagTree 的 libtriton.so 是针对比你当前环境更新的 C++ 运行时（ libstdc++ ）编译的。 如果输出中缺少 GLIBCXX_3.4.30 ： 在当前环境中安装更新版本的 libstdcxx-ng （Conda 环境可执行： conda install -c conda-forge lib..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>故障排查 &#8212; FlagMega 文档中心</title>
@@ -70,7 +70,7 @@
     <script src="_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="_static/tippy/troubleshooting.f68be42b-997d-4f82-a406-7fa2ef04ad47.js"></script>
+    <script defer="defer" src="_static/tippy/troubleshooting.bca694c6-d8af-44bf-8617-f2e142f2eb28.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'troubleshooting';</script>
@@ -80,7 +80,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="QQ 群" href="community/qq.html" />
-    <link rel="prev" title="FAQ" href="faq.html" />
+    <link rel="prev" title="常见问题（FAQ）" href="faq.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -413,47 +413,101 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="start/installation.html">安装</a></li>
-<li class="toctree-l1"><a class="reference internal" href="start/quickstart.html">快速开始：五分钟上手 IR</a></li>
-<li class="toctree-l1"><a class="reference internal" href="start/first-model.html">你的第一个模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="start/first-model.html">跑通第一个模型</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="guides/import.html">导入</a></li>
-<li class="toctree-l1"><a class="reference internal" href="guides/edit-and-resume.html">编辑与继续</a></li>
-<li class="toctree-l1"><a class="reference internal" href="guides/artifacts.html">Artifact</a></li>
-<li class="toctree-l1"><a class="reference internal" href="guides/serving.html">服务</a></li>
-<li class="toctree-l1"><a class="reference internal" href="guides/benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/benchmarking.html">性能基准测试</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guides/distributed.html">分布式执行</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agents/README.html">Agent 接入指南</a></li>
 <li class="toctree-l1"><a class="reference internal" href="agents/prompts.html">提示词库</a></li>
-<li class="toctree-l1"><a class="reference internal" href="agents/skill.html">开发者 skill</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="features/index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features/speculative-and-sampling.html">推测解码与采样</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="design/index.html">架构与设计评审中心</a></li>
-<li class="toctree-l1"><a class="reference internal" href="guides/reviewing-changes.html">审阅改动</a></li>
-<li class="toctree-l1"><a class="reference internal" href="design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/00-architecture.html">系统分层与五轴分类法</a></li>
 <li class="toctree-l1"><a class="reference internal" href="design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
-<li class="toctree-l1"><a class="reference internal" href="design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
-<li class="toctree-l1"><a class="reference internal" href="design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
-<li class="toctree-l1"><a class="reference internal" href="design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="reference/cli.html">CLI 参考</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/stages.html">编译阶段</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/artifact-format.html">Artifact 格式</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reference/environment.html">环境</a></li>
-<li class="toctree-l1"><a class="reference internal" href="faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">常见问题（FAQ）</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">故障排查</a></li>
 <li class="toctree-l1"><a class="reference internal" href="community/qq.html">QQ 群</a></li>
 </ul>
@@ -608,10 +662,10 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">安装</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import-triton-glibcxx-3-4-30-not-found">import <code class="docutils literal notranslate"><span class="pre">triton</span></code> 时报 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#triton-glibcxx-3-4-30-not-found">导入 <code class="docutils literal notranslate"><span class="pre">triton</span></code> 时提示 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#no-module-named-flagmega"><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">flagmega</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-command-not-found"><code class="docutils literal notranslate"><span class="pre">flagmega:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-flagmega">FlagTree 与 FlagMega 不一致</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-flagmega">FlagTree 与 FlagMega 版本不匹配</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">导入</a><ul class="nav section-nav flex-column">
@@ -629,10 +683,10 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unknown-compiler-stop-boundary"><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">compiler</span> <span class="pre">stop</span> <span class="pre">boundary</span> <span class="pre">'...'</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-bufferize-optimization-level-requires-resuming-before-bufferize"><code class="docutils literal notranslate"><span class="pre">Changing</span> <span class="pre">bufferize</span> <span class="pre">optimization</span> <span class="pre">level</span> <span class="pre">requires</span> <span class="pre">resuming</span> <span class="pre">before</span> <span class="pre">Bufferize</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reviewrequired">退出码 30 / <code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">打包时内存不足</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#oom">打包权重时内存不足（OOM）</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#codegen">Codegen</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">代码生成</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-kernel-family-without-a-c-template-raises-at-compile-time"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">kernel</span> <span class="pre">family</span> <span class="pre">without</span> <span class="pre">a</span> <span class="pre">C++</span> <span class="pre">template</span> <span class="pre">raises</span> <span class="pre">at</span> <span class="pre">compile</span> <span class="pre">time</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-hand-edited-or-stale-so-is-rejected"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">hand-edited</span> <span class="pre">or</span> <span class="pre">stale</span> <span class="pre">.so</span> <span class="pre">is</span> <span class="pre">rejected</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cpp-max-registers"><code class="docutils literal notranslate"><span class="pre">--cpp-max-registers</span></code> 被拒绝</a></li>
@@ -641,12 +695,12 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact">Artifact</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#executable-artifacts-with-readonly-data-buffers-require-a-checkpoint"><code class="docutils literal notranslate"><span class="pre">Executable</span> <span class="pre">artifacts</span> <span class="pre">with</span> <span class="pre">readonly-data</span> <span class="pre">buffers</span> <span class="pre">require</span> <span class="pre">a</span> <span class="pre">checkpoint</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-verify"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">verify</span></code> 失败</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-run-runtimecontracterror"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code> 报 <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">artifact 跑在了错误的设备上</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-run-runtimecontracterror"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code> 抛出 <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Artifact 运行在错误的设备上</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">测试</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">报告问题</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">上报问题</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
 </ul>
             </nav>
@@ -661,139 +715,141 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
 <h1>故障排查<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>由外向内排查：安装 → 导入 → 编译 → codegen → artifact → 运行时。每一层都有各自的报错，
-CLI 的退出码会告诉你是哪一层失败。</p>
+<p>排查问题建议由外向内逐层定位：安装 → 导入 → 编译 → 代码生成 → artifact → 运行时。每一层
+都有各自明确的报错信息，CLI 的退出码也能直接告诉你失败发生在哪一层。</p>
 <section id="id2">
 <h2>安装<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<section id="import-triton-glibcxx-3-4-30-not-found">
-<h3>import <code class="docutils literal notranslate"><span class="pre">triton</span></code> 时报 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code><a class="headerlink" href="#import-triton-glibcxx-3-4-30-not-found" title="Link to this heading">#</a></h3>
-<p>FlagTree 的 <code class="docutils literal notranslate"><span class="pre">libtriton.so</span></code> 是针对比你的环境 <code class="docutils literal notranslate"><span class="pre">libstdc++</span></code> 更新的 C++ 运行时构建的。</p>
+<section id="triton-glibcxx-3-4-30-not-found">
+<h3>导入 <code class="docutils literal notranslate"><span class="pre">triton</span></code> 时提示 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code><a class="headerlink" href="#triton-glibcxx-3-4-30-not-found" title="Link to this heading">#</a></h3>
+<p>FlagTree 的 <code class="docutils literal notranslate"><span class="pre">libtriton.so</span></code> 是针对比你当前环境更新的 C++ 运行时（<code class="docutils literal notranslate"><span class="pre">libstdc++</span></code>）编译的。</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>strings<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CONDA_PREFIX</span><span class="k">:-</span><span class="p">/usr</span><span class="si">}</span><span class="s2">/lib/libstdc++.so.6"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>GLIBCXX_3.4.3
 </pre></div>
 </div>
-<p>如果缺 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span></code>：</p>
+<p>如果输出中缺少 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span></code>：</p>
 <ul class="simple">
-<li><p>往环境里装一个更新的 <code class="docutils literal notranslate"><span class="pre">libstdcxx-ng</span></code>（Conda：<code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">-c</span> <span class="pre">conda-forge</span> <span class="pre">libstdcxx-ng</span></code>），或</p></li>
-<li><p>在编译会话中把 <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> 指向该工具链的 <code class="docutils literal notranslate"><span class="pre">libstdc++</span></code>。</p></li>
+<li><p>在当前环境中安装更新版本的 <code class="docutils literal notranslate"><span class="pre">libstdcxx-ng</span></code>（Conda 环境可执行：
+<code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">-c</span> <span class="pre">conda-forge</span> <span class="pre">libstdcxx-ng</span></code>），或者</p></li>
+<li><p>在编译会话中将 <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> 指向新版工具链的 <code class="docutils literal notranslate"><span class="pre">libstdc++</span></code>。</p></li>
 </ul>
-<p>不要就地替换系统 <code class="docutils literal notranslate"><span class="pre">libstdc++</span></code>；请用环境。这个失败发生在 import 阶段，早于任何 FlagMega
-代码运行。</p>
+<p>不要直接原地替换系统级 <code class="docutils literal notranslate"><span class="pre">libstdc++</span></code>，请通过独立环境解决。该错误发生在导入阶段，早于任何
+FlagMega 代码执行。</p>
 </section>
 <section id="no-module-named-flagmega">
 <h3><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">flagmega</span></code><a class="headerlink" href="#no-module-named-flagmega" title="Link to this heading">#</a></h3>
-<p>你在 checkout 之外且没有安装。要么从 checkout 安装（<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>），要么
-仅在开发时用 <code class="docutils literal notranslate"><span class="pre">PYTHONPATH=src</span></code> 运行。</p>
+<p>你在仓库目录外运行，且尚未安装该包。请在仓库目录中执行安装（<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>），
+或在仅用于本地开发时通过 <code class="docutils literal notranslate"><span class="pre">PYTHONPATH=src</span></code> 运行。</p>
 </section>
 <section id="flagmega-command-not-found">
 <h3><code class="docutils literal notranslate"><span class="pre">flagmega:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code><a class="headerlink" href="#flagmega-command-not-found" title="Link to this heading">#</a></h3>
-<p>console script 不在 <code class="docutils literal notranslate"><span class="pre">PATH</span></code> 上，或你处在另一个环境里。先用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">flagmega</span></code> 确认包，
-再从 checkout 用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> 重装。</p>
+<p>控制台入口脚本不在 <code class="docutils literal notranslate"><span class="pre">PATH</span></code> 中，或者你未激活对应的 Python 环境。可先用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">flagmega</span></code>
+确认包是否可用，再在仓库目录中重新执行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>。</p>
 </section>
 <section id="flagtree-flagmega">
-<h3>FlagTree 与 FlagMega 不一致<a class="headerlink" href="#flagtree-flagmega" title="Link to this heading">#</a></h3>
-<p>FlagTree 升级可能改变 target 行为或生成的源码。在固定 revision 上重装 FlagTree，然后重装
-FlagMega。重新生成 artifact；不要跨不兼容的 revision 复用 artifact。</p>
+<h3>FlagTree 与 FlagMega 版本不匹配<a class="headerlink" href="#flagtree-flagmega" title="Link to this heading">#</a></h3>
+<p>升级 FlagTree 可能会改变 target 行为或生成源码。请将 FlagTree 重新安装到固定 revision，
+再重新安装 FlagMega，并重新生成 artifact；不要跨不兼容的 revision 复用旧 artifact。</p>
 </section>
 </section>
 <section id="id3">
 <h2>导入<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <section id="flagmega-has-no-importer-for-architectures-model-type">
 <h3><code class="docutils literal notranslate"><span class="pre">FlagMega</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...</span> <span class="pre">importer</span> <span class="pre">for</span> <span class="pre">architectures=...,</span> <span class="pre">model_type=...</span></code><a class="headerlink" href="#flagmega-has-no-importer-for-architectures-model-type" title="Link to this heading">#</a></h3>
-<p>该家族不受支持，或 <code class="docutils literal notranslate"><span class="pre">--model</span></code> 指错了目录。指向包含 <code class="docutils literal notranslate"><span class="pre">config.json</span></code> 的目录。报错会列出它看到
-的 key；把它们与<a class="reference internal" href="guides/import.html"><span class="std std-doc">导入</span></a>里的表对照。</p>
+<p>该模型家族暂不受支持，或者 <code class="docutils literal notranslate"><span class="pre">--model</span></code> 指向了错误的目录。请确保路径指向包含 <code class="docutils literal notranslate"><span class="pre">config.json</span></code>
+的目录。报错会列出实际读取到的键，可对照<a class="reference internal" href="guides/import.html"><span class="std std-doc">导入指南</span></a>中的表格核对。</p>
 </section>
 <section id="importer-dispatch-is-ambiguous">
 <h3><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code><a class="headerlink" href="#importer-dispatch-is-ambiguous" title="Link to this heading">#</a></h3>
-<p>有两个 registry 条目匹配。这是编译器 bug；请上报 config key。不要通过编辑 checkpoint 来
-绕过。</p>
+<p>注册表中有两个导入器同时匹配。这属于编译器缺陷，请上报对应的配置键，不要通过手动修改
+checkpoint 来绕过。</p>
 </section>
 <section id="importer-supports-layer-import-but-has-no-full-model-importer">
 <h3><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">...</span> <span class="pre">supports</span> <span class="pre">layer</span> <span class="pre">import</span> <span class="pre">but</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">full-model</span> <span class="pre">importer</span></code><a class="headerlink" href="#importer-supports-layer-import-but-has-no-full-model-importer" title="Link to this heading">#</a></h3>
-<p>对 layer 导入器支持的 checkpoint 使用 <code class="docutils literal notranslate"><span class="pre">--layer</span></code>。要 full-model 支持，请检查模型配置及其
-权重格式。</p>
+<p>对于仅提供单层导入器的 checkpoint，请使用 <code class="docutils literal notranslate"><span class="pre">--layer</span></code>。若需要整模型导入，请核对模型配置及其
+权重格式是否受整模型支持。</p>
 </section>
 <section id="numerical-profile-does-not-match-the-saved-ir">
 <h3><code class="docutils literal notranslate"><span class="pre">--numerical-profile</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">match</span> <span class="pre">the</span> <span class="pre">saved</span> <span class="pre">IR</span></code><a class="headerlink" href="#numerical-profile-does-not-match-the-saved-ir" title="Link to this heading">#</a></h3>
-<p>编译之前用想要的数值 profile 重新导入 checkpoint。</p>
+<p>在编译前，请使用目标 numerical profile 重新导入该 checkpoint。</p>
 </section>
 <section id="gguf-checkpoint">
 <h3>GGUF checkpoint 被拒绝<a class="headerlink" href="#gguf-checkpoint" title="Link to this heading">#</a></h3>
-<p>安装 <code class="docutils literal notranslate"><span class="pre">.[gguf]</span></code> extra。safetensors 目录需要 <code class="docutils literal notranslate"><span class="pre">.[safetensors]</span></code>。</p>
+<p>请安装 <code class="docutils literal notranslate"><span class="pre">.[gguf]</span></code> extra。safetensors 目录格式则需要安装 <code class="docutils literal notranslate"><span class="pre">.[safetensors]</span></code>。</p>
 </section>
 </section>
 <section id="id4">
 <h2>编译<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <section id="unknown-flagmega-target">
 <h3><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">FlagMega</span> <span class="pre">target</span> <span class="pre">'...'</span></code><a class="headerlink" href="#unknown-flagmega-target" title="Link to this heading">#</a></h3>
-<p>该 target 未在本次构建中注册。<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">flagmega</span> <span class="pre">--help</span></code> 列出可选值。检查拼写，以及
-FlagTree/FlagMega 的 revision 是否不匹配。</p>
+<p>当前构建未注册该 target。可执行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">flagmega</span> <span class="pre">--help</span></code> 查看可用选项，并检查是否存在
+拼写错误或 FlagTree/FlagMega 版本不一致。</p>
 </section>
 <section id="target-does-not-support-explicit-placements">
 <h3><code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">'...'</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">support</span> <span class="pre">explicit</span> <span class="pre">placements.</span></code><a class="headerlink" href="#target-does-not-support-explicit-placements" title="Link to this heading">#</a></h3>
-<p>你把 <code class="docutils literal notranslate"><span class="pre">--placement</span></code> 传给了一个没有 <code class="docutils literal notranslate"><span class="pre">with_placement</span></code> 的 target。去掉该标志，或换一个支持它的
-target。</p>
+<p>你对未实现 <code class="docutils literal notranslate"><span class="pre">with_placement</span></code> 的 target 传入了 <code class="docutils literal notranslate"><span class="pre">--placement</span></code>。请移除该参数，或改用支持显式
+placement 的 target。</p>
 </section>
 <section id="dump-flags-require-compileoptions-work-dir-cli-work-dir">
 <h3><code class="docutils literal notranslate"><span class="pre">Dump</span> <span class="pre">flags</span> <span class="pre">require</span> <span class="pre">CompileOptions.work_dir</span> <span class="pre">(CLI:</span> <span class="pre">--work-dir).</span></code><a class="headerlink" href="#dump-flags-require-compileoptions-work-dir-cli-work-dir" title="Link to this heading">#</a></h3>
-<p>使用 <code class="docutils literal notranslate"><span class="pre">--dump-flags</span></code> 或 <code class="docutils literal notranslate"><span class="pre">--emit-every-stage</span></code> 时加上 <code class="docutils literal notranslate"><span class="pre">--work-dir</span> <span class="pre">DIR</span></code>。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--dump-flags</span></code> 或 <code class="docutils literal notranslate"><span class="pre">--emit-every-stage</span></code> 时，必须同时传入 <code class="docutils literal notranslate"><span class="pre">--work-dir</span> <span class="pre">DIR</span></code>。</p>
 </section>
 <section id="unknown-compiler-stop-boundary">
 <h3><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">compiler</span> <span class="pre">stop</span> <span class="pre">boundary</span> <span class="pre">'...'</span></code><a class="headerlink" href="#unknown-compiler-stop-boundary" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">--stop-after</span></code> 接受阶段名、组名或输出状态。查<a class="reference internal" href="reference/stages.html"><span class="std std-doc">阶段</span></a>。该错误在流水线
-运行之前抛出，所以没有任何决策被冻结。</p>
+<p><code class="docutils literal notranslate"><span class="pre">--stop-after</span></code> 接受 stage 名称、stage 分组名或输出状态名，详见<a class="reference internal" href="reference/stages.html"><span class="std std-doc">阶段参考</span></a>。
+该错误会在流水线启动前抛出，因此不会冻结任何编译决策。</p>
 </section>
 <section id="changing-bufferize-optimization-level-requires-resuming-before-bufferize">
 <h3><code class="docutils literal notranslate"><span class="pre">Changing</span> <span class="pre">bufferize</span> <span class="pre">optimization</span> <span class="pre">level</span> <span class="pre">requires</span> <span class="pre">resuming</span> <span class="pre">before</span> <span class="pre">Bufferize</span></code><a class="headerlink" href="#changing-bufferize-optimization-level-requires-resuming-before-bufferize" title="Link to this heading">#</a></h3>
-<p>buffer plan 是封闭契约。在 <code class="docutils literal notranslate"><span class="pre">bufferize</span></code> 之前的 checkpoint resume，并在那里设置
-<code class="docutils literal notranslate"><span class="pre">--bufferize-opt-level</span></code>。</p>
+<p>buffer plan 是一份封闭契约。如需修改 <code class="docutils literal notranslate"><span class="pre">--bufferize-opt-level</span></code>，必须从 <code class="docutils literal notranslate"><span class="pre">bufferize</span></code> 之前的
+checkpoint 恢复编译并在恢复时设置该参数。</p>
 </section>
 <section id="reviewrequired">
 <h3>退出码 30 / <code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code><a class="headerlink" href="#reviewrequired" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">--require-review</span></code> 在 selection point 停下了。inspect 这个 checkpoint，选择或编辑，然后
-resume。不要重试同一条命令指望不同结果。</p>
+<p><code class="docutils literal notranslate"><span class="pre">--require-review</span></code> 在某个 selection point 处停下来等待评审。请检查该 checkpoint、做出
+选择或编辑 IR，然后再恢复编译。不要反复重试同一条命令指望得到不同结果。</p>
+</section>
+<section id="oom">
+<h3>打包权重时内存不足（OOM）<a class="headerlink" href="#oom" title="Link to this heading">#</a></h3>
+<p>编译器在打包过程中需要同时读取源 checkpoint 并写出打包镜像。可以通过 <code class="docutils literal notranslate"><span class="pre">--rdata-cache-dir</span></code>
+复用已打包镜像、关闭其他占用内存的任务，或先编译单层验证路径。</p>
+</section>
 </section>
 <section id="id5">
-<h3>打包时内存不足<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
-<p>编译器持有源 checkpoint 并写出打包镜像。用 <code class="docutils literal notranslate"><span class="pre">--rdata-cache-dir</span></code> 复用镜像、关掉其他任务，
-或先编译一个 layer 验证路径。</p>
-</section>
-</section>
-<section id="codegen">
-<h2>Codegen<a class="headerlink" href="#codegen" title="Link to this heading">#</a></h2>
+<h2>代码生成<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <section id="a-kernel-family-without-a-c-template-raises-at-compile-time">
 <h3><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">kernel</span> <span class="pre">family</span> <span class="pre">without</span> <span class="pre">a</span> <span class="pre">C++</span> <span class="pre">template</span> <span class="pre">raises</span> <span class="pre">at</span> <span class="pre">compile</span> <span class="pre">time</span></code><a class="headerlink" href="#a-kernel-family-without-a-c-template-raises-at-compile-time" title="Link to this heading">#</a></h3>
-<p>一个 C++ 包必须完全 C++ 或完全 Triton。要么选 Triton 后端，要么补上缺失的模板；设计上没有
-per-kernel 回退。</p>
+<p>一个 C++ 执行包必须完全使用 C++ 或完全使用 Triton。请改用 Triton 后端，或者补齐缺失的
+C++ 模板；按设计不提供逐 kernel 的静默回退。</p>
 </section>
 <section id="a-hand-edited-or-stale-so-is-rejected">
 <h3><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">hand-edited</span> <span class="pre">or</span> <span class="pre">stale</span> <span class="pre">.so</span> <span class="pre">is</span> <span class="pre">rejected</span></code><a class="headerlink" href="#a-hand-edited-or-stale-so-is-rejected" title="Link to this heading">#</a></h3>
-<p>C++ 库是被哈希的 section。重新生成 artifact；不要 patch 这个库。</p>
+<p>C++ 共享库属于带哈希校验的 section。请重新生成 artifact，不要手动修补 <code class="docutils literal notranslate"><span class="pre">.so</span></code> 文件。</p>
 </section>
 <section id="cpp-max-registers">
 <h3><code class="docutils literal notranslate"><span class="pre">--cpp-max-registers</span></code> 被拒绝<a class="headerlink" href="#cpp-max-registers" title="Link to this heading">#</a></h3>
-<p>取值范围是 1–255，且作用于 NVIDIA 上的 C++ 后端。检查该值与后端。</p>
+<p>该参数取值范围为 1–255，且仅适用于 NVIDIA 平台上的 C++ 后端。请核对取值与所选后端。</p>
 </section>
 </section>
 <section id="artifact">
 <h2>Artifact<a class="headerlink" href="#artifact" title="Link to this heading">#</a></h2>
 <section id="executable-artifacts-with-readonly-data-buffers-require-a-checkpoint">
 <h3><code class="docutils literal notranslate"><span class="pre">Executable</span> <span class="pre">artifacts</span> <span class="pre">with</span> <span class="pre">readonly-data</span> <span class="pre">buffers</span> <span class="pre">require</span> <span class="pre">a</span> <span class="pre">checkpoint</span></code><a class="headerlink" href="#executable-artifacts-with-readonly-data-buffers-require-a-checkpoint" title="Link to this heading">#</a></h3>
-<p>你用 <code class="docutils literal notranslate"><span class="pre">--emit-executable</span></code> 编译了已编辑 IR 但没给 <code class="docutils literal notranslate"><span class="pre">--checkpoint</span></code>。加上源 checkpoint，让
-编译器能物化打包镜像。</p>
+<p>你使用 <code class="docutils literal notranslate"><span class="pre">--emit-executable</span></code> 编译编辑后的 IR 时未提供 <code class="docutils literal notranslate"><span class="pre">--checkpoint</span></code>。请补充源 checkpoint，
+以便编译器物化打包权重镜像。</p>
 </section>
 <section id="artifact-verify">
 <h3><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">verify</span></code> 失败<a class="headerlink" href="#artifact-verify" title="Link to this heading">#</a></h3>
-<p>manifest 与某个 section 不一致，或文件缺失。重新生成。不要编辑 <code class="docutils literal notranslate"><span class="pre">artifact.json</span></code> 或任何
-section；两者都是被哈希的。</p>
+<p>manifest 与某个 section 不一致，或者缺少文件。请重新生成 artifact；不要手动编辑
+<code class="docutils literal notranslate"><span class="pre">artifact.json</span></code> 或任意 section，它们均受哈希校验保护。</p>
 </section>
 <section id="artifact-run-runtimecontracterror">
-<h3><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code> 报 <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code><a class="headerlink" href="#artifact-run-runtimecontracterror" title="Link to this heading">#</a></h3>
-<p>检查输入数量与 <code class="docutils literal notranslate"><span class="pre">--steps</span></code>：有状态 artifact 期望一个可复用输入，或恰好 <code class="docutils literal notranslate"><span class="pre">--steps</span></code> 个输入。
-非正的 <code class="docutils literal notranslate"><span class="pre">--steps</span></code> 会被拒绝。运行时还需要 PyTorch 来做张量序列化。</p>
+<h3><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code> 抛出 <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code><a class="headerlink" href="#artifact-run-runtimecontracterror" title="Link to this heading">#</a></h3>
+<p>请检查输入数量与 <code class="docutils literal notranslate"><span class="pre">--steps</span></code>：有状态的 artifact 需要 1 份可复用的输入，或者恰好 <code class="docutils literal notranslate"><span class="pre">--steps</span></code>
+份输入。非正数的 <code class="docutils literal notranslate"><span class="pre">--steps</span></code> 会被拒绝。运行时同样依赖 PyTorch 进行张量序列化。</p>
 </section>
 <section id="id6">
-<h3>artifact 跑在了错误的设备上<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
-<p>显式传 <code class="docutils literal notranslate"><span class="pre">--device</span></code>。为某个架构编译的 target 不能移植到另一个架构；manifest 记录了 target。</p>
+<h3>Artifact 运行在错误的设备上<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<p>请显式传入 <code class="docutils literal notranslate"><span class="pre">--device</span></code>。针对某一硬件架构编译的 artifact 不能跨架构移植，manifest 中已记录
+对应的 target。</p>
 </section>
 </section>
 <section id="id7">
@@ -801,49 +857,50 @@ section；两者都是被哈希的。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>现象</p></th>
-<th class="head"><p>含义</p></th>
+<th class="head"><p>原因</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>GPU 测试被跳过</p></td>
-<td><p>没有可见 GPU，或后端构建缺失。</p></td>
+<td><p>当前无可见 GPU，或缺少对应后端构建。</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpu_exclusive</span></code> 因设备忙而失败</p></td>
-<td><p>另一个进程持有 CUDA context；用空闲 GPU。</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpu_exclusive</span></code> 因设备忙失败</p></td>
+<td><p>其他进程占用了 CUDA 上下文；请换用空闲 GPU。</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">multi_gpu</span></code> 在单 GPU 上失败</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">multi_gpu</span></code> 在单卡上失败</p></td>
 <td><p>该测试需要多张物理 GPU。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">requires_flagcx</span></code> 失败</p></td>
-<td><p>FlagTree 构建时没带 FlagCX，或缺 NCCL。</p></td>
+<td><p>编译 FlagTree 时未启用 FlagCX，或缺少 NCCL。</p></td>
 </tr>
-<tr class="row-even"><td><p>CPU 套件在 <code class="docutils literal notranslate"><span class="pre">-n</span> <span class="pre">32</span></code> 下很慢或不稳</p></td>
-<td><p>线程过度订阅；设置 <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS=1</span></code>、<code class="docutils literal notranslate"><span class="pre">MKL_NUM_THREADS=1</span></code>、<code class="docutils literal notranslate"><span class="pre">OPENBLAS_NUM_THREADS=1</span></code>。</p></td>
+<tr class="row-even"><td><p>使用 <code class="docutils literal notranslate"><span class="pre">-n</span> <span class="pre">32</span></code> 跑 CPU 测试套缓慢或偶发失败</p></td>
+<td><p>线程过度订阅；请设置 <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS=1</span></code>、<code class="docutils literal notranslate"><span class="pre">MKL_NUM_THREADS=1</span></code>、<code class="docutils literal notranslate"><span class="pre">OPENBLAS_NUM_THREADS=1</span></code>。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>确切的 CPU 命令见<a class="reference internal" href="reference/environment.html"><span class="std std-doc">环境</span></a>。</p>
+<p>完整的 CPU 测试命令见<a class="reference internal" href="reference/environment.html"><span class="std std-doc">环境变量参考</span></a>。</p>
 </section>
 <section id="id8">
-<h2>报告问题<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
-<p>请包含：</p>
+<h2>上报问题<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<p>请附上以下信息：</p>
 <ol class="arabic simple">
-<li><p>确切命令及其完整输出。</p></li>
-<li><p>如果命令支持，附 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">--json</span></code> 输出。</p></li>
-<li><p>target、stage 与 artifact 状态。</p></li>
+<li><p>完整命令及其完整输出（stdout 和 stderr）。</p></li>
+<li><p>如果命令支持，请附上 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">--json</span></code> 的输出。</p></li>
+<li><p>target、stage 和 artifact 状态。</p></li>
 <li><p>FlagTree revision（<code class="docutils literal notranslate"><span class="pre">ci/flagtree-ref.txt</span></code>）及其构建方式。</p></li>
-<li><p>GPU 型号、驱动与 PyTorch 构建。</p></li>
-<li><p>该失败在干净的 artifact 上能否复现。</p></li>
+<li><p>GPU 型号、驱动版本和 PyTorch 构建版本。</p></li>
+<li><p>该故障是否能在全新生成的 artifact 上稳定复现。</p></li>
 </ol>
-<p>想快速看看，可以到 <a class="reference internal" href="community/qq.html"><span class="std std-doc">QQ 群 1085142103</span></a> 提问；可复现的 bug 请开 issue。</p>
+<p>如需快速交流，欢迎在 <a class="reference internal" href="community/qq.html"><span class="std std-doc">QQ 群 1085142103</span></a> 提问；可复现的缺陷请提交
+GitHub Issue。</p>
 </section>
 <section id="id9">
 <h2>下一步<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="start/installation.html"><span class="std std-doc">安装</span></a> —— 预期的环境。</p></li>
-<li><p><a class="reference internal" href="reference/cli.html"><span class="std std-doc">CLI 参考</span></a> —— 退出码与标志。</p></li>
-<li><p><a class="reference internal" href="faq.html"><span class="std std-doc">FAQ</span></a> —— 不是故障的问题。</p></li>
+<li><p><a class="reference internal" href="start/installation.html"><span class="std std-doc">安装指南</span></a> —— 推荐的环境配置。</p></li>
+<li><p><a class="reference internal" href="reference/cli.html"><span class="std std-doc">CLI 参考</span></a> —— 退出码与命令行参数。</p></li>
+<li><p><a class="reference internal" href="faq.html"><span class="std std-doc">常见问题（FAQ）</span></a> —— 非故障类的常见疑问。</p></li>
 </ul>
 </section>
 </section>
@@ -865,7 +922,7 @@ section；两者都是被哈希的。</p>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">FAQ</p>
+        <p class="prev-next-title">常见问题（FAQ）</p>
       </div>
     </a>
     <a class="right-next"
@@ -896,10 +953,10 @@ section；两者都是被哈希的。</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">安装</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import-triton-glibcxx-3-4-30-not-found">import <code class="docutils literal notranslate"><span class="pre">triton</span></code> 时报 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#triton-glibcxx-3-4-30-not-found">导入 <code class="docutils literal notranslate"><span class="pre">triton</span></code> 时提示 <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#no-module-named-flagmega"><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">flagmega</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-command-not-found"><code class="docutils literal notranslate"><span class="pre">flagmega:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-flagmega">FlagTree 与 FlagMega 不一致</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-flagmega">FlagTree 与 FlagMega 版本不匹配</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">导入</a><ul class="nav section-nav flex-column">
@@ -917,10 +974,10 @@ section；两者都是被哈希的。</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unknown-compiler-stop-boundary"><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">compiler</span> <span class="pre">stop</span> <span class="pre">boundary</span> <span class="pre">'...'</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-bufferize-optimization-level-requires-resuming-before-bufferize"><code class="docutils literal notranslate"><span class="pre">Changing</span> <span class="pre">bufferize</span> <span class="pre">optimization</span> <span class="pre">level</span> <span class="pre">requires</span> <span class="pre">resuming</span> <span class="pre">before</span> <span class="pre">Bufferize</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reviewrequired">退出码 30 / <code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">打包时内存不足</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#oom">打包权重时内存不足（OOM）</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#codegen">Codegen</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">代码生成</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-kernel-family-without-a-c-template-raises-at-compile-time"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">kernel</span> <span class="pre">family</span> <span class="pre">without</span> <span class="pre">a</span> <span class="pre">C++</span> <span class="pre">template</span> <span class="pre">raises</span> <span class="pre">at</span> <span class="pre">compile</span> <span class="pre">time</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-hand-edited-or-stale-so-is-rejected"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">hand-edited</span> <span class="pre">or</span> <span class="pre">stale</span> <span class="pre">.so</span> <span class="pre">is</span> <span class="pre">rejected</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cpp-max-registers"><code class="docutils literal notranslate"><span class="pre">--cpp-max-registers</span></code> 被拒绝</a></li>
@@ -929,12 +986,12 @@ section；两者都是被哈希的。</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact">Artifact</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#executable-artifacts-with-readonly-data-buffers-require-a-checkpoint"><code class="docutils literal notranslate"><span class="pre">Executable</span> <span class="pre">artifacts</span> <span class="pre">with</span> <span class="pre">readonly-data</span> <span class="pre">buffers</span> <span class="pre">require</span> <span class="pre">a</span> <span class="pre">checkpoint</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-verify"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">verify</span></code> 失败</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-run-runtimecontracterror"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code> 报 <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">artifact 跑在了错误的设备上</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-run-runtimecontracterror"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code> 抛出 <code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Artifact 运行在错误的设备上</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">测试</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">报告问题</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">上报问题</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
 </ul>
   </nav></div>

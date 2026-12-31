@@ -7,17 +7,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="阶段" />
+<meta property="og:title" content="编译阶段" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="reference/stages.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="阶段是一个具名、已校验的变换，它声明了输入状态和输出状态。 flagmega stage &lt;name&gt; 恰好运行其中一个；--stop-after &lt;name&gt; 让一次完整编译停在它的 输出上；--stop-after &lt;output-state&gt; 则用状态来命名同一条边界。 共有 55 个已注册阶段和四个别名。,, 别名, 阶段,,, form-qkv-rope-with-cache, decompose-gdn,, fuse-gather-reduce-add-norm-apply, fuse-distributed-ops,, fuse-gath..." />
+<meta property="og:description" content="编译从 imported checkpoint 开始。每个 IR 阶段都会生成一个可检查、可验证、可编辑并可恢复继续的 Python checkpoint。运行 python -m flagmega query stage --json 可查看阶段图与源码位置。,,, 阶段, 输出方言, 完成的工作,,, canonicalize, high_level, 移除未使用的函数并去重常量表达式。,, refine-buckets, high_level, 将符号维度细化为所选 shape-bucket 的边界。,, rewrite-graph, high_level, 分解复杂算子并运行目标..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="阶段是一个具名、已校验的变换，它声明了输入状态和输出状态。 flagmega stage &lt;name&gt; 恰好运行其中一个；--stop-after &lt;name&gt; 让一次完整编译停在它的 输出上；--stop-after &lt;output-state&gt; 则用状态来命名同一条边界。 共有 55 个已注册阶段和四个别名。,, 别名, 阶段,,, form-qkv-rope-with-cache, decompose-gdn,, fuse-gather-reduce-add-norm-apply, fuse-distributed-ops,, fuse-gath..." />
+<meta name="description" content="编译从 imported checkpoint 开始。每个 IR 阶段都会生成一个可检查、可验证、可编辑并可恢复继续的 Python checkpoint。运行 python -m flagmega query stage --json 可查看阶段图与源码位置。,,, 阶段, 输出方言, 完成的工作,,, canonicalize, high_level, 移除未使用的函数并去重常量表达式。,, refine-buckets, high_level, 将符号维度细化为所选 shape-bucket 的边界。,, rewrite-graph, high_level, 分解复杂算子并运行目标..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>阶段 &#8212; FlagMega 文档中心</title>
+    <title>编译阶段 &#8212; FlagMega 文档中心</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/reference/stages.5c083d43-2588-498a-b776-93dbbfe4107b.js"></script>
+    <script defer="defer" src="../_static/tippy/reference/stages.ae65554c-de68-42d2-aca3-b92e5dfddda9.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reference/stages';</script>
@@ -413,47 +413,101 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">导入</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与继续</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">性能基准测试</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">分布式执行</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 接入指南</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../features/index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/speculative-and-sampling.html">推测解码与采样</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../design/index.html">架构与设计评审中心</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">审阅改动</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类法</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="cli.html">CLI 参考</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">阶段</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">编译阶段</a></li>
 <li class="toctree-l1"><a class="reference internal" href="artifact-format.html">Artifact 格式</a></li>
-<li class="toctree-l1"><a class="reference internal" href="environment.html">环境</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
 </ul>
@@ -597,7 +651,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>阶段</h1>
+    <h1>编译阶段</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -607,19 +661,7 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">阶段表</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">导入与计算图准备</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">向量化与打包</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#attention">归一化统计与 attention 分解</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">分布</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">常量与分布式算子融合</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tir">TIR</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">内存与调度</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">最重要的边界</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">阶段不是什么</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">审阅决策点</a></li>
 </ul>
             </nav>
         </div>
@@ -632,424 +674,74 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
-<h1>阶段<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>阶段是一个具名、已校验的变换，它声明了输入状态和输出状态。
-<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">stage</span> <span class="pre">&lt;name&gt;</span></code> 恰好运行其中一个；<code class="docutils literal notranslate"><span class="pre">--stop-after</span> <span class="pre">&lt;name&gt;</span></code> 让一次完整编译停在它的
-输出上；<code class="docutils literal notranslate"><span class="pre">--stop-after</span> <span class="pre">&lt;output-state&gt;</span></code> 则用状态来命名同一条边界。</p>
-<p>共有 55 个已注册阶段和四个别名。</p>
+<h1>编译阶段<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>编译从 <code class="docutils literal notranslate"><span class="pre">imported</span></code> checkpoint 开始。每个 IR 阶段都会生成一个可检查、可验证、可编辑并可恢复继续的 Python checkpoint。运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">flagmega</span> <span class="pre">query</span> <span class="pre">stage</span> <span class="pre">--json</span></code> 可查看阶段图与源码位置。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>别名</p></th>
-<th class="head"><p>阶段</p></th>
+<tr class="row-odd"><th class="head"><p>阶段</p></th>
+<th class="head"><p>输出方言</p></th>
+<th class="head"><p>完成的工作</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form-qkv-rope-with-cache</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">decompose-gdn</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">canonicalize</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">high_level</span></code></p></td>
+<td><p>移除未使用的函数并去重常量表达式。</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-gather-reduce-add-norm-apply</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">fuse-distributed-ops</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">refine-buckets</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">high_level</span></code></p></td>
+<td><p>将符号维度细化为所选 shape-bucket 的边界。</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-gather-reduce-norm-apply</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">fuse-distributed-ops</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rewrite-graph</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">high_level</span></code></p></td>
+<td><p>分解复杂算子并运行目标已注册的图重写规则。</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">select-tir-variants</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">propose-tir</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plan-layout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">high_level</span></code></p></td>
+<td><p>提议并应用向量化与权重打包方案。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distribute</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">high_level</span></code></p></td>
+<td><p>跨函数边界传播布局，冻结常量并求解放置与切分方案。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-regions</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">high_level</span></code></p></td>
+<td><p>融合分布式算子与 epilogue，敲定只读 recipe 并提议 TIR 变体。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lower-tir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">semantic_tir</span></code></p></td>
+<td><p>将选定变体降级为带类型的 TIR，并规范化打包后的权重。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">schedule-kernels</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">semantic_tir</span></code></p></td>
+<td><p>规划存储对齐、降级 subspan、选择 microkernel 并规划执行 program。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bufferize</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code></p></td>
+<td><p>规划内存放置并分配缓冲区。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">schedule-sync</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code></p></td>
+<td><p>物化执行函数、调度同步并降级数据传输流水线。对应的 checkpoint 阶段为 <code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">emit-code</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">artifact</span></code></p></td>
+<td><p>通过所选后端生成可执行代码并写出 artifact section。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">package</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">artifact</span></code></p></td>
+<td><p>使用 artifact 读取器验证 manifest、ABI 与负载数据。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p><a id="reviewing-selections"></a></p>
 <section id="id2">
-<h2>阶段表<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>状态以 <code class="docutils literal notranslate"><span class="pre">input</span> <span class="pre">→</span> <span class="pre">output</span></code> 的形式给出。下面的顺序遵循主管线；目标扩展可以在分支上插入阶段
-（标记为 <strong>ext</strong>）。</p>
-<section id="id3">
-<h3>导入与计算图准备<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>阶段</p></th>
-<th class="head"><p>状态</p></th>
-<th class="head"><p>用途</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bind-shape-buckets</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">imported</span> <span class="pre">→</span> <span class="pre">shape_buckets_bound</span></code></p></td>
-<td><p>细化 v2 区间 bucket 的符号边界，并专门化 v1 bucket。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">decompose-gdn</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">shape_buckets_bound</span> <span class="pre">→</span> <span class="pre">decomposed</span></code></p></td>
-<td><p>下降 gated delta-net 块。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form-dense-routing</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">decomposed</span> <span class="pre">→</span> <span class="pre">dense_routing_formed</span></code></p></td>
-<td><p>由兼容的 routing 原语构成 dense routing。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">form-parallel-ple</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dense_routing_formed</span> <span class="pre">→</span> <span class="pre">dense_routing_formed</span></code></p></td>
-<td><p>构成并行的 per-layer embedding 操作。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">insert-iq4-q8-preparation</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dense_routing_formed</span> <span class="pre">→</span> <span class="pre">iq4_q8_prepared</span></code></p></td>
-<td><p>为量化路径准备 IQ4 权重 / Q8 激活。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">form-hyper-inject</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dense_routing_formed</span> <span class="pre">→</span> <span class="pre">hyper_inject_formed</span></code></p></td>
-<td><p>融合门控流更新，并用广播替换重复的拼接。也接受 decomposed、IQ4/Q8 prepared、dense-linear formed 和 routed-bank fused 的 checkpoint。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form-dsa-attention</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">decomposed</span> <span class="pre">→</span> <span class="pre">dsa_attention_formed</span></code></p></td>
-<td><p>融合 query 归一化与旋转位置编码。在单行路径上融合 decode attention 门控。Ascend c220 还会把私有 head 切片与类型转换融合进 BF16 和 FP16 cache 路径。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">form-interleaved-projection</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dense_routing_formed</span> <span class="pre">→</span> <span class="pre">interleaved_projection_formed</span></code></p></td>
-<td><p>把互补的 head-interleaved 视图融合进它们的投影。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form-dense-linear</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">decomposed</span> <span class="pre">→</span> <span class="pre">dense_linear_formed</span></code></p></td>
-<td><p>由兼容的投影原语构成 dense linear 操作。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-routed-expert-banks</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dense_routing_formed</span> <span class="pre">→</span> <span class="pre">routed_expert_banks_fused</span></code></p></td>
-<td><p>在目标提供合法下降时，融合完整的 routed 投影组。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form-hc-pre</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">decomposed</span> <span class="pre">→</span> <span class="pre">hc_pre_formed</span></code></p></td>
-<td><p>构成 hyper-connection 序言操作。符合条件的 Ascend c220 Q4_0 序言默认使用单独的投影与归一化。设置模块 metadata <code class="docutils literal notranslate"><span class="pre">hc_prologue_cofusion=True</span></code> 可在支持该路径的目标上选择共融合路径。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-shared-expert-and-inject</span></code> <strong>(ext)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">routed_expert_banks_fused</span> <span class="pre">→</span> <span class="pre">shared_expert_and_inject_fused</span></code></p></td>
-<td><p>在 SM90（IQ4_XS）与 Ascend c220（readonly Q4_0）上融合 shared-expert SwiGLU 和门控残差流更新。在 c220 上，流更新还会计算 down 投影。SM120 还会融合批量化的 shared-expert 流更新。也接受 <code class="docutils literal notranslate"><span class="pre">hc_pre_formed</span></code>。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hoist-call-invariants</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dense_routing_formed</span> <span class="pre">→</span> <span class="pre">call_invariants_hoisted</span></code></p></td>
-<td><p>先在 Ascend Triton 上打包兼容的兄弟投影，然后提升 call-invariant 表达式。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>在 SM120 上，批量化的 RMSNorm 与 RoPE 可以使用 token-by-head 的 prefill grid。
-decode attention 门控重写要求只有一行 query。批量化的 QSA
-门控使用 prefix-top-k prefill 实现及其 cache 契约。</p>
-<p>批量化的门控残差注入把共享的门控投影保持为一个
-物化的 FP32 tensor。对于带私有分组投影的符号化 SM120 NVFP4 prefill，
-down 投影发布 BF16 的 route 分片，残差 kernel 再把它们与原始 FP32 分数合并。静态校验
-使用它的紧凑投影调度。</p>
-</section>
-<section id="id4">
-<h3>向量化与打包<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>阶段</p></th>
-<th class="head"><p>状态</p></th>
-<th class="head"><p>用途</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propose-vectorization</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">call_invariants_hoisted</span> <span class="pre">→</span> <span class="pre">vectorization_candidates</span></code></p></td>
-<td><p>提议 lane 几何。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">apply-vectorization</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">vectorization_candidates</span> <span class="pre">→</span> <span class="pre">vectorized</span></code></p></td>
-<td><p>提交选定的向量化。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propose-packing</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">vectorized</span> <span class="pre">→</span> <span class="pre">packing_candidates</span></code></p></td>
-<td><p>提议打包的权重/激活布局。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">apply-packing</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packing_candidates</span> <span class="pre">→</span> <span class="pre">packed</span></code></p></td>
-<td><p>提交打包。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propagate-function-boundary-layouts</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packed</span> <span class="pre">→</span> <span class="pre">boundary_layout_propagated</span></code></p></td>
-<td><p>跨函数边界传播布局。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">post-function-boundary-pack-propagation</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">boundary_layout_propagated</span> <span class="pre">→</span> <span class="pre">boundary_layout_cleaned</span></code></p></td>
-<td><p>打包之后清理边界。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>当目标对执行域有兼容实现、且权重可以离线打包时，FP16 dense 投影使用 K-major 打包。
-TIR 校验要求每个传输源及其共享 workspace 的元素 dtype 一致。</p>
-</section>
-<section id="attention">
-<h3>归一化统计与 attention 分解<a class="headerlink" href="#attention" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>阶段</p></th>
-<th class="head"><p>状态</p></th>
-<th class="head"><p>用途</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thread-norm-stats</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">boundary_layout_cleaned</span> <span class="pre">→</span> <span class="pre">stats_threaded</span></code></p></td>
-<td><p>把归一化统计穿透函数传递。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">decompose-paged-attention</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">stats_threaded</span> <span class="pre">→</span> <span class="pre">attention_decomposed</span></code></p></td>
-<td><p>分解 paged attention。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form-add-norm-stats</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">attention_decomposed</span> <span class="pre">→</span> <span class="pre">stats_combined</span></code></p></td>
-<td><p>合并 add + norm 统计。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>普通的 split-KV decode 使用固定的单 owner mesh，并把 softmax
-概率与 value 累加保持在 FP32 中。带显式
-多 owner mesh、persistent program kind 或在线 BF16 概率
-profile 的 attention 使用标准的 partial/combine 分解。续跑一个被编辑过的 checkpoint 时，
-该阶段会再次检查这些要求。</p>
-</section>
-<section id="id5">
-<h3>分布<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>阶段</p></th>
-<th class="head"><p>状态</p></th>
-<th class="head"><p>用途</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">remove-unused-functions</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">stats_combined</span> <span class="pre">→</span> <span class="pre">unused_functions_removed</span></code></p></td>
-<td><p>丢弃不可达的函数。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pre-distribution-freeze</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">unused_functions_removed</span> <span class="pre">→</span> <span class="pre">distribution_constants_frozen</span></code></p></td>
-<td><p>冻结分布所需的常量。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propose-distribution</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">distribution_constants_frozen</span> <span class="pre">→</span> <span class="pre">distribution_candidates</span></code></p></td>
-<td><p>提议 SBP/placement 候选。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">auto-distributed</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">distribution_candidates</span> <span class="pre">→</span> <span class="pre">distributed</span></code></p></td>
-<td><p>提交一个分布方案。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">post-distribution-thaw</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">distributed</span> <span class="pre">→</span> <span class="pre">distribution_constants_open</span></code></p></td>
-<td><p>分布之后重新放开常量。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fold-materialized-packed-qkv-combine</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">distribution_constants_open</span> <span class="pre">→</span> <span class="pre">qkv_combine_folded</span></code></p></td>
-<td><p>折叠打包的 QKV combine。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lower-packed-qkv-combine</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">qkv_combine_folded</span> <span class="pre">→</span> <span class="pre">qkv_combine_lowered</span></code></p></td>
-<td><p>下降合并后的 QKV 路径。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sink-norm-stats-boxing</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">qkv_combine_lowered</span> <span class="pre">→</span> <span class="pre">norm_stats_boxing_sunk</span></code></p></td>
-<td><p>下沉 norm-stat boxing。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propagate-post-auto-distributed-function-boundary-layouts</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">norm_stats_boxing_sunk</span> <span class="pre">→</span> <span class="pre">distributed_boundary_layout_propagated</span></code></p></td>
-<td><p>分布之后传播布局。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">finalize-norm-stats-bindings</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">distributed_boundary_layout_propagated</span> <span class="pre">→</span> <span class="pre">norm_bindings_finalized</span></code></p></td>
-<td><p>定稿 norm-stat 绑定。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sink-finalized-norm-stats-boxing</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">norm_bindings_finalized</span> <span class="pre">→</span> <span class="pre">finalized_norm_stats_boxing_sunk</span></code></p></td>
-<td><p>下沉定稿后的 boxing。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lower-add-norm-stats</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">finalized_norm_stats_boxing_sunk</span> <span class="pre">→</span> <span class="pre">add_norm_stats_lowered</span></code></p></td>
-<td><p>下降 add + norm 统计。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lower-vectorization-contracts</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">add_norm_stats_lowered</span> <span class="pre">→</span> <span class="pre">vector_contracts_lowered</span></code></p></td>
-<td><p>下降向量化契约。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-attention-gate</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">vector_contracts_lowered</span> <span class="pre">→</span> <span class="pre">attention_gate_fused</span></code></p></td>
-<td><p>融合 attention 门控。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-norm-stats-apply</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">attention_gate_fused</span> <span class="pre">→</span> <span class="pre">fused_norm</span></code></p></td>
-<td><p>融合 norm-stat 的应用。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="id6">
-<h3>常量与分布式算子融合<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>阶段</p></th>
-<th class="head"><p>状态</p></th>
-<th class="head"><p>用途</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">constant-cse</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">fused_norm</span> <span class="pre">→</span> <span class="pre">canonical_constants</span></code></p></td>
-<td><p>为 SM120 Triton 下降符合条件的复制型 NVFP4 投影，然后对常量去重。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lift-constant-parameters</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">canonical_constants</span> <span class="pre">→</span> <span class="pre">constant_parameters_lifted</span></code></p></td>
-<td><p>把可证明为常量的参数提升到调用方。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">freeze-constants</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">constant_parameters_lifted</span> <span class="pre">→</span> <span class="pre">frozen_constants</span></code></p></td>
-<td><p>冻结常量岛。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fuse-distributed-ops</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">frozen_constants</span> <span class="pre">→</span> <span class="pre">distributed_ops_fused</span></code></p></td>
-<td><p>融合分布式算子，包括 paged-attention 的门控 combine。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lower-tuple-boxing</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">distributed_ops_fused</span> <span class="pre">→</span> <span class="pre">tuple_boxing_lowered</span></code></p></td>
-<td><p>下降 tuple boxing。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>SM120 的 RMSNorm/Q8 与融合的 GDN/Q8 kernel 接受较短的静态 batch。
-生产级调优几何可以在受支持的形状范围内选择不同的 tile 大小。
-这些融合消费 <code class="docutils literal notranslate"><span class="pre">math.q8_1_prepare</span></code> 的 BF16 输入形式。
-FP32 的 <code class="docutils literal notranslate"><span class="pre">math.q6_k_q8_1_prepare</span></code> 写出不同的打包布局，并使用它自己的下降。</p>
-</section>
-<section id="tir">
-<h3>TIR<a class="headerlink" href="#tir" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>阶段</p></th>
-<th class="head"><p>状态</p></th>
-<th class="head"><p>用途</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propose-tir</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tuple_boxing_lowered</span> <span class="pre">→</span> <span class="pre">selected_tir_variants</span></code></p></td>
-<td><p>当目标暴露 Triton 实现时，融合符合条件的 router 投影与 top-k，然后提议 TIR 变体。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lower-tir</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">selected_tir_variants</span> <span class="pre">→</span> <span class="pre">selected_tir</span></code></p></td>
-<td><p>把选定的计算图下降到 TIR。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">canonicalize-packed-qkv-weights</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">selected_tir</span> <span class="pre">→</span> <span class="pre">canonicalized_tir</span></code></p></td>
-<td><p>规范化打包的 QKV 权重，并为选定的 planar kernel 打包 readonly Q4_0 权重与 expert bank。Ascend 的 split-K 词表 GEMV 写出一个独立的转置 FP16 码平面，并保留原始的 FP16 scale。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plan-tir-alignments</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">canonicalized_tir</span> <span class="pre">→</span> <span class="pre">aligned_tir</span></code></p></td>
-<td><p>规划 TIR 对齐。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lower-tensor-subspans</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">aligned_tir</span> <span class="pre">→</span> <span class="pre">tensor_subspans_lowered</span></code></p></td>
-<td><p>下降 tensor 子区间。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">propose-microkernels</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tensor_subspans_lowered</span> <span class="pre">→</span> <span class="pre">microkernel_candidates</span></code></p></td>
-<td><p>提议 microkernel。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">select-microkernels</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">microkernel_candidates</span> <span class="pre">→</span> <span class="pre">selected_microkernels</span></code></p></td>
-<td><p>选择 microkernel，并把 readonly Q4_0 权重（包括传给 outlined 函数的常量实参）重新打包进选定的行、矩阵或 tile 转置布局。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">finalize-tir-package</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">selected_microkernels</span> <span class="pre">→</span> <span class="pre">packaged_tir</span></code></p></td>
-<td><p>定稿 TIR 包。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="id7">
-<h3>内存与调度<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>阶段</p></th>
-<th class="head"><p>状态</p></th>
-<th class="head"><p>用途</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plan-function-memory</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packaged_tir</span> <span class="pre">→</span> <span class="pre">memory_placed_tir</span></code></p></td>
-<td><p>放置函数内存。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bufferize</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">memory_placed_tir</span> <span class="pre">→</span> <span class="pre">allocated_tir</span></code></p></td>
-<td><p>分配 buffer 与偏移。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">materialize-execution-functions</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">allocated_tir</span> <span class="pre">→</span> <span class="pre">scheduled_tir</span></code></p></td>
-<td><p>物化执行函数。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plan-memory-synchronization</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scheduled_tir</span> <span class="pre">→</span> <span class="pre">synchronized_tir</span></code></p></td>
-<td><p>规划同步。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lower-transfer-pipeline-regions</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">synchronized_tir</span> <span class="pre">→</span> <span class="pre">bufferized_tir</span></code></p></td>
-<td><p>下降传输流水线；此时模块已具备可执行条件。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-</section>
-<section id="id8">
-<h2>最重要的边界<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>边界</p></th>
-<th class="head"><p>为什么停在这里</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propose-distribution</span></code> / <code class="docutils literal notranslate"><span class="pre">distribution_candidates</span></code></p></td>
-<td><p>在分布方案被提交之前做选择。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">propose-vectorization</span></code>, <code class="docutils literal notranslate"><span class="pre">propose-packing</span></code></p></td>
-<td><p>选择 lane 几何或打包布局。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lift-constant-parameters</span></code></p></td>
-<td><p>在普通 Python 常量表达式被冻结之前编辑它们。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">propose-tir</span></code> / <code class="docutils literal notranslate"><span class="pre">selected_tir_variants</span></code></p></td>
-<td><p>选择 TIR 实现及其 per-kernel 启动几何。</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">propose-microkernels</span></code> 和 <code class="docutils literal notranslate"><span class="pre">select-microkernels</span></code></p></td>
-<td><p>选择 microkernel。</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bufferize</span></code></p></td>
-<td><p>改变分配策略（在此阶段之前续跑）。</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="id9">
-<h2>阶段不是什么<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p>它不是 pass。一个阶段可以在一个 <code class="docutils literal notranslate"><span class="pre">PassManager</span></code> 下包含多个功能性 pass。</p></li>
-<li><p>它不是 checkpoint 格式。checkpoint 是产出的 Python IR；阶段是
-产出它的那个变换。</p></li>
-<li><p>它在一次完整编译中不是可选的。<code class="docutils literal notranslate"><span class="pre">compile</span></code> 按顺序运行各组；<code class="docutils literal notranslate"><span class="pre">stage</span></code> 为了刻意编辑而
-乱序运行其中一步。</p></li>
-</ul>
-</section>
-<section id="id10">
-<h2>下一步<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="cli.html"><span class="std std-doc">CLI 参考</span></a> —— <code class="docutils literal notranslate"><span class="pre">stage</span></code>、<code class="docutils literal notranslate"><span class="pre">--stop-after</span></code> 和 <code class="docutils literal notranslate"><span class="pre">--decisions</span></code>。</p></li>
-<li><p><a class="reference internal" href="../design/02-pipeline-and-selection.html"><span class="std std-doc">流水线</span></a> —— 阅读地图与各项保证。</p></li>
-<li><p><a class="reference internal" href="../guides/edit-and-resume.html"><span class="std std-doc">编辑与续跑</span></a> —— 在实践中使用边界。</p></li>
-</ul>
-<p>用 <code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--stop-after</span></code> 搭配 <code class="docutils literal notranslate"><span class="pre">--bucket</span> <span class="pre">ID</span></code> 可以只检查一个区间。产出的绑定
-会保留区间边界以便续跑。点 bucket 会折叠为固定维度。</p>
+<h2>审阅决策点<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>四个审阅阶段为 <code class="docutils literal notranslate"><span class="pre">plan-layout</span></code>、<code class="docutils literal notranslate"><span class="pre">distribute</span></code>、<code class="docutils literal notranslate"><span class="pre">fuse-regions</span></code> 和 <code class="docutils literal notranslate"><span class="pre">schedule-kernels</span></code>。使用 <code class="docutils literal notranslate"><span class="pre">--stop-after</span></code> 获取候选 checkpoint，用 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">candidates</span></code> 查看候选项，再用 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">select</span></code> 写出带哈希绑定的决策计划，最后通过 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">stage</span> <span class="pre">--decisions</span></code> 传入该计划。</p>
+<p>对于布局阶段，重新进入 <code class="docutils literal notranslate"><span class="pre">plan-layout</span></code> 以应用向量化并查看打包候选项；重新进入 <code class="docutils literal notranslate"><span class="pre">distribute</span></code> 或 <code class="docutils literal notranslate"><span class="pre">schedule-kernels</span></code> 以在同一边界物化待定决策；在运行 <code class="docutils literal notranslate"><span class="pre">lower-tir</span></code> 时应用融合决策。从待定 checkpoint 恢复编译会自动应用其记录的决策。</p>
+<p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">compile</span> <span class="pre">--emit-executable</span></code> 会在同步阶段之后执行两个 artifact 阶段。你也可以对已同步的 Python checkpoint 运行 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">stage</span> <span class="pre">emit-code</span></code>，再对生成的 artifact 目录运行 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">stage</span> <span class="pre">package</span></code>。</p>
+<p>另见 <a class="reference internal" href="cli.html"><span class="std std-doc">CLI 参考</span></a> 与 <a class="reference internal" href="../guides/edit-and-resume.html"><span class="std std-doc">编辑与恢复</span></a>。</p>
 </section>
 </section>
 
@@ -1100,19 +792,7 @@ FP32 的 <code class="docutils literal notranslate"><span class="pre">math.q6_k_
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">阶段表</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">导入与计算图准备</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">向量化与打包</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#attention">归一化统计与 attention 分解</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">分布</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">常量与分布式算子融合</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tir">TIR</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">内存与调度</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">最重要的边界</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">阶段不是什么</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">审阅决策点</a></li>
 </ul>
   </nav></div>
 

@@ -1,0 +1,999 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Codegen Backends & Packaging" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="features/backends-and-packaging.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Outcome and time. In 10 minutes you will review how FlagMega lowers verified bufferized_tir into peer Triton/TLE and C++/FTT execution packages, builds standalone embedded bFLT and SPERT ELF64 binaries, and parameterizes compilation with--topology and--placement. Prerequisites. For target plugin ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Outcome and time. In 10 minutes you will review how FlagMega lowers verified bufferized_tir into peer Triton/TLE and C++/FTT execution packages, builds standalone embedded bFLT and SPERT ELF64 binaries, and parameterizes compilation with--topology and--placement. Prerequisites. For target plugin ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Codegen Backends &amp; Packaging &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/features/backends-and-packaging.0fa40667-d668-4f23-a12f-8afdfa793e08.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'features/backends-and-packaging';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/features/backends-and-packaging.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Multi-Chip Distributed Execution" href="distributed.html" />
+    <link rel="prev" title="Compiler Core, IR &amp; Governance" href="compiler-core.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Models &amp; Artifacts</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Features</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Feature Matrix &amp; Generalization Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compiler-core.html">Compiler Core, IR &amp; Governance</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Codegen Backends &amp; Packaging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">Multi-Chip Distributed Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="execution-and-acceleration.html">Execution &amp; Hardware Acceleration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="memory-and-offloading.html">Memory &amp; Weight Offloading</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quantization-and-formats.html">Quantization &amp; Checkpoint Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving-and-batching.html">Shape, Batching &amp; Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="speculative-and-sampling.html">Speculative Decoding &amp; Sampling</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">Integrate a hardware backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI typed pool design</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">Feature &amp; Architecture Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Code Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">Compiler stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/features/backends-and-packaging.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Codegen Backends & Packaging</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-support-generalization-matrix">Backend Support &amp; Generalization Matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#triton-tle-codegen-backend">1. Triton / TLE Codegen Backend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#c-ftt-aot-codegen-backend">2. C++ / FTT AOT Codegen Backend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#embedded-bare-metal-executable-packaging">3. Embedded / Bare-Metal Executable Packaging</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#background-motivation">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-architecture">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generalization-limitations">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-topology-probing-topology">4. Device Topology Probing (<code class="docutils literal notranslate"><span class="pre">--topology</span></code>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#explicit-mesh-placement-placement">5. Explicit Mesh Placement (<code class="docutils literal notranslate"><span class="pre">--placement</span></code>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-checkpoints-verification">Review Checkpoints &amp; Verification</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="codegen-backends-packaging">
+<h1>Codegen Backends &amp; Packaging<a class="headerlink" href="#codegen-backends-packaging" title="Link to this heading">#</a></h1>
+<p><strong>Outcome and time.</strong> In 10 minutes you will review how FlagMega lowers verified <code class="docutils literal notranslate"><span class="pre">bufferized_tir</span></code> into peer Triton/TLE and C++/FTT execution packages, builds standalone embedded <code class="docutils literal notranslate"><span class="pre">bFLT</span></code> and SPERT ELF64 binaries, and parameterizes compilation with <code class="docutils literal notranslate"><span class="pre">--topology</span></code> and <code class="docutils literal notranslate"><span class="pre">--placement</span></code>.</p>
+<p><strong>Prerequisites.</strong> For target plugin contracts and the 12-category template import hierarchy, see <a class="reference internal" href="../design/03-targets-and-codegen.html"><span class="std std-doc">Targets, Codegen &amp; Microkernels</span></a> and the <a class="reference internal" href="../vendors/matrix.html"><span class="std std-doc">Live Target Matrix</span></a>.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  TIR["L3 · Verified bufferized_tir\n+ --topology / --placement"] --&gt; ABI["L2 · Shared abi.package/v1"]
+  ABI --&gt; TRI["L4 · Triton / TLE Backend\nPortable + Platform Templates"]
+  ABI --&gt; CPP["L4 · C++ / FTT AOT Backend\nUnified ABI v3 flagmega_launch"]
+  CPP --&gt; EMB["L4 · Embedded Packaging\nK3 ELF64+SPERT · ESP32-P4 bFLT"]
+  TRI --&gt; RT["L5 · TritonCallGraphRuntime + DeviceHal"]
+  CPP --&gt; CRT["L5 · CppCallGraphRuntime + DeviceHal"]
+</pre></div>
+</div>
+<section id="backend-support-generalization-matrix">
+<h2>Backend Support &amp; Generalization Matrix<a class="headerlink" href="#backend-support-generalization-matrix" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Generalization Rating</p></th>
+<th class="head"><p>Hardware-Agnostic / Capability Dependency</p></th>
+<th class="head"><p>Implementation Limitations</p></th>
+<th class="head"><p>Regression Test</p></th>
+<th class="head"><p>NVIDIA</p></th>
+<th class="head"><p>AMD</p></th>
+<th class="head"><p>Ascend</p></th>
+<th class="head"><p>Iluvatar</p></th>
+<th class="head"><p>Enflame</p></th>
+<th class="head"><p>Hexagon</p></th>
+<th class="head"><p>CPU</p></th>
+<th class="head"><p>SpacemiT</p></th>
+<th class="head"><p>Espressif</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#triton-backend"><span class="xref myst"><strong>Triton / TLE codegen backend</strong></span></a> (default)</p></td>
+<td><p><strong>Medium · Kernel / HAL</strong> (portable templates shared; needs catalog + <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code>)</p></td>
+<td><p>Requires FlagTree Triton backend + platform catalog &amp; <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code></p></td>
+<td><p>Requires a compatible FlagTree build; first-run JIT compilation adds warmup latency; generated kernels depend on target FlagTree compiler options and bug/feature parity.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/backends/test_triton_backend.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✗ (DSP has no Triton backend; uses C++/FTT)</p></td>
+<td><p>✗ (Host CPU executes C++/FTT; Triton catalog is IR-only)</p></td>
+<td><p>✗ (RISC-V K3 executes C++/FTT)</p></td>
+<td><p>✗ (MCU has no Triton runtime)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cpp-ftt-backend"><span class="xref myst"><strong>C++ / FTT AOT codegen backend</strong></span></a> (<code class="docutils literal notranslate"><span class="pre">--codegen-backend</span> <span class="pre">cpp</span></code>)</p></td>
+<td><p><strong>Medium · Kernel / HAL</strong> (portable templates shared; needs <code class="docutils literal notranslate"><span class="pre">ftt/arch/&lt;vendor&gt;</span></code> + toolchain)</p></td>
+<td><p>Requires <code class="docutils literal notranslate"><span class="pre">ftt/arch/&lt;vendor&gt;/</span></code> headers + device C++ toolchain in <code class="docutils literal notranslate"><span class="pre">build.py</span></code></p></td>
+<td><p>Requires installing vendor C++ compilers (<code class="docutils literal notranslate"><span class="pre">nvcc</span></code>/<code class="docutils literal notranslate"><span class="pre">hipcc</span></code>/<code class="docutils literal notranslate"><span class="pre">hexagon-clang++</span></code>/etc.); <code class="docutils literal notranslate"><span class="pre">supports_expert_bank=False</span></code> (no MoE offloading); C++ graph capture shares <code class="docutils literal notranslate"><span class="pre">CallGraphCapture</span></code> with Triton (including normal <code class="docutils literal notranslate"><span class="pre">cpp_programs</span></code> and fixed-stream dynamic dims) and is disabled only for <code class="docutils literal notranslate"><span class="pre">operator_profile</span></code>, <code class="docutils literal notranslate"><span class="pre">counter_epoch_plan</span></code>, or non-GPU launchers; incomplete toolchain wiring on AMD <code class="docutils literal notranslate"><span class="pre">gfx1100</span></code>/<code class="docutils literal notranslate"><span class="pre">gfx1201</span></code>, Iluvatar <code class="docutils literal notranslate"><span class="pre">mr100</span></code>, Ascend, and Enflame.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/backends/test_cpp_ftt_backend.py</span></code></p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">nvcc</span></code>)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">gfx1151</span></code> via <code class="docutils literal notranslate"><span class="pre">hipcc</span></code>; <code class="docutils literal notranslate"><span class="pre">gfx1100</span></code>/<code class="docutils literal notranslate"><span class="pre">gfx1201</span></code> not wired in <code class="docutils literal notranslate"><span class="pre">_TOOLCHAINS</span></code>)</p></td>
+<td><p>✗ (No Ascend C++ toolchain or <code class="docutils literal notranslate"><span class="pre">ftt/arch/ascend/</span></code> headers)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">bi-v150</span></code> via COREX <code class="docutils literal notranslate"><span class="pre">clang++</span></code>; <code class="docutils literal notranslate"><span class="pre">mr100</span></code> not in <code class="docutils literal notranslate"><span class="pre">_TOOLCHAINS</span></code>)</p></td>
+<td><p>✗ (No Enflame C++ toolchain or <code class="docutils literal notranslate"><span class="pre">ftt/arch/enflame/</span></code> headers)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">hexagon-clang++</span></code>)</p></td>
+<td><p>✓ (host <code class="docutils literal notranslate"><span class="pre">g++</span></code>/<code class="docutils literal notranslate"><span class="pre">clang++</span></code>, NEON/SVE)</p></td>
+<td><p>✓ (RISC-V ELF64 toolchain + SPERT)</p></td>
+<td><p>✓ (bFLT cross-toolchain)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#embedded-packaging"><span class="xref myst"><strong>Embedded / bare-metal executable packaging</strong></span></a> (bFLT / SPERT ELF64)</p></td>
+<td><p><strong>Low · Hardware-Bound</strong> (custom vendor binary format &amp; runner)</p></td>
+<td><p>Vendor embedded package format &amp; runner</p></td>
+<td><p>Tightly coupled to per-vendor formats (ESP32-P4 noMMU Linux links <code class="docutils literal notranslate"><span class="pre">kernels.o</span></code> + <code class="docutils literal notranslate"><span class="pre">runner.c</span></code> into <code class="docutils literal notranslate"><span class="pre">bFLT</span></code> + SHA-256 <code class="docutils literal notranslate"><span class="pre">rdata</span></code>; K3 uses RISC-V ELF64 + SPERT <code class="docutils literal notranslate"><span class="pre">runner.c</span></code>); unified pure C/C++ Native Runtime replacing per-vendor runners is planned TODO.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/backends/test_embedded_packaging.py</span></code></p></td>
+<td><p>✗ (Host-launched <code class="docutils literal notranslate"><span class="pre">.so</span></code>/Triton)</p></td>
+<td><p>✗ (Host-launched <code class="docutils literal notranslate"><span class="pre">.so</span></code>/Triton)</p></td>
+<td><p>✗ (Host-launched Triton)</p></td>
+<td><p>✗ (Host-launched <code class="docutils literal notranslate"><span class="pre">.so</span></code>/Triton)</p></td>
+<td><p>✗ (Host-launched Triton)</p></td>
+<td><p>✗ (Uses FastRPC DSP <code class="docutils literal notranslate"><span class="pre">.so</span></code>)</p></td>
+<td><p>✗ (Uses host <code class="docutils literal notranslate"><span class="pre">.so</span></code>)</p></td>
+<td><p>✓ (ELF64 RISC-V shared lib + SPERT)</p></td>
+<td><p>✓ (noMMU Linux <code class="docutils literal notranslate"><span class="pre">bFLT</span></code> runner + SHA-256 <code class="docutils literal notranslate"><span class="pre">rdata</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#topology-probing"><span class="xref myst"><strong>Device topology probing (<code class="docutils literal notranslate"><span class="pre">--topology</span></code>)</strong></span></a></p></td>
+<td><p><strong>Good · Config / Params</strong> (register <code class="docutils literal notranslate"><span class="pre">DeviceTopologyProfile</span></code> presets + <code class="docutils literal notranslate"><span class="pre">with_topology</span></code>)</p></td>
+<td><p>Target <code class="docutils literal notranslate"><span class="pre">with_topology</span></code> + registered <code class="docutils literal notranslate"><span class="pre">DeviceTopologyProfile</span></code> presets</p></td>
+<td><p>Presets exist only for selected NVIDIA and Ascend SKUs; <code class="docutils literal notranslate"><span class="pre">--topology</span> <span class="pre">auto</span></code> requires an exact compute-capability/SKU match and does not generalize to unseen GPUs without adding a preset.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/backends/test_topology_probing.py</span></code></p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">h20</span></code>, <code class="docutils literal notranslate"><span class="pre">h800</span></code>, <code class="docutils literal notranslate"><span class="pre">rtx4090</span></code>, <code class="docutils literal notranslate"><span class="pre">rtx5060ti</span></code>, <code class="docutils literal notranslate"><span class="pre">rtx5090</span></code>, <code class="docutils literal notranslate"><span class="pre">auto</span></code>)</p></td>
+<td><p>✗ (No topology presets / <code class="docutils literal notranslate"><span class="pre">with_topology</span></code> implemented)</p></td>
+<td><p>✓ (<code class="docutils literal notranslate"><span class="pre">910b-20aic</span></code>, <code class="docutils literal notranslate"><span class="pre">910b-24aic</span></code>, <code class="docutils literal notranslate"><span class="pre">910c-24aic</span></code>, <code class="docutils literal notranslate"><span class="pre">auto</span></code>)</p></td>
+<td><p>✗ (No topology presets / <code class="docutils literal notranslate"><span class="pre">with_topology</span></code> implemented)</p></td>
+<td><p>✗ (No topology presets / <code class="docutils literal notranslate"><span class="pre">with_topology</span></code> implemented)</p></td>
+<td><p>✗ (Fixed DSP topology)</p></td>
+<td><p>✗ (Uses <code class="docutils literal notranslate"><span class="pre">--execution-policy</span></code> / worker count instead)</p></td>
+<td><p>✗ (Fixed K3 topology)</p></td>
+<td><p>✗ (Single-core MCU)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#mesh-placement"><span class="xref myst"><strong>Explicit mesh placement (<code class="docutils literal notranslate"><span class="pre">--placement</span></code>)</strong></span></a></p></td>
+<td><p><strong>Good · Config / Params</strong> (implement <code class="docutils literal notranslate"><span class="pre">with_placement</span></code> + legal mesh dims)</p></td>
+<td><p>Target <code class="docutils literal notranslate"><span class="pre">with_placement</span></code></p></td>
+<td><p>Static compile-time placement string; changing chip count or mesh axes requires recompiling the artifact; not exposed on single-node/edge targets.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tests/features/backends/test_mesh_placement.py</span></code></p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✓</p></td>
+<td><p>✗ (Single-participant DSP; no <code class="docutils literal notranslate"><span class="pre">with_placement</span></code>)</p></td>
+<td><p>✗ (Uses worker count; no <code class="docutils literal notranslate"><span class="pre">with_placement</span></code>)</p></td>
+<td><p>✗ (No <code class="docutils literal notranslate"><span class="pre">with_placement</span></code>)</p></td>
+<td><p>✗ (No <code class="docutils literal notranslate"><span class="pre">with_placement</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr class="docutils" />
+<p><a id="triton-backend"></a></p>
+</section>
+<section id="triton-tle-codegen-backend">
+<h2>1. Triton / TLE Codegen Backend<a class="headerlink" href="#triton-tle-codegen-backend" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Vertical path:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/codegen/triton/</span></code> + op-colocated <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/ops/&lt;domain&gt;/codegen/triton/</span></code> → <code class="docutils literal notranslate"><span class="pre">abi.package/v1</span></code> → <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/backends/triton/</span></code> + <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code>.</p></li>
+<li><p><strong>Key design:</strong> Emits self-contained Python/Triton program sources from portable templates plus capability-gated platform overrides, sharing the exact same package ABI as the C++ peer backend.</p></li>
+<li><p><strong>Deep dive:</strong> <a class="reference internal" href="../design/03-targets-and-codegen.html#backend-choice-through-a-shared-package"><span class="std std-ref">Targets, Codegen &amp; Microkernels — Backend choice through a shared package</span></a>.</p></li>
+</ul>
+<p><a id="cpp-ftt-backend"></a></p>
+</section>
+<section id="c-ftt-aot-codegen-backend">
+<h2>2. C++ / FTT AOT Codegen Backend<a class="headerlink" href="#c-ftt-aot-codegen-backend" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Vertical path:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/core/codegen/cpp/</span></code> + <code class="docutils literal notranslate"><span class="pre">ftt/include/ftt/</span></code> (<code class="docutils literal notranslate"><span class="pre">arch/&lt;vendor&gt;/</span></code>) + <code class="docutils literal notranslate"><span class="pre">build.py</span></code> (<code class="docutils literal notranslate"><span class="pre">_TOOLCHAINS</span></code>) → unified ABI v3 entry <code class="docutils literal notranslate"><span class="pre">flagmega_launch(args,</span> <span class="pre">dims,</span> <span class="pre">dim_count,</span> <span class="pre">ctx)</span></code> → <code class="docutils literal notranslate"><span class="pre">src/flagmega/runtime/backends/cpp/</span></code>.</p></li>
+<li><p><strong>Key design:</strong> AOT-compiles lowered TIR directly into native shared libraries (<code class="docutils literal notranslate"><span class="pre">.so</span></code>) or embedded executables using FlagTree Template Library (<code class="docutils literal notranslate"><span class="pre">FTT</span></code>) headers, with shared <code class="docutils literal notranslate"><span class="pre">CallGraphCapture</span></code> support on GPU targets and zero Python/Triton runtime dependency on edge targets.</p></li>
+<li><p><strong>Deep dive:</strong> <a class="reference internal" href="../design/03-targets-and-codegen.html#ftt"><span class="std std-ref">Targets, Codegen &amp; Microkernels — FTT</span></a>.</p></li>
+</ul>
+<p><a id="embedded-packaging"></a></p>
+</section>
+<section id="embedded-bare-metal-executable-packaging">
+<h2>3. Embedded / Bare-Metal Executable Packaging<a class="headerlink" href="#embedded-bare-metal-executable-packaging" title="Link to this heading">#</a></h2>
+<section id="background-motivation">
+<h3>Background &amp; Motivation<a class="headerlink" href="#background-motivation" title="Link to this heading">#</a></h3>
+<p>Edge RISC-V SoCs and noMMU microcontrollers cannot host a Python/PyTorch/Triton runtime. FlagMega’s C++ backend projects lowered buffer plans and runtime bindings directly into self-contained native executables and shared libraries tailored to each board’s OS and loader ABI.</p>
+</section>
+<section id="implementation-architecture">
+<h3>Implementation Architecture<a class="headerlink" href="#implementation-architecture" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>SpacemiT K3 (<code class="docutils literal notranslate"><span class="pre">compiler/core/codegen/cpp/platforms/spacemit/k3/</span></code>):</strong></p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">package.py</span></code> (<code class="docutils literal notranslate"><span class="pre">flagmega.spacemit-k3-runner/v2</span></code>) enforces a serial single-owner call graph (<code class="docutils literal notranslate"><span class="pre">grid</span> <span class="pre">==</span> <span class="pre">(1,</span> <span class="pre">1,</span> <span class="pre">1)</span></code>, no <code class="docutils literal notranslate"><span class="pre">cooperative_grid</span></code>, no partitioned <code class="docutils literal notranslate"><span class="pre">programs</span></code>, local single pool allocations), supports <code class="docutils literal notranslate"><span class="pre">native_runtime_dimensions</span></code>, and maps quantized/BF16 panels (<code class="docutils literal notranslate"><span class="pre">q4_panel_v2</span></code>, <code class="docutils literal notranslate"><span class="pre">q8_panel_v2</span></code>, <code class="docutils literal notranslate"><span class="pre">bf16_ime2</span></code>, etc.) into <code class="docutils literal notranslate"><span class="pre">ftt::kernels::strided</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build.py</span></code> compiles <code class="docutils literal notranslate"><span class="pre">libflagmega_generated.so</span></code> (<code class="docutils literal notranslate"><span class="pre">-DFTT_ARCH_SPACEMIT_K3</span> <span class="pre">-DFTT_SPACEMIT_IME2</span> <span class="pre">-DFTT_SPACEMIT_SPERT</span> <span class="pre">-lspert</span> <span class="pre">-ldl</span></code>, <code class="docutils literal notranslate"><span class="pre">-march=rv64gcv_...</span></code>) and a standalone C++ runner (<code class="docutils literal notranslate"><span class="pre">runner.c</span></code>, <code class="docutils literal notranslate"><span class="pre">-l:libjson-c.so.5</span></code>) either natively on <code class="docutils literal notranslate"><span class="pre">riscv64</span></code> or over SSH via <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_K3_BUILD_HOST</span></code>, verifying RISC-V ELF64 headers (<code class="docutils literal notranslate"><span class="pre">is_riscv_elf</span></code>).</p></li>
+</ul>
+</li>
+<li><p><strong>Espressif ESP32-P4 (<code class="docutils literal notranslate"><span class="pre">compiler/core/codegen/cpp/platforms/espressif/esp32p4/</span></code>):</strong></p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">package.py</span></code> (<code class="docutils literal notranslate"><span class="pre">artifact_runner.bflt</span></code>) requires a flat single-hart call graph (<code class="docutils literal notranslate"><span class="pre">grid</span> <span class="pre">==</span> <span class="pre">(1,</span> <span class="pre">1,</span> <span class="pre">1)</span></code>, no <code class="docutils literal notranslate"><span class="pre">distributed_entry</span></code> or <code class="docutils literal notranslate"><span class="pre">device_functions</span></code>), independent fixed FP32 external bindings, and a single contiguous allocation per <code class="docutils literal notranslate"><span class="pre">rdata</span></code>/<code class="docutils literal notranslate"><span class="pre">workspace</span></code> pool.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build.py</span></code> cross-compiles C++20 kernels with <code class="docutils literal notranslate"><span class="pre">riscv32-esp-elf-g++</span></code> (<code class="docutils literal notranslate"><span class="pre">ESP32P4_CXX</span></code>, selectable <code class="docutils literal notranslate"><span class="pre">ESP32P4_ISA</span></code> from <code class="docutils literal notranslate"><span class="pre">rv32imac_zicsr_zifencei</span></code>, <code class="docutils literal notranslate"><span class="pre">rv32imafc_zicsr_zifencei</span></code>, or <code class="docutils literal notranslate"><span class="pre">+_xesppie</span></code>) and links <code class="docutils literal notranslate"><span class="pre">runner.c</span></code> using <code class="docutils literal notranslate"><span class="pre">riscv32-buildroot-linux-uclibc-gcc</span></code> (<code class="docutils literal notranslate"><span class="pre">ESP32P4_CC</span></code>) with <code class="docutils literal notranslate"><span class="pre">-Wl,-elf2flt=-r</span> <span class="pre">-Wl,-elf2flt=-s65536</span></code>, checking the <code class="docutils literal notranslate"><span class="pre">bFLT</span></code> magic header and SHA-256 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> integrity.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="generalization-limitations">
+<h3>Generalization &amp; Limitations<a class="headerlink" href="#generalization-limitations" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Generalization:</strong> Rated <strong>Low · Hardware-Bound</strong> — each embedded platform binds to its own loader ABI, linker flags, and C runner.</p></li>
+<li><p><strong>Limitations:</strong> No shared bare-metal ELF/static-C deployment ABI exists yet (a unified pure C/C++ Native Runtime over <code class="docutils literal notranslate"><span class="pre">abi.package/v1</span></code> + <code class="docutils literal notranslate"><span class="pre">flagmega_launch</span></code> is planned TODO); ESP32-P4 supports only fixed static FP32 external shapes; building K3 binaries off-board requires an accessible <code class="docutils literal notranslate"><span class="pre">riscv64</span></code> SSH build host (<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_K3_BUILD_HOST</span></code>).</p></li>
+</ul>
+<p><a id="topology-probing"></a></p>
+</section>
+</section>
+<section id="device-topology-probing-topology">
+<h2>4. Device Topology Probing (<code class="docutils literal notranslate"><span class="pre">--topology</span></code>)<a class="headerlink" href="#device-topology-probing-topology" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Vertical path:</strong> <code class="docutils literal notranslate"><span class="pre">src/flagmega/compiler/targets/&lt;vendor&gt;/</span></code> (<code class="docutils literal notranslate"><span class="pre">DeviceTopologyProfile</span></code>, <code class="docutils literal notranslate"><span class="pre">with_topology</span></code>) → <code class="docutils literal notranslate"><span class="pre">CompileSession</span></code> → target cost model &amp; launch geometry admission.</p></li>
+<li><p><strong>Key design:</strong> Lets one target architecture specialize SM/AICore counts, memory bandwidth, and L2/SRAM budgets for specific concrete SKUs (e.g. <code class="docutils literal notranslate"><span class="pre">h20</span></code>, <code class="docutils literal notranslate"><span class="pre">h800</span></code>, <code class="docutils literal notranslate"><span class="pre">rtx5060ti</span></code>, <code class="docutils literal notranslate"><span class="pre">910b-24aic</span></code>, or <code class="docutils literal notranslate"><span class="pre">auto</span></code>) without cloning target plugins.</p></li>
+<li><p><strong>Deep dive:</strong> <a class="reference internal" href="../vendors/index.html#device-topology"><span class="std std-ref">Hardware vendor integration — Device topology</span></a>.</p></li>
+</ul>
+<p><a id="mesh-placement"></a></p>
+</section>
+<section id="explicit-mesh-placement-placement">
+<h2>5. Explicit Mesh Placement (<code class="docutils literal notranslate"><span class="pre">--placement</span></code>)<a class="headerlink" href="#explicit-mesh-placement-placement" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Vertical path:</strong> CLI <code class="docutils literal notranslate"><span class="pre">--placement</span></code> → target <code class="docutils literal notranslate"><span class="pre">with_placement</span></code> → <code class="docutils literal notranslate"><span class="pre">propose-distribution</span></code> candidate identities → multi-chip <code class="docutils literal notranslate"><span class="pre">rdata</span></code> v4 index &amp; artifact metadata.</p></li>
+<li><p><strong>Key design:</strong> Treats mesh placement as a first-class compile-time physical contract rather than a launcher hint, rejecting <code class="docutils literal notranslate"><span class="pre">--placement</span></code> explicitly on targets that do not implement <code class="docutils literal notranslate"><span class="pre">with_placement</span></code>.</p></li>
+<li><p><strong>Deep dive:</strong> <a class="reference internal" href="distributed.html"><span class="std std-doc">Multi-Chip Distributed Execution</span></a> and <a class="reference internal" href="../guides/distributed.html#explicit-placement"><span class="std std-ref">Distributed workflow guide</span></a>.</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="review-checkpoints-verification">
+<h2>Review Checkpoints &amp; Verification<a class="headerlink" href="#review-checkpoints-verification" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/features/backends/<span class="w"> </span>-q
+flagmega<span class="w"> </span>query<span class="w"> </span>target<span class="w"> </span>nvidia-sm120<span class="w"> </span>--json
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="../design/03-targets-and-codegen.html"><span class="std std-doc">Core Foundations: Targets &amp; Codegen</span></a> · <a class="reference internal" href="../vendors/index.html"><span class="std std-doc">Hardware Vendor Guide</span></a> · <a class="reference internal" href="../vendors/matrix.html"><span class="std std-doc">Live Target Matrix</span></a></p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/targets.html"><span class="std std-doc">Code Atlas: Targets</span></a> · <a class="reference internal" href="../atlas/subsystems/codegen.html"><span class="std std-doc">Shared Codegen</span></a> · <a class="reference internal" href="../atlas/subsystems/codegen-triton.html"><span class="std std-doc">Triton</span></a> · <a class="reference internal" href="../atlas/subsystems/codegen-cpp.html"><span class="std std-doc">C++</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="compiler-core.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Compiler Core, IR &amp; Governance</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="distributed.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Multi-Chip Distributed Execution</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-support-generalization-matrix">Backend Support &amp; Generalization Matrix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#triton-tle-codegen-backend">1. Triton / TLE Codegen Backend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#c-ftt-aot-codegen-backend">2. C++ / FTT AOT Codegen Backend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#embedded-bare-metal-executable-packaging">3. Embedded / Bare-Metal Executable Packaging</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#background-motivation">Background &amp; Motivation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-architecture">Implementation Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generalization-limitations">Generalization &amp; Limitations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#device-topology-probing-topology">4. Device Topology Probing (<code class="docutils literal notranslate"><span class="pre">--topology</span></code>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#explicit-mesh-placement-placement">5. Explicit Mesh Placement (<code class="docutils literal notranslate"><span class="pre">--placement</span></code>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-checkpoints-verification">Review Checkpoints &amp; Verification</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_zh/features/backends-and-packaging.html">中文</a></body>
+</html>

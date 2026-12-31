@@ -7,17 +7,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="基准测试" />
+<meta property="og:title" content="性能基准测试" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="guides/benchmarking.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="性能数字是关于一次测量的断言，不是关于编译器的断言。本页是 FlagMega 期望一个结果所携带的 方法。它很短，因为规则简单；它很严格，因为大多数糟糕的 benchmark 表都是跳过其中一条造成 的。 1. 先定义边界: 运行之前先决定计时器里包含什么：,, 问题, 例子,,, 加载时间算吗？, 通常不算；写明。,, JIT / kernel 编译算吗？, 通常不算；写明。,, 图捕获算吗？, 稳态 decode 不算；写明。,, prompt 摄取算吗？, 计入 TTFT，或从 decode 中排除；写明。,, 采样算吗？, 如果基线计入 GPU greedy 选择，就计入。,, ..." />
+<meta property="og:description" content="性能数字是对一次测量的声明，而不是对编译器本身的声明。本文说明 FlagMega 要求每一份评测结果都必须遵循的方法。篇幅很短，因为规则本身很简单；要求很严，因为绝大多数糟糕的评测表都是因为跳过了其中某一条。 1. 先定义测量边界: 在开始运行之前，先明确计时器内部包含哪些开销：,, 问题, 示例,,, 是否计入加载时间？, 通常不计入；需明确说明。,, 是否计入 JIT / kernel 编译时间？, 通常不计入；需明确说明。,, 是否计入 CUDA Graph 捕获时间？, 稳态 decode 通常不计入；需明确说明。,, 是否计入 prompt 注入时间？, 计入 TTFT，或排除..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="性能数字是关于一次测量的断言，不是关于编译器的断言。本页是 FlagMega 期望一个结果所携带的 方法。它很短，因为规则简单；它很严格，因为大多数糟糕的 benchmark 表都是跳过其中一条造成 的。 1. 先定义边界: 运行之前先决定计时器里包含什么：,, 问题, 例子,,, 加载时间算吗？, 通常不算；写明。,, JIT / kernel 编译算吗？, 通常不算；写明。,, 图捕获算吗？, 稳态 decode 不算；写明。,, prompt 摄取算吗？, 计入 TTFT，或从 decode 中排除；写明。,, 采样算吗？, 如果基线计入 GPU greedy 选择，就计入。,, ..." />
+<meta name="description" content="性能数字是对一次测量的声明，而不是对编译器本身的声明。本文说明 FlagMega 要求每一份评测结果都必须遵循的方法。篇幅很短，因为规则本身很简单；要求很严，因为绝大多数糟糕的评测表都是因为跳过了其中某一条。 1. 先定义测量边界: 在开始运行之前，先明确计时器内部包含哪些开销：,, 问题, 示例,,, 是否计入加载时间？, 通常不计入；需明确说明。,, 是否计入 JIT / kernel 编译时间？, 通常不计入；需明确说明。,, 是否计入 CUDA Graph 捕获时间？, 稳态 decode 通常不计入；需明确说明。,, 是否计入 prompt 注入时间？, 计入 TTFT，或排除..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>基准测试 &#8212; FlagMega 文档中心</title>
+    <title>性能基准测试 &#8212; FlagMega 文档中心</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/guides/benchmarking.36942898-626a-4c5f-8054-587029f8e54d.js"></script>
+    <script defer="defer" src="../_static/tippy/guides/benchmarking.5709bc42-3558-4cc8-a099-87d874f6cc83.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guides/benchmarking';</script>
@@ -80,7 +80,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="分布式执行" href="distributed.html" />
-    <link rel="prev" title="服务" href="serving.html" />
+    <link rel="prev" title="服务部署（Serving）" href="serving.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -413,47 +413,101 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟体验 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">跑通第一个模型</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="import.html">导入</a></li>
-<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与继续</a></li>
-<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serving.html">服务</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="import.html">模型导入（Import）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与恢复编译</a></li>
+<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact 产物</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving.html">服务部署（Serving）</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">性能基准测试</a></li>
 <li class="toctree-l1"><a class="reference internal" href="distributed.html">分布式执行</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hexagon.html">Qualcomm Hexagon NPU</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 接入指南</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 Skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.html">Qwen3.5-4B · Qualcomm QCS9075 (Hexagon v73) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-amd-rdna-iq4.html">Qwen3.8 27B · R9700 / W7900 IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html">Qwen3.8 27B · NVIDIA GeForce RTX 5060 Ti IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.html">Qwen4-35B-A3B · AMD Ryzen AI Max+ 395 (Radeon 8060S, gfx1151) Q4_0X8</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-ascend-910-q4_0.html">Qwen4-35B-A3B · Ascend 910 Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-iluvatar-mr100-w4a16.html">Qwen4-35B-A3B · Iluvatar MR-V100 32 GiB W4A16</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-h800-iq4.html">Qwen4-35B-A3B · NVIDIA H800 SXM 80GB IQ4_XS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.html">Qwen4-35B-A3B · NVIDIA GeForce RTX 5060 Ti 16GB NVFP4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.html">Qwen4-35B-A3B · Snapdragon X2 Elite Extreme (Hexagon v81) Q4_K_M</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.html">Qwen4-35B-A3B · Radxa Orion O6N (CIX CD8180, 8x Cortex-A720) Q4_0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/qwen4-35b-a3b-spacemit-k3-q4_k_m.html">Qwen4-35B-A3B · SpacemiT K3 (8x X100 + 8x A100 IME2/TCM, 31.3 GiB LPDDR5 + NVMe SSD) Q4_K_M</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">特性</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../features/index.html">特性矩阵与泛化总览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/compiler-core.html">编译器核心、IR 与架构治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/backends-and-packaging.html">代码生成后端与产物打包</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/distributed.html">多芯片分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/execution-and-acceleration.html">执行模型与硬件加速</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/memory-and-offloading.html">内存管理与权重卸载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/quantization-and-formats.html">量化格式与权重导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/serving-and-batching.html">Shape、批处理与在线服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features/speculative-and-sampling.html">推测解码与采样</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai.html">ListenAI Nebula</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vendors/listenai-typed-pool-design.html">ListenAI 类型化内存池设计</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../design/index.html">架构与设计评审中心</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">审阅改动</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">特性与架构评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">变更审查指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类法</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段管线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Target、代码生成后端与微内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自验证 v2 Artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、Lint 门禁与 Agent 查询</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">代码图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../atlas/index.html">Code Atlas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/radar.html">Architecture Review Radar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/abi.html">ABI (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/artifacts.html">Artifacts (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen.html">Shared code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html">C++ code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/codegen-triton.html">Triton code generation (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/contracts.html">Pattern matching and contracts (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/dialects.html">Dialects (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/engines.html">Evaluation, rewrites, e-graphs, and diagnostics (L2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/importer.html">Importers (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/io.html">I/O and errors (L0)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/ir.html">Core IR (L1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/passes.html">Passes and stages (L3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/runtime.html">Runtime (L5)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/targets.html">Targets (L4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/tooling.html">Hosts, CLI, serving, and developer tools (L6)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../atlas/subsystems/weight_quantization.html">Weight quantization (L1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">编译阶段</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境变量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题（FAQ）</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
 </ul>
@@ -597,7 +651,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>基准测试</h1>
+    <h1>性能基准测试</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -607,16 +661,16 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 先定义边界</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 计时前先过正确性门禁</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 匹配基线</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#warmup">4. Warmup 并重复</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">5. 报告结果的形状</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">6. 保留负面结果</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">7. 让图表可溯源</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">检查清单</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-ci-decode">FlagTree CI 中的 decode 性能门禁</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 先定义测量边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 计时前先通过正确性门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 对齐基线条件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">4. 预热并多次重复</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">5. 报告结果的完整形态</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">6. 保留负面结果</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">7. 让图表可追溯</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">检查清单</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-ci-decode">FlagTree CI 中的 Decode 性能门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">下一步</a></li>
 </ul>
             </nav>
         </div>
@@ -629,217 +683,188 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
-<h1>基准测试<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>性能数字是关于一次测量的断言，不是关于编译器的断言。本页是 FlagMega 期望一个结果所携带的
-方法。它很短，因为规则简单；它很严格，因为大多数糟糕的 benchmark 表都是跳过其中一条造成
-的。</p>
+<h1>性能基准测试<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>性能数字是对一次测量的声明，而不是对编译器本身的声明。本文说明 FlagMega 要求每一份评测结果都必须遵循的方法。篇幅很短，因为规则本身很简单；要求很严，因为绝大多数糟糕的评测表都是因为跳过了其中某一条。</p>
 <section id="id2">
-<h2>1. 先定义边界<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>运行之前先决定计时器里包含什么：</p>
+<h2>1. 先定义测量边界<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>在开始运行之前，先明确计时器内部包含哪些开销：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>问题</p></th>
-<th class="head"><p>例子</p></th>
+<th class="head"><p>示例</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>加载时间算吗？</p></td>
-<td><p>通常不算；写明。</p></td>
+<tr class="row-even"><td><p>是否计入加载时间？</p></td>
+<td><p>通常不计入；需明确说明。</p></td>
 </tr>
-<tr class="row-odd"><td><p>JIT / kernel 编译算吗？</p></td>
-<td><p>通常不算；写明。</p></td>
+<tr class="row-odd"><td><p>是否计入 JIT / kernel 编译时间？</p></td>
+<td><p>通常不计入；需明确说明。</p></td>
 </tr>
-<tr class="row-even"><td><p>图捕获算吗？</p></td>
-<td><p>稳态 decode 不算；写明。</p></td>
+<tr class="row-even"><td><p>是否计入 CUDA Graph 捕获时间？</p></td>
+<td><p>稳态 decode 通常不计入；需明确说明。</p></td>
 </tr>
-<tr class="row-odd"><td><p>prompt 摄取算吗？</p></td>
-<td><p>计入 TTFT，或从 decode 中排除；写明。</p></td>
+<tr class="row-odd"><td><p>是否计入 prompt 注入时间？</p></td>
+<td><p>计入 TTFT，或排除在 decode 之外；需明确说明。</p></td>
 </tr>
-<tr class="row-even"><td><p>采样算吗？</p></td>
-<td><p>如果基线计入 GPU greedy 选择，就计入。</p></td>
+<tr class="row-even"><td><p>是否计入采样开销？</p></td>
+<td><p>若基线包含 GPU 贪心选择，则应同样包含。</p></td>
 </tr>
-<tr class="row-odd"><td><p>host 往返算吗？</p></td>
-<td><p>如果基线包含一次 CPU token 返回，就计入。</p></td>
+<tr class="row-odd"><td><p>是否计入主机往返（host round-trip）？</p></td>
+<td><p>若基线包含一次 CPU token 回传，则应同样包含。</p></td>
 </tr>
-<tr class="row-even"><td><p>计入多少 token？</p></td>
-<td><p>固定数量，而不是「直到它停下」。</p></td>
+<tr class="row-even"><td><p>统计多少个 token？</p></td>
+<td><p>固定数量，而不是“直到停止”。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>如果两个实现使用不同边界，那这个比较就不是比较。Qwen3.8 示例明确写出它的边界：每个生成
-token 的 host 毫秒数，包含 GPU greedy 选择与一次 CPU token 返回，不含加载、JIT、warmup、
-state 重置与 prompt 注入。</p>
+<p>如果两个实现的测量边界不同，它们之间就不构成有效对比。Qwen3.8 示例明确给出了边界定义：每个生成 token 的主机端毫秒数，包含 GPU 贪心选择与一次 CPU token 回传，不包含加载、JIT、预热、状态重置和 prompt 注入。</p>
 </section>
 <section id="id3">
-<h2>2. 计时前先过正确性门禁<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
-<p>绝不计时一个没过数值门禁的运行。快的错答案仍然是错的。</p>
+<h2>2. 计时前先通过正确性门禁<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>绝不要对未通过数值门禁的运行进行计时。跑得很快的错误答案依然是错的。</p>
 <ul class="simple">
-<li><p>生成的 token 必须与同一 prompt 上新生成的参考一致。</p></li>
-<li><p>所有 logits 必须有限。</p></li>
-<li><p>在 artifact 支持的地方，eager、graph 与 reset 轨迹必须一致。</p></li>
-<li><p>推测解码必须通过目标模型 verify 每个被接受的 token；接受率要报告，而不是假设。</p></li>
+<li><p>在同一 prompt 下，生成的 token 必须与最新生成的参考结果一致。</p></li>
+<li><p>所有 logits 必须为有限值（finite）。</p></li>
+<li><p>在 artifact 支持的范围内，eager、graph 与 reset 轨迹必须一致。</p></li>
+<li><p>投机解码（speculative decoding）必须通过目标模型验证每一个被接受的 token；接受率必须实测报告，不能假定。</p></li>
 </ul>
-<p>门禁失败就停下。先修数值问题，再收集计时。</p>
+<p>如果门禁失败，请立即停止。先修复数值问题，再采集耗时数据。</p>
 </section>
 <section id="id4">
-<h2>3. 匹配基线<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
-<p>当以下各项一致（或差异被写明）时，基线才算匹配：</p>
+<h2>3. 对齐基线条件<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>只有当以下全部维度一致（或明确声明差异）时，基线才是对齐的：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>维度</p></th>
-<th class="head"><p>必须匹配</p></th>
+<th class="head"><p>必须一致的内容</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Checkpoint</p></td>
-<td><p>同一文件、同一量化、同一哈希</p></td>
+<td><p>同一文件、同一量化格式、同一哈希</p></td>
 </tr>
 <tr class="row-odd"><td><p>Prompt</p></td>
-<td><p>同一文本与模板，包括是否添加 role/system token</p></td>
+<td><p>同一文本与模板，包括是否添加了 role/system token</p></td>
 </tr>
-<tr class="row-even"><td><p>Sampling</p></td>
-<td><p>greedy 还是采样；种子；temperature/top-k/top-p</p></td>
+<tr class="row-even"><td><p>采样方式</p></td>
+<td><p>贪心或采样；随机种子；temperature/top-k/top-p</p></td>
 </tr>
-<tr class="row-odd"><td><p>Context</p></td>
+<tr class="row-odd"><td><p>上下文配置</p></td>
 <td><p>prompt 长度、生成长度、KV 容量</p></td>
 </tr>
-<tr class="row-even"><td><p>Hardware</p></td>
-<td><p>同一张卡、同一功耗上限、同一频率（或报告差异）</p></td>
+<tr class="row-even"><td><p>硬件环境</p></td>
+<td><p>同一张卡、同一功耗上限、同一频率（或明确报告差异）</p></td>
 </tr>
-<tr class="row-odd"><td><p>Software</p></td>
-<td><p>双方都固定 revision</p></td>
+<tr class="row-odd"><td><p>软件版本</p></td>
+<td><p>双方固定的代码修订版本</p></td>
 </tr>
-<tr class="row-even"><td><p>Metric</p></td>
-<td><p>同一边界与同一计入 token 数</p></td>
+<tr class="row-even"><td><p>指标定义</p></td>
+<td><p>相同的测量边界与相同的计费 token 数</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Qwen3.8 示例把原始 prompt 与模型 69 token 的 chat 模板分开比较，因为模板会改变 token 数与
-结果。它报告 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> 在同样 127 个 token 上的 <code class="docutils literal notranslate"><span class="pre">predicted_ms</span> <span class="pre">+</span> <span class="pre">dur(g,a)</span></code>，以及 FlagMega
-在同一数量上的完整循环 wall time。</p>
-</section>
-<section id="warmup">
-<h2>4. Warmup 并重复<a class="headerlink" href="#warmup" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p>每个 prompt 至少丢弃一次 warmup。</p></li>
-<li><p>每个条件至少跑两次被测运行。</p></li>
-<li><p>当热漂移或频率漂移可能存在时，在实现之间交替顺序。</p></li>
-<li><p>如果测量对驻留敏感，就清缓存，并说明。</p></li>
-<li><p>报告每一次运行，而不是最好那一次。</p></li>
-</ul>
-<p>单次运行是轶事。两次运行加上写明的离散度才是证据。如果两次运行的均值差 0.1%，就称其为
-打平。</p>
+<p>Qwen3.8 示例分别对比了原始 prompt 与模型自带的 69-token 对话模板，因为模板会改变 token 数及运行结果。它报告了相同 127 个 token 下 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> 的 <code class="docutils literal notranslate"><span class="pre">predicted_ms</span> <span class="pre">+</span> <span class="pre">dur(g,a)</span></code>，以及相同 token 数下 FlagMega 完整循环的端到端墙钟时间。</p>
 </section>
 <section id="id5">
-<h2>5. 报告结果的形状<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p>对 decode，至少报告：</p>
+<h2>4. 预热并多次重复<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>每个 prompt 至少丢弃一次预热运行（warmup）。</p></li>
+<li><p>每个条件至少执行两次正式测量运行。</p></li>
+<li><p>当可能存在热节流或频率漂移时，交替执行不同实现的测试顺序。</p></li>
+<li><p>如果测量对缓存驻留敏感，请清空缓存并明确说明。</p></li>
+<li><p>报告每一次运行结果，而不是只挑最好的一次。</p></li>
+</ul>
+<p>单次运行只是个例；带波动范围的两次运行才构成证据。如果两次运行的均值仅相差 0.1%，请直接称之为平手（tie）。</p>
+</section>
+<section id="id6">
+<h2>5. 报告结果的完整形态<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>对于 decode 评测，至少应报告以下指标：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>指标</p></th>
-<th class="head"><p>为什么</p></th>
+<th class="head"><p>原因</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>每 token 毫秒数</p></td>
-<td><p>主要的延迟数字。</p></td>
+<tr class="row-even"><td><p>ms per token</p></td>
+<td><p>核心延迟指标。</p></td>
 </tr>
-<tr class="row-odd"><td><p>每秒 token 数</p></td>
-<td><p>它的倒数，给按吞吐思考的读者。</p></td>
+<tr class="row-odd"><td><p>Tokens per second</p></td>
+<td><p>延迟的倒数，便于以吞吐视角理解。</p></td>
 </tr>
 <tr class="row-even"><td><p>TTFT</p></td>
-<td><p>prompt 摄取，与 decode 分开。</p></td>
+<td><p>prompt 注入耗时，与 decode 分开统计。</p></td>
 </tr>
-<tr class="row-odd"><td><p>p50 / p95 每 token 延迟</p></td>
-<td><p>均值会掩盖卡顿。</p></td>
+<tr class="row-odd"><td><p>p50 / p95 单 token 延迟</p></td>
+<td><p>均值会掩盖尖峰卡顿。</p></td>
 </tr>
 <tr class="row-even"><td><p>接受率与每步输出 token 数</p></td>
-<td><p>推测解码必需。</p></td>
+<td><p>投机解码的必填指标。</p></td>
 </tr>
-<tr class="row-odd"><td><p>分组件拆解</p></td>
-<td><p>draft、verify、commit、host。</p></td>
+<tr class="row-odd"><td><p>分组件耗时拆解</p></td>
+<td><p>draft、verify、commit、host 各阶段开销。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>对推测解码，没有接受率的每秒 token 数无法解读。「每步 2.4 token、接受率 0.478」解释了
-结果；单说「49 tok/s」没有。</p>
-</section>
-<section id="id6">
-<h2>6. 保留负面结果<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p>打平也是结果。就按打平报告。</p></li>
-<li><p>退化也是结果。留在表里或留在链接的报告里。</p></li>
-<li><p>当前 tree 无法复现的构建，不是这个 tree 的结果。标注它，并把它排除在头条之外。</p></li>
-<li><p>更早 lineage 的数字（不同 harness、不同打包）不可比较。说明这一点，而不是混进来。</p></li>
-</ul>
-<p>Qwen3.8 示例三样都做了：它把原始 prompt 的 MTP 结果报告为打平，把更早的 75.9 tok/s
-lineage 标注为当前 tree 未复现，并说明 draft 与单个 K = 10240 点积不是逐位相等。</p>
+<p>对于投机解码，没有接受率的 tokens/second 数字是无法解读的。“每步 2.4 tokens，接受率 0.478”能够解释结果；单单一个“49 tok/s”不能。</p>
 </section>
 <section id="id7">
-<h2>7. 让图表可溯源<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
-<p>一张图应该指名它的输入、它的变换与它的哈希。在 Qwen3.8 示例中，每张图都由已编译 artifact
-的一次捕获调用渲染而成；源与派生数据集存放在本地发布物的 <code class="docutils literal notranslate"><span class="pre">figures/</span></code> 下。有了发布的 JSON，
-就可以从它固定的源重新渲染一张图。</p>
+<h2>6. 保留负面结果<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>平手也是结果，请如实标记为平手。</p></li>
+<li><p>性能回退也是结果，请保留在主表格或关联报告中。</p></li>
+<li><p>当前代码树无法复现的构建结果，不属于当前代码树的结果。请加注标签，不要放入核心结论。</p></li>
+<li><p>早期分支/谱系的数据（测试框架不同、打包方式不同）不具备可比性，应明确说明，不要混为一谈。</p></li>
+</ul>
+<p>Qwen3.8 示例同时践行了这三点：将原始 prompt 下的 MTP 结果报告为平手，将早期 75.9 tok/s 的谱系标注为当前代码树未复现，并说明 draft 结果与单次 K = 10240 点积并非按位相等。</p>
+</section>
+<section id="id8">
+<h2>7. 让图表可追溯<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<p>每张图表都应指明其输入、变换方式及哈希值。在 Qwen3.8 示例中，每张图均由已编译 artifact 的单次捕获运行渲染生成；源数据与派生数据集保存在本地发布目录的 <code class="docutils literal notranslate"><span class="pre">figures/</span></code> 下。只要具备已发布的 JSON，即可从固定的数据源重新渲染图表：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>opt<span class="w"> </span>figures<span class="w"> </span>render<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--source<span class="w"> </span>examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/figures/sources/graph-trace.json<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/figures/graph-trace.svg
 </pre></div>
 </div>
-<p>在一次优化运行期间，<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">collect</span></code> 改为从记录的状态派生每张图，不管任务指标
-是什么都画 decode 吞吐（tokens/s）；<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">publish</span> <span class="pre">--output</span> <span class="pre">&lt;dir&gt;</span></code> 复制那份
-bundle 连同它固定的快照，供 tutorial 提交。见 <a class="reference internal" href="../agents/skill.html"><span class="std std-doc">Developer skill</span></a>。</p>
-<p>没有 provenance 的图表是装饰。有 provenance 的图表是证据。</p>
+<p>在优化运行过程中，<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">collect</span></code> 会从已记录的状态中派生所有图表，无论任务指标是什么，均绘制 decode 吞吐（tokens/s）；<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">publish</span> <span class="pre">--output</span> <span class="pre">&lt;dir&gt;</span></code> 则会将整套图表连同固定的快照一起复制到指定目录，便于教程提交入库。详见<a class="reference internal" href="../agents/skill.html"><span class="std std-doc">开发者 Skill</span></a>。</p>
+<p>没有溯源信息的图表只是装饰，具备溯源信息的图表才是证据。</p>
 </section>
-<section id="id8">
-<h2>检查清单<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<section id="id9">
+<h2>检查清单<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
 <ul class="contains-task-list simple">
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">运行前已定义边界。</p></li>
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">数值门禁已通过。</p></li>
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">基线在 checkpoint、prompt、sampling、context、hardware、software、metric 上匹配。</p></li>
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">warmup 已丢弃；至少两次被测运行。</p></li>
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">所有运行都已报告；包含打平与退化。</p></li>
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">推测结果携带接受率与每步 token 数。</p></li>
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">图表有固定的源。</p></li>
-<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">计时前已 verify artifact。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">运行前已定义测量边界。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">已通过数值正确性门禁。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">基线在 checkpoint、prompt、采样、上下文、硬件、软件、指标上全部对齐。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">已丢弃预热运行，且至少完成两次正式测量。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">报告了全部运行结果，包含平手与回退。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">投机解码结果附带接受率与每步输出 token 数。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">所有图表均具备固定数据源。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">计时前已完成 artifact 校验。</p></li>
 </ul>
 </section>
 <section id="flagtree-ci-decode">
-<h2>FlagTree CI 中的 decode 性能门禁<a class="headerlink" href="#flagtree-ci-decode" title="Link to this heading">#</a></h2>
-<p>FlagTree 的 <code class="docutils literal notranslate"><span class="pre">FlagMega-Test</span></code> 复用当前 job 已安装的 FlagTree 与 FlagMega。现有示例步骤在
-NVIDIA 上跑 Llama、Qwen3 与 Qwen4 IQ4_XS，在 AMD 上跑 Qwen3，在 Ascend 上跑 Qwen4 Q4_0，
-针对面向 <code class="docutils literal notranslate"><span class="pre">main</span></code> 的 pull request。共享的 <code class="docutils literal notranslate"><span class="pre">ci/run-performance-gates.py</span></code> runner 报告每个模型的
-中位 decode 延迟、可用时的基线对比，以及结果。每个门禁都记录其原始样本、revision 与测量
-边界。</p>
-<p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/examples/01-llama3.2-1b/nvidia-h800-bf16/README.md#ci-decode-gate-with-random-weights">Llama 3.2 1B 示例</a>
-从本地 seed-2026 checkpoint 编译全部 16 个 BF16 layer，verify <code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code> PDL artifact，
-然后检查 logits 有限、greedy 选择与 KV 长度。它在 128 个固定 prompt token 之后，对 100 步
-greedy decode 测量五个同步 host 时间样本。计时器包含 GPU token 选择与 GPU 回灌。Checkpoint
-生成、artifact 加载、JIT 与 prompt 摄取都在计时器之外。H800 基线保存原始样本与构建
-provenance。匹配的配置强制执行 10% 的中位变慢上限。没有匹配基线的 SM90 配置只报告实测
-延迟，不做对比。已发布的 H800 目录结果使用 Instruct checkpoint、CUDA Graph replay 与 host
-token 回读。</p>
-<p>Qwen3 门禁用本地生成的随机权重（seed 2026）构建一个临时的 Qwen3-1.7B BF16 artifact，
-verify 它，并在计时前检查 logits 有限且 greedy token 与 logits 一致。</p>
-<p>该示例的 <code class="docutils literal notranslate"><span class="pre">benchmark/performance_baseline.json</span></code> 为每个 target 与 GPU 记录五次实测延迟、硬件
-与 provenance。门禁用当前构建测五个样本，若其中位数比记录的中位数高超过 10% 则失败。每个
-样本测量 128 个 warmup token 之后 100 步 decode 的每 token 同步 host 时间，包含 GPU token
-选择与回灌。已记录的 CI 基线覆盖 H100 与 AMD gfx1100 runner。新 runner 需要先为其硬件测出
-基线才能跑该门禁。</p>
-<p>要在已有 FlagMega 环境中独立构建该 artifact，运行</p>
+<h2>FlagTree CI 中的 Decode 性能门禁<a class="headerlink" href="#flagtree-ci-decode" title="Link to this heading">#</a></h2>
+<p>FlagTree 的 <code class="docutils literal notranslate"><span class="pre">FlagMega-Test</span></code> 任务会复用当前作业已安装的 FlagTree 与 FlagMega。现有示例步骤针对合入 <code class="docutils literal notranslate"><span class="pre">main</span></code> 的 PR，在 NVIDIA 上运行 Llama、Qwen3 与 Qwen4 IQ4_XS，在 AMD 上运行 Qwen3，在 Ascend 上运行 Qwen4 Q4_0。共享脚本 <code class="docutils literal notranslate"><span class="pre">ci/run-performance-gates.py</span></code> 会报告每个模型的中位 decode 延迟、可用的基线对比以及门禁结果；每项门禁都会记录原始样本、软件修订版本与测量边界。</p>
+<p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/examples/01-llama3.2-1b/nvidia-h800-bf16/README.md#ci-decode-gate-with-random-weights">Llama 3.2 1B 示例</a>会从本地 seed-2026 checkpoint 编译全部 16 层 BF16 网络，校验 <code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code> PDL artifact，随后检查 logits 有限性、贪心选择及 KV 长度。它会在 128 个固定 prompt token 之后，对 100 步贪心 decode 采集 5 组同步主机耗时样本。计时包含 GPU token 选择与 GPU 反馈；checkpoint 生成、artifact 加载、JIT 与 prompt 注入均在计时范围之外。H800 基线保存了原始样本与构建溯源信息。匹配配置时会执行 10% 中位延迟回退上限检查；未匹配基线的 SM90 配置仅报告实测延迟而不做对比。目录中公开发布的 H800 结果则采用 Instruct checkpoint、CUDA Graph 回放及主机端 token 回读。</p>
+<p>Qwen3 门禁使用本地生成的随机权重（seed 2026）构建一个临时 Qwen3-1.7B BF16 artifact，完成校验，并在计时前确认 logits 为有限值且贪心 token 与 logits 一致。</p>
+<p>示例中的 <code class="docutils literal notranslate"><span class="pre">benchmark/performance_baseline.json</span></code> 按 target 和 GPU 记录了 5 组实测延迟、硬件信息与溯源信息。门禁会用当前构建测量 5 组样本，若其中位数超过已记录中位数的 10% 则判定失败。每组样本测量在 128 个预热 token 之后连续 100 步 decode 的单 token 同步主机耗时，包含 GPU token 选择与反馈。当前已记录的 CI 基线覆盖 H100 与 AMD gfx1100 runner。新增 runner 在启用门禁前需先采集其硬件的实测基线。</p>
+<p>如需在现有 FlagMega 环境中独立构建该 artifact，可运行：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">MKL_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>python<span class="w"> </span>examples/02-qwen3-1.7b/benchmark/build_performance_artifact.py<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--output<span class="w"> </span>/tmp/qwen3-1.7b-artifact
 </pre></div>
 </div>
 </section>
-<section id="id9">
-<h2>下一步<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<section id="id10">
+<h2>下一步<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md">示例 03</a> —— 该方法端到端的落地。</p></li>
-<li><p><a class="reference internal" href="artifacts.html"><span class="std std-doc">Artifact</span></a> —— 测量之前先 verify。</p></li>
-<li><p><a class="reference internal" href="../agents/prompts.html"><span class="std std-doc">Agent 提示词</span></a> —— 如何让 agent 产出站得住的结果。</p></li>
+<li><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md">示例 03</a> —— 端到端践行本评测方法的完整案例。</p></li>
+<li><p><a class="reference internal" href="artifacts.html"><span class="std std-doc">Artifact 产物</span></a> —— 测量前先完成校验。</p></li>
+<li><p><a class="reference internal" href="../agents/prompts.html"><span class="std std-doc">Agent 提示词</span></a> —— 如何引导 agent 产出经得起推敲的评测结果。</p></li>
 </ul>
 </section>
 </section>
@@ -861,7 +886,7 @@ verify 它，并在计时前检查 logits 有限且 greedy token 与 logits 一�
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">服务</p>
+        <p class="prev-next-title">服务部署（Serving）</p>
       </div>
     </a>
     <a class="right-next"
@@ -891,16 +916,16 @@ verify 它，并在计时前检查 logits 有限且 greedy token 与 logits 一�
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 先定义边界</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 计时前先过正确性门禁</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 匹配基线</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#warmup">4. Warmup 并重复</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">5. 报告结果的形状</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">6. 保留负面结果</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">7. 让图表可溯源</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">检查清单</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-ci-decode">FlagTree CI 中的 decode 性能门禁</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 先定义测量边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 计时前先通过正确性门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 对齐基线条件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">4. 预热并多次重复</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">5. 报告结果的完整形态</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">6. 保留负面结果</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">7. 让图表可追溯</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">检查清单</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-ci-decode">FlagTree CI 中的 Decode 性能门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">下一步</a></li>
 </ul>
   </nav></div>
 

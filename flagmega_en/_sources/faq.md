@@ -67,7 +67,7 @@ without a test is not support.
 
 ## Is there a Python API?
 
-Yes. The CLI is a thin layer over `flagmega.ir`, `flagmega.importer`, `flagmega.compiler`,
+Yes. The CLI is a thin layer over `flagmega.ir`, `flagmega.compiler.core.importer`, `flagmega.compiler`,
 `flagmega.artifacts`, and `flagmega.runtime`. Prefer the CLI in reports and CI because it is
 the reproducible interface.
 
