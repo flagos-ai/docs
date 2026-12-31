@@ -4,7 +4,7 @@
 
 **Prerequisites.** For the horizontal package ABI and runtime isolation contracts, see [ABI, Artifacts & Runtime](../design/04-abi-artifacts-and-runtime.md) and the [Serving workflow guide](../guides/serving.md).
 
-```mermaid
+```{mermaid}
 flowchart LR
   H["L6 · HTTP Server · OpenAI / Anthropic / Ollama"] --> M["ModelManager"]
   M --> E["ContinuousBatchEngine + Scheduler"]

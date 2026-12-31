@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/design/00-architecture.85d92907-a4ef-4cc2-931c-f75bf65ef7e0.js"></script>
+    <script defer="defer" src="../_static/tippy/design/00-architecture.0f4dcae2-e21c-4ca4-95e6-df5eb17391cb.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'design/00-architecture';</script>
@@ -693,26 +693,40 @@ identify its host, and check whether the proposed source path follows the taxono
 <p><strong>Prerequisites.</strong> Read the <a class="reference internal" href="index.html"><span class="std std-doc">design hub</span></a> and the
 <a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">pipeline overview</span></a>. Run source queries from a
 <a class="reference internal" href="../start/installation.html"><span class="std std-doc">FlagMega checkout</span></a>.</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
-  H["L6 · CompilerHost, CompileSession, RuntimeHost"]
-  R["L5 · Runtime adapters and device HALs"]
-  P["L4 · Dialects, importers, targets, codegen"]
-  A["L4 · Artifact codecs"]
-  S["L3 · Stages, passes, selection"]
-  E["L2 · ABI, evaluation, rewriting, diagnostics"]
-  I["L1 · IR, pattern matching, protocols"]
-  F["L0 · Storage, hashing, errors"]
+<div class="mermaid">
+            flowchart TB
+  subgraph L6B[&quot;L6 · CompilerHost, CompileSession, RuntimeHost&quot;]
+    H[&quot;CompilerHost, CompileSession, RuntimeHost&quot;]
+  end
+  subgraph L5B[&quot;L5 · Runtime adapters and device HALs&quot;]
+    R[&quot;Runtime adapters and device HALs&quot;]
+  end
+  subgraph L4B[&quot;L4 · Dialects, importers, targets, codegen · Artifact codecs&quot;]
+    direction LR
+    P[&quot;Dialects, importers, targets, codegen&quot;]
+    A[&quot;Artifact codecs&quot;]
+  end
+  subgraph L3B[&quot;L3 · Stages, passes, selection&quot;]
+    S[&quot;Stages, passes, selection&quot;]
+  end
+  subgraph L2B[&quot;L2 · ABI, evaluation, rewriting, diagnostics&quot;]
+    E[&quot;ABI, evaluation, rewriting, diagnostics&quot;]
+  end
+  subgraph L1B[&quot;L1 · IR, pattern matching, protocols&quot;]
+    I[&quot;IR, pattern matching, protocols&quot;]
+  end
+  subgraph L0B[&quot;L0 · Storage, hashing, errors&quot;]
+    F[&quot;Storage, hashing, errors&quot;]
+  end
 
   H --&gt; R &amp; P &amp; A &amp; S
-  R --&gt;|"verified artifact reader surface"| A
-  R --&gt;|"typed execution ABI"| E
-  P --&gt;|"target extensions use pass contracts"| S
+  R --&gt;|&quot;verified artifact reader surface&quot;| A
+  R --&gt;|&quot;typed execution ABI&quot;| E
+  P --&gt;|&quot;target extensions use pass contracts&quot;| S
   P --&gt; E
   A --&gt; E
   S --&gt; E --&gt; I --&gt; F
-</pre></div>
-</div>
-<p>This diagram shows representative paths. The <a class="reference internal" href="../atlas/index.html#layer-dependencies"><span class="std std-ref">Atlas layer view</span></a>
+        </div><p>This diagram shows representative paths. The <a class="reference internal" href="../atlas/index.html#layer-dependencies"><span class="std std-ref">Atlas layer view</span></a>
 shows observed import counts. The runtime’s L4 access is limited to specific artifact
 reader modules. L4 plugins also have narrower permissions than a layer-level diagram can show.</p>
 <div class="pst-scrollable-table-container"><table class="table">

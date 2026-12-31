@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/features/memory-and-offloading.d92f2a48-477f-4a4d-9d32-a3ceb4ed1061.js"></script>
+    <script defer="defer" src="../_static/tippy/features/memory-and-offloading.a017b01e-523c-483f-ba96-af4eb8420843.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'features/memory-and-offloading';</script>
@@ -685,28 +685,27 @@
 <h1>内存管理与权重卸载<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p><strong>阅读目标与耗时。</strong> 在 15 分钟内评审 FlagMega 如何管理超出设备显存的权重——涵盖正交的 <code class="docutils literal notranslate"><span class="pre">HostHal</span> <span class="pre">×</span> <span class="pre">DeviceHal</span></code> 抽象、只读 <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 驻留、MoE 冷专家异步预取、设备侧专家 LRU 缓存、宿主机托管查表、Hexagon 分块流式释放以及当前空白的直接 SSD/NVMe 卸载。</p>
 <p><strong>前置条件。</strong> 请结合阅读<a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI、Artifact 与运行时</span></a>与<a class="reference internal" href="../design/00-architecture.html"><span class="std std-doc">系统分层规范</span></a>。采样与推测解码（原第 08 章第二部分）已独立成篇，见<a class="reference internal" href="speculative-and-sampling.html"><span class="std std-doc">推测解码与采样</span></a>。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  subgraph Compiler["编译期卸载规划（L1–L3，模型无关）"]
-    C0["导入期纯语义 IR\nnn.moe_route + nn.grouped_matmul"] --&gt; C1["plan_offload Pass\n--offload / --weight-budget-mib"]
-    C1 --&gt; C2["TieredWeightBank +\nmem.bank_resolve / bank_stage_async / bank_wait"]
-    C2 --&gt; C3["保持不变的 nn.grouped_matmul\n（BankSliceView 间接寻址）"]
+<div class="mermaid">
+            flowchart LR
+  subgraph Compiler[&quot;编译期卸载规划（L1–L3，模型无关）&quot;]
+    C0[&quot;导入期纯语义 IR\nnn.moe_route + nn.grouped_matmul&quot;] --&gt; C1[&quot;plan_offload Pass\n--offload / --weight-budget-mib&quot;]
+    C1 --&gt; C2[&quot;TieredWeightBank +\nmem.bank_resolve / bank_stage_async / bank_wait&quot;]
+    C2 --&gt; C3[&quot;保持不变的 nn.grouped_matmul\n（BankSliceView 间接寻址）&quot;]
   end
-  subgraph HAL["正交 HostHal x DeviceHal（L5）"]
-    H1["HostHal（OS 侧）\nmmap / madvise / mlock / pread"]
-    H2["DeviceHal（设备侧）\npin_host / stream / event / 异步 DMA / VMM"]
+  subgraph HAL[&quot;正交 HostHal x DeviceHal（L5）&quot;]
+    H1[&quot;HostHal（OS 侧）\nmmap / madvise / mlock / pread&quot;]
+    H2[&quot;DeviceHal（设备侧）\npin_host / stream / event / 异步 DMA / VMM&quot;]
   end
-  subgraph Mem["内存与权重流式切片（L5）"]
-    M1["只读 rdata mmap 驻留"] --&gt; M2["宿主机托管查表"]
-    M1 --&gt; M3["MoE 冷专家异步卸载与 LRU 缓存"]
-    M1 --&gt; M4["Hexagon 分块 rdata 与 FastRPC"]
-    M5["直接 SSD/NVMe 异步卸载（未来层）"] -.-&gt; M3
+  subgraph Mem[&quot;内存与权重流式切片（L5）&quot;]
+    M1[&quot;只读 rdata mmap 驻留&quot;] --&gt; M2[&quot;宿主机托管查表&quot;]
+    M1 --&gt; M3[&quot;MoE 冷专家异步卸载与 LRU 缓存&quot;]
+    M1 --&gt; M4[&quot;Hexagon 分块 rdata 与 FastRPC&quot;]
+    M5[&quot;直接 SSD/NVMe 异步卸载（未来层）&quot;] -.-&gt; M3
   end
   C3 --&gt; M3
   H1 --&gt; M1 &amp; M2
   H2 --&gt; M3
-</pre></div>
-</div>
-<section id="id2">
+        </div><section id="id2">
 <h2>后端支持与泛化矩阵<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>

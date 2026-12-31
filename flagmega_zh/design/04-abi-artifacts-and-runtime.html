@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/design/04-abi-artifacts-and-runtime.09bceab7-2251-46a9-a48d-a393d4b919c3.js"></script>
+    <script defer="defer" src="../_static/tippy/design/04-abi-artifacts-and-runtime.5f878434-cd64-47de-b848-63d07f4a8eda.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'design/04-abi-artifacts-and-runtime';</script>
@@ -687,20 +687,19 @@
 <h1>ABI、自验证 v2 Artifact 与运行时隔离<a class="headerlink" href="#abi-v2-artifact" title="Link to this heading">#</a></h1>
 <p><strong>阅读目标与耗时。</strong> 在 13 分钟内，你将能够把执行 ABI 从 bufferized TIR 一路追踪过 artifact 验证，直至后端选择与设备准入。</p>
 <p><strong>前置条件。</strong> 请先阅读<a class="reference internal" href="03-targets-and-codegen.html"><span class="std std-doc">Target 与代码生成</span></a>以及 <a class="reference internal" href="../guides/artifacts.html"><span class="std std-doc">artifact 指南</span></a>。下文验证命令假设你已具备本地构建的可信 artifact 路径。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  IR["Bufferized TIR"] --&gt; P["abi.package/v1 · 调用、缓冲区、调度"]
-  IR --&gt; L["abi.programs/v1 · 后端启动事实"]
-  L --&gt; D["launch_contract_sha256"]
-  P --&gt; V["v2 Artifact 读取器校验区段与类型化 ABI"]
+<div class="mermaid">
+            flowchart LR
+  IR[&quot;Bufferized TIR&quot;] --&gt; P[&quot;abi.package/v1 · 调用、缓冲区、调度&quot;]
+  IR --&gt; L[&quot;abi.programs/v1 · 后端启动事实&quot;]
+  L --&gt; D[&quot;launch_contract_sha256&quot;]
+  P --&gt; V[&quot;v2 Artifact 读取器校验区段与类型化 ABI&quot;]
   D --&gt; V
-  V --&gt; R["BaseCallGraphRuntime"]
-  R --&gt; T["TritonCallGraphRuntime"]
-  R --&gt; C["CppCallGraphRuntime"]
-  T --&gt; H["DeviceHal"]
+  V --&gt; R[&quot;BaseCallGraphRuntime&quot;]
+  R --&gt; T[&quot;TritonCallGraphRuntime&quot;]
+  R --&gt; C[&quot;CppCallGraphRuntime&quot;]
+  T --&gt; H[&quot;DeviceHal&quot;]
   C --&gt; H
-</pre></div>
-</div>
-<p>Manifest 声明了后端类型以及运行时可读区段。读取器会逐一校验其路径、大小与摘要，并将执行契约与最终 Python IR 进行交叉核对。<a class="reference internal" href="../reference/artifact-format.html"><span class="std std-doc">Artifact 格式参考</span></a>列出了所有区段与 schema。</p>
+        </div><p>Manifest 声明了后端类型以及运行时可读区段。读取器会逐一校验其路径、大小与摘要，并将执行契约与最终 Python IR 进行交叉核对。<a class="reference internal" href="../reference/artifact-format.html"><span class="std std-doc">Artifact 格式参考</span></a>列出了所有区段与 schema。</p>
 <p><a id="owns-and-non-goals"></a></p>
 <section id="id1">
 <h2>职责归属与非目标<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
@@ -772,7 +771,8 @@
 </section>
 <section id="host">
 <h3>运行时 Host 装配对等后端<a class="headerlink" href="#host" title="Link to this heading">#</a></h3>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>classDiagram
+<div class="mermaid">
+            classDiagram
   class BaseCallGraphRuntime
   class TritonCallGraphRuntime
   class CppCallGraphRuntime
@@ -782,9 +782,7 @@
   BaseCallGraphRuntime &lt;|-- TritonCallGraphRuntime
   BaseCallGraphRuntime &lt;|-- CppCallGraphRuntime
   BaseCallGraphRuntime --&gt; DeviceHal
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">RuntimeHost</span></code> 独立于编译器装配来注册适配器与 HAL。运行时加载仅使用受限的 artifact 读取模块、核心 schema 与 ABI，运行时层不依赖任何编译器、target、pass、代码生成或 importer 模块。</p>
+        </div><p><code class="docutils literal notranslate"><span class="pre">RuntimeHost</span></code> 独立于编译器装配来注册适配器与 HAL。运行时加载仅使用受限的 artifact 读取模块、核心 schema 与 ABI，运行时层不依赖任何编译器、target、pass、代码生成或 importer 模块。</p>
 <p>这种隔离使部署仅聚焦于已发射的执行包以及所选适配器和设备的前置环境。评审部署行为时，可直接核查 manifest 中具名列出的源码与原生库。</p>
 <p><a id="physical-storage-and-bufferization"></a></p>
 </section>

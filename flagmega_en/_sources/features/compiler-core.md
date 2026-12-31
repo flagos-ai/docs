@@ -4,7 +4,7 @@
 
 **Prerequisites.** For the horizontal L0–L6 dependency contracts behind these features, see [System Layering](../design/00-architecture.md) and [Core IR & Dialects](../design/01-ir-and-dialects.md).
 
-```mermaid
+```{mermaid}
 flowchart LR
   IR["L1 · Editable Python IR\nstage / resume / replay / diff"] --> EG["L2/L3 · E-Graph Rewrite & Fusion"]
   EG --> SEL["L3 · Candidate Selection\nHardwareModel + CostCalibration"]

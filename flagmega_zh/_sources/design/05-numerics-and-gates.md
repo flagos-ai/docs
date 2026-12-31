@@ -4,7 +4,7 @@
 
 **前置条件。** 请先阅读 [artifact 评审](04-abi-artifacts-and-runtime.md)。如需运行 `opt gate`，请准备一次现有[优化运行](../agents/skill.md)的工作目录。
 
-```mermaid
+```{mermaid}
 flowchart LR
   I["导入配置档（Import profile）"] --> IR["IR 舍入与量化选择"]
   IR --> M["版本化物化（Materialization）"]

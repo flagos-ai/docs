@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/design/00-architecture.36f8737a-fe4e-427d-becd-35bd01435575.js"></script>
+    <script defer="defer" src="../_static/tippy/design/00-architecture.fd119712-9021-4687-8857-0f7b8757ffe2.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'design/00-architecture';</script>
@@ -687,26 +687,40 @@
 <h1>系统分层与五轴分类法<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p><strong>阅读目标与耗时。</strong> 在 12 分钟内，你将能够把一项改动准确归位到分层 DAG 中，识别其所属 Host，并检查拟议源码路径是否符合分类法规范。</p>
 <p><strong>前置条件。</strong> 请先阅读<a class="reference internal" href="index.html"><span class="std std-doc">设计评审中心</span></a>与<a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">管线总览</span></a>。在本地 <a class="reference internal" href="../start/installation.html"><span class="std std-doc">FlagMega 检出环境</span></a>中运行源码查询命令。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
-  H["L6 · CompilerHost、CompileSession、RuntimeHost"]
-  R["L5 · 运行时适配器与设备 HAL"]
-  P["L4 · Dialect、Importer、Target、代码生成"]
-  A["L4 · Artifact 编解码器"]
-  S["L3 · Stage、Pass、选择机制"]
-  E["L2 · ABI、求值器、重写引擎、诊断"]
-  I["L1 · IR、模式匹配、扩展 Protocol"]
-  F["L0 · 存储、哈希、错误体系"]
+<div class="mermaid">
+            flowchart TB
+  subgraph L6B[&quot;L6 · CompilerHost, CompileSession, RuntimeHost&quot;]
+    H[&quot;CompilerHost, CompileSession, RuntimeHost&quot;]
+  end
+  subgraph L5B[&quot;L5 · Runtime adapters and device HALs&quot;]
+    R[&quot;Runtime adapters and device HALs&quot;]
+  end
+  subgraph L4B[&quot;L4 · Dialects, importers, targets, codegen · Artifact codecs&quot;]
+    direction LR
+    P[&quot;Dialects, importers, targets, codegen&quot;]
+    A[&quot;Artifact codecs&quot;]
+  end
+  subgraph L3B[&quot;L3 · Stages, passes, selection&quot;]
+    S[&quot;Stages, passes, selection&quot;]
+  end
+  subgraph L2B[&quot;L2 · ABI, evaluation, rewriting, diagnostics&quot;]
+    E[&quot;ABI, evaluation, rewriting, diagnostics&quot;]
+  end
+  subgraph L1B[&quot;L1 · IR, pattern matching, protocols&quot;]
+    I[&quot;IR, pattern matching, protocols&quot;]
+  end
+  subgraph L0B[&quot;L0 · Storage, hashing, errors&quot;]
+    F[&quot;Storage, hashing, errors&quot;]
+  end
 
   H --&gt; R &amp; P &amp; A &amp; S
-  R --&gt;|"已验证的 artifact 读取接口"| A
-  R --&gt;|"类型化执行 ABI"| E
-  P --&gt;|"target 扩展复用 pass 契约"| S
+  R --&gt;|&quot;verified artifact reader surface&quot;| A
+  R --&gt;|&quot;typed execution ABI&quot;| E
+  P --&gt;|&quot;target extensions use pass contracts&quot;| S
   P --&gt; E
   A --&gt; E
   S --&gt; E --&gt; I --&gt; F
-</pre></div>
-</div>
-<p>上图展示了具有代表性的依赖路径。<a class="reference internal" href="../atlas/index.html#layer-dependencies"><span class="std std-ref">Atlas 分层视图</span></a>给出了实际观测到的 import 计数。运行时对 L4 的访问仅限于特定的 artifact 读取模块；L4 插件的实际权限也比层级示意图所呈现的更加严格。</p>
+        </div><p>上图展示了具有代表性的依赖路径。<a class="reference internal" href="../atlas/index.html#layer-dependencies"><span class="std std-ref">Atlas 分层视图</span></a>给出了实际观测到的 import 计数。运行时对 L4 的访问仅限于特定的 artifact 读取模块；L4 插件的实际权限也比层级示意图所呈现的更加严格。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>层级</p></th>
@@ -848,7 +862,7 @@
 </div>
 <p>把角色与平台体现在目录层级中，以便文件名专注于描述具体实现。Pass 与 rule 文件名以动作动词开头。单个平铺目录下的直接 Python 模块上限为 20 个（不含 <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code>，指定的枚举目录除外）。原生源码与 Jinja 模板片段各自拥有专用位置。</p>
 <p>即便某种角色在路径中不会同时用到全部五个轴，这五个轴依然清晰界定了归属关系。涉及多种文件角色时，应对每种角色分别运行放置查询。即使微内核与运行时辅助模块都服务于同一款芯片，它们也应分置在不同目录中。</p>
-<p><a class="reference external" href="../vendors/matrix.md#five-axis-placement"><span class="xref myst">实时放置矩阵</span></a>列出了各角色对应的路径规则，<a class="reference external" href="../vendors/matrix.md#built-in-targets"><span class="xref myst">内置 Target 列表</span></a>则给出平台目录与 target 名称的映射。跨平台共享实现放入 <code class="docutils literal notranslate"><span class="pre">common/</span></code>。FTT 的 RISC-V 向量支持位于原生头文件的 <code class="docutils literal notranslate"><span class="pre">riscv64/rvv</span></code> 目录下。源码命名应采用规范平台拼写（如 <code class="docutils literal notranslate"><span class="pre">ascend/c220</span></code> 与 <code class="docutils literal notranslate"><span class="pre">iluvatar/bi_v150</span></code>），省略已被外层目录表达的冗余角色后缀与架构前缀。</p>
+<p><a class="reference internal" href="../vendors/matrix.html#five-axis-placement"><span class="std std-ref">实时放置矩阵</span></a>列出了各角色对应的路径规则，<a class="reference internal" href="../vendors/matrix.html#built-in-targets"><span class="std std-ref">内置 Target 列表</span></a>则给出平台目录与 target 名称的映射。跨平台共享实现放入 <code class="docutils literal notranslate"><span class="pre">common/</span></code>。FTT 的 RISC-V 向量支持位于原生头文件的 <code class="docutils literal notranslate"><span class="pre">riscv64/rvv</span></code> 目录下。源码命名应采用规范平台拼写（如 <code class="docutils literal notranslate"><span class="pre">ascend/c220</span></code> 与 <code class="docutils literal notranslate"><span class="pre">iluvatar/bi_v150</span></code>），省略已被外层目录表达的冗余角色后缀与架构前缀。</p>
 <p><a id="zero-legacy-boundary-contracts"></a></p>
 </section>
 <section id="id6">

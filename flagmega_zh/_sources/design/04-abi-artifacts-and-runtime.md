@@ -4,7 +4,7 @@
 
 **前置条件。** 请先阅读[Target 与代码生成](03-targets-and-codegen.md)以及 [artifact 指南](../guides/artifacts.md)。下文验证命令假设你已具备本地构建的可信 artifact 路径。
 
-```mermaid
+```{mermaid}
 flowchart LR
   IR["Bufferized TIR"] --> P["abi.package/v1 · 调用、缓冲区、调度"]
   IR --> L["abi.programs/v1 · 后端启动事实"]
@@ -50,7 +50,7 @@ IR 与 ABI 之间的冗余描述为读取器提供了独立的一致性校验手
 <a id="runtime-hosts-compose-peers"></a>
 ### 运行时 Host 装配对等后端
 
-```mermaid
+```{mermaid}
 classDiagram
   class BaseCallGraphRuntime
   class TritonCallGraphRuntime

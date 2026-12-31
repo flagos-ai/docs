@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/design/04-abi-artifacts-and-runtime.fc76d13f-5557-4ca5-8f4d-065f319f512a.js"></script>
+    <script defer="defer" src="../_static/tippy/design/04-abi-artifacts-and-runtime.0af97761-2ff5-4542-9e27-51d61acaeb55.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'design/04-abi-artifacts-and-runtime';</script>
@@ -690,20 +690,19 @@ bufferized TIR through artifact verification to backend selection and device adm
 <p><strong>Prerequisites.</strong> Read <a class="reference internal" href="03-targets-and-codegen.html"><span class="std std-doc">Targets and codegen</span></a> and the
 <a class="reference internal" href="../guides/artifacts.html"><span class="std std-doc">artifact guide</span></a>. The verification command assumes you have the path
 to a locally built, trusted artifact.</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  IR["Bufferized TIR"] --&gt; P["abi.package/v1 · calls, buffers, schedule"]
-  IR --&gt; L["abi.programs/v1 · backend launch facts"]
-  L --&gt; D["launch_contract_sha256"]
-  P --&gt; V["v2 artifact reader checks sections and typed ABI"]
+<div class="mermaid">
+            flowchart LR
+  IR[&quot;Bufferized TIR&quot;] --&gt; P[&quot;abi.package/v1 · calls, buffers, schedule&quot;]
+  IR --&gt; L[&quot;abi.programs/v1 · backend launch facts&quot;]
+  L --&gt; D[&quot;launch_contract_sha256&quot;]
+  P --&gt; V[&quot;v2 artifact reader checks sections and typed ABI&quot;]
   D --&gt; V
-  V --&gt; R["BaseCallGraphRuntime"]
-  R --&gt; T["TritonCallGraphRuntime"]
-  R --&gt; C["CppCallGraphRuntime"]
-  T --&gt; H["DeviceHal"]
+  V --&gt; R[&quot;BaseCallGraphRuntime&quot;]
+  R --&gt; T[&quot;TritonCallGraphRuntime&quot;]
+  R --&gt; C[&quot;CppCallGraphRuntime&quot;]
+  T --&gt; H[&quot;DeviceHal&quot;]
   C --&gt; H
-</pre></div>
-</div>
-<p>The manifest names the backend and runtime-readable sections. The reader verifies their
+        </div><p>The manifest names the backend and runtime-readable sections. The reader verifies their
 paths, sizes, and digests and checks the execution contract against the final Python IR.
 The <a class="reference internal" href="../reference/artifact-format.html"><span class="std std-doc">artifact format</span></a> lists the sections and schemas.</p>
 <section id="owns-and-non-goals">
@@ -775,7 +774,8 @@ packaged contract and emitted code are generated together.</p>
 </section>
 <section id="runtime-hosts-compose-peers">
 <h3>Runtime hosts compose peers<a class="headerlink" href="#runtime-hosts-compose-peers" title="Link to this heading">#</a></h3>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>classDiagram
+<div class="mermaid">
+            classDiagram
   class BaseCallGraphRuntime
   class TritonCallGraphRuntime
   class CppCallGraphRuntime
@@ -785,9 +785,7 @@ packaged contract and emitted code are generated together.</p>
   BaseCallGraphRuntime &lt;|-- TritonCallGraphRuntime
   BaseCallGraphRuntime &lt;|-- CppCallGraphRuntime
   BaseCallGraphRuntime --&gt; DeviceHal
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">RuntimeHost</span></code> registers adapters and HALs independently of compiler composition. Runtime
+        </div><p><code class="docutils literal notranslate"><span class="pre">RuntimeHost</span></code> registers adapters and HALs independently of compiler composition. Runtime
 loading uses the restricted artifact reader modules, core schemas, and the ABI. The
 runtime layer has no dependency on compiler, target, pass, codegen, or importer modules.</p>
 <p>This keeps deployment focused on the emitted package and the prerequisites of the selected

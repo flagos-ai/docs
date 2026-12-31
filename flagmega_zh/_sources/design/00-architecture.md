@@ -4,21 +4,36 @@
 
 **前置条件。** 请先阅读[设计评审中心](index.md)与[管线总览](02-pipeline-and-selection.md)。在本地 [FlagMega 检出环境](../start/installation.md)中运行源码查询命令。
 
-```mermaid
-flowchart TD
-  H["L6 · CompilerHost、CompileSession、RuntimeHost"]
-  R["L5 · 运行时适配器与设备 HAL"]
-  P["L4 · Dialect、Importer、Target、代码生成"]
-  A["L4 · Artifact 编解码器"]
-  S["L3 · Stage、Pass、选择机制"]
-  E["L2 · ABI、求值器、重写引擎、诊断"]
-  I["L1 · IR、模式匹配、扩展 Protocol"]
-  F["L0 · 存储、哈希、错误体系"]
+```{mermaid}
+flowchart TB
+  subgraph L6B["L6 · CompilerHost, CompileSession, RuntimeHost"]
+    H["CompilerHost, CompileSession, RuntimeHost"]
+  end
+  subgraph L5B["L5 · Runtime adapters and device HALs"]
+    R["Runtime adapters and device HALs"]
+  end
+  subgraph L4B["L4 · Dialects, importers, targets, codegen · Artifact codecs"]
+    direction LR
+    P["Dialects, importers, targets, codegen"]
+    A["Artifact codecs"]
+  end
+  subgraph L3B["L3 · Stages, passes, selection"]
+    S["Stages, passes, selection"]
+  end
+  subgraph L2B["L2 · ABI, evaluation, rewriting, diagnostics"]
+    E["ABI, evaluation, rewriting, diagnostics"]
+  end
+  subgraph L1B["L1 · IR, pattern matching, protocols"]
+    I["IR, pattern matching, protocols"]
+  end
+  subgraph L0B["L0 · Storage, hashing, errors"]
+    F["Storage, hashing, errors"]
+  end
 
   H --> R & P & A & S
-  R -->|"已验证的 artifact 读取接口"| A
-  R -->|"类型化执行 ABI"| E
-  P -->|"target 扩展复用 pass 契约"| S
+  R -->|"verified artifact reader surface"| A
+  R -->|"typed execution ABI"| E
+  P -->|"target extensions use pass contracts"| S
   P --> E
   A --> E
   S --> E --> I --> F

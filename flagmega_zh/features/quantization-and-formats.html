@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/features/quantization-and-formats.4744c2b2-eb8a-45b3-a94d-0914572d5263.js"></script>
+    <script defer="defer" src="../_static/tippy/features/quantization-and-formats.34477f13-ae53-4cff-883e-6ce374dff9de.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'features/quantization-and-formats';</script>
@@ -723,15 +723,14 @@
 <h1>量化格式与权重导入<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p><strong>阅读目标与耗时。</strong> 在 15 分钟内评审 FlagMega 如何把权重与 KV Cache 量化建模为类型化 IR 中的一等契约——从声明式规范 <code class="docutils literal notranslate"><span class="pre">specs/quant_formats.toml</span></code> 与权重导入，一路覆盖 Block-FP8、NVFP4、GGUF/K-Quant、IQ4_XS、端侧分组整数量化与 INT8 KV Cache。</p>
 <p><strong>前置条件。</strong> 能力驱动的代码生成见<a class="reference internal" href="../design/03-targets-and-codegen.html"><span class="std std-doc">目标与代码生成</span></a>，舍入与激活量化边界见<a class="reference internal" href="../design/05-numerics-and-gates.html"><span class="std std-doc">数值契约与门禁</span></a>。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  CKPT["L0/L4 · Safetensors / GGUF / ONNX"] --&gt; IMP["compiler/core/importer/core/ 架构分派"]
-  IMP --&gt; IR["L1 · 类型化 IR 与权重编码\nspecs/quant_formats.toml"]
-  IR --&gt; SEL["L3/L4 · supported_quant_encodings()"]
-  SEL --&gt; TRI["L4 · Triton / TLE 微内核\n与便携回退"]
-  SEL --&gt; FTT["L4 · C++ / FTT 量化编解码\n与端侧矩阵指令"]
-</pre></div>
-</div>
-<section id="id2">
+<div class="mermaid">
+            flowchart LR
+  CKPT[&quot;L0/L4 · Safetensors / GGUF / ONNX&quot;] --&gt; IMP[&quot;compiler/core/importer/core/ 架构分派&quot;]
+  IMP --&gt; IR[&quot;L1 · 类型化 IR 与权重编码\nspecs/quant_formats.toml&quot;]
+  IR --&gt; SEL[&quot;L3/L4 · supported_quant_encodings()&quot;]
+  SEL --&gt; TRI[&quot;L4 · Triton / TLE 微内核\n与便携回退&quot;]
+  SEL --&gt; FTT[&quot;L4 · C++ / FTT 量化编解码\n与端侧矩阵指令&quot;]
+        </div><section id="id2">
 <h2>后端支持与泛化矩阵<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>以下支持情况严格对应各 target 注册的 <code class="docutils literal notranslate"><span class="pre">supported_quant_encodings()</span></code> 与 kernel catalog。</p>
 <div class="pst-scrollable-table-container"><table class="table">

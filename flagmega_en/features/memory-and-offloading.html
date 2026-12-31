@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/features/memory-and-offloading.31c73dbf-4be3-47d2-8a4d-79a6e1781842.js"></script>
+    <script defer="defer" src="../_static/tippy/features/memory-and-offloading.ab215ad6-3123-4cd1-a1db-96a760e52b9b.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'features/memory-and-offloading';</script>
@@ -685,28 +685,27 @@
 <h1>Memory &amp; Weight Offloading<a class="headerlink" href="#memory-weight-offloading" title="Link to this heading">#</a></h1>
 <p><strong>Outcome and time.</strong> In 15 minutes you will review how FlagMega streams and caches weights beyond device memory—covering the orthogonal <code class="docutils literal notranslate"><span class="pre">HostHal</span> <span class="pre">×</span> <span class="pre">DeviceHal</span></code> abstraction, read-only <code class="docutils literal notranslate"><span class="pre">rdata</span></code> <code class="docutils literal notranslate"><span class="pre">mmap</span></code> residency, MoE cold-expert staging, device expert LRU caching, host-staged lookup tables, Hexagon chunked <code class="docutils literal notranslate"><span class="pre">rdata</span></code> streaming, and the explicit direct SSD/NVMe gap.</p>
 <p><strong>Prerequisites.</strong> See <a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI, Artifacts &amp; Runtime</span></a> and <a class="reference internal" href="../design/00-architecture.html"><span class="std std-doc">System Layering</span></a>. For sampling and speculative decoding (previously co-located in the old chapter 08), see <a class="reference internal" href="speculative-and-sampling.html"><span class="std std-doc">Speculative Decoding &amp; Sampling</span></a>.</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  subgraph Compiler["Compile-Time Offload Planning (L1–L3)"]
-    C0["Pure Imported IR\nnn.moe_route + nn.grouped_matmul"] --&gt; C1["plan_offload Pass\n--offload / --weight-budget-mib"]
-    C1 --&gt; C2["TieredWeightBank +\nmem.bank_resolve / bank_stage_async / bank_wait"]
-    C2 --&gt; C3["Unchanged nn.grouped_matmul\n(BankSliceView)"]
+<div class="mermaid">
+            flowchart LR
+  subgraph Compiler[&quot;Compile-Time Offload Planning (L1–L3)&quot;]
+    C0[&quot;Pure Imported IR\nnn.moe_route + nn.grouped_matmul&quot;] --&gt; C1[&quot;plan_offload Pass\n--offload / --weight-budget-mib&quot;]
+    C1 --&gt; C2[&quot;TieredWeightBank +\nmem.bank_resolve / bank_stage_async / bank_wait&quot;]
+    C2 --&gt; C3[&quot;Unchanged nn.grouped_matmul\n(BankSliceView)&quot;]
   end
-  subgraph HAL["Orthogonal HostHal x DeviceHal (L5)"]
-    H1["HostHal (OS)\nmmap / madvise / mlock / pread"]
-    H2["DeviceHal (Accelerator)\npin_host / stream / event / async DMA / VMM"]
+  subgraph HAL[&quot;Orthogonal HostHal x DeviceHal (L5)&quot;]
+    H1[&quot;HostHal (OS)\nmmap / madvise / mlock / pread&quot;]
+    H2[&quot;DeviceHal (Accelerator)\npin_host / stream / event / async DMA / VMM&quot;]
   end
-  subgraph Mem["Memory &amp; Weight Streaming Slices (L5)"]
-    M1["rdata mmap Residency"] --&gt; M2["Host-Staged Tables"]
-    M1 --&gt; M3["MoE Cold-Expert Stager &amp; LRU Cache"]
-    M1 --&gt; M4["Hexagon Chunked rdata + FastRPC"]
-    M5["Direct SSD/NVMe Offload (Future Tier)"] -.-&gt; M3
+  subgraph Mem[&quot;Memory &amp; Weight Streaming Slices (L5)&quot;]
+    M1[&quot;rdata mmap Residency&quot;] --&gt; M2[&quot;Host-Staged Tables&quot;]
+    M1 --&gt; M3[&quot;MoE Cold-Expert Stager &amp; LRU Cache&quot;]
+    M1 --&gt; M4[&quot;Hexagon Chunked rdata + FastRPC&quot;]
+    M5[&quot;Direct SSD/NVMe Offload (Future Tier)&quot;] -.-&gt; M3
   end
   C3 --&gt; M3
   H1 --&gt; M1 &amp; M2
   H2 --&gt; M3
-</pre></div>
-</div>
-<section id="backend-support-generalization-matrix">
+        </div><section id="backend-support-generalization-matrix">
 <h2>Backend Support &amp; Generalization Matrix<a class="headerlink" href="#backend-support-generalization-matrix" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>

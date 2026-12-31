@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/design/01-ir-and-dialects.52ea985f-3bdc-490c-8a54-908d0fbaa3e3.js"></script>
+    <script defer="defer" src="../_static/tippy/design/01-ir-and-dialects.4ca21384-324a-4317-b93f-f3200f094622.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'design/01-ir-and-dialects';</script>
@@ -688,25 +688,24 @@
 <h1>核心 IR、融合与 Dialect<a class="headerlink" href="#ir-dialect" title="Link to this heading">#</a></h1>
 <p><strong>阅读目标与耗时。</strong> 在 12 分钟内，你将能够从 op 声明一路追踪到类型化 checkpoint，并在归属边界上评审 fusion 或 dialect 改动。</p>
 <p><strong>前置条件。</strong> 请先阅读<a class="reference internal" href="00-architecture.html"><span class="std std-doc">系统分层</span></a>，并参考<a class="reference internal" href="../start/quickstart.html"><span class="std std-doc">快速入门</span></a>获取一个小型可信 checkpoint，以便运行下文验证命令。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  Core["L1 · 中立算子声明"]
-  Dialect["L4 · Dialect 算子声明"]
-  Registry["类型化算子注册表"]
-  Stub["生成的构造器与匹配器存根"]
-  Build["IRBuilder 与类型化 SSA"]
-  Fusion["封闭的类型化 Fusion 体"]
-  Check["已验证的 Python checkpoint"]
-  Eval["L2 · 参考求值器提供者"]
+<div class="mermaid">
+            flowchart LR
+  Core[&quot;L1 · 中立算子声明&quot;]
+  Dialect[&quot;L4 · Dialect 算子声明&quot;]
+  Registry[&quot;类型化算子注册表&quot;]
+  Stub[&quot;生成的构造器与匹配器存根&quot;]
+  Build[&quot;IRBuilder 与类型化 SSA&quot;]
+  Fusion[&quot;封闭的类型化 Fusion 体&quot;]
+  Check[&quot;已验证的 Python checkpoint&quot;]
+  Eval[&quot;L2 · 参考求值器提供者&quot;]
 
   Core --&gt; Registry
   Dialect --&gt; Registry
   Registry --&gt; Stub &amp; Build
   Fusion --&gt; Build
   Build --&gt; Check
-  Eval --&gt;|"实现参考语义"| Registry
-</pre></div>
-</div>
-<p>Op 描述的是带类型的语义。验证器可以在编译器选定 target 之前检查导入后的计算图，而后端则可消费后续已附带显式布局（placement）与启动决策的 checkpoint。</p>
+  Eval --&gt;|&quot;实现参考语义&quot;| Registry
+        </div><p>Op 描述的是带类型的语义。验证器可以在编译器选定 target 之前检查导入后的计算图，而后端则可消费后续已附带显式布局（placement）与启动决策的 checkpoint。</p>
 <p><a id="owns-and-non-goals"></a></p>
 <section id="id1">
 <h2>职责归属与非目标<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
@@ -768,14 +767,13 @@
 <section id="id5">
 <h3>融合是类型化的一等值<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">Fusion</span></code> 是一个封闭的一元 SSA 主体：PreOp 绑定到指定输入，PostOp 绑定到指定结果字段。这种绑定会把类型转换（cast）或激活函数的位置完整保留到 checkpoint 中，使评审者能够将每个可观测舍入边界追溯到具体实现它的生产者或消费者。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  X["类型化输入"] --&gt; Pre["PreOp · 类型化转换"]
-  Pre --&gt; Op["已注册算子"]
-  Op --&gt; Post["PostOp · 类型化激活"]
-  Post --&gt; Y["类型化结果"]
-</pre></div>
-</div>
-<div class="pst-scrollable-table-container"><table class="table">
+<div class="mermaid">
+            flowchart LR
+  X[&quot;类型化输入&quot;] --&gt; Pre[&quot;PreOp · 类型化转换&quot;]
+  Pre --&gt; Op[&quot;已注册算子&quot;]
+  Op --&gt; Post[&quot;PostOp · 类型化激活&quot;]
+  Post --&gt; Y[&quot;类型化结果&quot;]
+        </div><div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>评审关注点</p></th>
 <th class="head"><p>不变量</p></th>

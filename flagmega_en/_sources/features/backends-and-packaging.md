@@ -4,7 +4,7 @@
 
 **Prerequisites.** For target plugin contracts and the 12-category template import hierarchy, see [Targets, Codegen & Microkernels](../design/03-targets-and-codegen.md) and the [Live Target Matrix](../vendors/matrix.md).
 
-```mermaid
+```{mermaid}
 flowchart LR
   TIR["L3 · Verified bufferized_tir\n+ --topology / --placement"] --> ABI["L2 · Shared abi.package/v1"]
   ABI --> TRI["L4 · Triton / TLE Backend\nPortable + Platform Templates"]

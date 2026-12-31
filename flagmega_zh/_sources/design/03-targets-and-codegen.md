@@ -4,7 +4,7 @@
 
 **前置条件。** 请先阅读[管线与选择](02-pipeline-and-selection.md)以及[厂商集成指南](../vendors/index.md)。运行 `flagmega query` 命令需使用本地源码检出。
 
-```mermaid
+```{mermaid}
 flowchart LR
   H["CompilerHost"] --> T["Target · 编译策略"]
   M["TargetMachine · 能力与拓扑"] --> T
@@ -45,8 +45,8 @@ Triton 后端使用 Triton Language Extensions（TLE）发射 Python kernel；C+
 
 自底向上阅读下图的共享辅助层级：跨类别的渲染器 import 只能向下层指向，同一类别内部的 import 则必须保持无环。
 
-```mermaid
-flowchart TD
+```{mermaid}
+flowchart TB
   H["matmul · attention · recurrent · moe · residual · embedding · sampling"]
   Q["quantized · norm"]
   E["tensor · elementwise"]

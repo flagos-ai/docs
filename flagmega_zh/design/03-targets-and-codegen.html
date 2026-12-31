@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/design/03-targets-and-codegen.8e214c9c-da17-4ccc-b33d-3271c84ff7e2.js"></script>
+    <script defer="defer" src="../_static/tippy/design/03-targets-and-codegen.fceb620a-aba6-444c-ab9e-7634ab7bc6eb.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'design/03-targets-and-codegen';</script>
@@ -691,19 +691,18 @@
 <h1>Target、代码生成后端与微内核<a class="headerlink" href="#target" title="Link to this heading">#</a></h1>
 <p><strong>阅读目标与耗时。</strong> 在 12 分钟内，你将能够把一次 kernel 选择从 target 能力一路追踪过实现 catalog 与渲染器，直至最终执行包。</p>
 <p><strong>前置条件。</strong> 请先阅读<a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">管线与选择</span></a>以及<a class="reference internal" href="../vendors/index.html"><span class="std std-doc">厂商集成指南</span></a>。运行 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">query</span></code> 命令需使用本地源码检出。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
-  H["CompilerHost"] --&gt; T["Target · 编译策略"]
-  M["TargetMachine · 能力与拓扑"] --&gt; T
-  T --&gt; C["后端实现 Catalog"]
-  C --&gt; P["提案与选择实现"]
-  P --&gt; ABI["Bufferized TIR 与执行包"]
-  ABI --&gt; TR["Triton · TLE kernel"]
-  ABI --&gt; CPP["C++ · FTT 源码与库"]
-  TR --&gt; A["已验证 Artifact"]
+<div class="mermaid">
+            flowchart LR
+  H[&quot;CompilerHost&quot;] --&gt; T[&quot;Target · 编译策略&quot;]
+  M[&quot;TargetMachine · 能力与拓扑&quot;] --&gt; T
+  T --&gt; C[&quot;后端实现 Catalog&quot;]
+  C --&gt; P[&quot;提案与选择实现&quot;]
+  P --&gt; ABI[&quot;Bufferized TIR 与执行包&quot;]
+  ABI --&gt; TR[&quot;Triton · TLE kernel&quot;]
+  ABI --&gt; CPP[&quot;C++ · FTT 源码与库&quot;]
+  TR --&gt; A[&quot;已验证 Artifact&quot;]
   CPP --&gt; A
-</pre></div>
-</div>
-<p>Target 名称与代码生成后端代表两个不同维度的决策：target 负责为目标设备放置并准备算子，而后端则在自身 catalog 与 lowering 支持所选实现时负责发射代码。</p>
+        </div><p>Target 名称与代码生成后端代表两个不同维度的决策：target 负责为目标设备放置并准备算子，而后端则在自身 catalog 与 lowering 支持所选实现时负责发射代码。</p>
 <p><a id="owns-and-non-goals"></a></p>
 <section id="id1">
 <h2>职责归属与非目标<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
@@ -752,16 +751,15 @@
 <section id="import">
 <h3>12 类别的 Import 层级结构<a class="headerlink" href="#import" title="Link to this heading">#</a></h3>
 <p>自底向上阅读下图的共享辅助层级：跨类别的渲染器 import 只能向下层指向，同一类别内部的 import 则必须保持无环。</p>
-<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
-  H["matmul · attention · recurrent · moe · residual · embedding · sampling"]
-  Q["quantized · norm"]
-  E["tensor · elementwise"]
-  D["distributed"]
-  C["common helpers"]
+<div class="mermaid">
+            flowchart TB
+  H[&quot;matmul · attention · recurrent · moe · residual · embedding · sampling&quot;]
+  Q[&quot;quantized · norm&quot;]
+  E[&quot;tensor · elementwise&quot;]
+  D[&quot;distributed&quot;]
+  C[&quot;common helpers&quot;]
   H --&gt; Q --&gt; E --&gt; D --&gt; C
-</pre></div>
-</div>
-<p>这 12 个类别统一维护在 <code class="docutils literal notranslate"><span class="pre">flagmega.compiler.core.codegen.categories</span></code> 中；上图按允许的 import 层级（含共享辅助层）对其进行了排序。</p>
+        </div><p>这 12 个类别统一维护在 <code class="docutils literal notranslate"><span class="pre">flagmega.compiler.core.codegen.categories</span></code> 中；上图按允许的 import 层级（含共享辅助层）对其进行了排序。</p>
 <p><a id="three-kinds-of-device-code"></a></p>
 </section>
 <section id="id4">

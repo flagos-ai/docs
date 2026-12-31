@@ -6,7 +6,7 @@
 
 Internal edges connect subpackages; other subsystems are grouped by layer.
 
-```mermaid
+```{mermaid}
 flowchart LR
   n0["L1"]
   n1["L2"]
@@ -50,7 +50,7 @@ flowchart LR
 
 Selected protocols, base classes, and dataclasses. Full signatures appear in the inventory.
 
-```mermaid
+```{mermaid}
 classDiagram
   class C0_CheckpointStorage["CheckpointStorage"]
   C0_CheckpointStorage : +config()
