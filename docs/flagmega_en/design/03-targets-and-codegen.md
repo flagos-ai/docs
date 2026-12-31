@@ -65,15 +65,15 @@ flowchart TD
   H --> Q --> E --> D --> C
 ```
 
-The twelve categories are maintained in `flagmega.codegen.categories`. The diagram orders
+The twelve categories are maintained in `flagmega.compiler.core.codegen.categories`. The diagram orders
 them by permitted import level, including the shared helper layer.
 
 ### Three kinds of device code
 
 | Kind | Placement | Reviewer checks |
 | --- | --- | --- |
-| Microkernel | `codegen/triton/microkernels/<category>/`, with platform variants | Selected family, admissible shapes and formats, and declared resources |
-| Template | `codegen/triton/kernels/` or `codegen/cpp/templates/kernels/` | Explicit binding parameters and launch assumptions, canonical family, and valid Jinja AST |
+| Microkernel | `compiler/ops/<category>/codegen/triton/templates/`, with platform variants | Selected family, admissible shapes and formats, and declared resources |
+| Template | `compiler/ops/<category>/codegen/triton/templates/` or `compiler/ops/<category>/codegen/cpp/templates/kernels/` | Explicit binding parameters and launch assumptions, canonical family, and valid Jinja AST |
 | Runtime kernel | Backend runtime kernel package under `runtime/backends/` | The runtime owns the operation and can execute it with compiler imports blocked |
 
 When reviewing a quantized variant, follow the data type from the IR declaration and
@@ -83,49 +83,34 @@ instructions.
 
 ## Kernel families
 
-Triton kernel families live under `codegen/triton/kernels/<category>/<family>/`.
-Use `platforms/<vendor>/<arch>/` for target variants and `kernels/_shared/` for cross-family
-partials. Related `renderers/`, `candidates/`, `microkernels/`, and `catalogs/` follow the
-same categories. Format-specific renderers use `renderers/quantized/<format>/`. Native
-CUDA helpers belong in `codegen/triton/assets/cuda/<vendor>/<arch>/`. Runtime helpers use
-`runtime/backends/triton/kernels/`, with separate portable and vendor directories.
-See the [live placement matrix](../vendors/matrix.md#five-axis-placement) for concrete paths.
+Triton family modules under `compiler/ops/<category>/codegen/triton/` bind the semantic
+operation and its launch and operand contracts to shared source. Common
+templates live in `families/templates/` or `kernels/<category>/<family>/`.
+The implementation ID continues to identify the schedule in a checkpoint.
+A template recipe binds that ID to parameters such as tile geometry,
+operand transport, or reduction order.
 
-| Family | Variant | Idea |
-| --- | --- | --- |
-| Dense matmul | `packed_k_major_mma_prefetch` | XOR-swizzled shared prefetch, same K32 MMA order |
-| Dense matmul | `packed_k_major_mma_accumulator` | split-K partitions merged with FP32 `add_rn` |
-| Block FP8 | `cooperative_wgmma` | grid-wide raw dots, ordered scale merge |
-| Partitioned linear | `mma`, `wgmma_local` | one BF16 rounding per K part, FP32 sum |
-| Partitioned block-scaled linear | `local` | K128 parts rounded independently; `P` stays visible |
-| Matmul GLU | `cooperative_wgmma` | two-phase barrier, ordered merge |
-| Sparse experts gate/up | `cooperative_wgmma` | distributed K128 raw dots, preserved merge |
-| Sparse experts gate/up | `complete_k_wgmma` | quantize once, one full-K accumulator |
-| KDA input projection | `wgmma_local`, `wgmma`, `mma` | six projections, 64-row tasks, TMA double buffer |
-| mHC pre | `cooperative_stream_fma`, `cooperative_contiguous_tf32` | three phases, two grid barriers |
-| FTT | `<ftt/ftt.h>` | Static-shape and vector API for C++ codegen |
-
-These variants are selected explicitly. Dense prefetch preserves K32 MMA order and
-the accumulator variant merges equal K splits in ascending order. SM90 block FP8 and
-FP8 GLU publish FP32 raw dots and scales to declared scratch and keep the ordered
-scale merge. Partitioned BF16 linear rounds each contiguous K part before the FP32
-sum. Its FP8 counterpart exposes the partition dimension and rounds each complete K128
-part separately. Sparse expert gate/up can publish partials for an ordered merge or
-publish quantized activations once for complete-K output tasks. The KDA WGMMA variants
-need complete K512 tiles, and the MMA path handles masked K32 tails. Cooperative mHC
-pre separates projection, merge, and collapse with barriers and chip-visible storage.
+| Operation or family | Template behavior |
+| --- | --- |
+| Dense matmul | Packed BF16 MMA shares one dot body across direct, staged prefetch, and ordered accumulation schedules. |
+| Embedding | Common row indexing and format loads use the selected codebook lookup primitive. |
+| Paged attention | The owner-local kernel traverses the causal prefix or a supplied sparse index row. |
+| Grouped matmul and MoE | Routing, selected expert projection, and weighted reduction use independent launch tasks. |
+| Greedy sampling | One template handles distributed and ordinary two-pass reductions with the lowest-index tie break. |
 
 ### Target admission and launch geometry
 
 Target policies choose legal vectorization, packing, distribution, and bufferization
-along with implementation candidates. NVIDIA and RDNA rank candidates with topology,
-tile geometry, and register, shared-memory, and cache costs. Ordinary single-chip BF16
-and FP16 projections can use independent CTA tasks and split-KV attention. On Hopper,
+along with implementation candidates. Each target declares its hardware limits
+(`max_blocks_per_unit`, optional `max_warps_per_block`), `[calibration]` launch
+overheads, and declarative `[[schedule_rules]]` in
+`src/flagmega/compiler/targets/<vendor>/<arch>.toml`; portable cost and schedule modules
+(`cost_model.py`, `scheduler.py`, `contracts/schedule_*.py`) consume those profiles
+without vendor branches (`arch/schedule-config-purity`). Ordinary single-chip BF16
+and FP16 projections can use independent CTA tasks. On Hopper,
 the estimate may favor a cooperative path for offline-packed projections with TMA.
-Use the numerical gate for explicit lossy requantization. RDNA3 supports software
-GGUF dequantization, while native FP8 and dynamic FP8 expert paths require the
-corresponding capability. SM90 routed-bank and shared-expert PTX kernels require
-explicit catalog registration and hardware support.
+Use the numerical gate for explicit lossy requantization. The implementation catalog admits only schedules whose capabilities and
+operand contracts match the target.
 
 A `launch.<node>` point can record an alternative in `selected_tir_variants`. An
 authored candidate binds `LaunchGeometry(...).to_data()` to its selected `tir.<node>`
@@ -155,8 +140,8 @@ CTA shared reductions where needed. Its expression translator permits integer di
 after proving nonnegative indices and maps Triton's elementwise boolean operators.
 Unsupported expressions, missing C++ templates, or unsupported descriptor features
 such as producer/consumer pipelines and host tensor descriptors cause a compile error.
-The library exposes `flagmega_launch(void **arguments, void *stream)` and reports its
-argument count and ABI version before launch. C++ resources are unreported when the
+The library exposes the unified ABI v3 entry `flagmega_launch(void **arguments, const flagmega_dim_t *dims, uint32_t dim_count, const FlagmegaLaunchContext *ctx)` and reports its
+argument count, runtime dimension count, and ABI version before launch. C++ resources are unreported when the
 vendor compiler cannot supply them. The BI-V150 Qwen3 1.7B check validated greedy
 token identity with Triton over 9-token and 47-token generations.
 
@@ -170,7 +155,7 @@ sections and verifies its descriptor after the reader validates the IR and diges
 flagmega lint --rule arch/plugin-isolation --rule arch/layer-dag --json
 flagmega lint --rule taxonomy/platform-placement --rule static/jinja-ast --json
 flagmega query target nvidia-sm120 --json
-flagmega query where --role microkernel --platform nvidia/sm120 --category quantized --json
+flagmega query where --role microkernel --platform nvidia/sm120 --category matmul --json
 flagmega query ext CodegenBackend --json
 ```
 

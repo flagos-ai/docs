@@ -51,16 +51,16 @@ FlagMega 把一个**46 阶段白盒 Python IR 编译器**（可在任意阶段�
 
 <figure class="review-figure" markdown>
 
-[![NVIDIA H800 上的 BF16 decode 基准](models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)](models/llama3.2-1b-nvidia-h800-bf16.md)
+[![NVIDIA H800 上的 BF16 decode 基准](models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)](https://docs.flagos.io/projects/flagmega/en/latest/models/llama3.2-1b-nvidia-h800-bf16.html)
 
-<figcaption markdown>[H800 上的 Llama 3.2 1B BF16](models/llama3.2-1b-nvidia-h800-bf16.md)</figcaption>
+<figcaption markdown>[H800 上的 Llama 3.2 1B BF16](https://docs.flagos.io/projects/flagmega/en/latest/models/llama3.2-1b-nvidia-h800-bf16.html)</figcaption>
 </figure>
 
 <figure class="review-figure" markdown>
 
-[![NVIDIA RTX 5060 Ti 上的推测解码基准](models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)](models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md)
+[![NVIDIA RTX 5060 Ti 上的推测解码基准](models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)](https://docs.flagos.io/projects/flagmega/en/latest/models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html)
 
-<figcaption markdown>[RTX 5060 Ti 上的 Qwen3.8 27B IQ4_XS](models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md)</figcaption>
+<figcaption markdown>[RTX 5060 Ti 上的 Qwen3.8 27B IQ4_XS](https://docs.flagos.io/projects/flagmega/en/latest/models/qwen3.8-27b-nvidia-rtx5060ti-iq4.html)</figcaption>
 </figure>
 
 </div>
@@ -100,11 +100,52 @@ agents/skill.md
 ```
 
 ```{toctree}
+:caption: 模型与产物
+:maxdepth: 3
+:hidden:
+
+models/dreamwaq-espressif-esp32p4-fp32.md
+models/index.md
+models/llama3.2-1b-nvidia-h800-bf16.md
+models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.md
+models/qwen3-1.7b-amd-rdna-bf16.md
+models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.md
+models/qwen3.8-27b-amd-rdna-iq4.md
+models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md
+models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.md
+models/qwen4-35b-a3b-ascend-910-q4_0.md
+models/qwen4-35b-a3b-iluvatar-mr100-w4a16.md
+models/qwen4-35b-a3b-nvidia-h800-iq4.md
+models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.md
+models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.md
+models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.md
+models/qwen4-35b-a3b-spacemit-k3-q4_k_m.md
+```
+
+```{toctree}
+:caption: 特性
+:maxdepth: 3
+:hidden:
+
+features/index.md
+features/compiler-core.md
+features/backends-and-packaging.md
+features/distributed.md
+features/execution-and-acceleration.md
+features/memory-and-offloading.md
+features/quantization-and-formats.md
+features/serving-and-batching.md
+features/speculative-and-sampling.md
+```
+
+```{toctree}
 :caption: 硬件厂商
 :maxdepth: 3
 :hidden:
 
 vendors/index.md
+vendors/listenai.md
+vendors/listenai-typed-pool-design.md
 ```
 
 ```{toctree}
@@ -120,6 +161,31 @@ design/02-pipeline-and-selection.md
 design/03-targets-and-codegen.md
 design/04-abi-artifacts-and-runtime.md
 design/05-numerics-and-gates.md
+```
+
+```{toctree}
+:caption: 代码图谱
+:maxdepth: 3
+:hidden:
+
+atlas/index.md
+atlas/radar.md
+atlas/subsystems/abi.md
+atlas/subsystems/artifacts.md
+atlas/subsystems/codegen.md
+atlas/subsystems/codegen-cpp.md
+atlas/subsystems/codegen-triton.md
+atlas/subsystems/contracts.md
+atlas/subsystems/dialects.md
+atlas/subsystems/engines.md
+atlas/subsystems/importer.md
+atlas/subsystems/io.md
+atlas/subsystems/ir.md
+atlas/subsystems/passes.md
+atlas/subsystems/runtime.md
+atlas/subsystems/targets.md
+atlas/subsystems/tooling.md
+atlas/subsystems/weight_quantization.md
 ```
 
 ```{toctree}

@@ -2,7 +2,9 @@
 
 Start with a target for one architecture and one executable model. The
 [live target and extension matrix](matrix.md) shows the built-in targets, registration
-sites, source locations, placement rules, and recipes for this checkout.
+sites, source locations, placement rules, and recipes for this checkout, and the
+[feature & backend support matrix](../features/index.md) compares capability
+dependencies and feature coverage across all built-in backends.
 
 ## Shared compiler and runtime boundaries
 
@@ -28,7 +30,7 @@ survive the compiler-to-runtime boundary.
 ### Triton and TLE
 
 Use this route for devices supported by a FlagTree Triton backend. Place target policies in
-`targets/<vendor>/<arch>/` and a platform catalog in `codegen/triton/catalogs/platforms/<vendor>/`.
+`compiler/targets/<vendor>/<arch>/` and a platform catalog in `compiler/core/codegen/triton/families/platforms/<vendor>/`.
 Register supported implementations in that catalog. Place kernels and renderers under their
 [operator category](../design/03-targets-and-codegen.md#kernel-families), and describe the
 memory, workspace, synchronization, and launch requirements before lowering.
@@ -38,8 +40,13 @@ compilation contracts cover device-specific preparation such as cooperative laun
 and graph replay. The built-in path emits generated Python and independently compiled
 program sources.
 
+The ListenAI Nebula adapter follows this layout at `listenai/nebula`. Its compiler target
+and portable TIR catalog are registered in FlagMega. Runtime execution requires the matching
+FlagTree ListenAI build and simulator runtime. See [ListenAI Nebula](listenai.md) for the
+supported boundary and current validation status.
+
 ```sh
-flagmega query where --role microkernel --platform nvidia/sm120 --category quantized --json
+flagmega query where --role microkernel --platform nvidia/sm120 --category matmul --json
 flagmega query where --role template --platform nvidia/sm120 --category attention --json
 flagmega query recipe add-microkernel --json
 ```
@@ -48,8 +55,8 @@ flagmega query recipe add-microkernel --json
 
 Use this route for a vendor C++ device compiler or a custom C++ runtime. Reuse the same
 target and shared ABI. Provide architecture headers in
-`codegen/cpp/ftt/include/ftt/arch/<vendor>/` and kernel templates in
-`codegen/cpp/templates/kernels/<category>/<family>/`. The shared FTT interface supplies
+`src/ftt/include/ftt/arch/<vendor>/` and kernel templates in
+`compiler/ops/<category>/codegen/cpp/templates/kernels/<family>/`. The shared FTT interface supplies
 static-shape vector and tensor operations over caller-owned memory.
 
 The backend builds a shared library ahead of time. Integrate library loading and dispatch in
@@ -87,16 +94,21 @@ collectives. Use the matrix or `flagmega query target --json` to find registered
 
 ## Register and verify an integration
 
-1. Implement the machine and capability and register a target with its policy version.
+1. Add a quantitative hardware profile at `src/flagmega/compiler/targets/<vendor>/<arch>.toml`
+   declaring `[compute]` (`max_blocks_per_unit`, optional `max_warps_per_block`),
+   `[[memory]]`, `[calibration]`, `[fusion]`, and any measured `[[schedule_rules]]` /
+   `[[fusion_rules]]`. Validate it with
+   `flagmega opt tuning validate --file src/flagmega/compiler/targets/<vendor>/<arch>.toml`.
+2. Implement the machine and capability and register a target with its policy version.
    Use the built-in targets as a reference for resource contracts and stage hooks.
-2. Register the backend catalog and each supported implementation. Use the placement query
+3. Register the backend catalog and each supported implementation. Use the placement query
    for each role, including the HAL and any target-specific passes.
-3. Register the runtime adapter and HAL as needed. Add a CPU-constructible compile test and
+4. Register the runtime adapter and HAL as needed. Add a CPU-constructible compile test and
    a device verification test in the owning subsystem.
-4. Verify the edited checkpoint at its stage and dialect. Verify the resulting executable,
+5. Verify the edited checkpoint at its stage and dialect. Verify the resulting executable,
    then run the workload and check reference agreement under its declared
    [numerical contract](../design/05-numerics-and-gates.md).
-5. Evaluate the optimization gate once the numerical measurements and baseline have been
+6. Evaluate the optimization gate once the numerical measurements and baseline have been
    recorded in an initialized `flagmega opt` run. Record the device, FlagTree revision,
    baseline, measurement boundary, and every timed run.
 
@@ -106,7 +118,7 @@ flagmega query where --role hal --platform nvidia/sm120 --json
 flagmega query ext DeviceHal --json
 flagmega lint --json
 python scripts/generate_op_stubs.py --check
-python -m pytest tests/targets tests/architecture/test_devices.py -q
+python -m pytest src/flagmega/compiler/core/targets/tests tests/architecture/test_devices.py -q
 flagmega artifact verify "$ARTIFACT" --json
 flagmega opt gate --work-dir "$RUN" --stage s2 --json
 ```

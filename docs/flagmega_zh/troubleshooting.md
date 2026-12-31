@@ -1,165 +1,168 @@
 # 故障排查
 
-由外向内排查：安装 → 导入 → 编译 → codegen → artifact → 运行时。每一层都有各自的报错，
-CLI 的退出码会告诉你是哪一层失败。
+排查问题建议由外向内逐层定位：安装 → 导入 → 编译 → 代码生成 → artifact → 运行时。每一层
+都有各自明确的报错信息，CLI 的退出码也能直接告诉你失败发生在哪一层。
 
 ## 安装
 
-### import `triton` 时报 `GLIBCXX_3.4.30 not found`
+### 导入 `triton` 时提示 `GLIBCXX_3.4.30 not found`
 
-FlagTree 的 `libtriton.so` 是针对比你的环境 `libstdc++` 更新的 C++ 运行时构建的。
+FlagTree 的 `libtriton.so` 是针对比你当前环境更新的 C++ 运行时（`libstdc++`）编译的。
 
 ```sh
 strings "${CONDA_PREFIX:-/usr}/lib/libstdc++.so.6" | grep GLIBCXX_3.4.3
 ```
 
-如果缺 `GLIBCXX_3.4.30`：
+如果输出中缺少 `GLIBCXX_3.4.30`：
 
-- 往环境里装一个更新的 `libstdcxx-ng`（Conda：`conda install -c conda-forge libstdcxx-ng`），或
-- 在编译会话中把 `LD_LIBRARY_PATH` 指向该工具链的 `libstdc++`。
+- 在当前环境中安装更新版本的 `libstdcxx-ng`（Conda 环境可执行：
+  `conda install -c conda-forge libstdcxx-ng`），或者
+- 在编译会话中将 `LD_LIBRARY_PATH` 指向新版工具链的 `libstdc++`。
 
-不要就地替换系统 `libstdc++`；请用环境。这个失败发生在 import 阶段，早于任何 FlagMega
-代码运行。
+不要直接原地替换系统级 `libstdc++`，请通过独立环境解决。该错误发生在导入阶段，早于任何
+FlagMega 代码执行。
 
 ### `No module named flagmega`
 
-你在 checkout 之外且没有安装。要么从 checkout 安装（`python -m pip install -e .`），要么
-仅在开发时用 `PYTHONPATH=src` 运行。
+你在仓库目录外运行，且尚未安装该包。请在仓库目录中执行安装（`python -m pip install -e .`），
+或在仅用于本地开发时通过 `PYTHONPATH=src` 运行。
 
 ### `flagmega: command not found`
 
-console script 不在 `PATH` 上，或你处在另一个环境里。先用 `python -m flagmega` 确认包，
-再从 checkout 用 `python -m pip install -e .` 重装。
+控制台入口脚本不在 `PATH` 中，或者你未激活对应的 Python 环境。可先用 `python -m flagmega`
+确认包是否可用，再在仓库目录中重新执行 `python -m pip install -e .`。
 
-### FlagTree 与 FlagMega 不一致
+### FlagTree 与 FlagMega 版本不匹配
 
-FlagTree 升级可能改变 target 行为或生成的源码。在固定 revision 上重装 FlagTree，然后重装
-FlagMega。重新生成 artifact；不要跨不兼容的 revision 复用 artifact。
+升级 FlagTree 可能会改变 target 行为或生成源码。请将 FlagTree 重新安装到固定 revision，
+再重新安装 FlagMega，并重新生成 artifact；不要跨不兼容的 revision 复用旧 artifact。
 
 ## 导入
 
 ### `FlagMega has no ... importer for architectures=..., model_type=...`
 
-该家族不受支持，或 `--model` 指错了目录。指向包含 `config.json` 的目录。报错会列出它看到
-的 key；把它们与[导入](guides/import.md)里的表对照。
+该模型家族暂不受支持，或者 `--model` 指向了错误的目录。请确保路径指向包含 `config.json`
+的目录。报错会列出实际读取到的键，可对照[导入指南](guides/import.md)中的表格核对。
 
 ### `Importer dispatch is ambiguous`
 
-有两个 registry 条目匹配。这是编译器 bug；请上报 config key。不要通过编辑 checkpoint 来
-绕过。
+注册表中有两个导入器同时匹配。这属于编译器缺陷，请上报对应的配置键，不要通过手动修改
+checkpoint 来绕过。
 
 ### `Importer ... supports layer import but has no full-model importer`
 
-对 layer 导入器支持的 checkpoint 使用 `--layer`。要 full-model 支持，请检查模型配置及其
-权重格式。
+对于仅提供单层导入器的 checkpoint，请使用 `--layer`。若需要整模型导入，请核对模型配置及其
+权重格式是否受整模型支持。
 
 ### `--numerical-profile does not match the saved IR`
 
-编译之前用想要的数值 profile 重新导入 checkpoint。
+在编译前，请使用目标 numerical profile 重新导入该 checkpoint。
 
 ### GGUF checkpoint 被拒绝
 
-安装 `.[gguf]` extra。safetensors 目录需要 `.[safetensors]`。
+请安装 `.[gguf]` extra。safetensors 目录格式则需要安装 `.[safetensors]`。
 
 ## 编译
 
 ### `Unknown FlagMega target '...'`
 
-该 target 未在本次构建中注册。`python -m flagmega --help` 列出可选值。检查拼写，以及
-FlagTree/FlagMega 的 revision 是否不匹配。
+当前构建未注册该 target。可执行 `python -m flagmega --help` 查看可用选项，并检查是否存在
+拼写错误或 FlagTree/FlagMega 版本不一致。
 
 ### `Target '...' does not support explicit placements.`
 
-你把 `--placement` 传给了一个没有 `with_placement` 的 target。去掉该标志，或换一个支持它的
-target。
+你对未实现 `with_placement` 的 target 传入了 `--placement`。请移除该参数，或改用支持显式
+placement 的 target。
 
 ### `Dump flags require CompileOptions.work_dir (CLI: --work-dir).`
 
-使用 `--dump-flags` 或 `--emit-every-stage` 时加上 `--work-dir DIR`。
+使用 `--dump-flags` 或 `--emit-every-stage` 时，必须同时传入 `--work-dir DIR`。
 
 ### `Unknown compiler stop boundary '...'`
 
-`--stop-after` 接受阶段名、组名或输出状态。查[阶段](reference/stages.md)。该错误在流水线
-运行之前抛出，所以没有任何决策被冻结。
+`--stop-after` 接受 stage 名称、stage 分组名或输出状态名，详见[阶段参考](reference/stages.md)。
+该错误会在流水线启动前抛出，因此不会冻结任何编译决策。
 
 ### `Changing bufferize optimization level requires resuming before Bufferize`
 
-buffer plan 是封闭契约。在 `bufferize` 之前的 checkpoint resume，并在那里设置
-`--bufferize-opt-level`。
+buffer plan 是一份封闭契约。如需修改 `--bufferize-opt-level`，必须从 `bufferize` 之前的
+checkpoint 恢复编译并在恢复时设置该参数。
 
 ### 退出码 30 / `ReviewRequired`
 
-`--require-review` 在 selection point 停下了。inspect 这个 checkpoint，选择或编辑，然后
-resume。不要重试同一条命令指望不同结果。
+`--require-review` 在某个 selection point 处停下来等待评审。请检查该 checkpoint、做出
+选择或编辑 IR，然后再恢复编译。不要反复重试同一条命令指望得到不同结果。
 
-### 打包时内存不足
+### 打包权重时内存不足（OOM）
 
-编译器持有源 checkpoint 并写出打包镜像。用 `--rdata-cache-dir` 复用镜像、关掉其他任务，
-或先编译一个 layer 验证路径。
+编译器在打包过程中需要同时读取源 checkpoint 并写出打包镜像。可以通过 `--rdata-cache-dir`
+复用已打包镜像、关闭其他占用内存的任务，或先编译单层验证路径。
 
-## Codegen
+## 代码生成
 
 ### `A kernel family without a C++ template raises at compile time`
 
-一个 C++ 包必须完全 C++ 或完全 Triton。要么选 Triton 后端，要么补上缺失的模板；设计上没有
-per-kernel 回退。
+一个 C++ 执行包必须完全使用 C++ 或完全使用 Triton。请改用 Triton 后端，或者补齐缺失的
+C++ 模板；按设计不提供逐 kernel 的静默回退。
 
 ### `A hand-edited or stale .so is rejected`
 
-C++ 库是被哈希的 section。重新生成 artifact；不要 patch 这个库。
+C++ 共享库属于带哈希校验的 section。请重新生成 artifact，不要手动修补 `.so` 文件。
 
 ### `--cpp-max-registers` 被拒绝
 
-取值范围是 1–255，且作用于 NVIDIA 上的 C++ 后端。检查该值与后端。
+该参数取值范围为 1–255，且仅适用于 NVIDIA 平台上的 C++ 后端。请核对取值与所选后端。
 
 ## Artifact
 
 ### `Executable artifacts with readonly-data buffers require a checkpoint`
 
-你用 `--emit-executable` 编译了已编辑 IR 但没给 `--checkpoint`。加上源 checkpoint，让
-编译器能物化打包镜像。
+你使用 `--emit-executable` 编译编辑后的 IR 时未提供 `--checkpoint`。请补充源 checkpoint，
+以便编译器物化打包权重镜像。
 
 ### `artifact verify` 失败
 
-manifest 与某个 section 不一致，或文件缺失。重新生成。不要编辑 `artifact.json` 或任何
-section；两者都是被哈希的。
+manifest 与某个 section 不一致，或者缺少文件。请重新生成 artifact；不要手动编辑
+`artifact.json` 或任意 section，它们均受哈希校验保护。
 
-### `artifact run` 报 `RuntimeContractError`
+### `artifact run` 抛出 `RuntimeContractError`
 
-检查输入数量与 `--steps`：有状态 artifact 期望一个可复用输入，或恰好 `--steps` 个输入。
-非正的 `--steps` 会被拒绝。运行时还需要 PyTorch 来做张量序列化。
+请检查输入数量与 `--steps`：有状态的 artifact 需要 1 份可复用的输入，或者恰好 `--steps`
+份输入。非正数的 `--steps` 会被拒绝。运行时同样依赖 PyTorch 进行张量序列化。
 
-### artifact 跑在了错误的设备上
+### Artifact 运行在错误的设备上
 
-显式传 `--device`。为某个架构编译的 target 不能移植到另一个架构；manifest 记录了 target。
+请显式传入 `--device`。针对某一硬件架构编译的 artifact 不能跨架构移植，manifest 中已记录
+对应的 target。
 
 ## 测试
 
-| 现象 | 含义 |
+| 现象 | 原因 |
 | --- | --- |
-| GPU 测试被跳过 | 没有可见 GPU，或后端构建缺失。 |
-| `gpu_exclusive` 因设备忙而失败 | 另一个进程持有 CUDA context；用空闲 GPU。 |
-| `multi_gpu` 在单 GPU 上失败 | 该测试需要多张物理 GPU。 |
-| `requires_flagcx` 失败 | FlagTree 构建时没带 FlagCX，或缺 NCCL。 |
-| CPU 套件在 `-n 32` 下很慢或不稳 | 线程过度订阅；设置 `OMP_NUM_THREADS=1`、`MKL_NUM_THREADS=1`、`OPENBLAS_NUM_THREADS=1`。 |
+| GPU 测试被跳过 | 当前无可见 GPU，或缺少对应后端构建。 |
+| `gpu_exclusive` 因设备忙失败 | 其他进程占用了 CUDA 上下文；请换用空闲 GPU。 |
+| `multi_gpu` 在单卡上失败 | 该测试需要多张物理 GPU。 |
+| `requires_flagcx` 失败 | 编译 FlagTree 时未启用 FlagCX，或缺少 NCCL。 |
+| 使用 `-n 32` 跑 CPU 测试套缓慢或偶发失败 | 线程过度订阅；请设置 `OMP_NUM_THREADS=1`、`MKL_NUM_THREADS=1`、`OPENBLAS_NUM_THREADS=1`。 |
 
-确切的 CPU 命令见[环境](reference/environment.md)。
+完整的 CPU 测试命令见[环境变量参考](reference/environment.md)。
 
-## 报告问题
+## 上报问题
 
-请包含：
+请附上以下信息：
 
-1. 确切命令及其完整输出。
-2. 如果命令支持，附 `flagmega --json` 输出。
-3. target、stage 与 artifact 状态。
+1. 完整命令及其完整输出（stdout 和 stderr）。
+2. 如果命令支持，请附上 `flagmega --json` 的输出。
+3. target、stage 和 artifact 状态。
 4. FlagTree revision（`ci/flagtree-ref.txt`）及其构建方式。
-5. GPU 型号、驱动与 PyTorch 构建。
-6. 该失败在干净的 artifact 上能否复现。
+5. GPU 型号、驱动版本和 PyTorch 构建版本。
+6. 该故障是否能在全新生成的 artifact 上稳定复现。
 
-想快速看看，可以到 [QQ 群 1085142103](community/qq.md) 提问；可复现的 bug 请开 issue。
+如需快速交流，欢迎在 [QQ 群 1085142103](community/qq.md) 提问；可复现的缺陷请提交
+GitHub Issue。
 
 ## 下一步
 
-- [安装](start/installation.md) —— 预期的环境。
-- [CLI 参考](reference/cli.md) —— 退出码与标志。
-- [FAQ](faq.md) —— 不是故障的问题。
+- [安装指南](start/installation.md) —— 推荐的环境配置。
+- [CLI 参考](reference/cli.md) —— 退出码与命令行参数。
+- [常见问题（FAQ）](faq.md) —— 非故障类的常见疑问。

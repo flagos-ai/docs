@@ -1,10 +1,10 @@
 # CLI 参考
 
-`flagmega` 是编译器的公开接口，等价于 `python -m flagmega`。
-使用 `--json` 可获得单行的机器可读外壳。
+`flagmega` 是编译器的公共命令行接口（`python -m flagmega` 与之等价）。使用 `--json` 可输出单行机器可读的 JSON 外壳（envelope）。
 
-> 加载 checkpoint 会执行其中的 Python builder。请只加载可信的 checkpoint。
+> 加载 checkpoint 会执行其中的 Python 构建代码。请仅加载受信任的 checkpoint。
 
+<a id="output-contract"></a>
 ## 输出契约
 
 ```json
@@ -18,86 +18,88 @@
  "error": {"code": "stage_error", "message": "...", "stage": "...", "node_id": null}}
 ```
 
-| 流 | 成功 | 失败 |
+| 输出模式 | 成功 | 失败 |
 | --- | --- | --- |
-| `--json` | stdout 上一个 JSON 对象 | stdout 上一个 JSON 对象 |
-| 默认 | stdout 上格式化的 JSON 或命令特定的文本 | stderr 上错误信息 |
+| `--json` | 在 stdout 输出单个 JSON 对象 | 在 stdout 输出单个 JSON 对象 |
+| 默认 | 在 stdout 输出格式化 JSON 或命令专属文本 | 在 stderr 输出错误消息 |
 
-退出码也是契约的一部分：
+退出码属于契约的一部分：
 
-| 码 | 含义 |
+| 退出码 | 含义 |
 | --- | --- |
 | 0 | 成功 |
-| 10 | IR 或 checkpoint 无效（`IRSchemaError`、`IRVerificationError`、`CheckpointError`） |
-| 20 | 不支持的选择（`UnsupportedSelectionError`） |
-| 30 | 需要评审（`ReviewRequired`） |
-| 40 | codegen 失败（`CodegenError`） |
-| 50 | artifact 失败（`ArtifactError`） |
+| 10 | 无效的 IR 或 checkpoint（`IRSchemaError`、`IRVerificationError`、`CheckpointError`） |
+| 20 | 不支持的决策选择（`UnsupportedSelectionError`） |
+| 30 | 需要人工审阅（`ReviewRequired`） |
+| 40 | 代码生成失败（`CodegenError`） |
+| 50 | Artifact 失败（`ArtifactError`） |
 | 60 | 运行时契约违规（`RuntimeContractError`） |
 | 1 | 其他 `FlagMegaError` 或内部错误 |
 
-## 命令
+<a id="commands"></a>
+## 命令一览
 
 | 命令 | 用途 |
 | --- | --- |
-| `verify` | 加载并校验一个 Python IR checkpoint。 |
-| `inspect` | 显示模块摘要、metadata、recipe 与 selection。 |
-| `schedule` | 显示 bufferized IR 的物理调用调度。 |
-| `diff` | 在语义层面比较两个 checkpoint。 |
-| `candidates` | 列出 selection point 与候选方案。 |
-| `select` | 写出一个 selection 覆盖 plan。 |
-| `import` | 把 checkpoint 导入为可编辑的 Python IR。 |
-| `stage` | 精确运行一个具名阶段。 |
-| `compile` | 导入或加载，然后端到端编译。 |
-| `resume` | 从 Python checkpoint 续跑。 |
-| `replay` | `resume` 的别名，行为完全相同。 |
-| `artifact verify` | 校验一个 artifact 目录。 |
-| `artifact compact-sources` | 导出一个可直接服务的 artifact，并从 `assets/sources/` 中剥离未被引用的原始 checkpoint 字节。 |
-| `artifact build-hexagon` | 把一个 GGUF 模型 recipe 编译成一个链接好的 Hexagon 程序库，以及每个分片的 `ggml-flagos` manifest。 |
-| `artifact export-serve` | 导出一个最小的仅服务二进制 artifact（`flagmega.serve-artifact/v1` 或 `flagmega.hexagon-ggml-serve/v1`）。 |
-| `artifact precompile-cubins` | 预编译 Triton kernel 二进制（`.cubin`/`.hsaco`）并打包进 `assets/cubins/`，实现零 JIT 启动。 |
-| `artifact publish` | 压缩一个仅服务 artifact，并按「每个变体一个分支」的布局发布到 Hugging Face。 |
-| `artifact refresh-codegen` | 基于已校验的只读 asset 重新生成 Triton 代码。 |
-| `artifact run` | 在设备上运行可执行 artifact；可选地 dump TTGIR。 |
-| `analyze` | 分析 artifact 的每个 kernel；收集钉住的 TTGIR 证据。 |
-| `lint` | 检查源码架构、分类体系与风格。 |
-| `query` | 查找源码定义、依赖、放置位置与修改 recipe。 |
-| `opt` | 驱动一次优化运行（任务契约、循环、job、门禁、图表）。 |
-| `serve` | 从模型 hub 拉取与硬件匹配的 artifact，并提供 Ollama 兼容的 HTTP API。 |
+| `verify` | 加载并校验 Python IR checkpoint。 |
+| `inspect` | 显示模块摘要、元数据、recipe 与决策点。 |
+| `schedule` | 显示已完成 bufferize 的 IR 的物理调用调度。 |
+| `diff` | 从语义层面比较两个 checkpoint。 |
+| `candidates` | 列出决策点及候选项。 |
+| `select` | 写出决策覆盖计划。 |
+| `import` | 将模型 checkpoint 导入为可编辑的 Python IR。 |
+| `stage` | 仅运行一个具名编译阶段。 |
+| `compile` | 导入或加载 IR，并端到端执行编译。 |
+| `resume` | 从 Python checkpoint 继续编译。 |
+| `replay` | `resume` 的别名，行为完全一致。 |
+| `artifact verify` | 校验 artifact 目录。 |
+| `artifact compact-sources` | 导出可供推理服务的 artifact，并剥离 `assets/sources/` 中未被引用的原始 checkpoint 字节。 |
+| `artifact build-hexagon` | 将 GGUF 模型 recipe 编译为单个链接后的 Hexagon program 库以及逐分片 `ggml-flagos` manifest。 |
+| `artifact export-serve` | 导出精简的纯服务二进制 artifact（`flagmega.serve-artifact/v1` 或 `flagmega.hexagon-ggml-serve/v1`）。 |
+| `artifact precompile-cubins` | 预编译并将 Triton kernel 二进制（`.cubin`/`.hsaco`）打包进 `assets/cubins/`，实现零 JIT 启动。 |
+| `artifact publish` | 打包纯服务 artifact 并按每变体独立分支的布局发布至 Hugging Face。 |
+| `artifact refresh-codegen` | 基于已校验的只读资产重新构建 Triton 代码。 |
+| `artifact run` | 在设备上运行可执行 artifact；可选导出 TTGIR。 |
+| `analyze` | 分析 artifact 中的每个 kernel；采集固定的 TTGIR 证据。 |
+| `lint` | 检查源码架构、分类规范、代码风格与技术债预算。 |
+| `query` | 查询源码定义、依赖关系、放置规范与变更 recipe。 |
+| `opt` | 驱动优化运行（任务契约、循环、作业、门禁与图表）。 |
+| `serve` | 从模型仓库拉取与硬件匹配的 artifact，并提供兼容 Ollama 的 HTTP API。 |
 
-## 共享编译器选项
+<a id="shared-compiler-options"></a>
+## 共享编译选项
 
-`stage`、`compile`、`resume` 与 `replay` 都接受：
-
-| 选项 | 含义 |
-| --- | --- |
-| `--target NAME` | 目标 target；默认 `nvidia-sm90`。可选值包括用于 Ascend 910B 与 910C 的 `ascend-910`。 |
-| `--topology PROFILE` | 为目标平台选择设备拓扑预设。`auto` 会探测第一块可见的 Ascend NPU，或第一块可见的 NVIDIA CUDA 设备。NVIDIA 检测要求 compute capability 精确匹配。预设名称见[目标](../vendors/index.md#device-topology)。除非同时给出 `--placement`，否则拓扑会更新默认的协作放置。 |
-| `--placement SPEC` | 显式的物理放置，例如 `cyx=4x8x16/cbb`；target 必须支持它。 |
-| `--work-dir DIR` | dump/诊断目录；设置了 dump 标志时必填。 |
-| `--bufferize-opt-level {fast,optimized}` | 分配策略；必须在 bufferize 之前设置。 |
-| `--dump-flags FLAGS` | 逗号分隔的 `pass-ir,compile,rewrite,egraph-cost,evaluator,schedule,codegen,all`。 |
-| `--emit-every-stage` | 兼容别名，等价于加上 compile dump 标志。 |
-| `--require-review` | 在 selection point 处停下，退出码 30。 |
-| `--shape-bucket-segment N` | 在第 N 段特化一个已声明的 shape bucket。续跑时也接受符号化的 `packed` checkpoint。 |
-| `--require-adapter-free` | 要求打包/分布之后运行时表示适配器为零。 |
-| `--json` | 单行 JSON 输出。 |
-
-codegen 选项：
+以下选项由 `stage`、`compile`、`resume` 和 `replay` 共同支持：
 
 | 选项 | 含义 |
 | --- | --- |
-| `--codegen-backend {triton,cpp}` | 选择后端，用于后端特定的 pass 与提案，以及在需要生成可执行源码时使用。在 `compile`、`resume` 与 `replay` 上，ESP32-P4、`cpu-aarch64` 与 Hexagon（`hexagon-v73`、`hexagon-v81`）默认 `cpp`，其他内置 target 默认 `triton`。在 `stage` 上，省略该标志会让 `codegen_backend` 保持未设置（`None`），并保留 target 定义的阶段默认值。 |
-| `--cpp-operator-profile {...}` | 把不适合普通计时的 eager 诊断时间戳分离出来。在受支持的 GPU C++ target 上可用于 `compile`、`resume` 与 `replay`。ESP32-P4 示例通过其板级 runner 采集算子耗时。 |
-| `--cpp-max-registers N` | 在 `compile`、`resume` 或 `replay` 上生成可执行文件时，可选的 NVIDIA C++ 每线程寄存器上限（1–255）。 |
+| `--target NAME` | 目标名称；默认为 `nvidia-sm90`（包含面向 Ascend 910B/910C 的 `ascend-910`）。 |
+| `--topology PROFILE` | 设备拓扑预设（`auto` 探测首块可见 NPU/CUDA 设备；NVIDIA 要求计算能力精确匹配）。未提供 `--placement` 时更新默认协作放置。参见[目标后端](../vendors/index.md#device-topology)。 |
+| `--placement SPEC` | 显式物理放置规格，例如 `cyx=4x8x16/cbb`；目标必须支持该规格。 |
+| `--work-dir DIR` | 转储/诊断输出目录；设置转储标志时必须提供。 |
+| `--bufferize-opt-level {fast,optimized}` | 内存分配策略；必须在 bufferize 之前设置。 |
+| `--dump-flags FLAGS` | 逗号分隔的标志：`pass-ir,compile,rewrite,egraph-cost,evaluator,schedule,codegen,all`。 |
+| `--emit-every-stage` | 兼容性别名，相当于添加 `compile` 转储标志。 |
+| `--require-review` | 遇到决策点时停止并返回退出码 30。 |
+| `--shape-bucket-segment N` | 在第 N 个分段处特化已声明的 shape bucket（`resume` 时亦接受符号化 `packed` checkpoint）。 |
+| `--require-adapter-free` | 要求在打包/分布后运行时不存在表示适配器（representation adapter）。 |
+| `--json` | 输出单行 JSON。 |
 
-CPU 执行选项（仅 `compile`，`cpu-aarch64` target）：
+Codegen 选项：
 
 | 选项 | 含义 |
 | --- | --- |
-| `--execution-policy {emulated-grid/v1,cpu-worker/v1}` | CPU 执行策略。`cpu-worker/v1`（默认）运行一个 OpenMP worker 组；`emulated-grid/v1` 保留仿真 CTA 作为测试基准。 |
-| `--worker-count N` | `cpu-worker/v1` 的组大小（1–1024）。省略时默认为每个主机核一个 worker。需要 `--execution-policy cpu-worker/v1`。 |
-| `--weight-quantization {bf16,int8}` | 权重存储。默认 `bf16`；`int8` 是仅权重的逐行对称 int8，需要 `cpu-worker/v1` 与 C++ 后端。 |
+| `--codegen-backend {triton,cpp}` | 选择后端专属 pass、提案与可执行源码生成后端。在 `compile`/`resume`/`replay` 上，ESP32-P4、`cpu-aarch64` 和 Hexagon（`hexagon-v73`、`hexagon-v81`）默认 `cpp`，其余内置目标默认 `triton`；在 `stage` 上省略时保持 `None` 以沿用目标阶段默认行为。 |
+| `--cpp-operator-profile {...}` | 独立 eager 诊断时间戳（不可用于常规性能计时），适用于受支持的 GPU C++ 目标（`compile`/`resume`/`replay`）。 |
+| `--cpp-max-registers N` | 在 `compile`/`resume`/`replay` 生成可执行产物时，可选设置 NVIDIA C++ 每线程最大寄存器数（1–255）。 |
+
+CPU 执行选项（仅限 `compile`，且目标为 `cpu-aarch64`）：
+
+| 选项 | 含义 |
+| --- | --- |
+| `--execution-policy {emulated-grid/v1,cpu-worker/v1}` | `cpu-worker/v1`（默认）运行 OpenMP 工作线程组；`emulated-grid/v1` 保留模拟 CTA 作为测试参考（oracle）。 |
+| `--worker-count N` | `cpu-worker/v1` 工作线程数（1–1024；默认为宿主机核数）。要求 `cpu-worker/v1`。 |
+| `--weight-quantization {bf16,int8}` | 权重存储方式（默认 `bf16`；`int8` 为仅权重按行对称 int8 量化，要求 `cpu-worker/v1` 与 `cpp`）。 |
 
 ## verify
 
@@ -105,9 +107,7 @@ CPU 执行选项（仅 `compile`，`cpu-aarch64` target）：
 flagmega verify INPUT [--expect-stage STAGE] [--expect-dialect DIALECT] [--json]
 ```
 
-加载 checkpoint，运行结构校验，并打印 stage、dialect、semantic hash、entry、
-节点/函数数量、常量阶段、recipe 以及 selection 数量。`--expect-stage`
-与 `--expect-dialect` 会拒绝错误的边界。
+加载并校验 checkpoint，输出阶段、方言、语义哈希、入口、节点/函数数、常量阶段、recipe 与决策点统计。`--expect-stage` 与 `--expect-dialect` 拒绝不匹配的边界。
 
 ## inspect
 
@@ -115,8 +115,7 @@ flagmega verify INPUT [--expect-stage STAGE] [--expect-dialect DIALECT] [--json]
 flagmega inspect INPUT [--json]
 ```
 
-额外给出模块 metadata、常量 recipe，以及完整的 selection point（id、kind、owner、
-default、selected、alternatives）。
+在 `verify` 基础上补充模块元数据、常量 recipe 与完整决策点信息（id、kind、owner、default、selected、alternatives）。
 
 ## diff
 
@@ -124,8 +123,7 @@ default、selected、alternatives）。
 flagmega diff LHS RHS [--json]
 ```
 
-报告 `equal`、新增/删除/变更的节点、新增/删除/变更的常量 recipe，以及两边的
-semantic hash。它比较的是语义，不是文本。
+基于语义（而非文本）比较两个 checkpoint，报告 `equal`、增删改的节点与常量 recipe 以及两者的语义哈希。
 
 ## candidates
 
@@ -133,7 +131,7 @@ semantic hash。它比较的是语义，不是文本。
 flagmega candidates INPUT [--json]
 ```
 
-列出每个 selection point、它的候选方案，以及建议的 `select` 命令。
+列出每个决策点及其候选项，并给出建议执行的 `select` 命令。
 
 ## select
 
@@ -142,7 +140,7 @@ flagmega select INPUT --point POINT --candidate CANDIDATE --output PLAN.json \
   [--rationale TEXT] [--json]
 ```
 
-写出一个绑定到候选身份的 plan。它不会修改 IR。用 `stage --decisions` 消费这个 plan。
+写出绑定候选标识的决策覆盖计划，不修改 IR；通过 `stage --decisions` 消费。
 
 ## import
 
@@ -156,34 +154,27 @@ flagmega import --model PATH [--revision REV] [--numerical-profile NAME]
 
 | 选项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `--layer N` | 0 | 一层。 |
-| `--full-model` | off | 完整 decoder。实际上与 `--layer` 互斥。 |
-| `--buckets RANGES` | 模型预设 | 逗号分隔的闭区间，例如 `1,2-16`，或一个 ShapeBucket/v2 JSON 文件。 |
-| `--no-shape-bucket` | off | 保留完整的有界动态区间。 |
-| `--max-batched-tokens N` | 文本 decoder 为 2048 | 限定单次调用的输入 token 总数。省略该选项时，由范围列表提供其上界。 |
-| `--max-num-seqs N` | 文本 decoder 为 64 | 限定活跃序列数与被选中的 logits 行数。 |
-| `--fixed-tokens N` | 未设置 | 静态 decode、投机校验或定长分块 prefill 导入时每次调用的固定 token 数（仅 `qwen4_moe`；必须能放进 KV cache）。 |
-| `--context-tokens N` | 模型默认 | KV cache 容量（以 token 计；仅 `qwen4_moe`；必须是 KV block 大小 256 的正整数倍）。 |
-| `--qsa-query-block N` | 1（逐行精确） | 可选的 QSA query block 大小，用于 prefill 分块上的共享稀疏注意力选择（仅 `qwen4_moe`；必须整除 `--fixed-tokens`）。 |
-| `--entry NAME` | 模型默认 | 在多 entry 模块中选择一个具名 entry。 |
-| `--bucket ID` | 声明默认值 | 按 id 或从零开始的索引记录单个 bucket 选择。 |
-| `--numerical-profile` | `nncase` | 导入契约；记录在 metadata 中。 |
-| `--in-place-gguf` | off | 通过 `InPlaceGGUFCheckpoint` 就地加载 GGUF checkpoint，而不是默认的 GGUF checkpoint 加载器，从而保留磁盘上被引用的原始量化权重区间。 |
+| `--layer N` / `--full-model` | `--layer 0` | 单层导入 vs 完整解码器（互斥）。 |
+| `--buckets RANGES` / `--no-shape-bucket` | 模型预设 | 闭区间列表（如 `1,2-16`）或 ShapeBucket/v2 JSON；或保留完整有界动态区间。 |
+| `--max-batched-tokens N` | 2048（文本） | 单次调用最大输入 token 数（提供 `--buckets` 时默认取其上界）。 |
+| `--max-num-seqs N` | 64（文本） | 限制活跃序列数与选中 logits 行数。 |
+| `--fixed-tokens N` | 未设置 | 静态 decode、投机验证或固定分块 prefill 的固定 token 数（仅 `qwen4_moe`；须不超过 KV cache 容量）。 |
+| `--context-tokens N` | 模型默认 | KV cache 容量（仅 `qwen4_moe`；须为 KV 块大小 256 的正整数倍）。 |
+| `--qsa-query-block N` | 1（精确） | 可选 prefill 分块 QSA query 块大小（仅 `qwen4_moe`；须整除 `--fixed-tokens`）。 |
+| `--entry NAME` / `--bucket ID` | 模型/声明默认 | 选择具名入口或单个桶（按 ID 或 0 基索引）。 |
+| `--numerical-profile` | `nncase` | 导入数值契约，记录于元数据中。 |
+| `--in-place-gguf` | 关闭 | 通过 `InPlaceGGUFCheckpoint` 原地加载 GGUF，直接引用磁盘上的量化权重字节区间。 |
 
-写出 `FILE.py` 及其可读伴生文件。
+写出 `FILE.py` 及其可读伴随文件。参见[模型导入指南](../guides/import.md)。
 
 ## stage
 
 ```sh
-flagmega stage STAGE --input FILE.py --output FILE.py \
+flagmega stage STAGE --input PATH --output PATH \
   [--decisions PLAN.json] [--codegen-backend {triton,cpp}] [compiler options]
 ```
 
-精确运行一个阶段。`STAGE` 必须是已注册的阶段名。`--decisions` 在消费该 plan 的
-阶段应用 selection plan。输出是该阶段输出状态下已校验的 checkpoint。省略
-`--codegen-backend` 会让 `codegen_backend` 保持未设置（`None`），并保留 target 的
-阶段默认值，其中可能包含后端特定的重写。例如，`nvidia-sm90` 在后端未设置时可以
-形成 DSA attention。在该 target 上显式给出 `--codegen-backend cpp` 会跳过这一重写。
+运行单个已注册编译阶段并写出已校验的输出 checkpoint；`--decisions` 在消费阶段应用决策计划。省略 `--codegen-backend` 会保留目标阶段默认行为（如 `nvidia-sm90` 上的 DSA attention；指定 `--codegen-backend cpp` 则跳过）。`emit-code` 接收已同步 checkpoint 与输出目录（需打包只读权重时加 `--checkpoint PATH`）；`package` 接收 artifact 目录（原地复用输出目录即执行校验）。
 
 ## compile
 
@@ -202,29 +193,17 @@ flagmega compile (--model PATH | --input FILE.py) --output DIR \
 
 | 选项 | 说明 |
 | --- | --- |
-| `--model PATH` | 一步完成导入与编译。 |
-| `--input FILE.py` | 编译一个已有的 checkpoint。 |
-| `--checkpoint PATH` | 编译被编辑过的 IR 时，用于具象化 rdata 的源权重。 |
-| `--stop-after BOUNDARY` | 阶段名、阶段组名或输出状态。在运行前校验。 |
-| `--emit-executable` | 生成 kernel；否则 artifact 为 `compiler_ir`。 |
-| `--dump-stages all\|none\|STAGE,...` | 在 `opt` job 中，保留所有阶段边界、选择若干阶段名或输出状态，或关闭捕获。 |
-| `--revision REV` | 传给导入器。 |
-| `--in-place-gguf` | 通过 `InPlaceGGUFCheckpoint` 就地加载 GGUF 的 `--model` 或 `--checkpoint`，而不是默认的 GGUF 加载器。 |
-| `--numerical-profile` | 与 `--input` 一起使用时，必须与保存的 IR 匹配。 |
-| `--bucket ID` | 按 id 或索引细化一个 bucket。在 `stage`、`resume` 与 `replay` 上也可用。 |
-| `--entry NAME` | 编译模型或已导入 IR 时选择一个具名 entry。 |
-| `--execution-policy POLICY` | `cpu-aarch64` 执行策略（`emulated-grid/v1` 或 `cpu-worker/v1`）；见 [CPU 执行选项](#shared-compiler-options)。 |
-| `--worker-count N` | `cpu-worker/v1` 组大小（1–1024）；默认为每个主机核一个 worker。 |
-| `--weight-quantization MODE` | `cpu-aarch64` 权重存储（`bf16` 或 `int8`）；`int8` 需要 `cpu-worker/v1` 与 C++ 后端。 |
+| `--model PATH` / `--input FILE.py` | 一步完成导入与编译，或编译已有 checkpoint。 |
+| `--checkpoint PATH` | 使用 `--input --emit-executable` 且含只读数据时必需。 |
+| `--stop-after BOUNDARY` | 宏观阶段名或 checkpoint 状态（运行前校验）。 |
+| `--emit-executable` | 生成可执行 kernel（多桶输出 `flagmega.artifact/v3`；否则为 `compiler_ir`）。 |
+| `--dump-stages all\|none\|STAGE,...` | 控制 `opt` 作业中的阶段边界 IR 捕获。 |
+| `--revision REV` / `--in-place-gguf` | 透传导入版本；对 `--model` 或 `--checkpoint` 启用原地 GGUF 加载。 |
+| `--numerical-profile` | 与 `--input` 共用时须与已保存 IR 一致。 |
+| `--entry NAME` / `--bucket ID` | 选择具名入口或细化单个桶（`stage`/`resume`/`replay` 亦可用）。 |
+| `--execution-policy`、`--worker-count`、`--weight-quantization` | `cpu-aarch64` 选项；参见[共享编译选项](#shared-compiler-options)。 |
 
-启用多个 bucket 的可执行编译会生成 `flagmega.artifact/v3`。只选择一个 bucket 或关闭
-分桶即可生成单个包。
-
-在 `import` 或 `compile --model` 时设置 `--fixed-tokens`、`--context-tokens` 与
-`--qsa-query-block`。`compile --input` 从保存的 IR 中获取这些设置。
-
-当 `--input` 与 `--emit-executable` 一起使用时，如果 plan 含有只读数据，则必须提供
-`--checkpoint`。
+`--fixed-tokens`、`--context-tokens`、`--qsa-query-block` 需在 `import` 或 `compile --model` 时指定；`compile --input` 直接从 IR 读取。
 
 ## resume / replay
 
@@ -236,10 +215,7 @@ flagmega resume --input FILE.py --output DIR \
   [codegen options] [compiler options]
 ```
 
-从 checkpoint 续跑。它不会重放历史，而是运行剩余阶段。`--emit-source` 会把带哈希的
-生成 Triton 源码包含进 bufferized 的 `compiler_ir` artifact 中，供检查与发布使用。
-它不需要 checkpoint。当 `--checkpoint` 是应当通过 `InPlaceGGUFCheckpoint` 打开的 GGUF
-文件时，请传 `--in-place-gguf`。`replay` 是同一命令的第二个名字。
+从 checkpoint 继续执行剩余阶段（`replay` 为其别名）。`--emit-source` 在无需 `--checkpoint` 的情况下将带哈希的 Triton 源码嵌入 `compiler_ir` artifact。当 `--checkpoint` 需以 `InPlaceGGUFCheckpoint` 打开时传入 `--in-place-gguf`。
 
 ## artifact verify
 
@@ -247,12 +223,7 @@ flagmega resume --input FILE.py --output DIR \
 flagmega artifact verify PATH [--json]
 ```
 
-加载 manifest 与最终 IR，检查 artifact/schema 版本，并校验已记录的 section。它不会
-重新运行 codegen。
-
-对于带 `arm-ggml.json` 的 CIX P1 bundle，把 `FLAGMEGA_ARM_MANIFEST_SHA256` 设为可信的
-manifest 摘要，把 `FLAGMEGA_ARM_GGUF` 设为原始 GGUF 的绝对路径。校验会检查 C++ serve
-描述符、全部五个程序库、共享镜像、provider 模板以及外部 GGUF。
+校验 manifest、最终 IR、schema 版本及所有记录 section，不重新运行 codegen。对于含 `arm-ggml.json` 的 CIX P1 产物包，需设置 `FLAGMEGA_ARM_MANIFEST_SHA256` 与 `FLAGMEGA_ARM_GGUF` 以校验 C++ 服务描述符、program 库、共享镜像、provider 模板与外部 GGUF。参见[Artifact 指南](../guides/artifacts.md)。
 
 ## artifact precompile-cubins
 
@@ -260,10 +231,7 @@ manifest 摘要，把 `FLAGMEGA_ARM_GGUF` 设为原始 GGUF 的绝对路径。�
 flagmega artifact precompile-cubins PATH [--device cuda:0] [--fast-load] [--json]
 ```
 
-在 `--device` 上编译所有 bucket 中的每个 kernel 特化，并把得到的 `.cubin` 二进制、
-metadata JSON 以及直接 CUDA Driver 启动 ABI 打包成一个 2 文件的已校验 bundle
-（`PATH/assets/cubins/kernels.bin` 与 `manifest.json`）。服务机器直接通过
-`libcuda.so.1` 执行这些 cubin，无需安装 Triton，也无需运行冷启动 JIT 编译。
+在 `--device` 上预编译各桶全部 kernel 特化版本，打包为经校验的直连 CUDA Driver 双文件包（`PATH/assets/cubins/kernels.bin` 与 `manifest.json`），无需 Triton 即可零 JIT 启动。
 
 ## artifact export-serve
 
@@ -275,32 +243,10 @@ flagmega artifact export-serve PATH --output DIR [--prefill-artifact DIR ...] \
   [--model-family NAME] [--parameter-size SIZE] [--hardlink-gguf | --no-hardlink-gguf] [--json]
 ```
 
-导出一个最小的仅服务二进制 artifact，只包含运行时必需的文件：
+导出剥离编译态文件且逐文件 SHA-256 校验的精简纯服务二进制 artifact：
 
-- 对于已编译的 FlagMega artifact（`artifact.json`），生成 `flagmega.serve-artifact/v1`：一个紧凑的
-  `artifact.json`、一个把所有源张量烘焙进去的扁平稠密 `assets/rdata.bin`，以及所需的
-  已打包专家库与主机 staging 表。Triton 使用 2 文件的 `assets/cubins/`
-  bundle，C++ 使用其编译好的共享库。仅编译期文件（`programs/*.py`、`buckets/*/ir/final.py`、`final.script`、`*_abi.json`、`assets/sources/`）会
-  被剥离，其余每个二进制文件都做 SHA-256 校验。带冷 NVFP4 专家的包还会包含
-  `assets/host_kernels/cpu_nvfp4_experts.c`。在有本地 C 编译器与 Triton 的情况下，
-  运行时可以在服务主机上编译这个可选的 CPU 辅助部分；GPU 冷专家 cubin
-  仍然在同一个包内可用。
-  主机 staging 的 C++ 构建可以通过重复 `--prefill-artifact DIR` 打包定长 token 程序。
-  该 bundle 共享 `assets/rdata_leading.bin`，并单独存放每个程序的 `rdata_tail.bin`
-  与共享库。把一个已有的 C++ bundle 作为 `PATH` 传入，会为它追加更多
-  prefill bucket。
-  对于带投机校验 bucket 的 SM120 Triton artifact，`--dflash2-checkpoint`
-  会打包本地 drafter 与目标 checkpoint 的 BF16 LM head。draft 词表
-  默认取 drafter 目录下的 `draft_vocab.txt`，也可用 `--dflash2-vocab` 指定。输出会声明
-  provider，并与其余部分一起校验其 asset。
-- 对于未打包的 Hexagon `ggml-flagos` 运行时 bundle（有 `release.json` 但没有 `artifact.json`），生成
-  `flagmega.hexagon-ggml-serve/v1`，包含 `artifact.json` 与 `assets/` 布局。它会在所有已编译的
-  `decode-s*/assets/ggml/manifest.txt` 上推导并校验 KV 上下文长度、`kv_layout=llama`、target
-  与 `block_count`，从 `release.json` 取 `--quantization` 的默认值（若同时传了 `--quantization` 且两者
-  不一致则拒绝；只有两边都未提供时才回退到 `q4_k_m`），
-  校验所有 launcher/provider 二进制、DSP 骨架、catalog 以及每个分片的 asset
-  （`manifest.txt`、`derived.bin`、`init.bin`），对所有打包文件（包括 `--gguf`）做哈希，并原子替换
-  输出目录。
+- **编译态 FlagMega artifact（`artifact.json`）** → `flagmega.serve-artifact/v1`，含扁平 `assets/rdata.bin`、打包 expert bank / 主机暂存表以及 `assets/cubins/`（Triton）或共享库（C++）。主机暂存 C++ 构建支持重复 `--prefill-artifact DIR`（或扩展已有 C++ 包）；SM120 Triton 投机验证构建支持 `--dflash2-checkpoint` 与 `--dflash2-vocab`。参见[Artifact 指南](../guides/artifacts.md)。
+- **Hexagon `ggml-flagos` 运行时包（`release.json`）** → `flagmega.hexagon-ggml-serve/v1`，校验 KV 上下文、`kv_layout=llama`、目标、`block_count`、`--quantization`、launcher/DSP/分片资产与 `--gguf` 后原子替换 `--output`。参见[Hexagon 指南](../guides/hexagon.md)。
 
 ## artifact build-hexagon
 
@@ -309,12 +255,7 @@ flagmega artifact build-hexagon --model RECIPE.json --target TARGET --gguf MODEL
   --out DIR [--context N] [--force] [--keep-weights] [--json]
 ```
 
-把一个用 JSON 描述的 GGUF decoder 模型 recipe（`flagmega.hosting.hexagon_build`）编译成
-单个链接好的 Hexagon 程序库（`DIR/<library>`）、每个分片的 `ggml-flagos` manifest
-（`DIR/decode-s*/assets/ggml/{manifest.txt,derived.bin,init.bin}`）以及 `DIR/parts.txt`。在删除
-临时的 `rdata.bin` 副本之前（传 `--keep-weights` 可保留它们），会先校验每个新渲染的分片
-artifact；在复用缓存分片之前，会校验 `build_inputs.json`——以及设置了 `--keep-weights` 时
-被保留的分片 artifact 与 `rdata.bin` 载荷。
+将 JSON 描述的 GGUF 解码器 recipe（`flagmega.hosting.hexagon_build`）编译为单个链接后的 Hexagon 库（`DIR/<library>`）、逐分片 `ggml-flagos` manifest（`DIR/decode-s*/assets/ggml/`）与 `DIR/parts.txt`，并在复用缓存或清理临时 `rdata.bin`（`--keep-weights` 可保留）前校验各分片与 `build_inputs.json`。参见[Hexagon 指南](../guides/hexagon.md)。
 
 ## artifact publish
 
@@ -326,13 +267,7 @@ flagmega artifact publish PATH --repo OWNER/REPO --hardware SKU --quantization D
   [--staging-dir DIR] [--workers N] [--device cuda:0] [--dry-run] [--json]
 ```
 
-发布一个 `flagmega.serve-artifact/v1` bundle 或一个已导出的
-`flagmega.hexagon-ggml-serve/v1` artifact。它校验每个文件的 SHA-256，把运行时文件上传到
-变体分支（默认为 `<hardware>-<quantization>`），并更新 `main` 上的 `flagmega-hub.json`
-与 `README.md`。已编译的 FlagMega artifact 会在发布过程中导出。需要时会在 `--device`
-上预编译 Triton cubin。对于已编译的 C++ artifact 与 C++ serve bundle，重复
-`--prefill-artifact DIR` 可在 `T=1` decode 程序之外追加定长 token 的 prefill 程序。
-默认为 `--private`。
+对编译态 artifact 自动导出并按需在 `--device` 预编译 Triton cubin，逐文件校验 SHA-256 后上传至变体分支（默认 `<hardware>-<quantization>`、`--private`），并更新 `main` 分支的 `flagmega-hub.json` 与 `README.md`。支持 C++ `--prefill-artifact DIR` 与 `flagmega.hexagon-ggml-serve/v1`。参见[Artifact 指南](../guides/artifacts.md)与[推理服务](../guides/serving.md)。
 
 ## artifact refresh-codegen
 
@@ -341,11 +276,7 @@ flagmega artifact refresh-codegen PATH --target TARGET --codegen-backend triton 
   [--input BUFFERIZED.py] [--json]
 ```
 
-使用现有已校验的只读 asset 重新渲染一个可执行 Triton artifact。
-多 bucket artifact 会复用其现有的 bucket IR 与共享只读 asset。
-对于单 bucket 的 v2 artifact，替换的 `bufferized_tir` checkpoint 可以改变
-临时分配与启动边界，同时保留只读 recipe、主机 staging 与 checkpoint 身份。
-target 必须与现有 artifact 匹配。
+基于既有已校验的只读资产重新渲染可执行 Triton artifact（须匹配 `--target`）。多桶 artifact 复用原桶 IR；单桶 v2 artifact 支持传入替换 `bufferized_tir` `--input`，同时保持只读 recipe、主机暂存与 checkpoint 标识不变。
 
 ## artifact run
 
@@ -354,16 +285,7 @@ flagmega artifact run PATH --input FILE.pt [--input FILE.pt ...] \
   --output FILE.pt [--device cuda:0] [--steps N] [--dump-ttgir DIR] [--json]
 ```
 
-加载 `torch.save` 张量文件并运行可执行 artifact。有状态 artifact 会保存
-一个输出字典。只有一个输入时，`--steps N` 会复用它 N 次。有 N 个输入时，
-每个输入是一步。其他数量会被拒绝。原始无状态 TIR 调用图按 ABI 顺序
-为每个外部参数取一个文件（包括由调用方分配的结果缓冲区），并保存
-这些结果缓冲区组成的元组。需要 PyTorch。
-
-`--dump-ttgir DIR` 会在开启 Triton IR dump 的情况下编译每个程序，把原始
-dump 写到 `DIR/raw/` 之下，并把它们钉进 `DIR/manifest.json`（每个程序
-entry 一份带哈希的 TTGIR，并针对 artifact target 校验）。外壳中的 `ttgir` 字段
-就是这份 manifest。
+在 `torch.save` 张量输入上运行可执行 artifact（需 PyTorch）。有状态 artifact 保存输出字典（1 个输入复用 `--steps N` 步，或 N 个输入各跑 1 步）；无状态 TIR 图按 ABI 顺序接收含结果缓冲区在内的每个参数并保存结果元组。`--dump-ttgir DIR` 将原始 Triton IR 写入 `DIR/raw/` 并在外壳 `ttgir` 字段中固定目标校验后的 `DIR/manifest.json`。
 
 ## analyze
 
@@ -374,54 +296,17 @@ flagmega analyze ttgir --artifact PATH --dump-dir DIR --output DIR [--json]
 flagmega analyze cubin --cache-dir DIR [--artifact DIR] [--target TARGET] [--disassemble] \
   [--pack NAME ...] [--rule NAME ...] [--format json|markdown] [--output FILE] [--skip-rdata-verify] [--json]
 flagmega analyze diff --lhs FILE --rhs FILE [--format json|markdown] [--output FILE] [--json]
+flagmega analyze trace --artifact PATH [--device cuda:0] [--input FILE.pt ...] \
+  [--prompt-tokens IDS | --prompt-file FILE [--workload NAME] | --prompt-len N] \
+  [--check-nan] [--max-calls N] [--trust-verified] [--format json|markdown] [--output FILE] [--json]
 ```
 
-分析对象是可执行 artifact：其启动图中的每个程序都是一个算子。
-默认的 `kernel-v1` pack 会报告整个工作量都是逐点算术或
-一次归约的程序，以及任何具象化了 concat 或 slice 的 kernel。结果是
-确定性的：每一条都给出它的规则、位置、结构性证据，以及由该证据推导出的
-指纹。`--pack`/`--rule` 选择子集；pack 会指明它分析的对象
-（`artifact`、`ttgir` 或 `cubin`），把它用在错误的对象上或使用未知名称会以 20 退出。
-`--skip-rdata-verify` 读取大 artifact 时不重新哈希其打包权重。
-
-`--ttgir-evidence DIR` 读取一个钉住的 TTGIR 证据目录，并把它的发现并入
-artifact 分析：`triton-ttgir-v1` pack 会对每个 TTGIR 中含有
-`ttg.convert_layout`（即编译器在布局之间搬运数据）的程序给出警告。证据必须
-来自同一次构建（相同的 `artifact.json` sha256），否则命令以 50 退出。外壳会多出一个
-`ttgir` section，带自己的分析文档与报告；使用 `--output` 时，JSON 文件保存
-`{"artifact": ..., "ttgir": ...}`，Markdown 文件则渲染两份报告。当在有证据的情况下传入
-`--pack triton-ttgir-v1` 时，`analysis` 只包含 TTGIR 分析。未显式指定 pack 时，
-命令同时返回 artifact 与 TTGIR 两份分析。
-
-`analyze ttgir` 把 Triton 的 TTGIR dump（`TRITON_KERNEL_DUMP=1`、
-`TRITON_DUMP_DIR=...`）收集到一个钉住的证据目录：artifact 启动的每个程序
-entry 都必须有一份 dump，其 `ttg.target` 与 artifact target 匹配。kernel
-优化只从这份钉住的证据中读取 `ttg.convert_layout`，绝不从贴进提示词或 issue 的
-dump 中读取。`opt profile capture` 默认会把同样的证据钉在 profile 旁边，
-并附带一步 decode 的设备图 trace（`graph-trace.json`）：围绕每个已 prepare 的
-启动放置一对 CUDA event，并以该步的第一个启动为基准重定时。该 trace 记录
-实际运行了什么、何时运行，因此图计划推理的是实际发布的 artifact，而不是
-一段贴上来的时间线。缺少 profile 与它的 trace 时，循环无法离开 PROFILE。
-
-`analyze cubin` 递归读取 Triton 缓存 metadata、PTX 与 SASS。用
-`--artifact` 把扫描限制在匹配的程序 entry 上并推断
-target，或用 `--target` 过滤一个独立的缓存。`--disassemble` 会对没有
-缓存 SASS 的 cubin 调用 `cuobjdump`。该工具不可用时，PTX 与 metadata 提供回退
-事实。提供 artifact 时，`--skip-rdata-verify` 会跳过打包权重
-载荷的校验。
-
-默认的 `triton-cubin-v1` pack 会报告 `cubin/register-spill`、
-`cubin/low-occupancy`、`cubin/narrow-global-loads` 与
-`cubin/asymmetric-pdl`。占用率一列在 NVIDIA SM89、SM90 与 SM120 上
-根据寄存器、共享内存与 warp 数估算每个 SM 的常驻 CTA 数。
-用 `--format markdown` 获得按程序排列的表格，用 `--output FILE` 保存
-报告或分析文档。
-
-`analyze diff` 接受两份 subject kind 相同的 `flagmega.analysis/v1`
-文档。使用通过 `--output` 保存的 JSON 文件，或从 CLI JSON 中取出 `analysis`
-字段。对于合并了 artifact 与 TTGIR 的文件，从每个文件中取出同一个
-subject。结果按指纹记录发现的新增与移除，并在 Markdown 中只展示
-发生变化的程序指标。
+- **默认（`artifact`）**：`kernel-v1` 报告纯逐点/归约 program 以及物化 concat/slice 的 kernel，并输出带指纹的确定性发现。未知或对象不匹配的 `--pack`/`--rule` 退出 20；`--skip-rdata-verify` 跳过打包权重哈希校验。
+- **`--ttgir-evidence DIR`**：合并同次构建固定 TTGIR 证据的 `triton-ttgir-v1` 发现（`ttg.convert_layout` 告警；哈希不匹配退出 50）。
+- **`analyze ttgir`**：将 `TRITON_KERNEL_DUMP=1` 转储归集为目标校验的固定证据目录（`opt profile capture` 默认一并采集此证据与 `graph-trace.json`）。
+- **`analyze cubin`**：递归解析 Triton 缓存元数据/PTX/SASS（`--disassemble` 可调用 `cuobjdump`）；`triton-cubin-v1` 报告 `cubin/register-spill`、`cubin/low-occupancy`（SM89/SM90/SM120）、`cubin/narrow-global-loads` 与 `cubin/asymmetric-pdl`。
+- **`analyze diff`**：按发现指纹与指标变化对比两份同对象类型的 `flagmega.analysis/v1` JSON 文档。
+- **`analyze trace`**：通过 `DeviceHal` 逐 kernel 同步执行可执行 artifact（输出 `flagmega.analysis-trace/v1`），精确定位触发 `illegal memory access`、`device_assert` 或资源契约失败的调用序号/kernel/IR 算子与源码路径，并支持 `--check-nan` 定位首个产生 `NaN/Inf` 的 kernel。
 
 ## schedule
 
@@ -429,87 +314,60 @@ subject。结果按指纹记录发现的新增与移除，并在 Markdown 中只
 flagmega schedule INPUT [--function NAME] [--json]
 ```
 
-需要一个 `bufferized_tir` checkpoint。打印所选函数的物理调用调度与运行时绑定。
+要求输入为 `bufferized_tir` checkpoint，打印所选函数的物理调用调度与运行时绑定。
 
 ## lint
 
 ```sh
-flagmega lint [--changed-only] [--pack arch|taxonomy|static|style] [--rule RULE] [--json]
+flagmega lint [--changed-only] [--pack arch|taxonomy|static|style|budget|ratchet] [--rule RULE] [--json]
 ```
 
-在安装了 `test` extra 的 FlagMega 源码检出中运行。默认情况下，
-该命令运行全部 16 条规则。重复 `--pack` 或 `--rule` 可选择多项
-检查。`--changed-only` 报告已暂存、未暂存与未跟踪
-路径上的发现。跨文件检查仍会读取整棵树。
+在安装了 `test` extra 的 FlagMega 源码检出目录中运行。默认执行 **6 个规则包共 28 条规则**（无豁免；可重复 `--pack`/`--rule` 筛选；`--changed-only` 仅限定路径级检查，跨文件、核心接口面与技术债账本仍扫描全树）。发现问题时返回 `ok: false`、错误码 `lint_error`、退出码 1。
 
-| pack | 规则 |
+| 规则包 | 规则 |
 | --- | --- |
-| `arch` | `arch/layer-dag`, `arch/core-purity`, `arch/plugin-isolation`, `arch/runtime-isolation`, `arch/module-hygiene` |
-| `taxonomy` | `taxonomy/platform-vocab`, `taxonomy/platform-placement`, `taxonomy/no-redundant-affix`, `taxonomy/dtype-vocab`, `taxonomy/max-flat-files`, `taxonomy/file-extension-and-partials`, `taxonomy/transform-verb-prefix` |
-| `static` | `static/jinja-ast`, `static/stubs-and-types`, `static/safety` |
+| `arch` | `arch/layer-dag`、`arch/core-purity`、`arch/plugin-isolation`、`arch/runtime-isolation`、`arch/module-hygiene`、`arch/no-runtime-kernels`、`arch/no-cross-backend-templates`、`arch/no-hardcoded-model-magic`、`arch/no-opaque-adapters-or-run-artifacts`、`arch/no-post-codegen-fusion`、`arch/ftt-arch-boundary`、`arch/abi-and-core-purity`、`arch/portable-template-purity`、`arch/schedule-config-purity` |
+| `taxonomy` | `taxonomy/platform-vocab`、`taxonomy/platform-placement`、`taxonomy/no-redundant-affix`、`taxonomy/dtype-vocab`、`taxonomy/max-flat-files`、`taxonomy/file-extension-and-partials`、`taxonomy/transform-verb-prefix` |
+| `static` | `static/jinja-ast`、`static/stubs-and-types`、`static/safety` |
 | `style` | `style/ruff` |
+| `budget` | `budget/file-and-dir-size`、`budget/core-surface-cap` |
+| `ratchet` | `ratchet/debt-ledger-monotonic` |
 
-Ruff 使用 `pyproject.toml` 中的配置检查整个 `src/flagmega/`。
-taxonomy pack 检查平台与 dtype 词汇、命名与放置、
-包大小、源码扩展名以及 Jinja partial 引用。
-
-`flagmega.cli/v1` JSON 外壳包含所选规则与发现。
-每条发现都带有仓库相对路径、行号、规则 ID 与消息。
-有发现时 `ok` 被置为 `false`，并以退出码 1、错误码 `lint_error` 结束。
-
-在记录优化 artifact 之前，先在构建 worktree 中运行 `flagmega lint --json`。
-`flagmega opt loop artifact` 会再次检查源码 lint，并把结果记录为不可豁免的
-`architecture` 门禁。
+架构与门禁原理参见[数值与质量门禁](../design/05-numerics-and-gates.md)。
 
 ## query
 
-在 FlagMega 源码检出中运行。这些查询读取 Python 语法及相关文件。
-它们只依赖标准库与一份源码检出即可在 CPU 上工作。注册表描述
-该检出声明的内置项。
+在源码检出目录中仅依赖 Python 标准库在 CPU 上运行。任意子命令后加 `--json` 返回位于 `result` 下的 `flagmega.cli/v1` 负载；未知主题或无效参数以退出码 1 返回 `query_error`。
 
-| 命令 | 结果 |
+| 命令 | 返回结果 |
 | --- | --- |
-| `query op NAME` | 算子定义、参数与属性。包含在 evaluator、rule、pass、codegen 与测试中的源码引用。接受精确的 op ID 或子串。 |
-| `query artifact DIR [--kernel NAME] [--section summary\|source\|ir] [--max-lines N]` | 检查 artifact metadata 与 kernel 启动选项，切片一个生成的函数，或显示匹配的最终 IR 调用。 |
-| `query kernel NAME [--artifact DIR]` | 把一个 kernel、热点或算子名追踪到编译器定义、pass、策略、codegen、模板、测试与示例基准。artifact 匹配项会给出生成的源码区间与语义查找词。 |
-| `query target [NAME]` | 内置 target 列表，或某个 target 的详情，包括策略、catalog、pass、HAL、平台 kernel 与 asset，以及测试。 |
-| `query stage [NAME]` | 按顺序列出流水线阶段，或按名称/别名给出一个阶段。包含输入与输出状态、dialect、selection 标志与可执行 pass 引用。 |
-| `query ext [PROTOCOL]` | 扩展契约、方法签名、具体子类、结构化实现与内置注册。 |
-| `query where --role ROLE [--platform VENDOR/ARCH] [--category CATEGORY] [--dtype FORMAT]` | 规范目录、文件名约定、所在层、允许的导入层，以及校验命令。 |
-| `query recipe [TASK]` | 可用 recipe，或某个 recipe 的有序步骤、示例与校验命令。 |
-| `query deps TARGET` | 按层与领域划分的对外内部导入、入向依赖方，以及内部与跨子包的边。 |
-| `query symbols TARGET` | 类基类、字段、方法、顶层函数与导入，附带源码行号与复杂度。 |
-| `query radar [--top N]` | fan-out、fan-in、LOC、函数复杂度与跨子包边的排名。同时列出至少含 14 个 Python 文件的目录。默认排名长度为 15。 |
+| `query op NAME` | 算子定义、参数属性及在求值器、规则、pass、codegen 与测试中的源码引用（精确 ID 或子串）。 |
+| `query artifact DIR [--kernel NAME] [--section summary\|source\|ir] [--max-lines N]` | 检查可执行 artifact 或 `published.json` 轻量包；`source`/`ir` 需 `--kernel`（`--max-lines` 默认 200，0 为不限）。 |
+| `query kernel NAME [--artifact DIR]` | 将 kernel/热点/算子追踪至编译器定义、pass、策略、codegen、模板、测试与基准。 |
+| `query target [NAME]` | 列出内置目标或查看单目标硬件 TOML 档案（`compute`、`calibration`、`schedule_rules`）、策略、catalog、pass、HAL、平台 kernel/资产与测试。 |
+| `query schedule [--target TARGET] [--variant VARIANT] [--op-kind OP] [--weight-encoding ENC] [--dtype DT] [--m M] [--n N] [--k K] [--nbytes B] [--elements E] [--allowed-variants V1,V2] [--format text\|table\|tree\|mermaid]` | 按目标/变体/算子/量化格式查询各目标 TOML 硬件上限、标定参数、`[policy_thresholds]`（含 `extends` 基线继承）及 `[[schedule_rules]]`（含 `FLAGMEGA_SCHEDULE_TUNING_FILE` 外部覆写规则），支持形状/字节数求解，并可输出紧凑分表、ASCII 决策树或 Mermaid 流程图。 |
+| `query fusion [--target TARGET] [--pattern PATTERN] [--action ACTION]` | 按目标/模式/动作查询各目标 TOML `[fusion]` 策略、`disabled_graph_rewrites` 及 `[[fusion_rules]]`（含 `FLAGMEGA_FUSION_TUNING_FILE` 外部覆写规则）。 |
+| `query stage [NAME]` | 按序展示管线阶段，或查看单阶段/别名详情（状态、方言、决策标志、pass 引用）。 |
+| `query ext [PROTOCOL]` | 扩展协议、方法签名、具体/结构化实现与内置注册项。 |
+| `query where --role ROLE [--platform VENDOR/ARCH] [--category CATEGORY] [--dtype FORMAT]` | 规范目录、命名约定、层级、允许导入层与验证命令。 |
+| `query recipe [TASK]` | 列出变更 recipe，或查看单任务的有序步骤、示例与验证命令。 |
+| `query deps TARGET` | 按层级/域分组的对外内部导入、入向依赖方与子包内/跨子包依赖边。 |
+| `query symbols TARGET` | 类基类、字段、方法、顶层函数与导入（含行号与复杂度）。 |
+| `query radar [--top N]` | 扇出、扇入、LOC、复杂度、跨子包边数 Top-N（默认 15）及含 ≥14 个 Python 文件的目录。 |
 
-`deps` 与 `symbols` 接受限定或简短的模块名、包前缀，或
-源码路径。放置角色包括 `op`、`dialect-op`、`evaluator`、`rule`、`pass`、
-`target`、`target-pass`、`renderer`、`microkernel`、`candidate`、`catalog`、`template`、
-`cuda-asset`、`runtime-kernel`、`hal`、`importer` 与 `test`。CUDA asset 使用
-`nvidia/<arch>` 平台。量化格式会出现在 microkernel 与平台特定 renderer 的文件名提示中，
-对可移植 renderer 则出现在目录名中。对于 `runtime-kernel` 与 `hal`，`allowed_import_domains`
-列出 L4 内允许的运行时 artifact 读取模块。架构 lint 门禁会检查适用的导入限制。
-
-在任何子命令后加 `--json`，可得到一个 `flagmega.cli/v1` 对象：`command` 为
-`query`，带 `subcommand` 名称、一个 `ok` 布尔值，载荷放在 `result` 下。
-未知 subject 与无效的放置值会以退出码 1 结束，并返回一个
-`error` 对象，其 `code` 为 `query_error` 并带 `message`。
-
-`query artifact` 接受可执行 artifact，以及在 `published.json` 中有匹配条目的
-轻量发布产物。它把源码与 IR 当作文本和语法来读取。`source` 与 `ir`
-section 需要 `--kernel`。精确 entry 匹配优先于大小写不敏感的子串匹配。
-`--max-lines` 默认为每个生成函数 200 行，或跨 IR 片段共 200 行。
-设为 0 可取消限制。
+`deps` 与 `symbols` 接受模块名、包前缀或源码路径。合法 `--role`：`op`、`dialect-op`、`evaluator`、`rule`、`pass`、`target`、`target-pass`、`renderer`、`microkernel`、`candidate`、`catalog`、`template`、`cuda-asset`、`runtime-kernel`、`hal`、`importer`、`test`。
 
 ```sh
 flagmega query op nn.rms_norm --json
 flagmega query target nvidia-sm120 --json
-flagmega query stage lower-tir
-flagmega query ext DeviceHal
-flagmega query where --role microkernel --platform nvidia/sm120 --category quantized --json
-flagmega query recipe add-importer
+flagmega query schedule --target nvidia-sm120 --op-kind matmul --weight-encoding nvfp4 --m 64 --n 4096 --k 4096 --allowed-variants sm120_nvfp4_mma,sm120_nvfp4_gemv,local --json
+flagmega query schedule --target nvidia-sm120 --format table
+flagmega query schedule --target nvidia-sm120 --op-kind matmul --format tree
+flagmega query schedule --target nvidia-sm120 --op-kind matmul --format mermaid
+flagmega query fusion --target amd-gfx1151 --json
+flagmega query where --role microkernel --platform nvidia/sm120 --category matmul --json
 flagmega query deps targets.nvidia.sm120 --json
-flagmega query symbols src/flagmega/targets/nvidia/sm120/target.py --json
-flagmega query radar --top 5 --json
+flagmega query symbols src/flagmega/compiler/targets/nvidia/sm120/target.py --json
 ```
 
 ## flagmega opt
@@ -518,120 +376,47 @@ flagmega query radar --top 5 --json
 flagmega opt SUBCOMMAND [--work-dir DIR] [--json] ...
 ```
 
-优化流程把事件日志（`state/events.jsonl`）、修复后的快照
-（`state/run.json`）、冻结的任务契约（`task.frozen.yaml`）、job 目录（`jobs/`）
-与派生图表（`figures/`）都放在 run 目录中。改变状态的命令要么记录
-事件，要么给出理由拒绝。
-[开发者 skill](../agents/skill.md) 描述了该流程；
-[`references/workflow.md`](https://github.com/flagos-ai/FlagMega/blob/main/skills/flagmega-developer/references/workflow.md)
-详述每个阶段。
+驱动有状态优化工作流（`state/events.jsonl`、`state/run.json`、`task.frozen.yaml`、`jobs/`、`figures/`）。JSON 使用 `flagmega.optimize.cli/v1` 外壳；工作目录依次解析 `--work-dir` → `$FLAGMEGA_OPT_WORK_DIR` → 项目指针或最近含 `.local/optimize/task.yaml` 的祖先目录（`init` 默认当前目录）。退出码：`0` 成功、`1` 状态机拒绝（`optimize_evidence_missing`）、`10` 任务/输入无效、`30` 需用户决策、`40` 图表校验失败、`50` artifact 校验失败、`60` 作业/资源失败。完整阶段契约、证据门禁与目录布局参见[开发者 skill](../agents/skill.md)。
 
-`opt init` 依次使用 `--work-dir`、`$FLAGMEGA_OPT_WORK_DIR`，最后是当前目录。
-对一次新的 run，它会创建 `.local/optimize/`，其中包含契约草稿，以及 state、
-job 与派生图表的目录。它把 `/.local` 加入工作目录的 `.gitignore`，并创建
-`artifacts/`（带 `.gitkeep`）、`benchmark/`（含 `benchmark/kernels/`）与
-`figures/`，用于整理过的脚本与发布输出。`init` 会把 `/artifacts/**/*.py` 与 `/figures/**/*.json`
-加入工作目录的 `.gitignore`。发布仍会写出完整的 bundle 供本地校验。
-传 `--apply` 可冻结已回答的契约。
+核心循环：
 
-其他命令依次使用 `--work-dir`、`$FLAGMEGA_OPT_WORK_DIR`，然后是项目指针
-（若存在），否则是最近的、含 `.local/optimize/task.yaml` 的祖先目录。
-JSON 输出使用 `flagmega.optimize.cli/v1` 外壳。改变 run 的命令会以
-「下一步动作」结尾。
-
-默认情况下，`opt dispatch` 使用高 Codex 推理强度（`--effort high`）。派发的 Codex
-job 以 worker 的访问权限在无沙箱（`danger-full-access`）下运行，
-`FLAGMEGA_CODEX_SANDBOX` 可以覆盖该模式。
+```sh
+flagmega opt init --work-dir DIR
+flagmega opt brief --work-dir DIR
+flagmega opt dispatch --work-dir DIR --kind codex --gpu auto --prompt-file PROMPT.md
+flagmega opt wait --work-dir DIR --any --with-brief
+```
 
 | 子命令 | 用途 |
 | --- | --- |
-| `init [--answers JSON\|@FILE] [--apply] [--force]` | 创建工作目录布局、起草带 `ASK` 字段的任务，或冻结已回答的契约。`--force` 会重写草稿。 |
-| `brief [--hook]` | 当前阶段、数字，以及唯一的下一步动作（`--hook`：没有活跃 run 时保持静默）。 |
-| `status`, `devices` | run 状态摘要；GPU、租约，以及哪些与任务设备匹配。 |
-| `measure --kind K --run V --run V ...` | 记录一次测量，其值为各次 run 的统计量。已校验的测量会引用成功的 job（`--job`），其 `runs.json` 保存这些 run。用 `--runs-document` 可按相对于 job 目录的路径引用另一个计时 JSON 文件。 |
+| `init [--answers JSON\|@FILE] [--apply] [--force]` | 创建目录布局与 `.gitignore` 条目、起草含 `ASK` 字段的契约，或冻结契约（`--apply`）。 |
+| `brief [--hook]` | 显示当前阶段、关键指标与唯一后续动作（`--hook`：无活跃运行时静默）。 |
+| `status`、`devices` | 查看运行摘要；列出 GPU、租约与任务设备匹配情况。 |
+| `measure --kind K --run V ... [--job ID] [--runs-document PATH]` | 记录多次运行的测量统计（已验证测量需引用成功 `--job`）。 |
 | `start` | 通过基线门禁并进入阶段 1。 |
-| `loop start\|advance --to S\|attempt --kernel K\|replan\|artifact --path P\|close` | 大循环。`artifact` 会校验 artifact、检查编译器泛化性，并记录摘要与门禁汇总。 |
-| `profile capture --artifact D --input F [--input F ...] [--device DEVICE]`, `profile --file F --job J` | 在 job 内采集工具自持的 profile，并为本次循环记录已校验的文档。按顺序为每个运行时 `prepare` 槽位传一个 `--input`，或把整个 bundle 放进单个 dict 或 tuple 的 `.pt` 文件中传入。capture 还会写出 `graph-trace.json`，其中记录一步 decode 中每个程序边界处的设备事件计时。用 `--no-graph` 可省略该 trace。PROFILE 需要该 trace 才能推进到 GRAPH_PLAN。 |
-| `kernel trace --kernel K --artifact D --input F [--input F ...] [--program P] [--device DEVICE]` | 把 kernel `K` 的各程序在一步 decode 中的设备事件计时写入派发该 job 内的 `kernel-trace.json`。`--program` 默认取计划中的 `covers`。输入的绑定方式与 `profile capture` 相同。在 job 成功后记录该 trace。 |
-| `kernel record --file F --job J` | 在 job `J` 成功后，钉住 `kernel trace` 写出的 trace 文件，并把它绑定到 artifact。拆分后的程序名匹配计划中的程序前缀，例如 `flagmega_main` 匹配 `flagmega_main_program_2_gemv_0`。每个被接受的 kernel 在 INTEGRATE 之前都需要一条；只有用户的回答才能豁免它（`unblock --waive-trace K`）。 |
-| `analyze [--artifact D] [--ttgir-evidence D]` | 在循环将要发布的 artifact 上运行阶段 1 冻结的规则 pack，把 `analysis/<loop>/<subject>.{json,md}` 写入 run 目录，并记录发现（除非另有指定，`TTGIR` 来自 profile 钉住的证据）。 |
-| `plan --file F` | 记录本次循环的图计划，把每条未处理的发现处置为 `fix` 或 `accept`（附理由）。 |
-| `gate --stage S [--record]`, `decide` | 评估某个门禁或循环决策，但不改变 run。 |
-| `dispatch --kind codex\|command ... [--resume-job ID]`, `wait [--any] [--job ID ...] [--with-brief]` | 启动一个可带 GPU 租约的分离式 job，或阻塞直到 job 结束。 |
-| `job summary ID` | 读取一份有界的回执，含状态、结果摘要、Codex thread ID 与已记录的 token 用量。 |
-| `schema plan\|result\|profile\|task\|kernel-trace` | 展示一个紧凑的 JSON 骨架及其约束。 |
-| `validate --kind plan\|result --file PATH` | 检查一份文档。在有活跃 run 时，会针对当前状态试跑计划覆盖度与发现处置。超过 16 KiB 的结果字段会产生警告。 |
-| `context-pack --role graph-expert\|kernel-expert\|executor [--kernel NAME] [--artifact DIR] [--cache-dir DIR] [--output FILE]` | 构建一份 run 快照，含循环历史、热点、未处理的发现、可选的 cubin 事实与 kernel 源码指针，以及该角色的输出 schema。 |
-| `eval --artifact DIR [--gates LIST] [--cache-dir DIR] [--numerics-cmd CMD] [--bench-cmd CMD] [--log-dir DIR] [--continue-on-error]` | 运行选定的构建后检查，并为每个门禁给出一份紧凑回执。 |
-| `scale --max-parallel-jobs N --reason R` | 调整并发上限，并记录一条事件说明原因。 |
-| `worktree prepare [--slots N] [--sync-dirty]` | 准备分离的 `slot-N` worktree；可选地同步 `src/` 与 `tests/` 中的脏路径。 |
-| `block`, `unblock`, `waive` | 询问用户并暂停计时；记录回答（可选地用 `--waive-finding FP=REASON` 豁免发现，用 `--waive-trace K` 豁免已接受 kernel 的 swimlane）；豁免具名的失败检查。 |
-| `verify-measurement --id I --status S` | 提升或质疑一次测量（被阻塞时也可接受）。 |
-| `figures collect\|render\|publish [--clean]` | 从状态派生图表与仪表盘（`history`、`comparison`、`operator-latency`、`graph-trace`、`kernel-*`、`kernel-swimlane-*`），绘制单一来源，或把一个干净的自包含 bundle 发布到 `DIR/figures/`。用 `publish --output DIR` 覆盖目标位置，或用 `--no-clean` 保留已有文件。 |
-| `artifact publish [--artifact D] [--subdir S] [--stage-checkpoint STAGE=PATH] [--supersedes-artifact-sha256 SHA256]` | 把轻量、可评审的 IR/TIR checkpoint 与 `generated_kernels.py`（不含二进制权重 `.bin` 文件、`.gitkeep` 或 `__pycache__`）导出到 `DIR/artifacts/`，并在 `published.json` 中用 SHA-256 钉住每个导出文件。可选的 supersedes 摘要必须匹配同一条目此前的 artifact 摘要，或其已校验的历史摘要。发布会检查此前导出的 kernel 文件与其记录的 SHA-256 以及新的 kernel 字节是否匹配，然后把 `supersedes_kernels_sha256` 与历史 artifact 摘要一并记录。 |
-| `finish --reason R`, `report --file F` | 按用户要求停止；记录最终报告，刷新派生与已发布的图表，并校验内嵌的 `figures/*.svg` 链接。 |
-| `check --action A` | 针对当前状态试跑一个动作。被拒绝的动作会列出每一条缺失的要求以及记录它的命令。 |
+| `loop start\|advance --to S\|attempt --kernel K\|replan\|artifact --path P\|close` | 驱动优化循环；`artifact` 校验产物、源码 lint（`architecture` 门禁）与 SM90/SM120 泛化检查（失败退出 10）。 |
+| `profile capture --artifact D --input F ... [--device DEV] [--no-graph] [--no-ttgir]`、`profile --file F --job J` | 在作业内采集 profile、`graph-trace.json` 与 GPU TTGIR 并记录（`--device` 在 Ascend 默认 `npu:0`，其余默认 `cuda:0`）。 |
+| `kernel trace --kernel K --artifact D --input F ... [--program P] [--device DEV]`、`kernel record --file F --job J` | 采集并固定绑定到 artifact 的单 kernel `kernel-trace.json` 泳道计时。 |
+| `analyze [--artifact D] [--ttgir-evidence D]` | 运行阶段 1 冻结的规则包，写出 `analysis/<loop>/<subject>.{json,md}` 并记录发现。 |
+| `plan --file F` | 记录本轮图优化计划，并对每条未决发现给出 `fix` 或 `accept` 处置。 |
+| `gate --stage S [--record]`、`decide` | 在不修改状态的前提下评估门禁或循环决策。 |
+| `dispatch --kind codex\|command ... [--resume-job ID]`、`wait [--any] [--job ID ...] [--with-brief]` | 启动后台作业（Codex 默认 `--effort high`、`danger-full-access`，可用 `FLAGMEGA_CODEX_SANDBOX` 覆盖）或阻塞等待完成。 |
+| `job summary ID` | 读取有界作业回执（状态、摘要、Codex 线程 ID、token 用量）。 |
+| `schema plan\|result\|profile\|task\|kernel-trace` | 展示精简 JSON 骨架与约束。 |
+| `validate --kind plan\|result --file PATH` | 校验文档格式、计划覆盖度与发现处置。 |
+| `context-pack --role graph-expert\|kernel-expert\|executor [--kernel NAME] [--artifact DIR] [--cache-dir DIR] [--output FILE]` | 生成按角色裁剪的 Markdown/JSON 运行快照（历史、热点、发现、可选 cubin/源码指针）。 |
+| `eval --artifact DIR [--gates LIST] [--cache-dir DIR] [--numerics-cmd CMD] [--bench-cmd CMD] [--log-dir DIR] [--continue-on-error]` | 执行只读构建后门禁（`verify,lint,generalization,cubin,numerics,bench`；退出码 0/50/1）。 |
+| `scale --max-parallel-jobs N --reason R` | 调整并行上限并记录原因。 |
+| `worktree prepare [--slots N] [--sync-dirty]` | 准备分离的 `slot-N` 工作树（可选同步 `src/` 与 `tests/` 未提交改动）。 |
+| `block`、`unblock`、`waive` | 暂停并向用户提问；记录回复（`--waive-finding FP=REASON`、`--waive-trace K`）；豁免具名失败项。 |
+| `verify-measurement --id I --status S` | 提升或质疑测量结果（阻塞状态下亦可执行）。 |
+| `figures collect\|render\|publish [--clean\|--no-clean] [--output DIR]` | 派生、渲染或发布自包含 SVG 图表与仪表盘。 |
+| `artifact publish [--artifact D] [--subdir S] [--stage-checkpoint STAGE=PATH] [--supersedes-artifact-sha256 SHA256]` | 导出可审阅的 IR/TIR 与 `generated_kernels.py`（不含 `.bin`）并在 `published.json` 中固定哈希。 |
+| `tuning validate --file PATH [--target TARGET]`、`tuning export ...`、`tuning export-fusion --target TARGET --pattern PATTERN --action A --rationale R [--output PATH \| --append-target-toml]` | 校验或导出经资源检查的声明式 `[[schedule_rules]]` 与 `[[fusion_rules]]`（JSON/TOML 或 `targets/<vendor>/<arch>.toml`）。 |
+| `finish --reason R`、`report --file F` | 应用户要求结束运行；记录最终报告、刷新图表并校验 `figures/*.svg` 链接。 |
+| `check --action A` | 空跑检查某项操作并列出缺失前置条件及对应记录命令。 |
 
-`dispatch --resume-job ID` 使用 `done.json` 或 job 日志中的 thread ID 继续一个
-Codex 会话。此前的 worktree、模型与推理强度作为默认值。传 `--worktree`、
-`--model` 或 `--effort` 可覆盖它们。与新 job 一样，通过 `--prompt` 或
-`--prompt-file` 提供续跑内容。`wait --with-brief` 会在 job 结束时带上
-`job_summaries` 与 run 的 `brief`。brief 会指明下一步动作。
-
-`context-pack` 默认打印 Markdown。带 `--json` 时，外壳
-包含 `context_pack`。`--output` 保存 Markdown 或 JSON 载荷。
-省略 `--artifact` 时，pack 会使用当前循环的 artifact，或在可用时使用
-已记录的最佳 artifact。
-
-`eval` 按以下顺序运行选定的门禁：`verify,lint,generalization,cubin,numerics,bench`。
-默认包含前三项，以及任何传入了输入标志的可选门禁。cubin 需要 `--cache-dir`。
-numerics 与 benchmark 门禁在工作目录中运行给定的 shell 命令，不在 run 内时
-则在当前目录运行。命令状态非零会让该门禁失败，显式的 JSON
-`ok: false` 或 `pass: false` 也一样。`--log-dir` 为每个子进程分别写出完整的
-stdout 与 stderr 日志。默认在第一个失败的门禁处停止。带
-`--continue-on-error` 时，会运行所有选定的门禁。所有选定门禁都通过时评估以 0
-退出，artifact 校验失败时以 50 退出，其他门禁失败时以 1 退出。评估不会
-改动 run 状态。
-
-对 `opt profile capture` 与 `opt kernel trace`，`--device` 在 Ascend 任务上默认为
-`npu:0`，其他情况默认为 `cuda:0`。图与 kernel trace 在 Ascend 上使用 NPU
-event，在 GPU 上使用 CUDA event。当没有出现设备行，或其总和低于「已 profile 步骤
-时间中位数 × 步数」的 5% 时，profile capture 会在关闭设备图重放的情况下重试原生
-profiler。如果归因仍然偏低，capture 会回退到逐次启动的设备事件。两个计时
-窗口使用相同的执行模式。在 Ascend 上，capture 会在可用时使用 CANN profiler，
-否则使用逐次启动的 NPU event。
-
-profile capture 会在会产出 TTGIR 的 GPU target 上为已编译程序采集 TTGIR。
-在这些 target 上用 `--no-ttgir` 可省略它。在 Ascend 上，capture 会自动省略 TTGIR。
-
-`flagmega opt gate --stage done` 与 `flagmega opt brief` 要求当前的
-`artifact_sha256` 与实测最佳构建匹配。归档检查可以用
-`verify_published(..., allow_superseded=True)` 选择启用历史匹配。存储的
-历史 kernel 哈希必须与当前生成的 kernel 导出的 SHA-256 匹配。
-
-`opt loop artifact` 会运行一次源码卫生扫描，并在 CPU 上为 SM90 与 SM120 各编译两个
-合成投影 shape。泛化失败返回退出码 10。记录下来的泛化检查在两个优化阶段中都
-不可豁免。
-
-在派发的 job 中用 `compile`、`resume` 或 `replay` 产生的可执行构建，会把到达的
-分布提案（`distribution_candidates`）、自动分布输出（`distributed`）与最终的
-`bufferized_tir` IR 保存到 `$FLAGMEGA_JOB_DIR/ir/`。这些路径使用
-[编译器输出状态](stages.md)。manifest 记录 artifact 摘要，以及每个边界的 stage、
-dialect、semantic hash，和 `final.py` 及其 `.il` 或 `.script` 伴生文件的相对文件名。
-同一 job 中之后的捕获会得到自己的 `ir-*` 目录。`opt loop artifact` 与 `opt analyze`
-在有匹配 manifest 时都会报告它。捕获只写 IR 与证据 manifest。
-
-在构建命令上用 `--dump-stages all` 可包含其输入以及它到达的每个边界。用
-`--dump-stages auto-distributed,bufferized_tir` 可要求这两个边界，或用
-`--dump-stages none` 关闭捕获。续跑的构建可以捕获它的起始 checkpoint 以及从那里
-运行的各个阶段。
-
-阶段转换、循环决策与报告同样受证据门禁约束：拒绝时的错误码是
-`optimize_evidence_missing`（退出码 1），并携带完整的要求列表，这样一次回答就能
-告诉编排者它还需要记录什么。
-
-退出码：0 成功，1 被状态拒绝，10 任务或输入无效，30 需要用户做出的决定，
-40 图表未通过校验，50 artifact 校验失败，60 job 或资源失败。
+派发作业中的构建会自动将阶段 IR 捕获至 `$FLAGMEGA_JOB_DIR/ir/`（可用 `--dump-stages all|none|STAGE,...` 控制）。`flagmega opt gate --stage done` 与 `flagmega opt brief` 要求 `artifact_sha256` 与已测得的最佳构建一致。
 
 ## serve
 
@@ -647,49 +432,23 @@ flagmega serve [MODEL] [--name ALIAS] [--checkpoint DIR]
   [--pull-only | --list-models | --remove-model NAME | --show-hardware] [--json]
 ```
 
-启动一个由已校验的 FlagMega 可执行 artifact 支撑的 Ollama 兼容 HTTP 服务器
-（默认 `127.0.0.1:11434`）。当 `MODEL` 是 Hugging Face 仓库（`owner/repo`、
-`owner/repo:dtype`、`hf://owner/repo`、`https://huggingface.co/owner/repo`）或 ModelScope
-仓库（`ms://owner/repo`、`https://modelscope.cn/models/owner/repo`）时，`flagmega serve`
-会从索引分支读取 `flagmega-hub.json`（`flagmega.hub-index/v1`），探测确切的
-加速卡型号（或使用显式的 `--hardware`，例如 `nvidia-rtx5060ti`、
-`nvidia-h800-sxm` 或 `amd-r9700`），只下载匹配的变体分支（其根目录含
-`artifact.json`）与 tokenizer 文件，校验 artifact section 与 manifest，并把它
-缓存到 `--models-dir`（默认 `~/.cache/flagmega/models`）下。诸如 `nvidia-sm120` 的
-纯架构名会被拒绝，因为 FlagMega artifact 是按卡型号特化的。
+启动基于已校验 artifact 的 Ollama 兼容 HTTP 服务（默认 `127.0.0.1:11434`，缓存目录 `--models-dir` 默认 `~/.cache/flagmega/models`）。支持通过 Hugging Face 或 ModelScope 的 `flagmega-hub.json` 拉取按具体加速卡型号匹配的变体分支（拒绝如 `nvidia-sm120` 等仅架构名值）。提供 Ollama 端点（`/`、`/api/{version,tags,ps,show,pull,delete,generate,chat,hardware}`）与 OpenAI 端点（`/v1/{models,chat/completions,completions}`）。启用 CUDA Graph 时，符合条件的贪婪请求（DFlash2 需 `temperature=0`）会自动启用投机解码；传入 `--no-speculative-decoding` 可关闭。完整工作流与 Hub 布局参见[推理服务](../guides/serving.md)。
 
-当已校验的 artifact 声明了 provider 且启用了 CUDA graph 时，会为符合条件的
-greedy 请求启用投机解码。捆绑的 DFlash2 要求 `temperature=0`。用
-`--no-speculative-decoding` 可退回标准 greedy 解码。
-
-支持的 HTTP 端点包括 Ollama 的 `/`、`/api/version`、`/api/tags`、`/api/ps`、
-`/api/show`、`/api/pull`、`/api/delete`、`/api/generate` 与 `/api/chat`，以及
-`/api/hardware` 和 OpenAI 兼容的 `/v1/models`、`/v1/chat/completions` 与
-`/v1/completions`。Hub 仓库布局细节见[服务](../guides/serving.md)。
-
+<a id="examples"></a>
 ## 示例
 
 ```sh
-# Inspect a checkpoint
 flagmega verify imported.py --expect-stage imported --json
-
-# Stop before distribution commits
-flagmega compile --model "$CHECKPOINT" --full-model --bucket decode \
-  --target nvidia-sm120 --stop-after propose-distribution --output "$WORK/candidates"
-
-# Apply a selection and continue
-flagmega stage auto-distributed --input "$WORK/candidates/ir/final.py" \
-  --target nvidia-sm120 --decisions "$WORK/selection.json" --output "$WORK/distributed.py"
-flagmega resume --input "$WORK/distributed.py" --checkpoint "$CHECKPOINT" \
-  --target nvidia-sm120 --emit-executable --output "$WORK/artifact"
-flagmega artifact verify "$WORK/artifact"
-
-# Run two steps, reusing one input tensor
-flagmega artifact run "$WORK/artifact" --input step.pt --steps 2 --output out.pt
+flagmega compile --model "$CHECKPOINT" --full-model --bucket decode --target nvidia-sm120 --stop-after distribute --output "$WORK/candidates"
+flagmega resume --input "$WORK/distributed.py" --checkpoint "$CHECKPOINT" --target nvidia-sm120 --emit-executable --output "$WORK/artifact"
+flagmega artifact verify "$WORK/artifact" && flagmega artifact run "$WORK/artifact" --input step.pt --steps 2 --output out.pt
 ```
 
+端到端演练参见[快速开始](../start/quickstart.md)与[编辑并继续编译](../guides/edit-and-resume.md)。
+
+<a id="next"></a>
 ## 下一步
 
-- [阶段](stages.md) —— `stage` 与 `--stop-after` 接受的名称。
-- [Artifact 格式](artifact-format.md) —— `artifact verify` 检查什么。
-- [环境](environment.md) —— 影响安装与测试的变量。
+- [编译阶段](stages.md) — `stage` 与 `--stop-after` 接受的阶段名称。
+- [Artifact 格式](artifact-format.md) — `artifact verify` 的校验内容。
+- [环境变量](environment.md) — 影响安装与测试的环境变量。

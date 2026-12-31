@@ -1,50 +1,47 @@
 # 核心 IR、融合与 Dialect
 
-**收益与时间。** 12 分钟之后，你就能把一条算子声明追进一个带类型的 checkpoint，并在
-归属边界上评审一处融合或 dialect 改动。
+**阅读目标与耗时。** 在 12 分钟内，你将能够从 op 声明一路追踪到类型化 checkpoint，并在归属边界上评审 fusion 或 dialect 改动。
 
-**前置条件。** 阅读[系统分层](00-architecture.md)。用[快速开始](../start/quickstart.md)
-拿到一个小的可信 checkpoint，用于下面的校验命令。
+**前置条件。** 请先阅读[系统分层](00-architecture.md)，并参考[快速入门](../start/quickstart.md)获取一个小型可信 checkpoint，以便运行下文验证命令。
 
 ```mermaid
 flowchart LR
-  Core["L1 · Neutral operator declarations"]
-  Dialect["L4 · Dialect operator declarations"]
-  Registry["Typed operator registry"]
-  Stub["Generated constructor and matcher stubs"]
-  Build["IRBuilder and typed SSA"]
-  Fusion["Closed typed Fusion bodies"]
-  Check["Verified Python checkpoint"]
-  Eval["L2 · Reference evaluator providers"]
+  Core["L1 · 中立算子声明"]
+  Dialect["L4 · Dialect 算子声明"]
+  Registry["类型化算子注册表"]
+  Stub["生成的构造器与匹配器存根"]
+  Build["IRBuilder 与类型化 SSA"]
+  Fusion["封闭的类型化 Fusion 体"]
+  Check["已验证的 Python checkpoint"]
+  Eval["L2 · 参考求值器提供者"]
 
   Core --> Registry
   Dialect --> Registry
   Registry --> Stub & Build
   Fusion --> Build
   Build --> Check
-  Eval -->|"implements reference behavior"| Registry
+  Eval -->|"实现参考语义"| Registry
 ```
 
-算子描述带类型的语义。校验器可以在编译器选择目标之前检查导入的计算图，后端也可以
-消费一个带有显式放置与启动决策的后续 checkpoint。
+Op 描述的是带类型的语义。验证器可以在编译器选定 target 之前检查导入后的计算图，而后端则可消费后续已附带显式布局（placement）与启动决策的 checkpoint。
 
-## 负责范围与非目标
+<a id="owns-and-non-goals"></a>
+## 职责归属与非目标
 
-| 所有者 | 负责 | 不负责 |
+| 所有者 | 负责内容 | 不负责内容 |
 | --- | --- | --- |
-| L1 `ir/` | 带类型的 SSA、builder、校验、中性 op 与 checkpoint 源码 | 芯片后端、kernel 调度策略与参考求值分派实现 |
-| `pattern_match/` | 针对算子词汇表的带类型匹配 | 选择代价与重写调度 |
-| L4 `dialects/` | 使用共享 schema 的 FTT、硬件与量化算子扩展 | 从 L1 指向插件包的边 |
-| L2 求值提供方 | 已注册运算的参考行为 | 由哪个硬件候选实现某次调用 |
+| L1 `ir/` | 类型化 SSA、构建器、验证逻辑、中立 op 与 checkpoint 源码生成 | 芯片后端、kernel 调度策略与参考求值分发实现 |
+| `pattern_match/` | 针对算子词表的类型化模式匹配 | 选择代价模型与重写调度 |
+| L4 `dialects/` | 外部算子插件的扩展注册 | 从 L1 反向指向插件包的依赖边 |
+| L2 求值器提供者 | 已注册 op 的参考计算行为 | 决定由哪个硬件候选实现某次调用 |
 
+<a id="key-trade-offs-and-invariants"></a>
 ## 关键权衡与不变量
 
+<a id="module-identity-and-serialization"></a>
 ### 模块标识与序列化
 
-一个 `IRModule` 包含带类型的 SSA 函数、一个入口函数、常量 recipe、编译器元数据，
-以及阶段与 dialect 声明。张量类型携带维度与元素类型。向量类型包含 lane 几何，
-分布式类型携带放置与 SBP。checkpoint 记录自身的语义哈希与父哈希，因此一次编辑可以
-穿过后续阶段被追溯。
+一个 `IRModule` 包含类型化 SSA 函数、入口函数、常量配方（constant recipe）、编译器元数据以及 stage 与 dialect 声明。张量类型携带维度与元素类型；向量类型包含 lane 几何信息；分布式类型则携带 placement 与 SBP。每个 checkpoint 都会记录其语义哈希与父哈希，使人工或自动编辑能够在后续 stage 中被完整追踪。
 
 ```python
 from flagmega import ir
@@ -57,95 +54,65 @@ builder.function("main", [x], [y])
 ir.emit_module(builder.build(entry="main"), "silu.py")
 ```
 
-`emit_module` 写出可执行的 Python builder。加载时会执行这些 builder，所以请使用可信的
-checkpoint。CLI 会针对边界校验结果，并可以渲染一份可读的 `.script` 或 `.il` 伴生文件。
-它的局部 SSA 名在行尾注释中保留原始节点 ID。`weights { ... }` 组对已证明的常量表达式
-与冻结 recipe 使用单独的 `%w0` 显示序列。常量参数的证明会用到每一个调用点。在调用方
-上下文不完整时，这些表达式会留在计算体中。Splat 保持压缩，打印时不需要权重载荷。
-这些显示选择不会改变 Python 源码、语义标识与选择 ID。
+`emit_module` 写出的是可执行 Python 构建脚本；加载时会执行这些构建器，因此只应加载可信 checkpoint。CLI 会对照目标边界验证结果，并可渲染便于阅读的 `.script` 或 `.il` 伴生文件。其中的局部 SSA 名称会在行尾注释里保留原始节点 ID。`weights { ... }` 分组使用独立的 `%w0` 显示编号序列，用于展示经证明的常量表达式与冻结配方。常量参数的证明会考察全部调用点；若调用方上下文不完整，相关表达式会保留在计算主体中。Splat 保持压缩表示，且打印过程无需加载权重数据。这些展示层优化不会改变 Python 源码、语义标识或选择 ID。
 
-### 一处算子声明
+<a id="one-operator-declaration"></a>
+### 单一算子声明
 
-`@op_definition` 把带类型的算子与其注册名和参数绑定在一起。从这些定义生成的 stub
-向编辑器与类型工具暴露构造器与模式。对照声明、它的参考行为以及它的调用点来评审一处
-算子改动。stub 检查能抓出生成面被落下的声明。
+`@op_definition` 将类型化 op 与其注册名称及参数签名绑定在一起。基于这些定义生成的存根（stub）向编辑器和类型检查工具暴露构造器与匹配模式。评审 op 改动时，应同时对照其声明、参考行为以及各调用点；存根检查会捕获遗漏更新的生成接口。
 
-当运算表示的是其向量或硬件词汇表特有的语义时，dialect 可以添加带类型的扩展。
-dialect 算子模块可以使用中性 IR，并在自己的 dialect 内组合算子。L1 通过暴露注册契约
-保持与扩展无关。具体 dialect 的安装发生在组装阶段。
+当某个算子表达的是特定向量或硬件词表专属语义时，可通过 dialect 添加类型化扩展。Dialect 算子模块可以复用中立 IR，并在同一 dialect 内组合算子。L1 通过暴露注册契约保持对扩展的独立性，具体 dialect 的安装发生在顶层装配阶段。内置 target 共享 `ir/ops/` 中的算子，后端实现选择则存放在 target catalog 中。
 
-这样划分词汇表，使中性算子可以跨导入器、求值路径与后端复用。dialect 算子仍然有精确的
-类型与校验契约，因此下游消费者可以拒绝它无法实现的形式。
+以这种方式划分词表，使中立 op 能在 importer、求值路径和各后端之间充分复用；同时 dialect op 依然具备精确的类型与验证契约，下游消费者可以直接拒绝无法实现的形式。
 
-### 融合是一个带类型的值
+<a id="fusion-is-a-typed-value"></a>
+### 融合是类型化的一等值
 
-`Fusion` 是一个封闭的一元 SSA 体。PreOp 绑定到某个具体输入，PostOp 绑定到某个具体
-结果字段。这种绑定把类型转换或激活的放置贯穿 checkpoint，因此评审者可以把一个可观测
-的舍入边界追到实现它的生产者或消费者。
+`Fusion` 是一个封闭的一元 SSA 主体：PreOp 绑定到指定输入，PostOp 绑定到指定结果字段。这种绑定会把类型转换（cast）或激活函数的位置完整保留到 checkpoint 中，使评审者能够将每个可观测舍入边界追溯到具体实现它的生产者或消费者。
 
 ```mermaid
 flowchart LR
-  X["Typed input"] --> Pre["PreOp · typed conversion"]
-  Pre --> Op["Registered operator"]
-  Op --> Post["PostOp · typed activation"]
-  Post --> Y["Typed result"]
+  X["类型化输入"] --> Pre["PreOp · 类型化转换"]
+  Pre --> Op["已注册算子"]
+  Op --> Post["PostOp · 类型化激活"]
+  Post --> Y["类型化结果"]
 ```
 
-| 评审重点 | 不变量 |
+| 评审关注点 | 不变量 |
 | --- | --- |
-| 区域作用域 | 融合体使用的每个值都在该体的封闭作用域内解析。 |
-| 重写资格 | 跨融合边界运作的规则必须声明 `supports_fusion=True`。 |
-| 标识 | 该体参与推断缓存、e-graph 标识与代价统计。 |
-| 序列化 | `@fm.fusion` 定义与 `F.with_ops` 调用在 Python checkpoint 中保留该体。 |
+| 区域作用域 | Fusion 主体中引用的每个值都必须在主体封闭作用域内解析。 |
+| 重写资格 | 跨越 fusion 边界工作的规则必须声明 `supports_fusion=True`。 |
+| 标识参与 | Fusion 主体参与推理缓存、e-graph 标识及代价核算。 |
+| 序列化 | `@fm.fusion` 定义与 `F.with_ops` 调用在 Python checkpoint 中完整保留主体。 |
 
-如果一个 op 获得新的融合，请同时评审语义行为与受支持的下降路径。类型正确的体仍然
-可能需要边界生成器的显式支持。
+若某个 op 引入了新的 fusion 形式，应同时评审其语义行为与受支持的 lowering 路径；即使主体本身类型正确，边界发射器仍可能需要显式支持。
 
+<a id="fusion-admission-and-concrete-boundaries"></a>
 ### 融合准入与具体边界
 
-`F.with_ops` 通过带类型的输入描述符（如 `Softmax.value`）绑定 PreOp，通过结果字段
-绑定 PostOp。访问者可以进入这些体。`body.rewrite(rules)` 在融合自身的 SSA 作用域内
-运行数据流重写。PyFTT 路径围绕逐元素运算与标量轴 softmax 形成一元类型转换与激活。
-`BroadcastTo` 与 `ReduceSum` 上保持坐标的类型转换保留归约树与基础舍入。物化的 Boxing
-拷贝可以在目标存储处转换，从而保留源所有权与同级读取。恒等拷贝、独占或部分值以及
-副作用需要各自独立的支持。
+`F.with_ops` 通过类型化输入描述符（如 `Softmax.value`）绑定 PreOp，并通过结果字段绑定 PostOp。遍历器（visitor）可以进入这些主体；`body.rewrite(rules)` 在 fusion 自身的 SSA 作用域内运行数据流重写。PyFTT 路径会围绕逐元素算子与标量轴 softmax 构建一元转换与激活融合。`BroadcastTo` 与 `ReduceSum` 上的保坐标类型转换会保留原有归约树和基础舍入行为。物化的 Boxing 拷贝可以在目标端写回时完成类型转换，同时保留源所有权与对端读取语义；恒等拷贝、独占或 partial 值以及带副作用的操作则需要单独支持。
 
-当类型与所有权不变时，私有类型转换可以穿过分片视图与保持 lane 的位重解释。
-每次转换仍然按顺序舍入。共享或导出的生产者保留其原始行为。后端准入会拒绝不受支持的体。
+当类型与所有权不变时，私有 cast 可以跨过分片视图与保 lane 的 bitcast 进行交换，但每次转换依然按顺序执行舍入。共享或导出的生产者保留原有行为；后端准入机制会拒绝不受支持的 fusion 主体。
 
-`FTT.PagedAttentionGatedCombine` 把 max、sum、累加器部分量与 gate 作为显式操作数。
-它保留两次 BF16 生产者舍入与结果类型。gate 与输出具有相同的类型与所有者，被释放的
-部分轴可以成为输出分片。形成作用于私有的注意力结果，位于资源规划之前。
+所有内置算子与融合区域均位于核心 `ir/ops/` 词表（`nn.*`、`math.*`、`tensors.*`、`distributed.*`、`tir.*`）中，而 `dialects/` 严格保留给可选的外部或自定义算子插件。面向具体目标的融合与下降均直接基于该共享词表及封闭的 `Fusion` 区域完成，不再维护独立的内置 dialect。
 
-`nn.qkv_parallel_linear` 在独立的 gate 投影之前使用显式的 Q、K 与 V。
-导入器通过常量视图解开按 head 交错的 checkpoint。在 `QKVRoPEWithCache` 中，Q 与 K
-被物化，两个 FP32 归一化统计量是独立的必选操作数。类型关系只允许在 rotary 对同属一个
-所有者时对 head 维度做分片。`rotary_dim` 是以标量坐标跨向量 lane 度量的正偶数前缀长度，
-以上界为 head 宽度。Apply 保留归一化后的尾部与 cache/position 效应。
+Q、K、V 均使用普通 `math.matmul` 投影。Importer 使用 `tensors.slice` 与 `tensors.reshape` 拆分交错存储的 checkpoint 字段。旋转位置编码表由 `nn.rotary_embedding` 生成；逐元素算子在 FP32 下对偶数宽度前缀执行旋转，随后再转换回激活 dtype。
 
-`F.nn.update_paged_attention_kv_cache_pair` 接受一个 BF16 `[T,H,2D]` 输入，其中 K 与 V
-在每个 head 内相邻。它的参考实现提供 cache 几何与 lane。两个字段读取同一个旧位置，
-只有在所有所有者完成且调用请求推进时，序列才按 `T` 推进。每款芯片都需要完整的块。
-由独立的 K 与 V 更新形成时，保留共享使用者，并拒绝中间状态观察者或介入的副作用。
+`nn.update_paged_attention_kv_cache` 每次写入单个字段。K 与 V 写入相同位置，按需在最后一次写入时推进序列位置。`nn.sparse_index_select` 为 `nn.paged_attention` 的可选索引输入筛选可见缓存索引。
 
-`FTT.AddNormStats` 接受一个物化的或 Sum 部分量的加数，返回舍入后的和与加性统计量。
-`FTT.MatMulNormStats` 单独拥有该投影。旧的 `MatMulNormStatsCombine` 名称需要从更早的
-边界重新生成。`NormApply.output_dtype` 在输入 dtype 舍入之后转换，
-`MatMulNormStats.addend_cast_dtypes` 指定加法之前的有序转换。
+MoE 导入路径使用 `math.matmul` 计算路由 logits，并通过 `nn.moe_route` 选择专家索引与合并权重；随后由三次 `nn.grouped_matmul` 投影、`math.silu`、`math.mul` 与 `nn.moe_combine` 组成专家计算。分组投影同时接受稠密或量化专家权重库。
 
-## 表示与归属
+归一化与残差融合模式保留在共享的 `nn.*` 与 `math.*` 词表（`nn.rms_norm`、`nn.layer_norm`、`math.matmul`、`math.add` 以及类型化的 PreOp/PostOp `Fusion` 主体）中，并在 TIR 下降阶段转为显式的 `tir.*` 调用，从而在不引入独立 dialect 的前提下保持可观测的舍入边界。
 
-块缩放 MatMul、ReduceSum 与 KDA 递归运算上可选的 `output_lanes` 属性把最后一个结果
-维度划分成向量 lane，同时保持 dtype 与舍入。FP8 权重打包使用它自己的 K 布局。
-对 KDA，输出 lane 只作用于激活字段。递归状态保持其标量 FP32 类型与变更顺序。
+<a id="representation-and-ownership"></a>
+## 表示形式与所有权
 
-`nn.sparse_experts` 在分布之前分解为 Dispatch、GateUp、按 route 的 FP32 Down 与 Combine。
-Dispatch 把 `[T,H]` 映射为 `[T,R,H]`，其中 `R` 索引被选中的 route 槽位。专家库轴保持
-广播。分布之后，私有的 Dispatch/GateUp 与 Down/WeightedSum 对可以融合。Route 与 split-K
-归约在最终类型转换之前保持显式的 Boxing 运算。Qwen3.5 的共享专家作为独立的常驻组
-运行，拥有自己的 sigmoid 系数与中间宽度。
+ReduceSum 与 KDA 循环算子上的可选 `output_lanes` 属性将结果最后一维划分为向量 lane，同时保持 dtype 与舍入语义不变。`tensors.repack` 用于表示存储布局与向量 lane 的变换。对于 KDA，`output_lanes` 仅作用于激活输出字段，循环状态保持标量 FP32 类型及原有更新顺序。
 
-## 代码强制的护栏
+`nn.sparse_experts` 在分布规划前分解为 Dispatch、GateUp、逐路由 FP32 Down 以及 Combine。Dispatch 将 `[T,H]` 映射到 `[T,R,H]`，其中 `R` 索引选中的路由槽位，专家权重库轴保持广播。分布规划后，私有的 Dispatch/GateUp 与 Down/WeightedSum 算子对可以融合；路由归约与 split-K 归约则在最终类型转换之前保持显式 Boxing 算子。Qwen3.5 共享专家作为独立常驻激活组运行，拥有各自的 sigmoid 系数与中间维度宽度。
+
+<a id="code-enforced-guardrails"></a>
+## 代码级强制护栏
 
 ```sh
 flagmega lint --rule arch/core-purity --rule arch/plugin-isolation --json
@@ -155,21 +122,22 @@ flagmega query op nn.rms_norm --json
 flagmega query recipe add-op --json
 ```
 
-`query op` 从声明与相关源码开始。沿着求值器或重写条目评审行为，用 Atlas 依赖检查包归属。
+`query op` 会从算子声明与关联源码出发；沿着求值器或重写规则条目即可核对行为语义，再通过 Atlas 依赖关系检查包归属。
 
-用阶段与 dialect 一起校验一个可信的 quickstart checkpoint。
+使用 stage 与 dialect 双重约束验证一个可信的快速入门 checkpoint：
 
 ```sh
 flagmega verify silu.py --expect-stage imported --expect-dialect high_level
 ```
 
-## 下钻
+<a id="drill-down"></a>
+## 深入查看
 
-- [核心 IR](../atlas/subsystems/ir.md#core-types) 查看类型与注册表定义。
-- [Dialect](../atlas/subsystems/dialects.md#file-placement) 查看扩展放置。
-- [Review Radar](../atlas/radar.md#cross-subdomain-dependency-hotspots) 查看跨包依赖。
+- [Core IR](../atlas/subsystems/ir.md#core-types)：查看核心类型与注册表定义。
+- [Dialects](../atlas/subsystems/dialects.md#file-placement)：查看扩展插件放置方式。
+- [Review Radar](../atlas/radar.md#cross-subdomain-dependency-hotspots)：查看跨包依赖热点。
 
+<a id="next"></a>
 ## 下一步
 
-阅读[分阶段流水线、重写与选择](02-pipeline-and-selection.md)，跟随一个算子走过重写、
-选择与下降。
+继续阅读[分阶段管线、重写与选择](02-pipeline-and-selection.md)，追踪一个算子如何历经重写、选择与 lowering。

@@ -1,7 +1,6 @@
 # CLI reference
 
-`flagmega` is the compiler's public interface. `python -m flagmega` is equivalent.
-Use `--json` for the single-line machine-readable envelope.
+`flagmega` is the compiler's public interface (`python -m flagmega` is equivalent). Use `--json` for the single-line machine-readable envelope.
 
 > Loading a checkpoint executes its Python builders. Only load trusted checkpoints.
 
@@ -60,7 +59,7 @@ Exit codes are part of the contract:
 | `artifact refresh-codegen` | Rebuild Triton code against verified readonly assets. |
 | `artifact run` | Run an executable artifact on a device; optionally dump TTGIR. |
 | `analyze` | Analyze every kernel of an artifact; collect pinned TTGIR evidence. |
-| `lint` | Check the source architecture, taxonomy, and style. |
+| `lint` | Check source architecture, taxonomy, style, and debt budgets. |
 | `query` | Look up source definitions, dependencies, placement, and change recipes. |
 | `opt` | Drive an optimization run (task contract, loops, jobs, gates, figures). |
 | `serve` | Pull hardware-matched artifacts from model hubs and serve an Ollama-compatible HTTP API. |
@@ -71,15 +70,15 @@ Accepted by `stage`, `compile`, `resume`, and `replay`:
 
 | Option | Meaning |
 | --- | --- |
-| `--target NAME` | Target; default `nvidia-sm90`. Choices include `ascend-910` for Ascend 910B and 910C. |
-| `--topology PROFILE` | Select a device topology preset for the target platform. `auto` probes the first visible NPU for Ascend or the first visible CUDA device for NVIDIA. NVIDIA detection requires an exact compute capability match. See [Targets](../vendors/index.md#device-topology) for preset names. The topology updates the default cooperative placement unless `--placement` is also provided. |
+| `--target NAME` | Target; default `nvidia-sm90` (includes `ascend-910` for Ascend 910B/910C). |
+| `--topology PROFILE` | Device topology preset (`auto` probes first visible NPU/CUDA device; NVIDIA requires exact CC match). Updates default cooperative placement unless `--placement` is set. See [Targets](../vendors/index.md#device-topology). |
 | `--placement SPEC` | Explicit physical placement, e.g. `cyx=4x8x16/cbb`; target must support it. |
 | `--work-dir DIR` | Dump/diagnostic directory; required when dump flags are set. |
 | `--bufferize-opt-level {fast,optimized}` | Allocation policy; must be set before bufferize. |
 | `--dump-flags FLAGS` | Comma-separated `pass-ir,compile,rewrite,egraph-cost,evaluator,schedule,codegen,all`. |
-| `--emit-every-stage` | Compatibility alias that adds the compile dump flag. |
+| `--emit-every-stage` | Compatibility alias that adds the `compile` dump flag. |
 | `--require-review` | Stop at a selection point with exit 30. |
-| `--shape-bucket-segment N` | Specialize a declared shape bucket at segment N. Also accepts a symbolic `packed` checkpoint on resume. |
+| `--shape-bucket-segment N` | Specialize a declared shape bucket at segment N (also accepts symbolic `packed` on resume). |
 | `--require-adapter-free` | Require zero runtime representation adapters after packing/distribution. |
 | `--json` | Single-line JSON output. |
 
@@ -87,17 +86,17 @@ Codegen options:
 
 | Option | Meaning |
 | --- | --- |
-| `--codegen-backend {triton,cpp}` | Selects the backend for backend-specific passes and proposals, and for executable source when emitted. On `compile`, `resume`, and `replay`, ESP32-P4, `cpu-aarch64`, and Hexagon (`hexagon-v73`, `hexagon-v81`) default to `cpp` and other built-in targets default to `triton`. On `stage`, omitting the flag leaves `codegen_backend` unset (`None`) and preserves target-defined stage defaults. |
-| `--cpp-operator-profile {...}` | Separate eager diagnostic timestamps that are ineligible for ordinary timing. Available on `compile`, `resume`, and `replay` for supported GPU C++ targets. The ESP32-P4 example captures operator times through its board runner. |
-| `--cpp-max-registers N` | Optional NVIDIA C++ register limit per thread (1–255) when emitting an executable on `compile`, `resume`, or `replay`. |
+| `--codegen-backend {triton,cpp}` | Selects backend-specific passes, proposals, and executable emission. On `compile`/`resume`/`replay`, ESP32-P4, `cpu-aarch64`, and Hexagon (`hexagon-v73`, `hexagon-v81`) default to `cpp`; other built-ins default to `triton`. On `stage`, omitting leaves `codegen_backend` unset (`None`) and preserves target stage defaults. |
+| `--cpp-operator-profile {...}` | Eager diagnostic timestamps (ineligible for ordinary timing) on supported GPU C++ targets (`compile`/`resume`/`replay`). |
+| `--cpp-max-registers N` | Optional NVIDIA C++ register limit per thread (1–255) on `compile`/`resume`/`replay`. |
 
 CPU execution options (`compile` only, `cpu-aarch64` target):
 
 | Option | Meaning |
 | --- | --- |
-| `--execution-policy {emulated-grid/v1,cpu-worker/v1}` | CPU execution policy. `cpu-worker/v1` (the default) runs an OpenMP worker team; `emulated-grid/v1` keeps the emulated CTA as the test oracle. |
-| `--worker-count N` | `cpu-worker/v1` team size (1–1024). Omitted defaults to one worker per host core. Requires `--execution-policy cpu-worker/v1`. |
-| `--weight-quantization {bf16,int8}` | Weight storage. `bf16` is the default; `int8` is weight-only symmetric per-row int8 and requires `cpu-worker/v1` and the C++ backend. |
+| `--execution-policy {emulated-grid/v1,cpu-worker/v1}` | `cpu-worker/v1` (default) runs an OpenMP worker team; `emulated-grid/v1` keeps the emulated CTA test oracle. |
+| `--worker-count N` | `cpu-worker/v1` team size (1–1024; default: host core count). Requires `cpu-worker/v1`. |
+| `--weight-quantization {bf16,int8}` | Weight storage (`bf16` default; `int8` is weight-only symmetric per-row int8, requiring `cpu-worker/v1` and `cpp`). |
 
 ## verify
 
@@ -105,9 +104,7 @@ CPU execution options (`compile` only, `cpu-aarch64` target):
 flagmega verify INPUT [--expect-stage STAGE] [--expect-dialect DIALECT] [--json]
 ```
 
-Loads the checkpoint, runs structural verification, and prints stage, dialect, semantic hash,
-entry, node/function counts, constant phase, recipes, and selection counts. `--expect-stage`
-and `--expect-dialect` reject the wrong boundary.
+Loads and verifies the checkpoint, reporting stage, dialect, semantic hash, entry, node/function counts, constant phase, recipes, and selection counts. `--expect-stage` and `--expect-dialect` reject mismatched boundaries.
 
 ## inspect
 
@@ -115,8 +112,7 @@ and `--expect-dialect` reject the wrong boundary.
 flagmega inspect INPUT [--json]
 ```
 
-Adds module metadata, constant recipes, and full selection points (id, kind, owner, default,
-selected, alternatives).
+Extends `verify` with module metadata, constant recipes, and full selection points (id, kind, owner, default, selected, alternatives).
 
 ## diff
 
@@ -124,8 +120,7 @@ selected, alternatives).
 flagmega diff LHS RHS [--json]
 ```
 
-Reports `equal`, added/removed/changed nodes, added/removed/changed constant recipes, and both
-semantic hashes. It compares semantics, not text.
+Compares two checkpoints semantically (not textually), reporting `equal`, added/removed/changed nodes and constant recipes, and both semantic hashes.
 
 ## candidates
 
@@ -142,8 +137,7 @@ flagmega select INPUT --point POINT --candidate CANDIDATE --output PLAN.json \
   [--rationale TEXT] [--json]
 ```
 
-Writes a plan bound to the candidate identity. It does not mutate the IR. Consume the plan
-with `stage --decisions`.
+Writes a selection override plan bound to the candidate identity without mutating IR; consume with `stage --decisions`.
 
 ## import
 
@@ -157,35 +151,27 @@ flagmega import --model PATH [--revision REV] [--numerical-profile NAME]
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| `--layer N` | 0 | One layer. |
-| `--full-model` | off | The complete decoder. Mutually exclusive with `--layer` in effect. |
-| `--buckets RANGES` | Model preset | Comma-separated inclusive ranges such as `1,2-16`, or a ShapeBucket/v2 JSON file. |
-| `--no-shape-bucket` | off | Keep the full bounded dynamic interval. |
-| `--max-batched-tokens N` | 2048 for text decoders | Bound total input tokens in one call. A range list supplies its upper bound when this option is omitted. |
-| `--max-num-seqs N` | 64 for text decoders | Bound active sequences and selected logits rows. |
-| `--fixed-tokens N` | unset | Fixed tokens per call for static decode, speculative verify, or fixed-chunk prefill imports (`qwen4_moe` only; must fit in the KV cache). |
-| `--context-tokens N` | Model default | KV cache capacity in tokens (`qwen4_moe` only; must be a positive multiple of the KV block size, 256). |
-| `--qsa-query-block N` | 1 (exact per-row) | Opt-in QSA query block size for shared sparse-attention selection on prefill chunks (`qwen4_moe` only; must divide `--fixed-tokens`). |
-| `--entry NAME` | Model default | Select a named entry in a multi-entry module. |
-| `--bucket ID` | Declaration default | Record a single bucket selection by id or zero-based index. |
-| `--numerical-profile` | `nncase` | Import contract; recorded in metadata. |
-| `--in-place-gguf` | off | Load a GGUF checkpoint in place via `InPlaceGGUFCheckpoint` instead of the default GGUF checkpoint loader, keeping raw quantized weight ranges referenced on disk. |
+| `--layer N` / `--full-model` | `--layer 0` | Single layer vs complete decoder (mutually exclusive). |
+| `--buckets RANGES` / `--no-shape-bucket` | Model preset | Inclusive ranges (e.g. `1,2-16`) or ShapeBucket/v2 JSON; or keep full dynamic interval. |
+| `--max-batched-tokens N` | 2048 (text) | Bound total tokens per call (defaults to `--buckets` upper bound when provided). |
+| `--max-num-seqs N` | 64 (text) | Bound active sequences and selected logits rows. |
+| `--fixed-tokens N` | unset | Static tokens/call for decode, verify, or fixed-chunk prefill (`qwen4_moe`; must fit KV cache). |
+| `--context-tokens N` | Model default | KV cache token capacity (`qwen4_moe`; positive multiple of KV block size 256). |
+| `--qsa-query-block N` | 1 (exact) | Opt-in QSA query block size on prefill chunks (`qwen4_moe`; must divide `--fixed-tokens`). |
+| `--entry NAME` / `--bucket ID` | Model/decl default | Select named entry or single bucket (by id or 0-based index). |
+| `--numerical-profile` | `nncase` | Import contract recorded in metadata. |
+| `--in-place-gguf` | off | Open GGUF via `InPlaceGGUFCheckpoint`, referencing raw quantized bytes on disk. |
 
-Writes `FILE.py` and its readable companion.
+Writes `FILE.py` and its readable companion. See [Importing models](../guides/import.md).
 
 ## stage
 
 ```sh
-flagmega stage STAGE --input FILE.py --output FILE.py \
+flagmega stage STAGE --input PATH --output PATH \
   [--decisions PLAN.json] [--codegen-backend {triton,cpp}] [compiler options]
 ```
 
-Runs exactly one stage. `STAGE` must be a registered stage name. `--decisions` applies a
-selection plan at the consuming stage. The output is a verified checkpoint at the stage's
-output state. Omitting `--codegen-backend` leaves `codegen_backend` unset (`None`) and
-preserves the target's stage defaults, which may include backend-specific rewrites.
-For example, `nvidia-sm90` can form DSA attention with the backend unset. An explicit
-`--codegen-backend cpp` skips that rewrite on this target.
+Runs one registered stage and writes a verified checkpoint at its output state; `--decisions` applies a selection plan at the consuming stage. Omitting `--codegen-backend` keeps target stage defaults (e.g., DSA attention on `nvidia-sm90`, skipped with `--codegen-backend cpp`). For `emit-code`, pass a synchronized checkpoint, output directory, and `--checkpoint PATH` if readonly weights must be packed; for `package`, pass the emitted artifact directory (reusing it as output verifies in place).
 
 ## compile
 
@@ -204,29 +190,17 @@ flagmega compile (--model PATH | --input FILE.py) --output DIR \
 
 | Option | Notes |
 | --- | --- |
-| `--model PATH` | Import and compile in one step. |
-| `--input FILE.py` | Compile an existing checkpoint. |
-| `--checkpoint PATH` | Source weights for materializing rdata when compiling edited IR. |
-| `--stop-after BOUNDARY` | A stage name, group name, or output state. Validated before running. |
-| `--emit-executable` | Emit generated kernels; otherwise the artifact is `compiler_ir`. |
-| `--dump-stages all\|none\|STAGE,...` | In an `opt` job, keep all stage boundaries, choose stage names or output states, or disable capture. |
-| `--revision REV` | Passed to the importer. |
-| `--in-place-gguf` | Load a GGUF `--model` or `--checkpoint` in place via `InPlaceGGUFCheckpoint` instead of the default GGUF loader. |
-| `--numerical-profile` | With `--input`, must match the saved IR. |
-| `--bucket ID` | Refine one bucket by id or index. Also available on `stage`, `resume`, and `replay`. |
-| `--entry NAME` | Select a named entry when compiling a model or imported IR. |
-| `--execution-policy POLICY` | `cpu-aarch64` execution policy (`emulated-grid/v1` or `cpu-worker/v1`); see [CPU execution options](#shared-compiler-options). |
-| `--worker-count N` | `cpu-worker/v1` team size (1–1024); defaults to one worker per host core. |
-| `--weight-quantization MODE` | `cpu-aarch64` weight storage (`bf16` or `int8`); `int8` requires `cpu-worker/v1` and the C++ backend. |
+| `--model PATH` / `--input FILE.py` | Import and compile in one step, or compile an existing checkpoint. |
+| `--checkpoint PATH` | Required with `--input --emit-executable` when the plan has readonly data. |
+| `--stop-after BOUNDARY` | Macro-stage name or checkpoint state (validated before running). |
+| `--emit-executable` | Emit runnable kernels (multiple enabled buckets emit `flagmega.artifact/v3`; otherwise `compiler_ir`). |
+| `--dump-stages all\|none\|STAGE,...` | Control stage-boundary IR capture in an `opt` job. |
+| `--revision REV` / `--in-place-gguf` | Importer revision; in-place GGUF loading for `--model` or `--checkpoint`. |
+| `--numerical-profile` | With `--input`, must match saved IR. |
+| `--entry NAME` / `--bucket ID` | Select named entry or refine one bucket (also on `stage`, `resume`, `replay`). |
+| `--execution-policy`, `--worker-count`, `--weight-quantization` | `cpu-aarch64` options; see [Shared compiler options](#shared-compiler-options). |
 
-An executable compile with multiple enabled buckets emits `flagmega.artifact/v3`. Select one
-bucket or disable bucketing to emit a single package.
-
-Set `--fixed-tokens`, `--context-tokens`, and `--qsa-query-block` during `import` or
-`compile --model`. `compile --input` gets these settings from the saved IR.
-
-When `--input` is used with `--emit-executable`, a `--checkpoint` is required if the plan has
-read-only data.
+Set `--fixed-tokens`, `--context-tokens`, and `--qsa-query-block` during `import` or `compile --model`; `compile --input` reads them from saved IR.
 
 ## resume / replay
 
@@ -238,11 +212,7 @@ flagmega resume --input FILE.py --output DIR \
   [codegen options] [compiler options]
 ```
 
-Continues from a checkpoint. It does not replay history; it runs the remaining stages.
-`--emit-source` includes hashed generated Triton source in a bufferized `compiler_ir`
-artifact for inspection and publication. It requires no checkpoint. Pass `--in-place-gguf`
-when `--checkpoint` is a GGUF file that should be opened via `InPlaceGGUFCheckpoint`.
-`replay` is the same command under a second name.
+Runs the remaining stages from a checkpoint (`replay` is an alias). `--emit-source` embeds hashed generated Triton source into a bufferized `compiler_ir` artifact without requiring `--checkpoint`. Pass `--in-place-gguf` when `--checkpoint` should open via `InPlaceGGUFCheckpoint`.
 
 ## artifact verify
 
@@ -250,13 +220,7 @@ when `--checkpoint` is a GGUF file that should be opened via `InPlaceGGUFCheckpo
 flagmega artifact verify PATH [--json]
 ```
 
-Loads the manifest and final IR, checks the artifact/schema version, and verifies recorded
-sections. It does not re-run codegen.
-
-For a CIX P1 bundle with `arm-ggml.json`, set `FLAGMEGA_ARM_MANIFEST_SHA256` to the trusted
-manifest digest and `FLAGMEGA_ARM_GGUF` to the absolute path of the original GGUF.
-Verification checks the C++ serve descriptor, all five program libraries, the shared image,
-the provider templates, and the external GGUF.
+Verifies manifest, final IR, schema version, and all recorded sections without re-running codegen. For CIX P1 bundles (`arm-ggml.json`), set `FLAGMEGA_ARM_MANIFEST_SHA256` and `FLAGMEGA_ARM_GGUF` to verify the C++ serve descriptor, program libraries, shared image, provider templates, and external GGUF. See [Artifacts guide](../guides/artifacts.md).
 
 ## artifact precompile-cubins
 
@@ -264,11 +228,7 @@ the provider templates, and the external GGUF.
 flagmega artifact precompile-cubins PATH [--device cuda:0] [--fast-load] [--json]
 ```
 
-Compiles every kernel specialization across all buckets on `--device` and packs the
-resulting `.cubin` binaries, metadata JSON, and direct CUDA Driver launch ABI into a
-2-file verified bundle (`PATH/assets/cubins/kernels.bin` and `manifest.json`). Serving
-machines execute these cubins directly through `libcuda.so.1` without installing Triton
-or running cold JIT compilation.
+Precompiles all kernel specializations across buckets on `--device` into a verified 2-file direct-CUDA-Driver bundle (`PATH/assets/cubins/kernels.bin` and `manifest.json`) for zero-JIT startup without Triton.
 
 ## artifact export-serve
 
@@ -280,33 +240,10 @@ flagmega artifact export-serve PATH --output DIR [--prefill-artifact DIR ...] \
   [--model-family NAME] [--parameter-size SIZE] [--hardlink-gguf | --no-hardlink-gguf] [--json]
 ```
 
-Exports a minimal serve-only binary artifact containing only runtime-required files:
+Exports a minimal SHA-256-verified serve-only binary artifact (stripping compilation-only files):
 
-- For a compiled FlagMega artifact (`artifact.json`), emits `flagmega.serve-artifact/v1` with a compact
-  `artifact.json`, a flat dense `assets/rdata.bin` with all source tensors baked in, and any
-  required packed expert banks and host staging tables. Triton uses the 2-file `assets/cubins/`
-  bundle, and C++ uses its compiled shared libraries. Compilation-only files (`programs/*.py`, `buckets/*/ir/final.py`, `final.script`, `*_abi.json`, `assets/sources/`) are
-  stripped and every remaining binary file is SHA-256 verified. Packages with cold NVFP4 experts
-  also include `assets/host_kernels/cpu_nvfp4_experts.c`. With a local C compiler and Triton, the
-  runtime can compile the optional CPU assist on the serving host; the GPU cold-expert cubins
-  remain available in the same package.
-  Host-staged C++ builds can bundle fixed-token programs with repeated `--prefill-artifact DIR`.
-  The bundle shares `assets/rdata_leading.bin` and stores each program's `rdata_tail.bin`
-  and shared library separately. Passing an existing C++ bundle as `PATH` extends it with
-  additional prefill buckets.
-  For an SM120 Triton artifact with a speculative verification bucket, `--dflash2-checkpoint`
-  packages the local drafter and the target checkpoint's BF16 LM head. The draft vocabulary
-  defaults to `draft_vocab.txt` in the drafter directory and can be specified with
-  `--dflash2-vocab`. The output declares the provider and verifies its assets with the
-  rest of the package.
-- For an unpacked Hexagon `ggml-flagos` runtime bundle (`release.json` without `artifact.json`), emits
-  `flagmega.hexagon-ggml-serve/v1` with `artifact.json` and `assets/` layout. Derives and validates KV
-  context length, `kv_layout=llama`, target, and `block_count` across all compiled
-  `decode-s*/assets/ggml/manifest.txt` files, defaults `--quantization` from `release.json` (rejecting
-  disagreements if `--quantization` is also passed, and falling back to `q4_k_m` only when omitted from both),
-  verifies all launcher/provider binaries, DSP skeleton, catalog, and per-part assets
-  (`manifest.txt`, `derived.bin`, `init.bin`), hashes all bundled files (including `--gguf`), and swaps the
-  output directory atomically.
+- **Compiled FlagMega artifact (`artifact.json`)** → `flagmega.serve-artifact/v1` with flat `assets/rdata.bin`, packed expert banks / host staging tables, and `assets/cubins/` (Triton) or shared libraries (C++). Host-staged C++ builds accept repeated `--prefill-artifact DIR` (or extend an existing C++ bundle); SM120 Triton speculative-verify builds accept `--dflash2-checkpoint` and `--dflash2-vocab`. See [Artifacts guide](../guides/artifacts.md).
+- **Hexagon `ggml-flagos` bundle (`release.json`)** → `flagmega.hexagon-ggml-serve/v1`, validating KV context, `kv_layout=llama`, target, `block_count`, `--quantization`, launcher/DSP/per-part assets, and `--gguf`, then swapping `--output` atomically. See [Hexagon guide](../guides/hexagon.md).
 
 ## artifact build-hexagon
 
@@ -315,12 +252,7 @@ flagmega artifact build-hexagon --model RECIPE.json --target TARGET --gguf MODEL
   --out DIR [--context N] [--force] [--keep-weights] [--json]
 ```
 
-Compiles a JSON-described GGUF decoder model recipe (`flagmega.hosting.hexagon_build`) into a
-single linked Hexagon program library (`DIR/<library>`), per-part `ggml-flagos` manifests
-(`DIR/decode-s*/assets/ggml/{manifest.txt,derived.bin,init.bin}`), and `DIR/parts.txt`. Verifies
-each freshly rendered part artifact before removing temporary `rdata.bin` copies (pass
-`--keep-weights` to retain them) and validates `build_inputs.json`—plus retained part artifacts and
-`rdata.bin` payloads when `--keep-weights` is set—before reusing cached parts.
+Compiles a JSON GGUF decoder recipe (`flagmega.hosting.hexagon_build`) into one linked Hexagon library (`DIR/<library>`), per-part `ggml-flagos` manifests (`DIR/decode-s*/assets/ggml/`), and `DIR/parts.txt`, verifying parts and `build_inputs.json` before caching or pruning temporary `rdata.bin` (`--keep-weights` retains them). See [Hexagon guide](../guides/hexagon.md).
 
 ## artifact publish
 
@@ -332,13 +264,7 @@ flagmega artifact publish PATH --repo OWNER/REPO --hardware SKU --quantization D
   [--staging-dir DIR] [--workers N] [--device cuda:0] [--dry-run] [--json]
 ```
 
-Publishes a `flagmega.serve-artifact/v1` bundle or an exported
-`flagmega.hexagon-ggml-serve/v1` artifact. Verifies every file's SHA-256, uploads the runtime
-files to the variant branch (`<hardware>-<quantization>` by default), and updates
-`flagmega-hub.json` and `README.md` on `main`. A compiled FlagMega artifact is exported
-during publication. Triton cubins are precompiled on `--device` when needed. For compiled
-C++ artifacts and C++ serve bundles, repeat `--prefill-artifact DIR` to add fixed-token
-prefill programs alongside the `T=1` decode program. Defaults to `--private`.
+Exports (if compiled), precompiles Triton cubins on `--device` when needed, SHA-256 verifies all runtime files, uploads to the variant branch (`<hardware>-<quantization>` by default, `--private` default), and updates `flagmega-hub.json` and `README.md` on `main`. Supports `--prefill-artifact DIR` for C++ bundles and `flagmega.hexagon-ggml-serve/v1`. See [Artifacts guide](../guides/artifacts.md) and [Serving](../guides/serving.md).
 
 ## artifact refresh-codegen
 
@@ -347,12 +273,7 @@ flagmega artifact refresh-codegen PATH --target TARGET --codegen-backend triton 
   [--input BUFFERIZED.py] [--json]
 ```
 
-Re-render an executable Triton artifact using its existing verified readonly assets.
-A multi-bucket artifact reuses its existing bucket IR and shared readonly assets.
-For a single-bucket v2 artifact, a replacement `bufferized_tir` checkpoint can change
-transient allocations and launch boundaries while preserving readonly recipes, host
-staging, and checkpoint identity.
-The target must match the existing artifact.
+Re-renders an executable Triton artifact against its verified readonly assets (matching `--target`). Multi-bucket artifacts reuse bucket IR; single-bucket v2 artifacts accept a replacement `bufferized_tir` `--input` while preserving readonly recipes, host staging, and checkpoint identity.
 
 ## artifact run
 
@@ -361,15 +282,7 @@ flagmega artifact run PATH --input FILE.pt [--input FILE.pt ...] \
   --output FILE.pt [--device cuda:0] [--steps N] [--dump-ttgir DIR] [--json]
 ```
 
-Loads `torch.save` tensor files and runs an executable artifact. Stateful artifacts save
-an output dictionary. With one input, `--steps N` reuses it N times. With N inputs,
-each is one step. Other counts are rejected. Raw stateless TIR call graphs take
-one file per external argument in ABI order, including caller-allocated result
-buffers, and save a tuple of those result buffers. Requires PyTorch.
-
-`--dump-ttgir DIR` compiles every program with Triton's IR dump enabled, writes the raw
-dumps below `DIR/raw/`, and pins them into `DIR/manifest.json` (one hashed TTGIR per program
-entry, validated against the artifact target). The envelope's `ttgir` field is that manifest.
+Runs an executable artifact on `torch.save` tensor inputs (requires PyTorch). Stateful artifacts save an output dict (1 input reused `--steps N` times, or N inputs for N steps); stateless TIR graphs take one file per ABI argument including result buffers and save a result tuple. `--dump-ttgir DIR` writes raw Triton IR dumps under `DIR/raw/` and pins a target-validated `DIR/manifest.json` in the envelope's `ttgir` field.
 
 ## analyze
 
@@ -380,56 +293,17 @@ flagmega analyze ttgir --artifact PATH --dump-dir DIR --output DIR [--json]
 flagmega analyze cubin --cache-dir DIR [--artifact DIR] [--target TARGET] [--disassemble] \
   [--pack NAME ...] [--rule NAME ...] [--format json|markdown] [--output FILE] [--skip-rdata-verify] [--json]
 flagmega analyze diff --lhs FILE --rhs FILE [--format json|markdown] [--output FILE] [--json]
+flagmega analyze trace --artifact PATH [--device cuda:0] [--input FILE.pt ...] \
+  [--prompt-tokens IDS | --prompt-file FILE [--workload NAME] | --prompt-len N] \
+  [--check-nan] [--max-calls N] [--trust-verified] [--format json|markdown] [--output FILE] [--json]
 ```
 
-The subject is the executable artifact: every program in its launch graph is one operator.
-The default `kernel-v1` pack reports a program whose entire work is pointwise arithmetic or
-a reduction, and any kernel that materializes a concat or a slice. Findings are
-deterministic: each names its rule, location, structural evidence and a fingerprint derived
-from that evidence. `--pack`/`--rule` select a subset; a pack names the subject it analyzes
-(`artifact`, `ttgir`, or `cubin`), and selecting it for the wrong subject or an unknown name exits 20.
-`--skip-rdata-verify` reads a large artifact without re-hashing its packed weights.
-
-`--ttgir-evidence DIR` reads a pinned TTGIR evidence directory and joins its findings to the
-artifact analysis: the `triton-ttgir-v1` pack warns on every program whose TTGIR contains
-`ttg.convert_layout`, where the compiler shuffles data between layouts. The evidence must
-have been collected from the same build (same `artifact.json` sha256) or the command exits
-50. The envelope gains a `ttgir` section with its own analysis document and report; with
-`--output` the JSON file holds `{"artifact": ..., "ttgir": ...}` and the Markdown file
-renders both reports. When `--pack triton-ttgir-v1` is supplied with evidence, `analysis`
-contains only the TTGIR analysis. Without an explicit pack, the command returns both
-artifact and TTGIR analyses.
-
-`analyze ttgir` collects Triton's TTGIR dumps (`TRITON_KERNEL_DUMP=1`,
-`TRITON_DUMP_DIR=...`) into a pinned evidence directory: every program entry the artifact
-launches must have a dump whose `ttg.target` matches the artifact target. Kernel
-optimization reads `ttg.convert_layout` only from this pinned evidence, never from a dump
-pasted into a prompt or issue. `opt profile capture` pins the same evidence beside the
-profile by default, together with a device graph trace of one decode step
-(`graph-trace.json`): a CUDA event pair around every prepared launch, rebased to the
-step's first launch. The trace records what actually ran and when, so the graph plan
-reasons about the shipped artifact instead of a pasted timeline. The loop cannot leave
-PROFILE without both the profile and its trace.
-
-`analyze cubin` recursively reads Triton cache metadata, PTX, and SASS. Use
-`--artifact` to restrict the scan to matching program entries and infer the
-target, or use `--target` to filter a standalone cache. `--disassemble` invokes
-`cuobjdump` for cubins without cached SASS. PTX and metadata provide fallback
-facts when the tool is unavailable. `--skip-rdata-verify` skips packed-weight
-payload verification when an artifact is supplied.
-
-The default `triton-cubin-v1` pack reports `cubin/register-spill`,
-`cubin/low-occupancy`, `cubin/narrow-global-loads`, and
-`cubin/asymmetric-pdl`. The occupancy column estimates resident CTAs per SM
-from registers, shared memory, and warps on NVIDIA SM89, SM90, and SM120.
-Use `--format markdown` for the per-program table and `--output FILE` to save
-the report or the analysis document.
-
-`analyze diff` takes two `flagmega.analysis/v1` documents with the same
-subject kind. Use JSON files saved with `--output` or extract the `analysis`
-field from CLI JSON. For a combined artifact and TTGIR file, extract the same
-subject from each file. The result records finding additions and removals by
-fingerprint and shows only changed program metrics in Markdown.
+- **Default (`artifact`)**: `kernel-v1` flags pointwise/reduction-only programs and materialized concat/slice kernels with deterministic fingerprinted findings. Unknown or subject-mismatched `--pack`/`--rule` exits 20; `--skip-rdata-verify` skips hashing packed weights.
+- **`--ttgir-evidence DIR`**: joins `triton-ttgir-v1` (`ttg.convert_layout` warnings) from a same-build pinned evidence directory (hash mismatch exits 50).
+- **`analyze ttgir`**: collects `TRITON_KERNEL_DUMP=1` dumps into a target-validated pinned evidence directory (also captured automatically by `opt profile capture` alongside `graph-trace.json`).
+- **`analyze cubin`**: reads Triton cache metadata/PTX/SASS (optional `--disassemble` via `cuobjdump`); `triton-cubin-v1` reports `cubin/register-spill`, `cubin/low-occupancy` (SM89/SM90/SM120), `cubin/narrow-global-loads`, and `cubin/asymmetric-pdl`.
+- **`analyze diff`**: diffs two same-subject `flagmega.analysis/v1` JSON documents by finding fingerprint and changed program metrics.
+- **`analyze trace`**: executes an artifact with per-kernel `DeviceHal` synchronization (`flagmega.analysis-trace/v1`) to isolate exact faulting kernels (illegal memory access, device assertions, resource contract violations), optionally flag the first non-finite (`--check-nan`) launch, and map launches back to IR calls and generated program sources.
 
 ## schedule
 
@@ -437,90 +311,60 @@ fingerprint and shows only changed program metrics in Markdown.
 flagmega schedule INPUT [--function NAME] [--json]
 ```
 
-Requires a `bufferized_tir` checkpoint. Prints the physical call schedule and runtime binding
-for the selected function.
+Requires a `bufferized_tir` checkpoint; prints the physical call schedule and runtime binding for the selected function.
 
 ## lint
 
 ```sh
-flagmega lint [--changed-only] [--pack arch|taxonomy|static|style] [--rule RULE] [--json]
+flagmega lint [--changed-only] [--pack arch|taxonomy|static|style|budget|ratchet] [--rule RULE] [--json]
 ```
 
-Run from a FlagMega source checkout with the `test` extra installed. By default,
-the command runs all 16 rules. Repeat `--pack` or `--rule` to select multiple
-checks. `--changed-only` reports findings on staged, unstaged, and untracked
-paths. Cross-file checks still read the full tree.
+Run from a FlagMega source checkout with the `test` extra installed. Runs all **28 rules across 6 packs** by default (zero exemptions; repeat `--pack` or `--rule` to filter; `--changed-only` scopes path-specific rules while cross-file, core-surface, and debt-ledger checks still scan the full tree). Findings return `ok: false`, error code `lint_error`, and exit 1.
 
 | Pack | Rules |
 | --- | --- |
-| `arch` | `arch/layer-dag`, `arch/core-purity`, `arch/plugin-isolation`, `arch/runtime-isolation`, `arch/module-hygiene` |
+| `arch` | `arch/layer-dag`, `arch/core-purity`, `arch/plugin-isolation`, `arch/runtime-isolation`, `arch/module-hygiene`, `arch/no-runtime-kernels`, `arch/no-cross-backend-templates`, `arch/no-hardcoded-model-magic`, `arch/no-opaque-adapters-or-run-artifacts`, `arch/no-post-codegen-fusion`, `arch/ftt-arch-boundary`, `arch/abi-and-core-purity`, `arch/portable-template-purity`, `arch/schedule-config-purity` |
 | `taxonomy` | `taxonomy/platform-vocab`, `taxonomy/platform-placement`, `taxonomy/no-redundant-affix`, `taxonomy/dtype-vocab`, `taxonomy/max-flat-files`, `taxonomy/file-extension-and-partials`, `taxonomy/transform-verb-prefix` |
 | `static` | `static/jinja-ast`, `static/stubs-and-types`, `static/safety` |
 | `style` | `style/ruff` |
+| `budget` | `budget/file-and-dir-size`, `budget/core-surface-cap` |
+| `ratchet` | `ratchet/debt-ledger-monotonic` |
 
-Ruff checks all of `src/flagmega/` using the profile in `pyproject.toml`.
-The taxonomy pack checks platform and dtype vocabulary, naming and placement,
-package size, source extensions, and Jinja partial references.
-
-The `flagmega.cli/v1` JSON envelope includes the selected rules and findings.
-Each finding has a repository-relative path, line, rule ID, and message.
-Findings set `ok` to `false` and exit with code 1 and error code `lint_error`.
-
-Run `flagmega lint --json` from the build worktree before recording an
-optimization artifact. `flagmega opt loop artifact` checks source lint again
-and records the result as the unwaivable `architecture` gate.
+See [Numerics and gates](../design/05-numerics-and-gates.md) for the architectural and gate rationale.
 
 ## query
 
-Run from a FlagMega source checkout. The queries read Python syntax and related files.
-They work on CPU with the standard library and a source checkout. Registries describe
-the built-ins declared by the checkout.
+Run from a FlagMega source checkout on CPU (stdlib only). Add `--json` after any subcommand for a `flagmega.cli/v1` payload under `result`; unknown subjects or invalid placement exit 1 with `query_error`.
 
 | Command | Result |
 | --- | --- |
-| `query op NAME` | Operator definitions, parameters, and attributes. Includes source references in evaluators, rules, passes, codegen, and tests. Accepts an exact op ID or a substring. |
-| `query artifact DIR [--kernel NAME] [--section summary\|source\|ir] [--max-lines N]` | Inspect artifact metadata and kernel launch options, slice a generated function, or show matching final IR calls. |
-| `query kernel NAME [--artifact DIR]` | Trace a kernel, hotspot, or operator name to compiler definitions, passes, policies, codegen, templates, tests, and example benchmarks. Artifact matches supply generated source spans and semantic lookup terms. |
-| `query target [NAME]` | Built-in target list or details for one target, including policies, catalogs, passes, HAL, platform kernels and assets, and tests. |
-| `query stage [NAME]` | Pipeline stages in order, or one stage by name or alias. Includes input and output states, dialects, selection flags, and executable pass references. |
-| `query ext [PROTOCOL]` | Extension contracts, method signatures, concrete subclasses, structural implementations, and built-in registrations. |
-| `query where --role ROLE [--platform VENDOR/ARCH] [--category CATEGORY] [--dtype FORMAT]` | Canonical directory, filename convention, layer, allowed import layers, and verification commands. |
-| `query recipe [TASK]` | Available recipes or the ordered steps, examples, and verification commands for one recipe. |
-| `query deps TARGET` | Outgoing internal imports by layer and domain, incoming dependents, and internal and cross-subpackage edges. |
-| `query symbols TARGET` | Class bases, fields, methods, top-level functions, and imports, with source lines and complexity. |
-| `query radar [--top N]` | Rankings for fan-out, fan-in, LOC, function complexity, and cross-subpackage edges. Also lists directories with at least 14 Python files. The default ranking length is 15. |
+| `query op NAME` | Operator definitions, params/attrs, and references in evaluators, rules, passes, codegen, and tests (exact ID or substring). |
+| `query artifact DIR [--kernel NAME] [--section summary\|source\|ir] [--max-lines N]` | Inspect executable artifacts or `published.json` bundles; `source`/`ir` require `--kernel` (`--max-lines` defaults to 200; 0 = unlimited). |
+| `query kernel NAME [--artifact DIR]` | Trace a kernel/hotspot/op to compiler definitions, passes, policies, codegen, templates, tests, and benchmarks. |
+| `query target [NAME]` | List built-in targets or inspect one target's hardware TOML profile (`compute`, `calibration`, `schedule_rules`), policies, catalogs, passes, HAL, kernels/assets, and tests. |
+| `query schedule [--target TARGET] [--variant VARIANT] [--op-kind OP] [--weight-encoding ENC] [--dtype DT] [--m M] [--n N] [--k K] [--nbytes B] [--elements E] [--allowed-variants V1,V2] [--format text\|table\|tree\|mermaid]` | Inspect bundled target TOML hardware limits, calibration, `[policy_thresholds]` (including inherited `extends` bases), and `[[schedule_rules]]` (plus `FLAGMEGA_SCHEDULE_TUNING_FILE` external overrides), resolve a concrete shape/byte size, or render compact tables / ASCII decision trees / Mermaid flowcharts. |
+| `query fusion [--target TARGET] [--pattern PATTERN] [--action ACTION]` | Inspect bundled target TOML `[fusion]` policies, `disabled_graph_rewrites`, and `[[fusion_rules]]` (plus `FLAGMEGA_FUSION_TUNING_FILE` external overrides). |
+| `query stage [NAME]` | Ordered pipeline stages, or details for one stage/alias (states, dialects, selections, pass refs). |
+| `query ext [PROTOCOL]` | Extension protocols, signatures, concrete/structural implementations, and built-in registrations. |
+| `query where --role ROLE [--platform VENDOR/ARCH] [--category CATEGORY] [--dtype FORMAT]` | Canonical directory, naming convention, layer, allowed imports, and verification commands. |
+| `query recipe [TASK]` | Available change recipes, or ordered steps, examples, and verification commands for one task. |
+| `query deps TARGET` | Outgoing internal imports by layer/domain, incoming dependents, and intra/cross-subpackage edges. |
+| `query symbols TARGET` | Class bases, fields, methods, top-level functions, and imports with line numbers and complexity. |
+| `query radar [--top N]` | Top-N (default 15) rankings for fan-out, fan-in, LOC, complexity, cross-subpackage edges, and dirs with ≥14 Python files. |
 
-`deps` and `symbols` accept a qualified or short module name, a package prefix, or a
-source path. Placement roles are `op`, `dialect-op`, `evaluator`, `rule`, `pass`,
-`target`, `target-pass`, `renderer`, `microkernel`, `candidate`, `catalog`, `template`,
-`cuda-asset`, `runtime-kernel`, `hal`, `importer`, and `test`. CUDA assets use
-`nvidia/<arch>` platforms. A quantization format appears in the filename hint for
-microkernels and platform-specific renderers, and in the directory for portable renderers.
-For `runtime-kernel` and `hal`, `allowed_import_domains` lists the permitted runtime artifact
-reader modules within L4. The architecture lint gate checks the applicable import restrictions.
-
-Add `--json` after any subcommand for a `flagmega.cli/v1` object with `command` set to
-`query`, the `subcommand` name, an `ok` boolean, and the payload under `result`.
-Unknown subjects and invalid placement values exit with code 1 and return an
-`error` object with `code` set to `query_error` and a `message`.
-
-`query artifact` accepts executable artifacts and lightweight publications
-with matching entries in `published.json`. It reads source and IR as text
-and syntax. The `source` and `ir` sections require `--kernel`. Exact
-entry matches take priority over case-insensitive substrings.
-`--max-lines` defaults to 200 per generated function or across the IR snippets.
-Use 0 to remove the limit.
+`deps` and `symbols` accept module names, package prefixes, or paths. Valid `--role` values: `op`, `dialect-op`, `evaluator`, `rule`, `pass`, `target`, `target-pass`, `renderer`, `microkernel`, `candidate`, `catalog`, `template`, `cuda-asset`, `runtime-kernel`, `hal`, `importer`, `test`.
 
 ```sh
 flagmega query op nn.rms_norm --json
 flagmega query target nvidia-sm120 --json
-flagmega query stage lower-tir
-flagmega query ext DeviceHal
-flagmega query where --role microkernel --platform nvidia/sm120 --category quantized --json
-flagmega query recipe add-importer
+flagmega query schedule --target nvidia-sm120 --op-kind matmul --weight-encoding nvfp4 --m 64 --n 4096 --k 4096 --allowed-variants sm120_nvfp4_mma,sm120_nvfp4_gemv,local --json
+flagmega query schedule --target nvidia-sm120 --format table
+flagmega query schedule --target nvidia-sm120 --op-kind matmul --format tree
+flagmega query schedule --target nvidia-sm120 --op-kind matmul --format mermaid
+flagmega query fusion --target amd-gfx1151 --json
+flagmega query where --role microkernel --platform nvidia/sm120 --category matmul --json
 flagmega query deps targets.nvidia.sm120 --json
-flagmega query symbols src/flagmega/targets/nvidia/sm120/target.py --json
-flagmega query radar --top 5 --json
+flagmega query symbols src/flagmega/compiler/targets/nvidia/sm120/target.py --json
 ```
 
 ## flagmega opt
@@ -529,123 +373,47 @@ flagmega query radar --top 5 --json
 flagmega opt SUBCOMMAND [--work-dir DIR] [--json] ...
 ```
 
-The optimization workflow keeps its event log (`state/events.jsonl`), repaired snapshot
-(`state/run.json`), frozen task contract (`task.frozen.yaml`), job directories (`jobs/`),
-and derived figures (`figures/`) in the run directory. State-changing commands record
-events or refuse with the reason.
-The [developer skill](../agents/skill.md) describes the workflow;
-[`references/workflow.md`](https://github.com/flagos-ai/FlagMega/blob/main/skills/flagmega-developer/references/workflow.md)
-details every stage.
+Drives the stateful optimization workflow (`state/events.jsonl`, `state/run.json`, `task.frozen.yaml`, `jobs/`, `figures/`). JSON uses the `flagmega.optimize.cli/v1` envelope; work-dir resolves `--work-dir` → `$FLAGMEGA_OPT_WORK_DIR` → project pointer / nearest `.local/optimize/task.yaml` (or CWD for `init`). Exit codes: `0` ok, `1` state refusal (`optimize_evidence_missing`), `10` invalid task/input, `30` user decision needed, `40` figure validation failed, `50` artifact verification failed, `60` job/resource failure. See [Developer skill](../agents/skill.md) for the full phase contract, evidence gates, and work-directory layout.
 
-`opt init` uses `--work-dir`, then `$FLAGMEGA_OPT_WORK_DIR`, then the current directory.
-For a new run, it creates `.local/optimize/` with the draft contract and directories for
-state, jobs, and derived figures. It adds `/.local` to the work directory's `.gitignore`
-and creates `artifacts/` (with a `.gitkeep`), `benchmark/` (including `benchmark/kernels/`),
-and `figures/` for curated scripts and published output. `init` adds `/artifacts/**/*.py` and `/figures/**/*.json` to the work directory's
-`.gitignore`. Publication still writes the complete bundles for local verification.
-Pass `--apply` to freeze the answered contract.
+Core loop:
 
-Other commands use `--work-dir`, then `$FLAGMEGA_OPT_WORK_DIR`, then the project pointer
-if present or the nearest ancestor with `.local/optimize/task.yaml`.
-JSON output uses the `flagmega.optimize.cli/v1` envelope. Commands that change the run
-end with the next action.
-
-By default, `opt dispatch` uses high Codex reasoning effort (`--effort high`). A dispatched Codex job runs unsandboxed (`danger-full-access`) with the worker's access, and `FLAGMEGA_CODEX_SANDBOX` can override that mode.
+```sh
+flagmega opt init --work-dir DIR
+flagmega opt brief --work-dir DIR
+flagmega opt dispatch --work-dir DIR --kind codex --gpu auto --prompt-file PROMPT.md
+flagmega opt wait --work-dir DIR --any --with-brief
+```
 
 | Subcommand | Purpose |
 | --- | --- |
-| `init [--answers JSON\|@FILE] [--apply] [--force]` | Create the work directory layout, draft the task with its `ASK` fields, or freeze the answered contract. `--force` rewrites the draft. |
-| `brief [--hook]` | The current phase, numbers, and the one next action (`--hook`: silent without an active run). |
-| `status`, `devices` | The run state summary; GPUs, leases, and which match the task device. |
-| `measure --kind K --run V --run V ...` | Record a measurement whose value is the statistic of its runs. A verified measurement cites the succeeded job (`--job`) whose `runs.json` holds those runs. Use `--runs-document` to cite another timing JSON file by its path relative to the job directory. |
+| `init [--answers JSON\|@FILE] [--apply] [--force]` | Create work-dir layout and `.gitignore` entries, draft `ASK` contract, or freeze (`--apply`). |
+| `brief [--hook]` | Show current phase, key metrics, and the single next action (`--hook`: silent if no active run). |
+| `status`, `devices` | Show run summary; list GPUs, leases, and task-device matches. |
+| `measure --kind K --run V ... [--job ID] [--runs-document PATH]` | Record a measurement from runs (verified measurements cite a succeeded `--job`). |
 | `start` | Pass the baseline gate and enter stage 1. |
-| `loop start\|advance --to S\|attempt --kernel K\|replan\|artifact --path P\|close` | The big loop. `artifact` verifies the artifact, checks compiler generalization, and records the digest and gate summary. |
-| `profile capture --artifact D --input F [--input F ...] [--device DEVICE]`, `profile --file F --job J` | Capture the tool-owned profile inside a job and record the validated document for this loop. Pass one `--input` per runtime `prepare` slot in order, or pass the whole bundle in a single dict or tuple `.pt` file. Capture also writes `graph-trace.json` with device-event timing at every program boundary of one decode step. Use `--no-graph` to omit the trace. PROFILE requires the trace to advance to GRAPH_PLAN. |
-| `kernel trace --kernel K --artifact D --input F [--input F ...] [--program P] [--device DEVICE]` | Write device-event timings for kernel `K`'s programs over one decode step to `kernel-trace.json` inside the dispatching job. `--program` defaults to the plan's `covers`. Inputs bind the same way as for `profile capture`. Record the trace after the job succeeds. |
-| `kernel record --file F --job J` | Pin the trace file `kernel trace` wrote, once job `J` succeeded, and bind it to the artifact. Split-program names match a planned program prefix, such as `flagmega_main` matching `flagmega_main_program_2_gemv_0`. Every accepted kernel needs one before INTEGRATE; only the user's answer may waive it (`unblock --waive-trace K`). |
-| `analyze [--artifact D] [--ttgir-evidence D]` | Run the rule packs frozen at stage 1 over the artifact the loop would ship, write `analysis/<loop>/<subject>.{json,md}` in the run directory, and record the findings (`TTGIR` from the profile's pinned evidence unless given). |
-| `plan --file F` | Record the loop's graph plan, dispositioning every open finding as `fix` or `accept` (with a rationale). |
-| `gate --stage S [--record]`, `decide` | Evaluate a gate or the loop decision without changing the run. |
-| `dispatch --kind codex\|command ... [--resume-job ID]`, `wait [--any] [--job ID ...] [--with-brief]` | Start a detached job with optional GPU leases, or block until jobs finish. |
-| `job summary ID` | Read a bounded receipt with status, result summary, Codex thread ID and recorded token usage. |
-| `schema plan\|result\|profile\|task\|kernel-trace` | Show a compact JSON skeleton and its constraints. |
-| `validate --kind plan\|result --file PATH` | Check a document. With an active run, dry-run plan coverage and finding dispositions against current state. Result fields over 16 KiB produce warnings. |
-| `context-pack --role graph-expert\|kernel-expert\|executor [--kernel NAME] [--artifact DIR] [--cache-dir DIR] [--output FILE]` | Build a run snapshot with loop history, hotspots, open findings, optional cubin facts and kernel source pointers, and the role's output schema. |
-| `eval --artifact DIR [--gates LIST] [--cache-dir DIR] [--numerics-cmd CMD] [--bench-cmd CMD] [--log-dir DIR] [--continue-on-error]` | Run selected post-build checks and get a compact receipt for each gate. |
-| `scale --max-parallel-jobs N --reason R` | Change the concurrency limit with an event-recorded reason. |
-| `worktree prepare [--slots N] [--sync-dirty]` | Prepare detached `slot-N` worktrees; optionally synchronize dirty `src/` and `tests/` paths. |
-| `block`, `unblock`, `waive` | Ask the user and pause the clock; record the answer (optionally waiving findings with `--waive-finding FP=REASON` and accepted kernels' swimlanes with `--waive-trace K`); waive named failing checks. |
-| `verify-measurement --id I --status S` | Promote or dispute a measurement (accepted while blocked). |
-| `figures collect\|render\|publish [--clean]` | Derive figures and the dashboard from the state (`history`, `comparison`, `operator-latency`, `graph-trace`, `kernel-*`, `kernel-swimlane-*`), draw one source, or publish a clean self-contained bundle to `DIR/figures/`. Use `publish --output DIR` to override the destination, or `--no-clean` to retain pre-existing files. |
-| `artifact publish [--artifact D] [--subdir S] [--stage-checkpoint STAGE=PATH] [--supersedes-artifact-sha256 SHA256]` | Export lightweight reviewable IR/TIR checkpoints and `generated_kernels.py` (without binary weight `.bin` files, `.gitkeep`, or `__pycache__`) into `DIR/artifacts/` and pin every exported file by SHA-256 in `published.json`. The optional supersedes digest must match the same entry's prior artifact digest or its verified historical digest. Publication checks that the prior exported kernel file matches its recorded SHA-256 and the new kernel bytes, then records `supersedes_kernels_sha256` alongside the historical artifact digest. |
-| `finish --reason R`, `report --file F` | Stop at the user's request; record the final report, refresh derived and published figures, and verify embedded `figures/*.svg` links. |
-| `check --action A` | Dry-run an action against the current state. A refused action lists every missing requirement with the command that records it. |
+| `loop start\|advance --to S\|attempt --kernel K\|replan\|artifact --path P\|close` | Drive optimization loops; `artifact` verifies the build, checks source lint (`architecture` gate) and SM90/SM120 generalization (exit 10 on failure). |
+| `profile capture --artifact D --input F ... [--device DEV] [--no-graph] [--no-ttgir]`, `profile --file F --job J` | Capture tool-owned profile, `graph-trace.json`, and GPU TTGIR inside a job, then record it (`--device` defaults to `npu:0` on Ascend, `cuda:0` otherwise). |
+| `kernel trace --kernel K --artifact D --input F ... [--program P] [--device DEV]`, `kernel record --file F --job J` | Capture and pin per-kernel `kernel-trace.json` swimlane timings bound to the artifact. |
+| `analyze [--artifact D] [--ttgir-evidence D]` | Run frozen stage-1 rule packs, write `analysis/<loop>/<subject>.{json,md}`, and record findings. |
+| `plan --file F` | Record the loop's graph plan, dispositioning every open finding as `fix` or `accept`. |
+| `gate --stage S [--record]`, `decide` | Evaluate a gate or loop decision without mutating state. |
+| `dispatch --kind codex\|command ... [--resume-job ID]`, `wait [--any] [--job ID ...] [--with-brief]` | Launch a detached job (Codex defaults to `--effort high`, `danger-full-access`, override via `FLAGMEGA_CODEX_SANDBOX`) or block until completion. |
+| `job summary ID` | Read bounded job receipt (status, summary, Codex thread ID, token usage). |
+| `schema plan\|result\|profile\|task\|kernel-trace` | Print compact JSON skeleton and constraints. |
+| `validate --kind plan\|result --file PATH` | Validate document schema, plan coverage, and finding dispositions. |
+| `context-pack --role graph-expert\|kernel-expert\|executor [--kernel NAME] [--artifact DIR] [--cache-dir DIR] [--output FILE]` | Build role-scoped Markdown/JSON run snapshot (history, hotspots, findings, optional cubin/source pointers). |
+| `eval --artifact DIR [--gates LIST] [--cache-dir DIR] [--numerics-cmd CMD] [--bench-cmd CMD] [--log-dir DIR] [--continue-on-error]` | Run read-only post-build gates (`verify,lint,generalization,cubin,numerics,bench`; exit 0/50/1). |
+| `scale --max-parallel-jobs N --reason R` | Update concurrency limit with a recorded reason. |
+| `worktree prepare [--slots N] [--sync-dirty]` | Prepare detached `slot-N` worktrees (optionally syncing dirty `src/` and `tests/`). |
+| `block`, `unblock`, `waive` | Pause for user input; record answer (`--waive-finding FP=REASON`, `--waive-trace K`); waive named failing checks. |
+| `verify-measurement --id I --status S` | Promote or dispute a measurement (allowed while blocked). |
+| `figures collect\|render\|publish [--clean\|--no-clean] [--output DIR]` | Derive, render, or publish self-contained SVG figures and dashboard. |
+| `artifact publish [--artifact D] [--subdir S] [--stage-checkpoint STAGE=PATH] [--supersedes-artifact-sha256 SHA256]` | Export reviewable IR/TIR and `generated_kernels.py` (no `.bin`) pinned in `published.json`. |
+| `tuning validate --file PATH [--target TARGET]`, `tuning export ...`, `tuning export-fusion --target TARGET --pattern PATTERN --action A --rationale R [--output PATH \| --append-target-toml]` | Validate or export resource-checked declarative `[[schedule_rules]]` and `[[fusion_rules]]` (JSON/TOML or `targets/<vendor>/<arch>.toml`). |
+| `finish --reason R`, `report --file F` | End run at user request; record final report, refresh figures, and verify `figures/*.svg` links. |
+| `check --action A` | Dry-run an action and list any missing prerequisites with recording commands. |
 
-`dispatch --resume-job ID` continues a Codex session using the thread ID from
-`done.json` or the job log. The prior worktree, model, and reasoning effort
-are defaults. Pass `--worktree`, `--model`, or `--effort` to override them.
-Supply the continuation via `--prompt` or `--prompt-file` as for a fresh job.
-`wait --with-brief` includes `job_summaries` and the run `brief` when jobs
-finish. The brief names the next action.
-
-`context-pack` prints Markdown by default. With `--json`, the envelope
-contains `context_pack`. `--output` saves the Markdown or the JSON payload.
-When `--artifact` is omitted, the pack uses the current loop's artifact or
-the best recorded artifact when available.
-
-`eval` runs selected gates in this order: `verify,lint,generalization,cubin,numerics,bench`.
-The default includes the first three and any optional gate whose input flag
-is passed. Cubin requires `--cache-dir`. Numerics and benchmark gates run
-the supplied shell commands in the work directory, or the current directory
-outside a run. A nonzero command status fails the gate, as does an explicit
-JSON `ok: false` or `pass: false`. `--log-dir` writes separate full stdout
-and stderr logs for each subprocess. The default stops at the first failed
-gate. With `--continue-on-error`, all selected gates run. Evaluation exits
-0 when every selected gate passes, 50 when artifact verification fails,
-and 1 for other gate failures. Evaluation leaves run state untouched.
-
-For both `opt profile capture` and `opt kernel trace`, `--device` defaults to
-`npu:0` for Ascend tasks and `cuda:0` otherwise. Graph and kernel traces use NPU
-events on Ascend and CUDA events on GPU. Profile capture retries the native
-profiler with device graph replay disabled when no device rows appear or their
-total is less than 5% of the median profiled step time multiplied by the step
-count. If attribution is still low, capture falls back to per-launch device
-events. Both timing windows use the same execution mode. On Ascend, capture
-uses the CANN profiler when available and per-launch NPU events otherwise.
-
-Profile capture collects TTGIR for compiled programs on GPU targets that emit it.
-Use `--no-ttgir` to omit it on those targets. Capture automatically omits TTGIR on Ascend.
-
-`flagmega opt gate --stage done` and `flagmega opt brief` require a current
-`artifact_sha256` that matches the measured best build. Archive checks can opt in to
-historical matching with `verify_published(..., allow_superseded=True)`. The stored
-historical kernel hash must match the current generated kernel export's SHA-256.
-
-`opt loop artifact` runs a source hygiene scan and compiles two synthetic projection
-shapes for both SM90 and SM120 on CPU. A generalization failure returns exit code
-10. The recorded generalization check is unwaivable in both optimization phases.
-
-Executable builds made with `compile`, `resume`, or `replay` in a dispatched job save the
-reached distribution proposal (`distribution_candidates`), auto-distribution output
-(`distributed`), and final `bufferized_tir` IR to `$FLAGMEGA_JOB_DIR/ir/`. These paths use
-the [compiler output states](stages.md). The manifest records the artifact digest and each
-boundary's stage, dialect, semantic hash, and relative filenames for `final.py` and its
-`.il` or `.script` companion. Later captures in the same job get their own `ir-*` directory.
-Both `opt loop artifact` and `opt analyze` report the matching manifest when available.
-Capture writes only IR and the evidence manifest.
-
-Use `--dump-stages all` on the build command to include its input and every boundary it
-reaches. Use `--dump-stages auto-distributed,bufferized_tir` to require those two
-boundaries, or `--dump-stages none` to disable capture. A resumed build can capture its
-starting checkpoint and the stages it runs from there.
-
-Stage transitions, the loop decision, and the report are also gated on evidence: a refusal is
-`optimize_evidence_missing` (exit 1) and carries the whole requirement list, so one answer tells
-the orchestrator everything it still has to record.
-
-Exit codes: 0 success, 1 refused by the state, 10 invalid task or input, 30 a decision the user
-must make, 40 a figure that failed validation, 50 artifact verification failed, 60 job or
-resource failure.
+Builds inside dispatched jobs automatically capture stage IR under `$FLAGMEGA_JOB_DIR/ir/` (controllable via `--dump-stages all|none|STAGE,...`). `flagmega opt gate --stage done` and `flagmega opt brief` require `artifact_sha256` to match the measured best build.
 
 ## serve
 
@@ -661,50 +429,21 @@ flagmega serve [MODEL] [--name ALIAS] [--checkpoint DIR]
   [--pull-only | --list-models | --remove-model NAME | --show-hardware] [--json]
 ```
 
-Starts an Ollama-compatible HTTP server (default `127.0.0.1:11434`) backed by verified
-FlagMega executable artifacts. When `MODEL` is a Hugging Face repository (`owner/repo`,
-`owner/repo:dtype`, `hf://owner/repo`, `https://huggingface.co/owner/repo`) or ModelScope
-repository (`ms://owner/repo`, `https://modelscope.cn/models/owner/repo`), `flagmega serve`
-reads `flagmega-hub.json` (`flagmega.hub-index/v1`) from the index branch, detects the
-exact accelerator card model (or uses explicit `--hardware`, such as `nvidia-rtx5060ti`,
-`nvidia-h800-sxm`, or `amd-r9700`), downloads only the matching variant branch (whose root
-contains `artifact.json`) and tokenizer files, verifies the artifact sections and manifest,
-and caches it under `--models-dir` (default `~/.cache/flagmega/models`). Bare architecture
-names such as `nvidia-sm120` are rejected because FlagMega artifacts are specialized per
-card model.
-
-Speculative decoding is enabled for eligible greedy requests when the verified
-artifact declares a provider and CUDA graphs are enabled. Bundled DFlash2
-requires `temperature=0`. Use `--no-speculative-decoding` for standard greedy decoding.
-
-Supported HTTP endpoints include Ollama's `/`, `/api/version`, `/api/tags`, `/api/ps`,
-`/api/show`, `/api/pull`, `/api/delete`, `/api/generate`, and `/api/chat`, plus
-`/api/hardware` and OpenAI-compatible `/v1/models`, `/v1/chat/completions`, and
-`/v1/completions`. See [Serving](../guides/serving.md) for Hub repository layout details.
+Starts an Ollama-compatible HTTP server (default `127.0.0.1:11434`) backed by verified artifacts cached under `--models-dir` (`~/.cache/flagmega/models`). Pulls exact-card-matched variants via `flagmega-hub.json` from Hugging Face or ModelScope (bare architecture names like `nvidia-sm120` are rejected). Exposes Ollama endpoints (`/`, `/api/{version,tags,ps,show,pull,delete,generate,chat,hardware}`) and OpenAI endpoints (`/v1/{models,chat/completions,completions}`). Speculative decoding activates automatically for eligible greedy requests (`temperature=0` for DFlash2) when CUDA graphs are enabled; pass `--no-speculative-decoding` to disable. See [Serving](../guides/serving.md) for full workflows and Hub layout.
 
 ## Examples
 
 ```sh
-# Inspect a checkpoint
 flagmega verify imported.py --expect-stage imported --json
-
-# Stop before distribution commits
-flagmega compile --model "$CHECKPOINT" --full-model --bucket decode \
-  --target nvidia-sm120 --stop-after propose-distribution --output "$WORK/candidates"
-
-# Apply a selection and continue
-flagmega stage auto-distributed --input "$WORK/candidates/ir/final.py" \
-  --target nvidia-sm120 --decisions "$WORK/selection.json" --output "$WORK/distributed.py"
-flagmega resume --input "$WORK/distributed.py" --checkpoint "$CHECKPOINT" \
-  --target nvidia-sm120 --emit-executable --output "$WORK/artifact"
-flagmega artifact verify "$WORK/artifact"
-
-# Run two steps, reusing one input tensor
-flagmega artifact run "$WORK/artifact" --input step.pt --steps 2 --output out.pt
+flagmega compile --model "$CHECKPOINT" --full-model --bucket decode --target nvidia-sm120 --stop-after distribute --output "$WORK/candidates"
+flagmega resume --input "$WORK/distributed.py" --checkpoint "$CHECKPOINT" --target nvidia-sm120 --emit-executable --output "$WORK/artifact"
+flagmega artifact verify "$WORK/artifact" && flagmega artifact run "$WORK/artifact" --input step.pt --steps 2 --output out.pt
 ```
+
+For end-to-end walkthroughs, see [Quickstart](../start/quickstart.md) and [Edit and resume](../guides/edit-and-resume.md).
 
 ## Next
 
-- [Stages](stages.md) — the names accepted by `stage` and `--stop-after`.
+- [Stages](stages.md) — stage names accepted by `stage` and `--stop-after`.
 - [Artifact format](artifact-format.md) — what `artifact verify` checks.
 - [Environment](environment.md) — variables that affect install and tests.
