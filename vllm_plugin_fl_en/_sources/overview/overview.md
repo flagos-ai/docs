@@ -1,10 +1,8 @@
 # vllm-plugin-FL Overview
 
-
 ```{raw} html
-<iframe class="flagos-arch" src="../../atlas_en/embed/vllm-plugin-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+<iframe class="flagos-arch" src="../_static/vllm-plugin-fl.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
 ```
-
 
 vllm-plugin-FL is a plugin for the [vLLM](https://github.com/vllm-project/vllm) inference/serving framework, built on top of [FlagOS](https://flagos.io), a unified open-source AI system software stack. vllm-plugin-FL extends vLLM's capabilities and performance across diverse hardware environments. Without changing vLLM's original interfaces or usage patterns, the same command can run model inference/serving on different chips. vllm-plugin-FL works with other FlagOS components, including the unified operator library [FlagGems](https://github.com/flagos-ai/FlagGems), the unified communication library [FlagCX](https://github.com/flagos-ai/FlagCX), and the unified compiler [FlagTree](https://github.com/flagos-ai/FlagTree).
 
