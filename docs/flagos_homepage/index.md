@@ -19,17 +19,11 @@ A unified, open-source system software stack designed for a variety of AI chips
 
 overview.md
 whats_new.md
-llms.md
-edge_inference/index.md
+model_support.md
 chip_adaptation_guide/cloud_adaptation_guide_index.md
 chip_adaptation_guide/edge_adaptation_guide_index.md
+edge_inference/index.md
 ```
-
----
-
-## FlagOS 2.3 Day 0 Supported Models
-
-[View Day 0 Supported Models](overview.md#day-0-supported-models){ .flagos-outline-btn }
 
 ---
 

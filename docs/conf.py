@@ -1043,7 +1043,10 @@ if html_theme == "pydata_sphinx_theme":
         "navbar_align": "content",
         "navbar_center": ["navbar-nav"],
         "navbar_end": ["navbar-icon-links"],
-        "header_links_before_dropdown": 4,
+        "header_links_before_dropdown": 5,
+        "external_links": [
+            {"name": "llms.txt", "url": f"https://docs.flagos.io/en/{LINK_VER}/llms.txt"},
+        ],
     }
 
     # llms.txt announcement strip — language-aware, set at build time.
