@@ -4,7 +4,7 @@
 
 **前置条件。** 混合 KV/GDN/PLE 状态契约见[Shape、批处理与在线服务](serving-and-batching.md#hybrid-recurrent-state)，执行包边界见[ABI、Artifact 与运行时](../design/04-abi-artifacts-and-runtime.md)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   S1["L4/L6 · 可配置采样\n设备侧贪婪 / 宿主机 Top-k,p"]
   D1["L4 · DFlash2Importer\ncommit + draft 标准 IR 产物"] --> D2["L6 · CompiledDFlash2DrafterRuntime\nVocabShortlist + DeviceHal"]

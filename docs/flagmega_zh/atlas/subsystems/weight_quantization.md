@@ -6,7 +6,7 @@
 
 Internal edges connect subpackages; other subsystems are grouped by layer.
 
-```mermaid
+```{mermaid}
 flowchart LR
   n0["L2"]
   n1["L4"]

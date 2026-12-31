@@ -6,7 +6,7 @@ Dependencies between layers, counted from Python source imports.
 
 ## Layer dependencies
 
-```mermaid
+```{mermaid}
 flowchart LR
   n0["L0 (7 Modules, 4 internal edges)"]
   n1["L1 (349 Modules, 1675 internal edges)"]

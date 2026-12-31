@@ -4,7 +4,7 @@
 
 **Prerequisites.** See [ABI, Artifacts & Runtime](../design/04-abi-artifacts-and-runtime.md) and [System Layering](../design/00-architecture.md). For sampling and speculative decoding (previously co-located in the old chapter 08), see [Speculative Decoding & Sampling](speculative-and-sampling.md).
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph Compiler["Compile-Time Offload Planning (L1–L3)"]
     C0["Pure Imported IR\nnn.moe_route + nn.grouped_matmul"] --> C1["plan_offload Pass\n--offload / --weight-budget-mib"]

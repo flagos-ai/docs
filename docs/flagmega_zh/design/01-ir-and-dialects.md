@@ -4,7 +4,7 @@
 
 **前置条件。** 请先阅读[系统分层](00-architecture.md)，并参考[快速入门](../start/quickstart.md)获取一个小型可信 checkpoint，以便运行下文验证命令。
 
-```mermaid
+```{mermaid}
 flowchart LR
   Core["L1 · 中立算子声明"]
   Dialect["L4 · Dialect 算子声明"]
@@ -70,7 +70,7 @@ ir.emit_module(builder.build(entry="main"), "silu.py")
 
 `Fusion` 是一个封闭的一元 SSA 主体：PreOp 绑定到指定输入，PostOp 绑定到指定结果字段。这种绑定会把类型转换（cast）或激活函数的位置完整保留到 checkpoint 中，使评审者能够将每个可观测舍入边界追溯到具体实现它的生产者或消费者。
 
-```mermaid
+```{mermaid}
 flowchart LR
   X["类型化输入"] --> Pre["PreOp · 类型化转换"]
   Pre --> Op["已注册算子"]

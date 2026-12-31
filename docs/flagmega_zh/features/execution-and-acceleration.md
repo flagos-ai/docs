@@ -4,7 +4,7 @@
 
 **前置条件。** 请结合阅读[目标与代码生成](../design/03-targets-and-codegen.md)以及[ABI、Artifact 与运行时](../design/04-abi-artifacts-and-runtime.md)。嵌入式 `bFLT`/SPERT ELF64 打包见[代码生成后端与产物打包](backends-and-packaging.md#embedded-packaging)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   IR["L3/L4 · 降级后 TIR 与程序计划"] --> OPT["编译期契约\ncooperative_grid · PDL · TMA · 预取 · 剖析"]
   OPT --> ABI["L2/L4 · 类型化包 ABI 与产物\nTriton/TLE · C++/FTT"]
