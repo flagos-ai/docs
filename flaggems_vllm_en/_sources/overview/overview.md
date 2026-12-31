@@ -1,7 +1,7 @@
 # FlagGems-vLLM Overview
 
 ```{raw} html
-<iframe class="flagos-arch" src="../../atlas_en/embed/flaggems-vllm.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+<iframe class="flagos-arch" src="../_static/flaggems-vllm.html" title="Component architecture" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
 ```
 
 **FlagGems-vLLM** is a high-performance operator library designed for vLLM inference scenarios, part of [FlagOS](https://flagos.io/Home). It provides optimized implementations of vLLM-specific fused kernels written in the [Triton](https://github.com/openai/triton) programming language (and [FlagTree](https://github.com/flagos-ai/flagtree/) for non-NVIDIA/AMD backends).
