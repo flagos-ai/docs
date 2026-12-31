@@ -39,18 +39,22 @@ The decoder activations and recurrent convolution state are FP32. The attention 
 
 ## Supported families
 
-| Family | Importer | Config keys | Entries |
+FlagMega registers 12 built-in model importers:
+
+| Family | Importer | Config keys (`architectures` / `model_type`) | Entries |
 | --- | --- | --- | --- |
 | Llama 3.x | `llama3` | `LlamaForCausalLM` / `llama` | Ragged `main` |
-| Qwen3 | `qwen3` | `Qwen3ForCausalLM` / `qwen3` | Ragged `main` |
+| Qwen3 | `qwen3` | `Qwen3ForCausalLM` / `qwen3` | Ragged `main` (and in-place GGUF) |
 | Qwen3.5 dense | `qwen3.5` | `Qwen3_5ForConditionalGeneration` / `qwen3_5` | Ragged `main`, optional NextN `mtp_draft` |
-| Qwen3.5 / Qwen3.8 MoE | `qwen3.5_moe` | `Qwen3_5MoeForConditionalGeneration`, `Qwen3_5MoeForCausalLM` / `qwen3_5_moe` | Ragged `main` |
-| Qwen4 MoE | `qwen4_moe` | `Qwen4MoeForConditionalGeneration` / `qwen4_moe` / GGUF `qwen4exp` | Single-token `main` |
+| Qwen3.5 / Qwen3.8 MoE | `qwen3.5_moe` | `Qwen3_5MoeForConditionalGeneration`, `Qwen3_5MoeForCausalLM` / `qwen3_5_moe`, `qwen3_5_moe_text` | Ragged `main` |
+| Qwen4 dense | `qwen4` | `Qwen4ForConditionalGeneration` / `qwen4` | Full-model `main` (native GGUF) |
+| Qwen4 MoE | `qwen4_moe` | `Qwen4MoeForConditionalGeneration`, `Qwen4MoeForCausalLM`, `Qwen4ExpForConditionalGeneration`, `Qwen4ExpForCausalLM` / `qwen4_moe`, `qwen4_moe_text`, `qwen4_exp`, `qwen4_exp_text`, `qwen4exp` | Single-token / fixed-token / multi-bucket `main` |
 | GLM5 MoE | `glm5_moe` | `Glm5NextForConditionalGeneration` / `glm5_next_text` | Single-token `main` |
-| Qwen3-VL text conditioning | `qwen3_vl` | `Qwen3VLForConditionalGeneration` / `qwen3_vl` | Dynamic `main` |
-| Qwen Image 2.1 transformer | `qwen_image_21_dit` | `QwenImage21Transformer2DModel` / `qwen_image_21_dit` | `encode_condition`, `denoise_step` |
-| Qwen Image 2.1 RGBA decoder | `qwen_image_21_vae` | `AutoencoderKLQwenImage21` / `qwen_image_21_vae` | `main` |
-| DFlash | `dflash` | `DFlashForCausalLM` / `dflash` | Checkpoint import plan |
+| MiniCPM5 MoE | `minicpm5_moe` | `MiniCPM5MoEForCausalLM` / `minicpm5_moe` | `main` (in-place GGUF via `ggml_decoder`) |
+| DFlash | `dflash` | `DFlashForCausalLM` / `dflash` | Checkpoint import plan / draft `main` |
+| Qwen3-VL text conditioning | `qwen3_vl` | `Qwen3VLForConditionalGeneration` / `qwen3_vl` | Dynamic `main` (full-model only) |
+| Qwen Image 2.1 transformer | `qwen_image_21_dit` | `QwenImage21Transformer2DModel` / `qwen_image_21_dit` | `encode_condition`, `denoise_step` (full-model only) |
+| Qwen Image 2.1 RGBA decoder | `qwen_image_21_vae` | `AutoencoderKLQwenImage21` / `qwen_image_21_vae` | `main` (full-model only) |
 
 Dispatch must be unique. Two matching specs raise `Importer dispatch is ambiguous`; no match
 raises `FlagMega has no ... importer for architectures=...`.
@@ -69,7 +73,9 @@ flagmega import --model "$CHECKPOINT" --layer 0 --output layer0.py
 flagmega import --model "$CHECKPOINT" --full-model --output full.py
 ```
 
-`--layer` defaults to 0. Use it to inspect or compile one decoder block.
+`--layer` defaults to 0. Use it to inspect or compile one decoder block (note: `qwen4`
+and Qwen Image 2.1 components require `--full-model`; non-in-place single-layer import for
+`qwen3.5` dense accepts `--layer 0`, while `--full-model` imports the full decoder).
 
 ## Dynamic decoder shapes
 

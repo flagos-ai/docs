@@ -1,16 +1,62 @@
-# Architecture & Design Review Hub
+# Feature & Architecture Review Hub
 
-**Outcome and time.** In 10 minutes you will be able to trace a proposed change from its
-layer boundary to the owning module, its symbols, and the evidence needed to review it.
+**Outcome and time.** In 10 minutes you will be able to review a FlagMega capability end-to-end
+across its vertical feature slice—checking backend coverage, generalization cost, limitations,
+and regression tests—and verify that the change respects the L0–L6 layer boundaries and live
+source graph.
 
-**Prerequisites.** Start with the [pipeline overview](../design/02-pipeline-and-selection.md) if the staged
-compiler is new to you. The browser covers the walkthrough. Use a source checkout and
-[FlagMega installation](../start/installation.md) for the CLI examples.
+**Prerequisites.** Start with [Reviewing changes](../guides/reviewing-changes.md) before
+evaluating a PR, or jump directly to the [Feature Matrix Overview](../features/index.md) to
+find your domain.
+
+## Three zoom levels
+
+<div class="grid cards review-cards" markdown="1">
+
+- **Zoom 1 · Vertical feature review**
+
+    Start from the [8 feature domains](#feature-reviews) to inspect a capability end-to-end
+    (IR → Pass → ABI → Codegen → Runtime/HAL → Serving), its backend support matrix, known
+    limitations, and `tests/features/` regressions.
+
+- **Zoom 2 · Horizontal core foundations**
+
+    Check the [core foundations](#core-foundations) to verify L0–L6 dependency direction,
+    Core vs. Slice isolation, ABI/artifact contracts, and numerical guardrails.
+
+- **Zoom 3 · Live Code Atlas & Review Radar**
+
+    Drill into [Code Atlas](../atlas/index.md) for actual import edges, type hierarchies,
+    and per-file symbol links, or open [Review Radar](../atlas/radar.md) for coupling,
+    size, and complexity hotspots.
+
+</div>
+
+## Feature reviews
+
+FlagMega organizes reviewer documentation around **8 cohesive vertical feature domains**
+mapped 1-to-1 to `tests/features/`. See the [Feature Matrix & Generalization Overview](../features/index.md)
+for cross-domain generalization tiers and backend column legends.
+
+| Feature domain | Scope & vertical slice | Regression suite & Atlas drill-down |
+| --- | --- | --- |
+| [**1. Compiler Core, IR & Governance**](../features/compiler-core.md) | 12-stage editable Python IR, e-graph rewrites, numerical verification, candidate cost model, static buffer planning, `lint`/`query`/`opt`. | `tests/features/compiler_core/` · [IR](../atlas/subsystems/ir.md) · [Passes](../atlas/subsystems/passes.md) · [Tooling](../atlas/subsystems/tooling.md) |
+| [**2. Codegen Backends & Packaging**](../features/backends-and-packaging.md) | Triton/TLE, C++/FTT AOT, embedded `bFLT`/SPERT ELF64 packaging, `--topology`, `--placement`. | `tests/features/backends/` · [Targets](../atlas/subsystems/targets.md) · [Triton](../atlas/subsystems/codegen-triton.md) · [C++](../atlas/subsystems/codegen-cpp.md) |
+| [**3. Shape, Batching & Serving**](../features/serving-and-batching.md) | Shape bucketing, unified ABI v3 dynamic dims, continuous batching, paged KV & prefix cache, hybrid GDN/KDA/DSA states, multi-protocol HTTP serving. | `tests/features/serving/` · [ABI](../atlas/subsystems/abi.md) · [Runtime](../atlas/subsystems/runtime.md) · [Serving guide](../guides/serving.md) |
+| [**4. Execution & Hardware Acceleration**](../features/execution-and-acceleration.md) | Cooperative grid megakernels, multi-program DAG, PDL, device graph capture, TMA, matrix engines, L2 prefetch, operator profiling. | `tests/features/execution/` · [Targets](../atlas/subsystems/targets.md) · [Runtime](../atlas/subsystems/runtime.md) |
+| [**5. Memory & Weight Offloading**](../features/memory-and-offloading.md) | Orthogonal `HostHal × DeviceHal`, `mmap` residency, MoE cold-expert staging, device expert LRU cache, host-staged tables, Hexagon chunked `rdata`, SSD gap. | `tests/features/memory_offloading/` · [Runtime](../atlas/subsystems/runtime.md) · [Artifacts](../atlas/subsystems/artifacts.md) |
+| [**6. Speculative Decoding & Sampling**](../features/speculative-and-sampling.md) | Configurable sampling, MTP speculative decoding, DFlash2 compiled drafter, transactional verify & rollback. | `tests/features/speculative/` · [Runtime](../atlas/subsystems/runtime.md) · [Tooling](../atlas/subsystems/tooling.md) |
+| [**7. Quantization & Checkpoint Formats**](../features/quantization-and-formats.md) | Safetensors/GGUF import, Block-FP8, NVFP4, GGUF/K-Quants, IQ4_XS, edge integer group quant, INT8 KV cache. | `tests/features/quantization/` · [Weight quantization](../atlas/subsystems/weight_quantization.md) · [Importers](../atlas/subsystems/importer.md) |
+| [**8. Multi-Chip Distributed Execution**](../features/distributed.md) | Mesh tensor parallelism, `distributed.*` boxing, multi-chip `rdata` v4, FlagCX collectives & peer-access completion. | `tests/features/distributed/` · [Distributed guide](../guides/distributed.md) · [Runtime](../atlas/subsystems/runtime.md) |
+
+## Core foundations
+
+Horizontal architecture contracts enforce acyclic layering across all features.
 
 ```mermaid
 flowchart TD
   L6["L6 · Hosts, CLI, serving, query"]
-  L5["L5 · Call graph, adapters, device HAL"]
+  L5["L5 · Call graph, adapters, device HAL & runtime slices"]
   L4["L4 · Dialects, importers, targets, backends"]
   R["L4 · Artifact reader"]
   L3["L3 · Common passes, stages, selection"]
@@ -26,56 +72,9 @@ flowchart TD
   L3 --> L2 --> L1 --> L0
 ```
 
-Arrows show selected dependency directions. The [layer review](00-architecture.md) explains
-the allowed boundaries. The [live layer diagram](../atlas/index.md#layer-dependencies)
-counts actual imports in the checkout used to build this site.
+Arrows show representative dependency directions. The [live layer diagram](../atlas/index.md#layer-dependencies) counts actual imports in the checkout used to build this site.
 
-## Three zoom levels
-
-<div class="grid cards review-cards" markdown="1">
-
-- **Zoom 1 · Macro design**
-
-    Choose a boundary from the [design reviews](#design-reviews). Identify the invariant
-    that the proposed change needs to preserve.
-
-- **Zoom 2 · Subsystem module and type atlas**
-
-    Open a [subsystem](../atlas/index.md#subsystems) to inspect its subpackage dependencies,
-    key types, and placement table.
-
-- **Zoom 3 · Module and function inventory**
-
-    Expand a file in its subsystem inventory for signatures and source lines. Use the
-    [Review Radar](../atlas/radar.md) to spot coupling, size, and complexity worth inspecting.
-
-</div>
-
-## Owns and non-goals
-
-| Review surface | Owns | Does not own |
-| --- | --- | --- |
-| Design | Rationale, boundaries, trade-offs, and review questions | The current file and symbol inventory |
-| Code Atlas | Import edges, selected type hierarchies, per-file symbols, and source links | Numerical equivalence or benchmark conclusions |
-| Review Radar | Rankings of observable source properties | A pass/fail verdict on the architecture |
-| Benchmark gallery | Published evidence for a particular workload and device | Performance forecasts for other targets or contexts |
-
-## Key trade-offs and invariants
-
-Design pages explain why a boundary exists. Atlas pages derive from the source at build
-time, and their GitHub links identify the source revision used for review. The shared
-introspection engine also serves `flagmega query` from a local checkout.
-
-An import edge locates a dependency. To judge whether it belongs there, check the layer
-contract and the specific call site. A high fan-in protocol may mark a stable shared
-boundary, while a high fan-out registry may be doing the composition its layer owns.
-
-A chart carries its own workload and measurement boundary. The two systems below exercise
-different models and targets, so review each comparison within its own example.
-
-## Design reviews
-
-| Review | Subsystem drill-down |
+| Foundation contract | Subsystem drill-down |
 | --- | --- |
 | [System layering and taxonomy](00-architecture.md) | [I/O and errors](../atlas/subsystems/io.md) · [Pattern matching and contracts](../atlas/subsystems/contracts.md) |
 | [Core IR, fusion, and dialects](01-ir-and-dialects.md) | [Core IR](../atlas/subsystems/ir.md) · [Dialects](../atlas/subsystems/dialects.md) |
@@ -83,6 +82,16 @@ different models and targets, so review each comparison within its own example.
 | [Targets, codegen, and microkernels](03-targets-and-codegen.md) | [Targets](../atlas/subsystems/targets.md) · [Shared codegen](../atlas/subsystems/codegen.md) · [Triton](../atlas/subsystems/codegen-triton.md) · [C++](../atlas/subsystems/codegen-cpp.md) |
 | [ABI, artifacts, and runtime](04-abi-artifacts-and-runtime.md) | [ABI](../atlas/subsystems/abi.md) · [Artifacts](../atlas/subsystems/artifacts.md) · [Runtime](../atlas/subsystems/runtime.md) |
 | [Numerical contracts, lint, and query](05-numerics-and-gates.md) | [Hosts and tooling](../atlas/subsystems/tooling.md) · [Review Radar](../atlas/radar.md) |
+
+## Owns and non-goals
+
+| Review surface | Owns | Does not own |
+| --- | --- | --- |
+| Feature reviews | End-to-end vertical design, backend support matrix, generalization cost, limitations, and `tests/features/` mapping | Live file and symbol inventories |
+| Core foundations | Horizontal layer invariants, extension protocols, and ABI/numerical contracts | Per-feature product roadmaps |
+| Code Atlas | Import edges, selected type hierarchies, per-file symbols, and source links | Numerical equivalence or benchmark conclusions |
+| Review Radar | Rankings of observable source properties | A pass/fail verdict on the architecture |
+| Benchmark gallery | Published evidence for a particular workload and device | Performance forecasts for other targets or contexts |
 
 ## Published benchmark gallery
 
@@ -147,11 +156,13 @@ flagmega query symbols runtime.programs.call_graph_runtime --json
 flagmega query radar --top 15 --json
 ```
 
-Use `arch/layer-dag` for import directions and `arch/runtime-isolation` for the compiler-free
-runtime boundary. The [CLI reference](../reference/cli.md#query) lists the source queries for
-operators, stages, targets, protocols, and placement.
+Use `arch/layer-dag` for import directions, `arch/module-slice-boundaries` for core vs. slice
+isolation, and `arch/runtime-isolation` for the compiler-free runtime boundary. The
+[CLI reference](../reference/cli.md#query) lists the source queries for operators, stages,
+targets, protocols, and placement.
 
 ## Next
 
-Open [System layering and taxonomy](00-architecture.md) for the import contract, or use
-the [Code Atlas](../atlas/index.md) to start at a subsystem you are reviewing.
+Open the [Feature Matrix Overview](../features/index.md) to review a capability end-to-end,
+follow [Reviewing changes](../guides/reviewing-changes.md) for a PR, or drill into the
+[Code Atlas](../atlas/index.md).

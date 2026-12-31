@@ -26,12 +26,12 @@ a different candidate. Do not rewrite the graph.
 
 ```sh
 flagmega compile --model "$CHECKPOINT" --full-model --bucket decode \
-  --target nvidia-sm120 --stop-after propose-distribution \
+  --target nvidia-sm120 --stop-after distribute \
   --output "$WORK_DIR/candidates"
 ```
 
-`--stop-after` accepts the stage name (`propose-distribution`), a group name, or the output
-state (`distribution_candidates`). The stop is validated before anything runs.
+`--stop-after distribute` saves the pending distribution choices. The compiler
+validates the stage name before running the pipeline.
 
 ### 2. Read the candidates
 
@@ -59,7 +59,7 @@ the choice; write the measurement, not "looks better".
 ### 4. Commit the decision
 
 ```sh
-flagmega stage auto-distributed --input "$WORK_DIR/candidates/ir/final.py" \
+flagmega stage distribute --input "$WORK_DIR/candidates/ir/final.py" \
   --target nvidia-sm120 --decisions "$WORK_DIR/selection.json" \
   --output "$WORK_DIR/distributed.py"
 ```
@@ -91,7 +91,7 @@ body, or retype a value.
 cp "$WORK_DIR/candidates/ir/final.py" "$WORK_DIR/edited.py"
 ```
 
-Edit the Python checkpoint. Do **not** edit `generated_kernels.py`, `artifact.json`, or the
+Edit the Python checkpoint. Do **not** edit generated kernel sources (`program_sources/*.py`, `generated_kernels.cpp`), `artifact.json`, or the
 `.script` companion.
 
 ### 2. Change the builder call
@@ -116,7 +116,7 @@ The verifier will reject an inconsistent graph, which is the point.
 
 ```sh
 flagmega verify "$WORK_DIR/edited.py" \
-  --expect-stage distribution_candidates --expect-dialect high_level
+  --expect-stage distribute --expect-dialect high_level
 ```
 
 `--expect-stage` and `--expect-dialect` catch editing the wrong checkpoint. A verification
@@ -148,17 +148,17 @@ graph are recomputed; proofs that no longer hold fail instead of being reused.
 | Boundary | Editable | Not editable |
 | --- | --- | --- |
 | `imported` | Graph structure, op attributes, types | Distribution choices (none exist yet) |
-| Before `freeze-constants` | Constant parameter expressions, weight preprocessing | Materialized TIR |
-| `distribution_candidates` | Candidate attributes, selection plans | Buffer offsets (no plan yet) |
-| `selected_tir_variants` | `launch.<node>` candidates and selection plans | The committed distribution |
-| `selected_tir` | TIR-level attributes the lowerer accepts | The buffer plan |
+| Before `fuse-regions` | Constant parameter expressions, weight preprocessing | Materialized TIR |
+| `distribute` | Candidate attributes, selection plans | Buffer offsets (no plan yet) |
+| `fuse-regions` | `launch.<node>` candidates and selection plans | The committed distribution |
+| `lower-tir` | TIR-level attributes the lowerer accepts | The buffer plan |
 | `bufferized_tir` | Nothing structural | Offsets, lifetimes, call bindings |
 
 Two hard rules:
 
 1. **Frozen or lowered TIR cannot be structurally edited.** Resume from an earlier checkpoint.
-   In particular, stop at `lift-constant-parameters` to edit ordinary Python constant
-   expressions before `FreezeConstantIslands` materializes them.
+   Edit ordinary Python constant expressions at `plan-layout` before distribution
+   freezes the readonly recipes.
 2. **A buffer plan is a closed contract.** Changing the bufferize optimization level after
    Bufferize is rejected; resume before `bufferize` to change it.
 

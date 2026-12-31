@@ -1,73 +1,72 @@
 # 接入硬件后端
 
-先为一个架构、一个可执行模型做一个 target。
-[实时 target 与扩展矩阵](matrix.md)展示了本 checkout 的内置 target、注册位置、源码位置、
-placement 规则与 recipe。
+建议先从单一架构的 target 和一个可执行模型起步。[实时目标与扩展矩阵](matrix.md)列出了当前
+代码仓库中的全部内置 target、注册入口、源码位置、placement 规则与扩展配方；[特性与后端支持矩阵](../features/index.md)则逐项对比了各特性的硬件能力依赖与全后端支持现状。
 
 ## 共享的编译器与运行时边界
 
-两条后端路线都复用 checkpoint 导入器、带类型的 Python IR（L1）、融合与 e-graph 重写，
-以及静态 buffer 与同步规划（L2–L3）。编译器用通用的 `abi.package/v1` 执行包描述结果。
-L5 的 `BaseCallGraphRuntime` 提供内存池、参数检查与调用调度。
+两条后端路线都复用了模型 checkpoint 导入器、带类型的 Python IR（L1）、融合与 e-graph 重写，
+以及静态缓冲区与同步规划（L2–L3）。编译器通过通用的 `abi.package/v1` 执行包描述编译结果，
+L5 层的 `BaseCallGraphRuntime` 则统一提供内存池管理、参数校验与调用调度。
 
-| 边界 | 厂商接入 |
+| 分层边界 | 硬件厂商集成内容 |
 | --- | --- |
-| L4 target | 机器与能力模型、合法 placement，以及打包、向量化、分布、TIR 与 bufferization 的策略。 |
-| L4 codegen | 后端专属的合法 kernel catalog、启动事实、源码渲染，以及后端所需的任何 artifact section。 |
-| L5 device HAL | 运行时设备属性与兼容性、JIT 选项、启动/资源校验，以及平台准备。 |
-| L5 package adapter | 解析 artifact 的 package kind 与 target，并用已 verify 的 ABI 准备启动。 |
-| L6 hosts | `CompilerHost` 组合 target 与 codegen 注册。`RuntimeHost` 组合 adapter 与 HAL。 |
+| L4 target | 硬件机器与能力模型、合法的 placement 集合，以及 packing、vectorization、distribution、TIR 与 bufferization 策略。 |
+| L4 codegen | 后端专属的合法 kernel 目录、launch 事实、源码渲染器，以及该后端所需的任意 artifact section。 |
+| L5 device HAL | 运行时设备属性与兼容性检查、JIT 编译选项、launch/资源校验，以及平台初始化准备。 |
+| L5 package adapter | 解析 artifact 的 package kind 与 target，并依据经校验的 ABI 准备 kernel 启动。 |
+| L6 hosts | `CompilerHost` 组合 target 与 codegen 注册项；`RuntimeHost` 组合 package adapter 与 HAL。 |
 
-[分层指南](../design/00-architecture.md)定义了允许的 import。
-[ABI 与运行时指南](../design/04-abi-artifacts-and-runtime.md)描述了什么必须跨越
-编译器到运行时的边界而存活。
+允许的模块依赖关系见[分层架构指南](../design/00-architecture.md)；编译器到运行时边界
+必须保留的契约见[ABI 与运行时指南](../design/04-abi-artifacts-and-runtime.md)。
 
 ## 选择后端路线
 
 ### Triton 与 TLE
 
-对 FlagTree Triton 后端支持的设备使用这条路线。把 target 策略放在
-`targets/<vendor>/<arch>/`，把平台 catalog 放在
-`codegen/triton/catalogs/platforms/<vendor>/`。在该 catalog 中注册受支持的实现。把 kernel
-与 renderer 放在它们的[算子类别](../design/03-targets-and-codegen.md#kernel-families)下，
-并在下降之前描述内存、workspace、同步与启动要求。
+如果目标设备已有 FlagTree Triton 后端支持，请选择此路线。将 target 策略放在
+`compiler/targets/<vendor>/<arch>/`，将平台目录放在 `compiler/core/codegen/triton/families/platforms/<vendor>/`，
+并在该目录中注册支持的实现。按[算子分类](../design/03-targets-and-codegen.md#kernel-families)组织
+kernel 与渲染器，并在下降（lowering）之前明确描述内存、工作空间、同步与 launch 需求。
 
-在 `runtime/hal/<vendor>/` 中实现或复用厂商 `DeviceHal`。它的资源与编译契约覆盖设备专属
-的准备，例如 cooperative launch 与 graph replay。内置路径产出生成的 Python 与独立编译的
-program 源码。
+在 `runtime/hal/<vendor>/` 中实现或复用厂商 `DeviceHal`。其资源与编译契约涵盖协作启动
+（cooperative launches）与计算图重放（graph replay）等设备相关准备逻辑。内置路径会生成
+Python 源码以及可独立编译的程序源码。
 
 ```sh
-flagmega query where --role microkernel --platform nvidia/sm120 --category quantized --json
+flagmega query where --role microkernel --platform nvidia/sm120 --category matmul --json
 flagmega query where --role template --platform nvidia/sm120 --category attention --json
 flagmega query recipe add-microkernel --json
 ```
 
 ### C++ 与 FTT
 
-对厂商 C++ 设备编译器或自定义 C++ 运行时使用这条路线。复用同一套 target 与共享 ABI。在
-`codegen/cpp/ftt/include/ftt/arch/<vendor>/` 提供架构头文件，在
-`codegen/cpp/templates/kernels/<category>/<family>/` 提供 kernel 模板。共享的 FTT 接口在
-调用方拥有的内存上提供静态 shape 的向量与张量操作。
+如果使用厂商 C++ 设备编译器或自定义 C++ 运行时，请选择此路线。它可以复用相同的 target 与
+共享 ABI。需要在 `src/ftt/include/ftt/arch/<vendor>/` 下提供架构头文件，并在
+`compiler/ops/<category>/codegen/cpp/templates/kernels/<family>/` 下提供 kernel 模板。共享 FTT 接口在
+调用方持有的内存之上提供静态形状的向量与张量运算。
 
-后端提前构建一个共享库。在 `runtime/backends/cpp/` 中集成库加载与分派，并把设备操作放在
-`runtime/hal/<vendor>/`。用 `--codegen-backend cpp` 请求这条路线。支持的表达式文法与启动
-ABI 见 [FTT 设计](../design/03-targets-and-codegen.md#ftt)。
+该后端会预先编译出共享库（AOT）。请在 `runtime/backends/cpp/` 中接入共享库加载与分派，并将
+设备操作放在 `runtime/hal/<vendor>/`。通过 `--codegen-backend cpp` 启用此路线。支持的表达式
+语法与 launch ABI 详见 [FTT 设计](../design/03-targets-and-codegen.md#ftt)。
 
+<a id="device-topology"></a>
 ## 设备拓扑
 
-用 `--target` 显式选择编译器 target。target 的架构能力决定合法指令与资源上限。
-`DeviceTopologyProfile` 控制某个具体设备的默认 cooperative placement 与分布代价模型。
+请使用 `--target` 显式选择编译目标。target 的架构能力决定了合法指令与资源上限；而
+`DeviceTopologyProfile` 则控制特定设备的默认协作 placement 以及分布代价模型。
 
-| 平台 | 预设 |
+| 平台 | 预设拓扑 |
 | --- | --- |
-| NVIDIA | `nvidia-h20-sxm`、`nvidia-h800-sxm`、`nvidia-rtx4090`、`nvidia-rtx5060ti`、`nvidia-rtx5090` |
-| Ascend | `ascend-910b-20aic`、`ascend-910b-24aic`、`ascend-910c-24aic`（`ascend-910` 的默认） |
+| NVIDIA | `nvidia-h20-sxm`, `nvidia-h800-sxm`, `nvidia-rtx4090`, `nvidia-rtx5060ti`, `nvidia-rtx5090` |
+| Ascend | `ascend-910b-20aic`, `ascend-910b-24aic`, `ascend-910c-24aic`（`ascend-910` 默认值） |
 
-`--topology auto` 在这些平台上探测第一块可见设备。NVIDIA 检测要求 compute capability
-精确匹配。NVIDIA Python target 接受 `DeviceTopologyProfile` 或其注册的 ID。
+`--topology auto` 会在上述平台上自动探测首个可见设备。NVIDIA 自动探测要求计算能力
+（compute capability）精确匹配。NVIDIA Python target 支持直接传入 `DeviceTopologyProfile`
+实例或其已注册 ID。
 
-在实现了 `with_placement` 的 target 上，用 `--placement` 覆盖拓扑的默认 mesh。Placement
-在分布提出之前生效，并参与候选身份。
+在实现了 `with_placement` 的 target 上，可使用 `--placement` 覆盖拓扑默认的 mesh。placement
+会在分布候选提案（distribution proposal）之前生效，并参与生成候选方案的标识。
 
 ```sh
 flagmega compile --model "$CHECKPOINT" --full-model --bucket decode \
@@ -75,21 +74,26 @@ flagmega compile --model "$CHECKPOINT" --full-model --bucket decode \
   --emit-executable --output "$WORK_DIR/artifact"
 ```
 
-[分布式工作流](../guides/distributed.md)描述 placement 与芯片间 collective。用矩阵或
-`flagmega query target --json` 查找已注册的 target 名。
+关于 placement 与跨芯片集合通信，详见[分布式工作流](../guides/distributed.md)。可使用
+扩展矩阵或 `flagmega query target --json` 查询所有已注册的 target 名称。
 
-## 注册并验证一次接入
+## 注册并验证接入
 
-1. 实现机器与能力，并注册一个带策略版本的 target。用内置 target 作为资源契约与阶段钩子
-   的参考。
-2. 注册后端 catalog 与每个受支持的实现。为每个角色做 placement 查询，包括 HAL 与任何
-   target 专属 pass。
-3. 按需注册运行时 adapter 与 HAL。在所属子系统里加一个 CPU 可构造的编译测试与一个设备
-   verification 测试。
-4. 在其 stage 与 dialect 上 verify 编辑后的 checkpoint。verify 产出的可执行产物，然后
-   运行负载，并在其声明的[数值契约](../design/05-numerics-and-gates.md)下检查与参考一致。
-5. 在已初始化的 `flagmega opt` 运行中记录数值测量与基线之后，评估优化门禁。记录设备、
-   FlagTree revision、基线、测量边界与每一次计时运行。
+1. 在 `src/flagmega/compiler/targets/<vendor>/<arch>.toml` 新增量化硬件档案，声明 `[compute]`
+   （含 `max_blocks_per_unit` 及可选 `max_warps_per_block`）、`[[memory]]`、`[calibration]`、
+   `[fusion]` 及实测 `[[schedule_rules]]` / `[[fusion_rules]]`，并用
+   `flagmega opt tuning validate --file src/flagmega/compiler/targets/<vendor>/<arch>.toml` 校验。
+2. 实现硬件机器与能力模型，并连同其策略版本号一起注册 target。可参考内置 target 的资源契约
+   与阶段 hook 实现。
+3. 注册后端目录以及每一项受支持的实现。使用 `flagmega query where` 查询各角色（含 HAL 及
+   任意 target 专属 pass）的放置位置。
+4. 按需注册运行时 adapter 与 HAL，并在所属子系统中补充一个可在 CPU 上构造的编译测试以及
+   设备端验证测试。
+5. 在对应 stage 与 dialect 边界验证编辑后的 checkpoint；验证生成的可执行 artifact，随后运行
+   工作负载，并在声明的[数值契约](../design/05-numerics-and-gates.md)下检查与参考实现
+   的一致性。
+6. 在已初始化的 `flagmega opt` 运行中完成数值测量与基线记录后，再评估优化门禁。务必完整记录
+   设备型号、FlagTree revision、基线、测量边界以及每一次计时运行的结果。
 
 ```sh
 flagmega query recipe add-target --json
@@ -97,7 +101,7 @@ flagmega query where --role hal --platform nvidia/sm120 --json
 flagmega query ext DeviceHal --json
 flagmega lint --json
 python scripts/generate_op_stubs.py --check
-python -m pytest tests/targets tests/architecture/test_devices.py -q
+python -m pytest src/flagmega/compiler/core/targets/tests tests/architecture/test_devices.py -q
 flagmega artifact verify "$ARTIFACT" --json
 flagmega opt gate --work-dir "$RUN" --stage s2 --json
 ```

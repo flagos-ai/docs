@@ -24,7 +24,7 @@ Use it when the task is optimization; use the plain CLI when the task is
 | `assets/examples/plan.json` | A plan the state machine accepts. |
 
 The CLI half lives in the package (`src/flagmega/optimize/`), so it is tested
-with the rest of the compiler; `tests/optimize/test_skill.py` checks that every
+with the rest of the compiler; `src/flagmega/optimize/workflow/tests/test_skill.py` checks that every
 command the skill prints parses and that the example plan is accepted.
 
 ## Roles
@@ -75,7 +75,7 @@ Every stage boundary is a command the state machine checks; see
 Long runs drift: the orchestrator forgets the flow or polls a job instead of
 waiting for it. The project's committed Claude Code hooks
 (`.claude/settings.json`, implemented by the stdlib-only
-`src/flagmega/optimize/hook.py`) keep it on track while a run is active:
+`src/flagmega/optimize/harness/hook.py`) keep it on track while a run is active:
 
 | Hook | Does |
 | --- | --- |
@@ -120,6 +120,7 @@ The skill inherits the [agent guardrails](README.md#guardrails). In addition:
 - A gain inside the noise band is a tie, and is reported as one.
 - A number from another device is a different result, not a comparison.
 - Figures come from `flagmega opt figures collect`, never from a hand-written source.
+- Measured tile/warp/maxnreg schedule wins are promoted into `targets/<vendor>/<arch>.toml` (`[[schedule_rules]]`) via `flagmega opt tuning export` and verified with `flagmega opt tuning validate`.
 
 ## Next
 

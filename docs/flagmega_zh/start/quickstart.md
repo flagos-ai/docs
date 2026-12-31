@@ -1,14 +1,14 @@
-# 快速开始：五分钟上手 IR
+# 快速开始：五分钟体验 IR
 
-**你将获得：** 一个用 Python 构建、已 verify 并 inspect 的小 IR checkpoint，以及两个变体之间
-的 `diff` 演练。**不需要 GPU、不需要 checkpoint、不需要权重。** **耗时：** 5 分钟。
+**目标：** 通过 Python 构建一个 IR checkpoint，完成验证、检查、编辑为另一变体并执行语义
+`diff`。**无需 GPU、无需模型 checkpoint、无需权重。**
 
-前置：[安装](installation.md)。包必须可 import；`verify` 与 `inspect` 不需要 GPU。
+前置条件：已安装 FlagMega（见[安装](installation.md)）。
 
-## 1. 构建一个 module
+## 1. 构建 IR checkpoint
 
-IR 就是普通 Python。`IRBuilder` 记录带类型的变量与调用；`emit_module` 写出一个可编辑的
-checkpoint。
+FlagMega IR 就是普通 Python 代码：`IRBuilder` 记录带类型的变量和算子调用，`emit_module`
+写出可独立加载的 checkpoint 文件。
 
 ```sh
 python - <<'PY'
@@ -23,88 +23,58 @@ ir.emit_module(builder.build(entry="main"), "silu.py")
 PY
 ```
 
-`silu.py` 不是 JSON dump。它是一个 Python 文件，加载时会重建该 module：先是类型定义，然后是
-builder 调用，最后是入口函数。用编辑器打开它，你会看到 `DIALECT`、`STAGE`、parent
-semantic hash，以及普通的函数调用。
+打开 `silu.py` 可直接看到 `DIALECT`、`STAGE`、语义哈希以及普通 builder 调用。
 
-> 只加载你信任的 checkpoint。加载会执行该文件里的 Python builder。
+> 只加载你信任的 checkpoint。加载过程会执行文件中的 Python builder 代码。
 
-## 2. Verify
+## 2. 验证并检查模块
+
+校验 schema、SSA 形式与 stage/dialect 边界，随后查看元数据与配方：
 
 ```sh
-flagmega verify silu.py
+flagmega verify silu.py --expect-stage imported --expect-dialect high_level
+flagmega inspect silu.py --json
 ```
 
-该命令加载 module、检查其 schema 与 SSA 形式，并打印摘要：
+`verify` 确认模块合法并断言其处于预期边界（防止恢复编译时改错文件），并返回结构化摘要：
 
 ```json
 {
   "schema": "flagmega.cli/v1",
   "ok": true,
   "command": "verify",
-  "input_semantic_hash": "…",
-  "module": {
-    "stage": "imported",
-    "dialect": "high_level",
-    "entry": "main",
-    "nodes": 2,
-    "functions": 1,
-    "selections": 0
-  }
+  "module": {"stage": "imported", "dialect": "high_level", "entry": "main", "nodes": 2, "functions": 1, "selections": 0}
 }
 ```
 
-`verify --expect-stage imported --expect-dialect high_level` 断言你以为所在的那个边界。
-agent 就是靠它在 resume 之前发现「我改错文件了」。
+`inspect` 还会输出 metadata、`constant_recipes` 与 `selection_points`（该两节点模块中为 0）；
+去掉 `--json` 即输出格式化 JSON。
 
-## 3. Inspect
+## 3. 编辑、对比并再次验证
 
-```sh
-flagmega inspect silu.py
-flagmega inspect silu.py --json
-```
-
-`inspect` 额外给出 module metadata、常量 recipe 与 selection point。普通形式已经是格式化的
-JSON；`--json` 给出单行的机器形式。selection point 是后续 `select` 命令可以覆盖的决策——
-在这个两个节点的 module 里一个都没有。
-
-## 4. 比较两个变体
-
-把同一个 module 里的 `math.silu` 换成 `math.sigmoid` 再构建一次，然后 diff 两个 checkpoint：
+将 `math.silu` 替换为 `math.sigmoid` 得到第二个变体，执行语义 `diff` 并重新校验：
 
 ```sh
-python - <<'PY'
-from flagmega import ir
-
-builder = ir.IRBuilder(dialect="high_level", stage="imported")
-tensor = ir.tensor_type("bfloat16", [1, 128])
-x = builder.var("x", tensor, id="x")
-y = builder.call("math.sigmoid", [x], tensor, id="y")
-builder.function("main", [x], [y])
-ir.emit_module(builder.build(entry="main"), "sigmoid.py")
-PY
-
+sed 's/math\.silu/math.sigmoid/g' silu.py > sigmoid.py
 flagmega diff silu.py sigmoid.py
+flagmega verify sigmoid.py --expect-stage imported --expect-dialect high_level
 ```
 
-diff 会报告变化的节点、semantic hash，以及两个 module 是否相等。它比较的是节点数据与常量
-recipe，而不是渲染后的文本，所以纯格式改动不会被报成语义变化。
+`flagmega diff` 比较的是节点语义与常量配方而非文本排版，因此纯格式化改动不会被报为语义变更。
 
-## 字段含义
+## 关键字段说明
 
 | 字段 | 含义 |
 | --- | --- |
-| `stage` | module 所在的流水线边界。`imported` 是起点，`bufferized_tir` 是终点。 |
-| `dialect` | IR 家族。图 IR 用 `high_level`，tensor IR 用 `tir`，分配之后是 `bufferized_tir`。 |
-| `semantic_hash` | module 语义的内容哈希。resume 与 provenance 通过它串起来。 |
-| `nodes` | module 各函数中的操作数量。 |
-| `selection_points` | 可 inspect 或覆盖的决策（分布、kernel 实现）。 |
-| `constant_recipes` | 常量/权重预处理如何描述，且不加载权重。 |
+| `stage` | 流水线边界（从起点 `imported` 到代码生成前的 `bufferized_tir`）。 |
+| `dialect` | IR 方言家族：计算图 `high_level`、张量 IR `tir` 或缓冲区化 `bufferized_tir`。 |
+| `semantic_hash` | 模块语义的内容哈希，用于 resume 与溯源校验。 |
+| `nodes` | 模块各函数中的操作节点总数。 |
+| `selection_points` | 可通过 `select` 查看或覆盖的编译决策（分布策略、kernel 实现）。 |
+| `constant_recipes` | 常量/权重预处理配方，无需实际加载权重。 |
 
-## 5. 继续
+## 下一步
 
-你现在手上已经是编译器其余部分搬运的那个工作单元。下一步是真实 checkpoint：
-
-- [第一个模型](first-model.md) —— 导入、编译、verify、运行。
-- [IR](../design/01-ir-and-dialects.md) —— 完整模型：dialect、builder、文本 dump 与哈希。
-- [编辑与继续](../guides/edit-and-resume.md) —— 在边界停下编译并修改它。
+- [跑通第一个模型](first-model.md) —— 在 GPU 上端到端导入、编译、校验并运行真实模型。
+- [IR 与方言](../design/01-ir-and-dialects.md) —— 完整 IR 模型、builder 与哈希机制。
+- [编辑与恢复](../guides/edit-and-resume.md) —— 在真实编译的阶段边界停下并修改 IR。

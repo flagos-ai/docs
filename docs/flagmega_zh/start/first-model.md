@@ -1,94 +1,58 @@
-# 你的第一个模型
+# 跑通第一个模型
 
-**你将获得：** 针对真实 checkpoint 编译并 verify 过的 artifact，以及在 GPU 上跑通的一步
-batch-one decode，包含 logits 与 greedy 下一个 token。**耗时：** 20–40 分钟，大部分花在第一次
-编译上。
+**目标：** 将真实模型 checkpoint 编译为经过校验的 GPU 可执行 artifact，运行一步 decode，并
+读取 logits 与 paged KV 状态。
 
-本页使用 H800 上的 Llama 3.2 1B Instruct BF16。同样的路径适用于其他受支持家族（配上匹配的
-target）；具体命令见[示例](https://github.com/flagos-ai/FlagMega/blob/main/examples/README.md)。
+前置条件：已安装对应后端的 FlagTree 与 FlagMega（见[安装](installation.md)）、本地
+`safetensors` checkpoint（下文以 H800 / `nvidia-sm90` 上的 Llama 3.2 1B Instruct BF16 为例）
+以及空闲 GPU。若想无 GPU 体验 IR 基础流程，请先阅读[快速开始](quickstart.md)；其余模型与
+目标的命令见[示例目录](https://github.com/flagos-ai/FlagMega/blob/main/examples/README.md)。
 
-## 开始之前
+## 1. 编译可执行 Artifact
 
-- 已安装对应后端的 FlagTree 与 FlagMega —— [安装](installation.md)。
-- 一个本地 checkpoint。本页使用：包含 `config.json` 与权重的 Llama 3.2 1B Instruct BF16
-  `safetensors` 目录。请按发布方条款获取。
-- 一张空闲 GPU。显式设置 `CUDA_VISIBLE_DEVICES`（AMD 上是 `HIP_VISIBLE_DEVICES`）。
-
-CLI 默认 `--target nvidia-sm90`；在脚本里每次都显式传 target。
-
-## 1. 导入并 inspect
-
-导入整个 decoder，而不只是 layer 0：
+显式指定 GPU（AMD 平台设 `HIP_VISIBLE_DEVICES`），并在脚本中始终传入 `--target`（默认
+`nvidia-sm90`）。`--bucket decode` 编译有界动态解码器的单 token 执行点，`--emit-executable`
+会同时生成已编译 kernel、`ir/final.py`、manifest 与打包只读权重：
 
 ```sh
 export CUDA_VISIBLE_DEVICES=0
 CHECKPOINT=/path/to/Llama-3.2-1B-Instruct
 WORK_DIR="$(mktemp -d)"
 
-flagmega import --model "$CHECKPOINT" --full-model \
-    --output "$WORK_DIR/imported.py"
-
-flagmega verify "$WORK_DIR/imported.py" --expect-stage imported
-flagmega inspect "$WORK_DIR/imported.py" | head -40
-```
-
-导入器产出一个有界的动态 decoder。本演练中用 `--bucket decode` 编译它的单 token 点。
-
-`inspect` 显示 stage、dialect、节点数、metadata、常量 recipe 与 selection point。在这个边界上
-还没有分布或 kernel 选择——那些要等流水线提出之后才出现。
-
-## 2. 编译
-
-一条命令完成端到端导入与编译：
-
-```sh
 flagmega compile --model "$CHECKPOINT" --full-model --bucket decode \
     --target nvidia-sm90 --emit-executable --output "$WORK_DIR/artifact"
 ```
 
-或者编译你刚 inspect 过的 IR checkpoint：
+若想在编译前先检查或编辑导入后的 IR，可拆分步骤并同时传入 `--input` 与 `--checkpoint`
+（含只读权重缓冲区时必填）：
 
 ```sh
+flagmega import --model "$CHECKPOINT" --full-model --output "$WORK_DIR/imported.py"
 flagmega compile --input "$WORK_DIR/imported.py" --checkpoint "$CHECKPOINT" \
     --target nvidia-sm90 --emit-executable --output "$WORK_DIR/artifact"
 ```
 
-对于带只读权重 buffer 的已编辑 `--input` IR，`--checkpoint` 是必需的：编译器需要源权重来
-物化打包镜像。`--emit-executable` 要求生成 kernel；不带它你得到的是 compiler-IR artifact。
+重复构建可加 `--rdata-cache-dir "$WORK_DIR/cache"` 复用打包权重镜像。完整 import → rewrite →
+select → lower → emit 阶段说明见[阶段参考](../reference/stages.md)。
 
-第一次编译较慢，因为 FlagTree 要编译一次 kernel。重复构建可以用
-`--rdata-cache-dir "$WORK_DIR/cache"` 复用打包镜像。
+## 2. 校验 Artifact
 
-### 编译做了什么
-
-| 阶段 | 发生了什么 |
-| --- | --- |
-| Import | `config.json` 分派到 Llama 导入器；图变成带类型的 Python IR。 |
-| Rewrite | 门控/注意力分解、norm/stat 融合、打包与常量处理。 |
-| Select | 为 `nvidia-sm90` 提出并选定了分布与 kernel 实现。 |
-| Lower | 选定的图变成 TIR，随后是 buffer plan 与调用调度。 |
-| Emit | 生成的 kernel、`ir/final.py`、manifest 与打包好的只读权重。 |
-
-确切的阶段列表及其输入/输出状态见[阶段参考](../reference/stages.md)。
-
-## 3. Verify artifact
+每次运行前（以及跨机拷贝后）务必执行校验：
 
 ```sh
 flagmega artifact verify "$WORK_DIR/artifact"
 ```
 
-Verification 加载 manifest 与最终 IR，检查每个记录的 section 都存在且一致。运行前做一次，
-在机器之间搬运 artifact 之后再做一次。目录布局见 [Artifact 格式](../reference/artifact-format.md)。
+校验会核对 manifest、最终 IR 以及每个登记 section 的摘要。目录结构见
+[Artifact 格式](../reference/artifact-format.md)。
 
-## 4. 跑一步 decode
+## 3. 运行一步 Decode
 
-创建一个 `int32` 的单 token id 张量，然后运行 artifact：
+写入单个 `int32` token id 张量并在 GPU 上运行 artifact：
 
 ```sh
 python - "$WORK_DIR/input.pt" <<'PY'
-import sys
-import torch
-
+import sys, torch
 torch.save(torch.tensor([128000], dtype=torch.int32), sys.argv[1])
 PY
 
@@ -96,41 +60,41 @@ flagmega artifact run "$WORK_DIR/artifact" --input "$WORK_DIR/input.pt" \
     --device cuda:0 --output "$WORK_DIR/output.pt"
 ```
 
-`--steps` 让有状态 artifact 跑多步。一个输入配 `--steps 3` 时，同一个张量在每一步复用；三个
-输入时，每个张量就是一步。paged KV state 在步与步之间延续。
+传入 `--steps N` 可执行多步有状态推理：提供 1 份输入时每步复用该张量，提供 N 份输入时逐份消费，
+paged KV 状态会在各步间自动传递。
 
-## 5. 读结果
+## 4. 读取 Logits 与 KV 状态
 
 ```sh
 python - "$WORK_DIR/output.pt" <<'PY'
-import sys
-import torch
+import sys, torch
 
 output = torch.load(sys.argv[1], weights_only=True)
 assert torch.isfinite(output["logits"]).all()
 print("next token:", output["next_token"].item())
 print("logits shape:", tuple(output["logits"].shape))
+print("keys:", sorted(output.keys()))
 PY
 ```
 
-保存的输出包含 logits、greedy 下一个 token，以及这一步之后的 paged KV cache。next token 是
-host 可读的标量；logits 让你能对照参考实现，而不是只信 token id。
+`output.pt` 包含 `logits`（可用于与参考实现做数值核对）、主机端可读的贪心 `next_token`，
+以及执行本步后更新的 paged KV cache 状态。
 
-## 失败时
+## 常见报错
 
-| 报错 | 可能原因 | 处理 |
+| 报错 | 常见原因 | 解决方法 |
 | --- | --- | --- |
-| `FlagMega has no full-model importer for architectures=…` | 家族不受支持，或 `config.json` 在别处 | 查根 README 的支持表；把 `--model` 指向含 `config.json` 的目录。 |
-| `Importer dispatch is ambiguous` | 有两个导入器 spec 匹配该 config | 上报；registry 要求唯一匹配。 |
-| `Executable artifacts with readonly-data buffers require a checkpoint` | 用 `--emit-executable` 编译了已编辑 IR 但没给 `--checkpoint` | 加上 `--checkpoint`。 |
-| `Unknown FlagMega target` | 拼写错误，或该 target 不在本次构建里 | `python -m flagmega --help` 列出可接受的 target。 |
-| 打包时内存不足 | 权重镜像加源 checkpoint 超出内存 | 使用 `--rdata-cache-dir`、关掉其他任务，或先编译一个 layer。 |
-| 换 codegen 后 `artifact verify` 失败 | 生成的源码过期 | 重新生成 artifact；不要手改生成的源码。 |
+| `FlagMega has no full-model importer for architectures=…` | 模型家族不受支持或路径错误 | 对照根目录 README 支持表，将 `--model` 指向包含 `config.json` 的目录。 |
+| `Importer dispatch is ambiguous` | 多个导入器规格同时匹配 | 请上报缺陷；注册表分派必须唯一。 |
+| `Executable artifacts with readonly-data buffers require a checkpoint` | `--input` IR 加 `--emit-executable` 但缺少源权重 | 补充 `--checkpoint "$CHECKPOINT"`。 |
+| `Unknown FlagMega target` | 拼写错误或构建未包含该 target | 运行 `python -m flagmega --help` 查看受支持的 target。 |
+| 打包阶段 OOM | 源权重与打包镜像同时超出主机内存 | 使用 `--rdata-cache-dir`、释放内存或先编译单层验证。 |
+| 编辑后 `artifact verify` 失败 | 生成源码过期 | 重新生成 artifact，切勿手改生成文件。 |
 
-更多见[故障排查](../troubleshooting.md)。
+更多排查见[故障排查](../troubleshooting.md)。
 
 ## 下一步
 
-- [编辑与继续](../guides/edit-and-resume.md) —— 在决策之前停下、改掉它、继续。
-- [Artifact](../guides/artifacts.md) —— 目录里有什么，以及如何用程序运行它。
-- [服务](../guides/serving.md) —— 把 artifact 变成带指标的 chat 会话。
+- [编辑与恢复](../guides/edit-and-resume.md) —— 在决策前停下、覆盖方案并恢复编译。
+- [Artifact 产物](../guides/artifacts.md) —— 产物目录构成与 Python 运行时加载。
+- [服务部署](../guides/serving.md) —— 将 artifact 接入 HTTP 服务或交互式对话。
