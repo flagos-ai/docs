@@ -6,7 +6,7 @@
 **前置条件。** 先读[流水线与选择](02-pipeline-and-selection.md)和
 [厂商接入](../vendors/index.md)。`flagmega query` 命令需要一份源码 checkout。
 
-```mermaid
+```{mermaid}
 flowchart LR
   H["CompilerHost"] --> T["Target · compile policy"]
   M["TargetMachine · capabilities and topology"] --> T
@@ -52,8 +52,8 @@ ESP32-P4 时钟上记录算子时间戳。
 从共享 helper 往上读这些层级。跨类别的 renderer 导入指向下方层级，而同一类别内部的
 导入必须保持无环。
 
-```mermaid
-flowchart TD
+```{mermaid}
+flowchart TB
   H["matmul · attention · recurrent · moe · residual · embedding · sampling"]
   Q["quantized · norm"]
   E["tensor · elementwise"]

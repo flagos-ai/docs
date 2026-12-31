@@ -41,7 +41,7 @@ compiler's decisions; you can open the decision, change it, and continue from wh
 | **Agent-ready by construction** | Every command has a stable JSON envelope (`flagmega.cli/v1`) and typed exit codes. `AGENTS.md`, `llms.txt`, and the `flagmega-developer` skill give an agent a short contract; `flagmega opt` enforces the optimization workflow in code. |
 | **Proof, not adjectives** | Examples ship measured numbers, matched baselines, and artifacts you can inspect. Where the result is a tie, it is reported as a tie. |
 
-```mermaid
+```{mermaid}
 flowchart LR
   A["Checkpoint<br/>safetensors / GGUF"] --> B["Import<br/>typed Python IR"]
   B --> C["Rewrite<br/>decompose · fuse · pack"]

@@ -7,7 +7,7 @@ bufferized TIR through artifact verification to backend selection and device adm
 [artifact guide](../guides/artifacts.md). The verification command assumes you have the path
 to a locally built, trusted artifact.
 
-```mermaid
+```{mermaid}
 flowchart LR
   IR["Bufferized TIR"] --> P["abi.package/v1 · calls, buffers, schedule"]
   IR --> L["abi.programs/v1 · backend launch facts"]
@@ -53,7 +53,7 @@ packaged contract and emitted code are generated together.
 
 ### Runtime hosts compose peers
 
-```mermaid
+```{mermaid}
 classDiagram
   class BaseCallGraphRuntime
   class TritonCallGraphRuntime

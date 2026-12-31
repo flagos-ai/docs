@@ -7,7 +7,7 @@
 [artifact 指南](../guides/artifacts.md)。校验命令假设你手上已有一个本地构建、来源
 可信的 artifact 的路径。
 
-```mermaid
+```{mermaid}
 flowchart LR
   IR["Bufferized TIR"] --> P["abi.package/v1 · calls, buffers, schedule"]
   IR --> L["abi.programs/v1 · backend launch facts"]
@@ -52,7 +52,7 @@ IR 与 ABI 之间的这种重复，给了 reader 一份独立的一致性检查�
 
 ### 运行时 host 组合对等体
 
-```mermaid
+```{mermaid}
 classDiagram
   class BaseCallGraphRuntime
   class TritonCallGraphRuntime

@@ -6,7 +6,7 @@ into a typed checkpoint and review a fusion or dialect change at its ownership b
 **Prerequisites.** Read [System layering](00-architecture.md). Use the [quickstart](../start/quickstart.md) to obtain
 a small trusted checkpoint for the verification command below.
 
-```mermaid
+```{mermaid}
 flowchart LR
   Core["L1 · Neutral operator declarations"]
   Dialect["L4 · Dialect operator declarations"]
@@ -91,7 +91,7 @@ specific result field. That binding carries the placement of casts or activation
 the checkpoint, so a reviewer can follow an observable rounding boundary to the producer
 or consumer that implements it.
 
-```mermaid
+```{mermaid}
 flowchart LR
   X["Typed input"] --> Pre["PreOp · typed conversion"]
   Pre --> Op["Registered operator"]

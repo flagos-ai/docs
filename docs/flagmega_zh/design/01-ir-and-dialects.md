@@ -6,7 +6,7 @@
 **前置条件。** 阅读[系统分层](00-architecture.md)。用[快速开始](../start/quickstart.md)
 拿到一个小的可信 checkpoint，用于下面的校验命令。
 
-```mermaid
+```{mermaid}
 flowchart LR
   Core["L1 · Neutral operator declarations"]
   Dialect["L4 · Dialect operator declarations"]
@@ -83,7 +83,7 @@ dialect 算子模块可以使用中性 IR，并在自己的 dialect 内组合算
 结果字段。这种绑定把类型转换或激活的放置贯穿 checkpoint，因此评审者可以把一个可观测
 的舍入边界追到实现它的生产者或消费者。
 
-```mermaid
+```{mermaid}
 flowchart LR
   X["Typed input"] --> Pre["PreOp · typed conversion"]
   Pre --> Op["Registered operator"]

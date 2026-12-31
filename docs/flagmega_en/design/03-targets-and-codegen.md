@@ -6,7 +6,7 @@ capabilities through a catalog and renderer to the execution package.
 **Prerequisites.** Read [Pipeline and selection](02-pipeline-and-selection.md) and
 [vendor integration](../vendors/index.md). Use a source checkout for the `flagmega query` commands.
 
-```mermaid
+```{mermaid}
 flowchart LR
   H["CompilerHost"] --> T["Target · compile policy"]
   M["TargetMachine · capabilities and topology"] --> T
@@ -55,8 +55,8 @@ requirements must reach bufferization before a renderer consumes them.
 Read the levels from shared helpers upward. Cross-category renderer imports point down
 the levels, and imports within a category must remain acyclic.
 
-```mermaid
-flowchart TD
+```{mermaid}
+flowchart TB
   H["matmul · attention · recurrent · moe · residual · embedding · sampling"]
   Q["quantized · norm"]
   E["tensor · elementwise"]

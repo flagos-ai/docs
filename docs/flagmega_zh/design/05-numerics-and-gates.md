@@ -6,7 +6,7 @@ agent 引导到某次改动所对应的源码与检查上。
 **前置条件。** 先读 [artifact 评审](04-abi-artifacts-and-runtime.md)。使用 `opt gate`
 时，用一个已有[优化运行](../agents/skill.md)的工作目录。
 
-```mermaid
+```{mermaid}
 flowchart LR
   I["Import profile"] --> IR["IR rounding and quantization choices"]
   IR --> M["Versioned materialization"]

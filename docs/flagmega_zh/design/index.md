@@ -7,16 +7,31 @@
 浏览器端可以走完整个流程。CLI 示例需要一个源码 checkout 和
 [FlagMega 安装](../start/installation.md)。
 
-```mermaid
-flowchart TD
-  L6["L6 · Hosts, CLI, serving, query"]
-  L5["L5 · Call graph, adapters, device HAL"]
-  L4["L4 · Dialects, importers, targets, backends"]
-  R["L4 · Artifact reader"]
-  L3["L3 · Common passes, stages, selection"]
-  L2["L2 · ABI, evaluator, rewrites, e-graph"]
-  L1["L1 · Typed IR and extension contracts"]
-  L0["L0 · I/O and integrity"]
+```{mermaid}
+flowchart TB
+  subgraph S6["L6 · Hosts, CLI, serving, query"]
+    L6["Hosts, CLI, serving, query"]
+  end
+  subgraph S5["L5 · Call graph, adapters, device HAL"]
+    L5["Call graph, adapters, device HAL"]
+  end
+  subgraph S4["L4 · Dialects, importers, targets, backends · Artifact reader"]
+    direction LR
+    L4["Dialects, importers, targets, backends"]
+    R["Artifact reader"]
+  end
+  subgraph S3["L3 · Common passes, stages, selection"]
+    L3["Common passes, stages, selection"]
+  end
+  subgraph S2["L2 · ABI, evaluator, rewrites, e-graph"]
+    L2["ABI, evaluator, rewrites, e-graph"]
+  end
+  subgraph S1["L1 · Typed IR and extension contracts"]
+    L1["Typed IR and extension contracts"]
+  end
+  subgraph S0["L0 · I/O and integrity"]
+    L0["I/O and integrity"]
+  end
 
   L6 --> L5 & L4
   L5 -->|"reads package"| R
