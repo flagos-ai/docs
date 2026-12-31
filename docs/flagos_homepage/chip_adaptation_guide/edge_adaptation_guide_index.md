@@ -18,5 +18,4 @@ edge/07_quality_metrics/index.md
 edge/08_tools_and_skills/skill_catalog.md
 edge/09_promotion_criteria/index.md
 edge/10_risks_and_maintenance/index.md
-edge/04_adaptation_plan/stage_09_developer_tools.md
 ```

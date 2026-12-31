@@ -18,5 +18,4 @@ cloud/07_quality_metrics/index.md
 cloud/08_tools_and_skills/skill_catalog.md
 cloud/09_promotion_criteria/index.md
 cloud/10_risks_and_maintenance/index.md
-cloud/04_adaptation_plan/stage_09_developer_tools.md
 ```
