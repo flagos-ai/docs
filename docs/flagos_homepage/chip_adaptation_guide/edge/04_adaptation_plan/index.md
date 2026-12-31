@@ -16,5 +16,5 @@ stage_03_flaggems.md
 stage_05_validation.md
 stage_05_release.md
 stage_06_image_build.md
-../11_developer_tools/index.md
+stage_09_developer_tools.md
 ```

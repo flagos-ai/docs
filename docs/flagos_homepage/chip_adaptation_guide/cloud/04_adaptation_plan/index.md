@@ -18,5 +18,5 @@ stage_05_validation.md
 stage_06_release.md
 stage_07_kernelgen.md
 stage_08_image_build.md
-../11_developer_tools/index.md
+stage_09_developer_tools.md
 ```
