@@ -1058,7 +1058,7 @@ if html_theme == "pydata_sphinx_theme":
         )
     else:
         html_theme_options["announcement"] = (
-            'FlagOS docs include <code>llms.txt</code> for AI coding assistants — '
+            'FlagOS docs now include <code>llms.txt</code> for AI coding assistants — '
             '<code class="flagos-llms-url"></code>'
             '<button class="flagos-copy-btn" type="button">Copy URL</button>'
         )
