@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" role="img" aria-labelledby="whitebox-ir-title whitebox-ir-desc">
+  <title id="whitebox-ir-title">White-Box Static Memory Planning, Dual Backends, and Static Bottleneck Scanners</title>
+  <desc id="whitebox-ir-desc">Typed Python IR lowers to a zero-dynamic-allocation Bufferized TIR physical memory pool feeding Triton/TLE and C++/FTT backends, paired with launch-graph, TTGIR, and cubin static analyzers.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.6; }
+      .pool { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.8; }
+      .mem-a { fill: #c7d2fe; stroke: #4f46e5; stroke-width: 1.2; }
+      .mem-b { fill: #99f6e4; stroke: #0d9488; stroke-width: 1.2; }
+      .mem-kv { fill: #fde68a; stroke: #d97706; stroke-width: 1.2; }
+      .mem-rd { fill: #e2e8f0; stroke: #475569; stroke-width: 1.2; }
+      .be-tle { fill: #f0fdfa; stroke: #0d9488; stroke-width: 1.8; }
+      .be-cpp { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; }
+      .scan-box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+      .bad { fill: #fff1f2; stroke: #fda4af; stroke-width: 1.3; }
+      .good { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.3; }
+      .title { font: 700 20px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .h2 { font: 700 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .txt { font: 400 11.5px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .bold { font: 700 12px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #334155; }
+      .pill { font: 700 11px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #ffffff; }
+    </style>
+    <marker id="arrow-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="1104" height="484" rx="16" class="bg"/>
+  <text x="36" y="42" class="title">White-Box Static Memory Pool, Dual Backends &amp; Static Bottleneck Scanners</text>
+  <text x="36" y="64" class="subtitle">One compile-time memory plan feeds both backends; static scanners pinpoint HBM round-trips, layout shuffles, and register spills</text>
+
+  <!-- TOP ROW: IR -> Static Pool -> Dual Backends -->
+  <rect x="36" y="86" width="236" height="178" rx="12" class="panel"/>
+  <rect x="52" y="100" width="154" height="22" rx="5" fill="#4f46e5"/>
+  <text x="129" y="115" text-anchor="middle" class="pill">HIGH-LEVEL PYTHON IR</text>
+  <text x="52" y="142" class="bold">Explicit Fusion &amp; Numerics</text>
+  <text x="52" y="162" class="mono">RMSNorm → MatMul → SiLU</text>
+  <text x="52" y="182" class="mono">@fm.fusion boundary in IR</text>
+  <text x="52" y="204" class="txt">• Rounding contract sealed in IR</text>
+  <text x="52" y="222" class="txt">• Hardware-agnostic L1 core</text>
+  <text x="52" y="240" class="txt">• Diffable &amp; editable .py dump</text>
+
+  <line x1="272" y1="175" x2="310" y2="175" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow-b)"/>
+
+  <rect x="316" y="86" width="430" height="178" rx="12" class="pool"/>
+  <rect x="332" y="100" width="268" height="22" rx="5" fill="#4f46e5"/>
+  <text x="466" y="115" text-anchor="middle" class="pill">BUFFERIZED TIR · STATIC MEMORY POOL</text>
+  <text x="332" y="140" class="txt">Zero runtime dynamic allocation · non-overlapping lifetimes share offsets</text>
+
+  <!-- Memory pool bars -->
+  <rect x="332" y="154" width="142" height="58" rx="6" class="mem-a"/>
+  <text x="403" y="178" text-anchor="middle" class="bold">Buf A (reused)</text>
+  <text x="403" y="198" text-anchor="middle" class="mono">0 .. 32 MB</text>
+
+  <rect x="480" y="154" width="84" height="58" rx="6" class="mem-b"/>
+  <text x="522" y="178" text-anchor="middle" class="bold">Buf B</text>
+  <text x="522" y="198" text-anchor="middle" class="mono">32 .. 48</text>
+
+  <rect x="570" y="154" width="82" height="58" rx="6" class="mem-kv"/>
+  <text x="611" y="178" text-anchor="middle" class="bold">KV / State</text>
+  <text x="611" y="198" text-anchor="middle" class="mono">pinned</text>
+
+  <rect x="658" y="154" width="72" height="58" rx="6" class="mem-rd"/>
+  <text x="694" y="178" text-anchor="middle" class="bold">rdata</text>
+  <text x="694" y="198" text-anchor="middle" class="mono">weights</text>
+
+  <text x="332" y="236" class="mono">abi.package/v1 · launch_contract_sha256 · BaseCallGraphRuntime</text>
+  <text x="332" y="252" class="txt">Peak VRAM locked at compile time; compiler-free L5 runtime execution</text>
+
+  <line x1="746" y1="142" x2="788" y2="128" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow-b)"/>
+  <line x1="746" y1="208" x2="788" y2="222" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow-b)"/>
+
+  <!-- Dual Backends -->
+  <rect x="794" y="86" width="290" height="82" rx="10" class="be-tle"/>
+  <text x="810" y="110" class="h2">Triton + TLE Backend</text>
+  <text x="810" y="130" class="txt">NVIDIA · AMD RDNA · Ascend · Iluvatar</text>
+  <text x="810" y="150" class="mono">TMA · WGMMA · SM90 PDL · async pipeline</text>
+
+  <rect x="794" y="182" width="290" height="82" rx="10" class="be-cpp"/>
+  <text x="810" y="206" class="h2">C++ + FTT Backend</text>
+  <text x="810" y="226" class="txt">Edge NPUs &amp; custom C++ device compilers</text>
+  <text x="810" y="246" class="mono">AOT shared lib · static-shape &lt;ftt/ftt.h&gt;</text>
+
+  <!-- BOTTOM ROW: 3 Static Scanners -->
+  <rect x="36" y="286" width="336" height="186" rx="12" class="scan-box"/>
+  <rect x="52" y="300" width="176" height="22" rx="5" fill="#4f46e5"/>
+  <text x="140" y="315" text-anchor="middle" class="pill">1. LAUNCH GRAPH (kernel/*)</text>
+  <text x="52" y="342" class="bold">Catch redundant HBM round-trips</text>
+  <rect x="52" y="354" width="304" height="44" rx="6" class="bad"/>
+  <text x="64" y="373" class="mono">✗ MatMul → HBM → Slice/SiLU → HBM</text>
+  <text x="64" y="390" class="txt">Detects standalone elementwise / reduce / slice</text>
+  <rect x="52" y="408" width="304" height="48" rx="6" class="good"/>
+  <text x="64" y="427" class="mono">✓ Fused MatMul + Slice + SiLU</text>
+  <text x="64" y="445" class="txt">Single launch, intermediate stays on-chip</text>
+
+  <rect x="392" y="286" width="336" height="186" rx="12" class="scan-box"/>
+  <rect x="408" y="300" width="166" height="22" rx="5" fill="#0d9488"/>
+  <text x="491" y="315" text-anchor="middle" class="pill">2. TTGIR (ttgir/*)</text>
+  <text x="408" y="342" class="bold">Catch hidden layout shuffles</text>
+  <rect x="408" y="354" width="304" height="44" rx="6" class="bad"/>
+  <text x="420" y="373" class="mono">✗ MMA layout → convert_layout → epilogue</text>
+  <text x="420" y="390" class="txt">Flags SMEM/register cross-lane shuffles</text>
+  <rect x="408" y="408" width="304" height="48" rx="6" class="good"/>
+  <text x="420" y="427" class="mono">✓ Aligned layout · 0 convert_layout</text>
+  <text x="420" y="445" class="txt">Pinned evidence verified by manifest SHA-256</text>
+
+  <rect x="748" y="286" width="336" height="186" rx="12" class="scan-box"/>
+  <rect x="764" y="300" width="184" height="22" rx="5" fill="#2563eb"/>
+  <text x="856" y="315" text-anchor="middle" class="pill">3. CUBIN / SASS (cubin/*)</text>
+  <text x="764" y="342" class="bold">Catch microarchitecture stalls</text>
+  <rect x="764" y="354" width="304" height="44" rx="6" class="bad"/>
+  <text x="776" y="373" class="mono">✗ Spills · 1-wave reg cap · 32b loads</text>
+  <text x="776" y="390" class="txt">Detects STL/LDL, occupancy cap &amp; broken PDL</text>
+  <rect x="764" y="408" width="304" height="48" rx="6" class="good"/>
+  <text x="776" y="427" class="mono">✓ 0 spills · LDG.E.128/TMA · ACQBULK/PREEXIT</text>
+  <text x="776" y="445" class="txt">Direct JSON diff via flagmega analyze diff</text>
+</svg>

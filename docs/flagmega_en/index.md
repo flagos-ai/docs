@@ -1,93 +1,135 @@
-# FlagMega
-
-FlagMega is a staged model compiler and runtime for [FlagTree](https://github.com/flagos-ai/FlagTree) — an agent-driven, multi-backend AI compiler from model to optimized megakernels.
-
-It imports a model checkpoint into typed Python IR, rewrites the graph, selects distribution and kernel implementations for the target, lowers to TIR, and plans runtime buffers. What it emits is an executable artifact: generated Triton (or C++) kernels, a manifest, and packed read-only weights.
-
-The difference is the **boundary**. Every compiler stage ends at a checkpoint you can read, diff, edit and resume — by hand, in CI, or by a coding agent. You do not have to accept the compiler's decisions: you can open the decision, change it, and continue from where it stopped.
-
-::::{grid} 1 1 2 2
-:gutter: 2
-
-:::{grid-item-card} Overview
-:link: overview/overview
-:link-type: doc
-
-What FlagMega is, the two-layer install model, and why the pipeline is editable.
-:::
-
-:::{grid-item-card} Installation
-:link: getting_started/install
-:link-type: doc
-
-Build the pinned FlagTree backend, then install the `flagmega` CLI.
-:::
-
-:::{grid-item-card} Quickstart
-:link: getting_started/quickstart
-:link-type: doc
-
-Build, verify and diff an IR checkpoint without a GPU; then compile and run a real model.
-:::
-
-:::{grid-item-card} Pipeline
-:link: user_guide/pipeline
-:link-type: doc
-
-Named stages, checked boundaries, and the three ways to drive the compiler.
-:::
-
-:::{grid-item-card} Targets
-:link: user_guide/targets
-:link-type: doc
-
-The target matrix, what a target owns, and the two codegen backends.
-:::
-
-:::{grid-item-card} Agent guide
-:link: user_guide/agent
-:link-type: doc
-
-Drive FlagMega from a coding agent: JSON contract, exit codes, guardrails.
-:::
-
-:::{grid-item-card} Serving
-:link: user_guide/serving
-:link-type: doc
-
-Pull hardware-matched artifacts and serve an Ollama-compatible HTTP API or run the interactive chat CLI.
-:::
-::::
-
-## Project links
-
-- **Repository**: [flagos-ai/FlagMega](https://github.com/flagos-ai/FlagMega)
-- **Compiler base**: [flagos-ai/FlagTree](https://github.com/flagos-ai/FlagTree)
-- **FEP**: [FEP-0163 FlagMega model compilation](https://github.com/flagos-ai/community/blob/main/fep/sig-compiler/0163-flagmega-model-compilation.md)
-- **License**: Apache-2.0
-
+---
+hide:
+  - navigation
+  - toc
 ---
 
+# FlagMega
+
+A white-box staged model compiler and runtime for FlagTree with typed Python IR, Triton/TLE
+and C++/FTT backends, 46 shared stop/edit/resume stages, and numerical and architecture checks.
+
+<div class="grid cards portal-cards" markdown>
+
+-   **[Run models and browse artifacts](models/index.md)**
+
+    Find your hardware and quantization, compare recorded benchmarks, and download a
+    FlagRelease build or reproduce it locally.
+
+-   **[Compile and optimize your model](start/installation.md)**
+
+    Import a checkpoint, [edit and resume Python IR](guides/edit-and-resume.md), or run
+    agent-driven experiments with [`flagmega opt`](agents/skill.md).
+
+-   **[Integrate a hardware backend](vendors/index.md)**
+
+    Connect an L4 target and codegen backend to an L5 device HAL with Triton/TLE or C++/FTT.
+
+-   **[Review architecture and code](design/index.md)**
+
+    Trace the L0–L6 boundaries, then explore the [Code Atlas](atlas/index.md) and
+    [Review Radar](atlas/radar.md).
+
+</div>
+
+## How FlagMega optimizes models
+
+FlagMega pairs a **46-stage white-box Python IR compiler** (stop, edit, verify, and resume at any stage) with a **dual-loop optimization harness** (`flagmega opt`): an outer whole-graph loop plans global fusion and static memory pools while an inner per-operator loop iterates in parallel on leased GPUs under four unwaivable gates.
+
+<figure class="review-figure" markdown>
+
+![Dual-loop whole-graph and per-operator optimization](assets/diagrams/dual-loop-optimization.svg)
+
+<figcaption markdown>Outer graph loop + inner parallel kernel loop with four unwaivable hard gates — see [Developer skill (`flagmega opt`)](agents/skill.md) and [Staged pipeline & gates](design/02-pipeline-and-selection.md).</figcaption>
+</figure>
+
+## Measured examples
+
+<div class="grid portal-showcase" markdown>
+
+<figure class="review-figure" markdown>
+
+[![BF16 decode benchmark on NVIDIA H800](models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)](models/llama3.2-1b-nvidia-h800-bf16.md)
+
+<figcaption markdown>[Llama 3.2 1B BF16 on H800](models/llama3.2-1b-nvidia-h800-bf16.md)</figcaption>
+</figure>
+
+<figure class="review-figure" markdown>
+
+[![Speculative decode benchmark on NVIDIA RTX 5060 Ti](models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)](models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md)
+
+<figcaption markdown>[Qwen3.8 27B IQ4_XS on RTX 5060 Ti](models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md)</figcaption>
+</figure>
+
+</div>
+
 ```{toctree}
-:caption: 📑 Release Notes
-:maxdepth: 5
+:caption: Start
+:maxdepth: 3
 :hidden:
 
-release_notes/release-notes.md
+start/installation.md
+start/quickstart.md
+start/first-model.md
 ```
 
 ```{toctree}
-:caption: 📚 Guides
-:maxdepth: 5
+:caption: Workflows
+:maxdepth: 3
 :hidden:
 
-overview/overview.md
-getting_started/install.md
-getting_started/quickstart.md
-user_guide/pipeline.md
-user_guide/ir.md
-user_guide/targets.md
-user_guide/agent.md
-user_guide/serving.md
-references/cli.md
+guides/import.md
+guides/edit-and-resume.md
+guides/artifacts.md
+guides/serving.md
+guides/benchmarking.md
+guides/distributed.md
+guides/hexagon.md
+```
+
+```{toctree}
+:caption: Agent Optimization
+:maxdepth: 3
+:hidden:
+
+agents/README.md
+agents/prompts.md
+agents/skill.md
+```
+
+```{toctree}
+:caption: Hardware Vendors
+:maxdepth: 3
+:hidden:
+
+vendors/index.md
+```
+
+```{toctree}
+:caption: Architecture & Atlas
+:maxdepth: 3
+:hidden:
+
+design/index.md
+guides/reviewing-changes.md
+design/00-architecture.md
+design/01-ir-and-dialects.md
+design/02-pipeline-and-selection.md
+design/03-targets-and-codegen.md
+design/04-abi-artifacts-and-runtime.md
+design/05-numerics-and-gates.md
+```
+
+```{toctree}
+:caption: Reference
+:maxdepth: 3
+:hidden:
+
+reference/cli.md
+reference/stages.md
+reference/artifact-format.md
+reference/environment.md
+faq.md
+troubleshooting.md
+community/qq.md
 ```
