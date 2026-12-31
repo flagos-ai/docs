@@ -988,6 +988,10 @@ else:
 
 # Common static paths
 html_static_path = ["_static", f"{docset}/_static"]
+if docset.endswith("_zh"):
+    html_static_path.append("atlas_zh/embed")
+else:
+    html_static_path.append("atlas/embed")
 html_css_files = ["custom.css", "homepage.css"]
 if docset == "flagos_homepage":
     html_css_files.append("guide.css")
