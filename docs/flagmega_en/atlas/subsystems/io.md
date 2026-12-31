@@ -137,194 +137,215 @@ Fan-in and fan-out count distinct internal module edges.
 
 ## Module inventory
 
-??? note "src/flagmega/_version.py"
+:::{admonition} src/flagmega/_version.py
+:class: dropdown
 
-    [`src/flagmega/_version.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/_version.py#L1)
+[`src/flagmega/_version.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/_version.py#L1)
 
-??? note "src/flagmega/errors.py"
+:::
 
-    [`src/flagmega/errors.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+:::{admonition} src/flagmega/errors.py
+:class: dropdown
 
-    Stable error types shared by the FlagMega compiler and CLI.
+[`src/flagmega/errors.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
 
-    **Classes**
+Stable error types shared by the FlagMega compiler and CLI.
 
-    - [`FlagMegaError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L8) · Bases `Exception` · Base class for errors with a stable machine-readable code.
-        - Fields `code = 'flagmega_error'`
-        - [`__init__(self, message: str, *, stage: str | None=None, node_id: str | None=None) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L13) · C901 1
-        - [`to_data(self) -> dict[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L18) · C901 1
-    - [`LintError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L27) · Bases `FlagMegaError`
-        - Fields `code = 'lint_error'`
-        - [`__init__(self, report: dict[str, object]) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L30) · C901 1
-    - [`IRSchemaError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L35) · Bases `FlagMegaError`
-        - Fields `code = 'ir_schema_error'`
-    - [`IRVerificationError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L39) · Bases `FlagMegaError`
-        - Fields `code = 'ir_verification_error'`
-    - [`StageError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L43) · Bases `FlagMegaError`
-        - Fields `code = 'stage_error'`
-    - [`UnsupportedSelectionError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L47) · Bases `FlagMegaError`
-        - Fields `code = 'unsupported_selection'`
-    - [`ReviewRequired`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L51) · Bases `FlagMegaError`
-        - Fields `code = 'review_required'`
-    - [`CheckpointError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L55) · Bases `FlagMegaError`
-        - Fields `code = 'checkpoint_error'`
-    - [`ArtifactError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L59) · Bases `FlagMegaError`
-        - Fields `code = 'artifact_error'`
-    - [`CodegenError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L63) · Bases `FlagMegaError`
-        - Fields `code = 'codegen_error'`
-    - [`RuntimeContractError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L67) · Bases `FlagMegaError`
-        - Fields `code = 'runtime_contract_error'`
-    - [`ImporterError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L71) · Bases `FlagMegaError`
-        - Fields `code = 'importer_error'`
-    - [`EvaluationError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L75) · Bases `FlagMegaError`
-        - Fields `code = 'evaluation_error'`
-    - [`NumpyMaterializationUnsupported`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L79) · Bases `EvaluationError` · One constant recipe requires semantic arithmetic outside raw storage.
-        - Fields `code = 'numpy_materialization_unsupported'`
+**Classes**
 
-??? note "src/flagmega/io/__init__.py"
+- [`FlagMegaError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L8) · Bases `Exception` · Base class for errors with a stable machine-readable code.
+    - Fields `code = 'flagmega_error'`
+    - [`__init__(self, message: str, *, stage: str | None=None, node_id: str | None=None) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L13) · C901 1
+    - [`to_data(self) -> dict[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L18) · C901 1
+- [`LintError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L27) · Bases `FlagMegaError`
+    - Fields `code = 'lint_error'`
+    - [`__init__(self, report: dict[str, object]) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L30) · C901 1
+- [`IRSchemaError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L35) · Bases `FlagMegaError`
+    - Fields `code = 'ir_schema_error'`
+- [`IRVerificationError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L39) · Bases `FlagMegaError`
+    - Fields `code = 'ir_verification_error'`
+- [`StageError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L43) · Bases `FlagMegaError`
+    - Fields `code = 'stage_error'`
+- [`UnsupportedSelectionError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L47) · Bases `FlagMegaError`
+    - Fields `code = 'unsupported_selection'`
+- [`ReviewRequired`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L51) · Bases `FlagMegaError`
+    - Fields `code = 'review_required'`
+- [`CheckpointError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L55) · Bases `FlagMegaError`
+    - Fields `code = 'checkpoint_error'`
+- [`ArtifactError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L59) · Bases `FlagMegaError`
+    - Fields `code = 'artifact_error'`
+- [`CodegenError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L63) · Bases `FlagMegaError`
+    - Fields `code = 'codegen_error'`
+- [`RuntimeContractError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L67) · Bases `FlagMegaError`
+    - Fields `code = 'runtime_contract_error'`
+- [`ImporterError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L71) · Bases `FlagMegaError`
+    - Fields `code = 'importer_error'`
+- [`EvaluationError`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L75) · Bases `FlagMegaError`
+    - Fields `code = 'evaluation_error'`
+- [`NumpyMaterializationUnsupported`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L79) · Bases `EvaluationError` · One constant recipe requires semantic arithmetic outside raw storage.
+    - Fields `code = 'numpy_materialization_unsupported'`
 
-    [`src/flagmega/io/__init__.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/__init__.py#L1)
+:::
 
-    Physical checkpoint storage and file integrity primitives.
+:::{admonition} src/flagmega/io/__init__.py
+:class: dropdown
 
-??? note "src/flagmega/io/artifact_paths.py"
+[`src/flagmega/io/__init__.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/__init__.py#L1)
 
-    [`src/flagmega/io/artifact_paths.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/artifact_paths.py#L1)
+Physical checkpoint storage and file integrity primitives.
 
-    Validate relative paths within a published artifact.
+:::
 
-    **Functions and methods**
+:::{admonition} src/flagmega/io/artifact_paths.py
+:class: dropdown
 
-    - [`resolve_artifact_path(root: str | Path, relative: str) -> Path`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/artifact_paths.py#L10) · C901 2
-    - [`_validate_relative_path(value: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/artifact_paths.py#L21) · C901 2
+[`src/flagmega/io/artifact_paths.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/artifact_paths.py#L1)
 
-    **Internal imports**
+Validate relative paths within a published artifact.
 
-    - [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+**Functions and methods**
 
-??? note "src/flagmega/io/checkpoint_storage.py"
+- [`resolve_artifact_path(root: str | Path, relative: str) -> Path`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/artifact_paths.py#L10) · C901 2
+- [`_validate_relative_path(value: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/artifact_paths.py#L21) · C901 2
 
-    [`src/flagmega/io/checkpoint_storage.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L1)
+**Internal imports**
 
-    Lazy access to safetensors and GGUF storage.
+- [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
 
-    **Classes**
+:::
 
-    - [`RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L41) · Physical checkpoint metadata with a canonical scalar dtype name.
-        - Fields `key: str`, `dtype_name: str`, `shape: tuple[int, ...]`, `source: str`, `data_offsets: tuple[int, int] | None = None`, `quant_type: str | None = None`, `physical_shape: tuple[int, ...] | None = None`
-        - [`__post_init__(self) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L52) · C901 9
-    - [`TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L76) · Verified contiguous tensor payload inside a local checkpoint shard.
-        - Fields `path: Path`, `offset: int`, `nbytes: int`, `quant_type: str | None = None`
-        - [`__post_init__(self) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L90) · C901 1
-        - [`_validate_limits(self) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L94) · C901 2
-        - [`read_bytes(self) -> bytes`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L105) · C901 2 · Read precisely the declared range.
-        - [`_from_resolved_shard(cls, path: Path, offset: int, nbytes: int)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L115) · C901 1 · Use SafetensorsStorage's already canonical, verified shard path.
-    - [`CheckpointStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L130) · Bases `Protocol` · Physical reads shared by importers, evaluators and artifact writers.
-        - [`config(self) -> Mapping[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L134) · C901 1
-        - [`keys(self) -> Iterable[str]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L137) · C901 1
-        - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L139) · C901 1
-        - [`alignment(self) -> int`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L142) · C901 1
-        - [`metadata(self, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L145) · C901 1
-        - [`raw_tensor_range(self, key: str) -> TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L148) · C901 2 · Return the raw GGUF file byte range for any stored tensor (quantized or scalar).
-        - [`read_raw_bytes(self, key: str, offset: int, nbytes: int) -> bytes`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L158) · C901 1 · Read ``nbytes`` starting at ``offset`` bytes inside raw GGUF tensor ``key``.
-        - [`tensor_byte_range(self, key: str) -> TensorByteRange | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L165) · C901 1
-        - [`load_tensor(self, key: str, *, device: str='cpu') -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L167) · C901 1
-        - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L169) · C901 1
-        - [`cache_identity(self, keys: Iterable[str]) -> Mapping[str, object] | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L171) · C901 1
-    - [`SafetensorsStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L208) · A metadata-first checkpoint reader that never instantiates a model.
-        - [`__init__(self, root: str | Path, *, integrity_report: str | Path | None=None) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L211) · C901 4
-        - [`attach_integrity_report(self, path: str | Path) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L233) · C901 1
-        - [`_source_identity(stat) -> FileIdentity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L237) · C901 1
-        - [`verified_source_digest(self, path: str | Path) -> str | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L240) · C901 3 · Return an existing digest proof for this unchanged version, without payload I/O.
-        - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L254) · C901 4 · Digest one source file once, or reuse an unchanged audited identity.
-        - [`config(self) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L268) · C901 1
-        - [`keys(self) -> tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L272) · C901 1
-        - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L275) · C901 4
-        - [`load_tensor(self, key: str, *, device: str='cpu')`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L300) · C901 5
-        - [`tensor_byte_range(self, key: str) -> TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L330) · C901 7 · Return the already-validated raw safetensors payload range.
-        - [`cache_identity(self, keys: Iterable[str]) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L365) · C901 3 · Return a cheap identity for build-cache invalidation.
-        - [`_load_weight_map(self) -> dict[str, str]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L406) · C901 13
-        - [`_header(self, source: str) -> dict[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L457) · C901 2
-        - [`_resolve_shard(self, source: str, *, require_exists: bool=True) -> Path`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L463) · C901 7
-        - [`_is_huggingface_blob(self, path: Path) -> bool`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L495) · C901 3 · Accept the canonical HF snapshot-to-blob symlink, and only it.
-    - [`DictStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L515) · Metadata/tensor checkpoint used by tests and programmatic importers.
-        - [`__init__(self, config: Mapping[str, Any], tensors: Mapping[str, RawTensorMeta], values: Mapping[str, Any] | None=None) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L518) · C901 1
-        - [`config(self) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L529) · C901 1
-        - [`keys(self) -> tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L533) · C901 1
-        - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L536) · C901 2
-        - [`load_tensor(self, key: str, *, device: str='cpu')`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L542) · C901 2
-        - [`tensor_byte_range(self, key: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L549) · C901 1
-        - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L555) · C901 1
-        - [`cache_identity(self, keys: Iterable[str]) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L558) · C901 2
-    - [`GgufStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L565) · Metadata-first GGUF checkpoint with packed quantized tensor ranges.
-        - Fields `supports_source_layout = False`, `_SPLIT_NAME = re.compile('(.+)-(\\d{5})-of-(\\d{5})\\.gguf')`, `_QUANT_SUFFIX = re.compile('-(?:[IT]?Q[0-9]+(?:_[A-Z0-9]+)*|(?:BF|F|MXFP|NVFP)[0-9]+)$', re.IGNORECASE)`, `_QUANTIZED = frozenset({'Q4_0', 'Q4_1', 'Q5_0', 'Q5_1', 'Q8_0', 'Q8_1', 'Q2_K', 'Q3_K', 'Q3_K_S', 'Q3_K_M', 'Q3_K_L', 'Q4_K', 'Q4_K_S', 'Q4_K_M', 'Q5_K', 'Q5_K_S', 'Q5_K_M', 'Q6_K', 'Q8_K', 'IQ2_XXS', 'IQ2_XS', 'IQ3_XXS', 'IQ1_S', 'IQ4_NL', 'IQ3_S', 'IQ2_S', 'IQ4_XS', 'IQ1_M', 'TQ1_0', 'TQ2_0', 'MXFP4', 'NVFP4', 'Q1_0'})`
-        - [`__init__(self, path: str | Path) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L613) · C901 14
-        - [`_read_shard(file)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L667) · C901 4
-        - [`_initialize_tensor_views(self, arch)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L681) · C901 1
-        - [`_configure_tensors(self, architecture: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L689) · C901 1 · Allow a typed checkpoint to add aliases and views of storage.
-        - [`_ple_sidecar(self, architecture: str, stem: str) -> Path | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L692) · C901 2
-        - [`_find_ple_sidecar(self, stem: str) -> Path`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L698) · C901 6
-        - [`config(self) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L719) · C901 1
-        - [`keys(self) -> tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L723) · C901 1
-        - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L726) · C901 8
-        - [`_tensor_shapes(self, key, shape, physical_shape)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L777) · C901 1
-        - [`load_tensor(self, key: str, *, device: str='cpu')`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L780) · C901 8
-        - [`_tensor_data(self, raw_key)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L820) · C901 1
-        - [`_transform_loaded_values(self, key, values)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L823) · C901 1
-        - [`alignment(self) -> int`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L827) · C901 1
-        - [`metadata(self, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L830) · C901 1
-        - [`raw_tensor_range(self, key: str) -> TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L833) · C901 2 · Return the raw GGUF file byte range for any stored tensor (quantized or scalar).
-        - [`read_raw_bytes(self, key: str, offset: int, nbytes: int) -> bytes`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L843) · C901 1 · Read ``nbytes`` starting at ``offset`` bytes inside raw GGUF tensor ``key``.
-        - [`tensor_byte_range(self, key: str) -> TensorByteRange | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L850) · C901 3
-        - [`attach_integrity_report(self, path: str | Path) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L865) · C901 3
-        - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L875) · C901 2
-        - [`cache_identity(self, keys: Iterable[str]) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L881) · C901 3
-        - [`_metadata(self, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L910) · C901 1
-        - [`_reader_metadata(reader, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L914) · C901 3
-        - [`_build_config(self) -> dict[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L923) · C901 4
+:::{admonition} src/flagmega/io/checkpoint_storage.py
+:class: dropdown
 
-    **Functions and methods**
+[`src/flagmega/io/checkpoint_storage.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L1)
 
-    - [`_source_digest(source, cache)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L174) · C901 3
-    - [`_integrity_digests(path, checkpoint, resolve_source)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L186) · C901 4 · Reuse local SHA-256 audit evidence only for unchanged source files.
-    - [`open_checkpoint_storage(path: str | Path, *, revision: str | None=None) -> CheckpointStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L959) · C901 2 · Open local storage. For a versioned snapshot, pass its resolved path.
-    - [`_read_safetensors_header(path: Path) -> dict[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L967) · C901 17
+Lazy access to safetensors and GGUF storage.
 
-    **Internal imports**
+**Classes**
 
-    - [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
-    - [`flagmega.io.file_integrity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L1)
+- [`RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L41) · Physical checkpoint metadata with a canonical scalar dtype name.
+    - Fields `key: str`, `dtype_name: str`, `shape: tuple[int, ...]`, `source: str`, `data_offsets: tuple[int, int] | None = None`, `quant_type: str | None = None`, `physical_shape: tuple[int, ...] | None = None`
+    - [`__post_init__(self) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L52) · C901 9
+- [`TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L76) · Verified contiguous tensor payload inside a local checkpoint shard.
+    - Fields `path: Path`, `offset: int`, `nbytes: int`, `quant_type: str | None = None`
+    - [`__post_init__(self) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L90) · C901 1
+    - [`_validate_limits(self) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L94) · C901 2
+    - [`read_bytes(self) -> bytes`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L105) · C901 2 · Read precisely the declared range.
+    - [`_from_resolved_shard(cls, path: Path, offset: int, nbytes: int)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L115) · C901 1 · Use SafetensorsStorage's already canonical, verified shard path.
+- [`CheckpointStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L130) · Bases `Protocol` · Physical reads shared by importers, evaluators and artifact writers.
+    - [`config(self) -> Mapping[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L134) · C901 1
+    - [`keys(self) -> Iterable[str]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L137) · C901 1
+    - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L139) · C901 1
+    - [`alignment(self) -> int`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L142) · C901 1
+    - [`metadata(self, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L145) · C901 1
+    - [`raw_tensor_range(self, key: str) -> TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L148) · C901 2 · Return the raw GGUF file byte range for any stored tensor (quantized or scalar).
+    - [`read_raw_bytes(self, key: str, offset: int, nbytes: int) -> bytes`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L158) · C901 1 · Read ``nbytes`` starting at ``offset`` bytes inside raw GGUF tensor ``key``.
+    - [`tensor_byte_range(self, key: str) -> TensorByteRange | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L165) · C901 1
+    - [`load_tensor(self, key: str, *, device: str='cpu') -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L167) · C901 1
+    - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L169) · C901 1
+    - [`cache_identity(self, keys: Iterable[str]) -> Mapping[str, object] | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L171) · C901 1
+- [`SafetensorsStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L208) · A metadata-first checkpoint reader that never instantiates a model.
+    - [`__init__(self, root: str | Path, *, integrity_report: str | Path | None=None) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L211) · C901 4
+    - [`attach_integrity_report(self, path: str | Path) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L233) · C901 1
+    - [`_source_identity(stat) -> FileIdentity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L237) · C901 1
+    - [`verified_source_digest(self, path: str | Path) -> str | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L240) · C901 3 · Return an existing digest proof for this unchanged version, without payload I/O.
+    - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L254) · C901 4 · Digest one source file once, or reuse an unchanged audited identity.
+    - [`config(self) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L268) · C901 1
+    - [`keys(self) -> tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L272) · C901 1
+    - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L275) · C901 4
+    - [`load_tensor(self, key: str, *, device: str='cpu')`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L300) · C901 5
+    - [`tensor_byte_range(self, key: str) -> TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L330) · C901 7 · Return the already-validated raw safetensors payload range.
+    - [`cache_identity(self, keys: Iterable[str]) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L365) · C901 3 · Return a cheap identity for build-cache invalidation.
+    - [`_load_weight_map(self) -> dict[str, str]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L406) · C901 13
+    - [`_header(self, source: str) -> dict[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L457) · C901 2
+    - [`_resolve_shard(self, source: str, *, require_exists: bool=True) -> Path`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L463) · C901 7
+    - [`_is_huggingface_blob(self, path: Path) -> bool`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L495) · C901 3 · Accept the canonical HF snapshot-to-blob symlink, and only it.
+- [`DictStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L515) · Metadata/tensor checkpoint used by tests and programmatic importers.
+    - [`__init__(self, config: Mapping[str, Any], tensors: Mapping[str, RawTensorMeta], values: Mapping[str, Any] | None=None) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L518) · C901 1
+    - [`config(self) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L529) · C901 1
+    - [`keys(self) -> tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L533) · C901 1
+    - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L536) · C901 2
+    - [`load_tensor(self, key: str, *, device: str='cpu')`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L542) · C901 2
+    - [`tensor_byte_range(self, key: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L549) · C901 1
+    - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L555) · C901 1
+    - [`cache_identity(self, keys: Iterable[str]) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L558) · C901 2
+- [`GgufStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L565) · Metadata-first GGUF checkpoint with packed quantized tensor ranges.
+    - Fields `supports_source_layout = False`, `_SPLIT_NAME = re.compile('(.+)-(\\d{5})-of-(\\d{5})\\.gguf')`, `_QUANT_SUFFIX = re.compile('-(?:[IT]?Q[0-9]+(?:_[A-Z0-9]+)*|(?:BF|F|MXFP|NVFP)[0-9]+)$', re.IGNORECASE)`, `_QUANTIZED = frozenset({'Q4_0', 'Q4_1', 'Q5_0', 'Q5_1', 'Q8_0', 'Q8_1', 'Q2_K', 'Q3_K', 'Q3_K_S', 'Q3_K_M', 'Q3_K_L', 'Q4_K', 'Q4_K_S', 'Q4_K_M', 'Q5_K', 'Q5_K_S', 'Q5_K_M', 'Q6_K', 'Q8_K', 'IQ2_XXS', 'IQ2_XS', 'IQ3_XXS', 'IQ1_S', 'IQ4_NL', 'IQ3_S', 'IQ2_S', 'IQ4_XS', 'IQ1_M', 'TQ1_0', 'TQ2_0', 'MXFP4', 'NVFP4', 'Q1_0'})`
+    - [`__init__(self, path: str | Path) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L613) · C901 14
+    - [`_read_shard(file)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L667) · C901 4
+    - [`_initialize_tensor_views(self, arch)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L681) · C901 1
+    - [`_configure_tensors(self, architecture: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L689) · C901 1 · Allow a typed checkpoint to add aliases and views of storage.
+    - [`_ple_sidecar(self, architecture: str, stem: str) -> Path | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L692) · C901 2
+    - [`_find_ple_sidecar(self, stem: str) -> Path`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L698) · C901 6
+    - [`config(self) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L719) · C901 1
+    - [`keys(self) -> tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L723) · C901 1
+    - [`raw_tensor_meta(self, key: str) -> RawTensorMeta`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L726) · C901 8
+    - [`_tensor_shapes(self, key, shape, physical_shape)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L777) · C901 1
+    - [`load_tensor(self, key: str, *, device: str='cpu')`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L780) · C901 8
+    - [`_tensor_data(self, raw_key)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L820) · C901 1
+    - [`_transform_loaded_values(self, key, values)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L823) · C901 1
+    - [`alignment(self) -> int`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L827) · C901 1
+    - [`metadata(self, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L830) · C901 1
+    - [`raw_tensor_range(self, key: str) -> TensorByteRange`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L833) · C901 2 · Return the raw GGUF file byte range for any stored tensor (quantized or scalar).
+    - [`read_raw_bytes(self, key: str, offset: int, nbytes: int) -> bytes`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L843) · C901 1 · Read ``nbytes`` starting at ``offset`` bytes inside raw GGUF tensor ``key``.
+    - [`tensor_byte_range(self, key: str) -> TensorByteRange | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L850) · C901 3
+    - [`attach_integrity_report(self, path: str | Path) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L865) · C901 3
+    - [`source_file_digest(self, path: str | Path) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L875) · C901 2
+    - [`cache_identity(self, keys: Iterable[str]) -> Mapping[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L881) · C901 3
+    - [`_metadata(self, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L910) · C901 1
+    - [`_reader_metadata(reader, key: str, default: Any=None) -> Any`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L914) · C901 3
+    - [`_build_config(self) -> dict[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L923) · C901 4
 
-??? note "src/flagmega/io/file_integrity.py"
+**Functions and methods**
 
-    [`src/flagmega/io/file_integrity.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L1)
+- [`_source_digest(source, cache)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L174) · C901 3
+- [`_integrity_digests(path, checkpoint, resolve_source)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L186) · C901 4 · Reuse local SHA-256 audit evidence only for unchanged source files.
+- [`open_checkpoint_storage(path: str | Path, *, revision: str | None=None) -> CheckpointStorage`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L959) · C901 2 · Open local storage. For a versioned snapshot, pass its resolved path.
+- [`_read_safetensors_header(path: Path) -> dict[str, Any]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/checkpoint_storage.py#L967) · C901 17
 
-    File identities, hashes, atomic publication and reflink primitives.
+**Internal imports**
 
-    **Functions and methods**
+- [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+- [`flagmega.io.file_integrity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L1)
 
-    - [`stat_identity(stat: os.stat_result) -> FileIdentity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L29) · C901 1
-    - [`file_identity(path: str | Path) -> FileIdentity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L33) · C901 1
-    - [`hash_file(path: str | Path, *, chunk_bytes: int=_HASH_CHUNK_BYTES) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L37) · C901 3 · Return the SHA-256 digest using bounded reads.
-    - [`write_json_atomic(path: str | Path, payload: object, *, indent: int=2) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L48) · C901 1
-    - [`write_text_atomic(path: str | Path, content: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L52) · C901 2
-    - [`clone_file_range(src_fd: int, src_offset: int, dst_fd: int, dst_offset: int, nbytes: int, *, require_reflink: bool=False) -> bool`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L69) · C901 14 · Clone an exact byte range, or copy it in bounded chunks.
-    - [`clone_file(source: str | Path, destination: str | Path, *, require_reflink: bool=False) -> bool`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L124) · C901 7 · Atomically materialize an independent reflink, with copy fallback.
-    - [`_overlay_clone_source(source: Path, destination_device: int, *, mountinfo=None) -> Path | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L168) · C901 11 · Find an exposed upper inode when OverlayFS obscures a same-FS clone.
-    - [`_bind_clone_destination(destination, source, *, mountinfo=None)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L216) · C901 12 · Open bind-mounted files through the source mount for VFS remap legality.
+:::
 
-??? note "src/flagmega/io/modelopt_ranges.py"
+:::{admonition} src/flagmega/io/file_integrity.py
+:class: dropdown
 
-    [`src/flagmega/io/modelopt_ranges.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L1)
+[`src/flagmega/io/file_integrity.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L1)
 
-    Validate byte ranges for ModelOpt NVFP4 checkpoint tensors.
+File identities, hashes, atomic publication and reflink primitives.
 
-    **Functions and methods**
+**Functions and methods**
 
-    - [`tensor_range(checkpoint, key, dtype, shape)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L10) · C901 3
-    - [`scalar_range(checkpoint, key, *, rows=None)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L22) · C901 2
-    - [`expert_ranges(checkpoint, prefix, layer, expert, geometry, keys)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L30) · C901 3
+- [`stat_identity(stat: os.stat_result) -> FileIdentity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L29) · C901 1
+- [`file_identity(path: str | Path) -> FileIdentity`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L33) · C901 1
+- [`hash_file(path: str | Path, *, chunk_bytes: int=_HASH_CHUNK_BYTES) -> str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L37) · C901 3 · Return the SHA-256 digest using bounded reads.
+- [`write_json_atomic(path: str | Path, payload: object, *, indent: int=2) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L48) · C901 1
+- [`write_text_atomic(path: str | Path, content: str) -> None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L52) · C901 2
+- [`clone_file_range(src_fd: int, src_offset: int, dst_fd: int, dst_offset: int, nbytes: int, *, require_reflink: bool=False) -> bool`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L69) · C901 14 · Clone an exact byte range, or copy it in bounded chunks.
+- [`clone_file(source: str | Path, destination: str | Path, *, require_reflink: bool=False) -> bool`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L124) · C901 7 · Atomically materialize an independent reflink, with copy fallback.
+- [`_overlay_clone_source(source: Path, destination_device: int, *, mountinfo=None) -> Path | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L168) · C901 11 · Find an exposed upper inode when OverlayFS obscures a same-FS clone.
+- [`_bind_clone_destination(destination, source, *, mountinfo=None)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/file_integrity.py#L216) · C901 12 · Open bind-mounted files through the source mount for VFS remap legality.
 
-    **Internal imports**
+:::
 
-    - [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+:::{admonition} src/flagmega/io/modelopt_ranges.py
+:class: dropdown
+
+[`src/flagmega/io/modelopt_ranges.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L1)
+
+Validate byte ranges for ModelOpt NVFP4 checkpoint tensors.
+
+**Functions and methods**
+
+- [`tensor_range(checkpoint, key, dtype, shape)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L10) · C901 3
+- [`scalar_range(checkpoint, key, *, rows=None)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L22) · C901 2
+- [`expert_ranges(checkpoint, prefix, layer, expert, geometry, keys)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/io/modelopt_ranges.py#L30) · C901 3
+
+**Internal imports**
+
+- [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+
+:::
