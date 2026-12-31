@@ -1,7 +1,7 @@
 # FlagGems-vLLM 概览
 
 ```{raw} html
-<iframe class="flagos-arch" src="../../atlas_zh/embed/flaggems-vllm.html" title="组件架构" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
+<iframe class="flagos-arch" src="../_static/flaggems-vllm.html" title="组件架构" style="width:100%;aspect-ratio:16/9;height:auto;border:1px solid #d8dde5;border-radius:10px;background:#0d1117;margin:0 0 20px;display:block"></iframe>
 ```
 
 **FlagGems-vLLM** 是面向 vLLM 推理场景的高性能算子库,隶属于 [FlagOS](https://flagos.io/Home) 生态。它使用 [Triton](https://github.com/openai/triton) 编程语言(以及面向非 NVIDIA/AMD 后端的 [FlagTree](https://github.com/flagos-ai/flagtree/) 编译器)提供 vLLM 专用融合算子的优化实现。
