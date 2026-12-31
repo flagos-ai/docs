@@ -1,331 +1,125 @@
-# 服务
+# 服务部署（Serving）
 
-FlagMega 直接服务全词表文本 decoder artifact —— 既通过兼容 Ollama 的 HTTP 服务器
-（`flagmega serve`，自动从 Hugging Face、ModelScope 或直接 URL 下载匹配硬件的构建），也通过
-独立的交互式 chat CLI（`python -m flagmega.serving.chat_cli`）。多 bucket 的
-`flagmega.artifact/v3` 可执行产物支持分块 prefill、单 token CUDA Graph decode 与连续批处理。
-旧的单 token artifact 仍通过已编译的 causal token scan 服务 prompt。
+FlagMega 可直接服务经过校验的全词表 decoder artifact：既提供支持自动硬件匹配下载（Hugging Face、
+ModelScope 或本地目录）的 HTTP 服务器（`flagmega serve`），也提供独立交互式对话 CLI
+（`python -m flagmega.serving.chat_cli`）与 Python `ContinuousBatchEngine`。多桶
+`flagmega.artifact/v3` 可执行产物支持分块 prefill、单 token CUDA Graph decode 和连续批处理；
+旧版单 token artifact 通过因果 token 扫描处理 prompt。
 
-## 兼容 Ollama 的 HTTP 服务（`flagmega serve`）
+## 启动 `flagmega serve`
 
-启动服务器（默认 `http://127.0.0.1:11434`），自动检测硬件：
+服务默认监听 `http://127.0.0.1:11434`。客户端下载的每个 artifact 在缓存到
+`~/.cache/flagmega/models`（或 `FLAGMEGA_MODELS_DIR`）前，都会校验 manifest、显卡型号与全部
+section 摘要：
 
 ```sh
-# Inspect detected hardware model and FlagMega target
+# 查看检测到的硬件型号与 FlagMega target
 flagmega serve --show-hardware --json
 
-# Pull a hardware-matched artifact from Hugging Face and serve it
-flagmega serve flagos/Qwen4-35B-A3B-FlagMega
-
-# Pull from a full Hugging Face or ModelScope URL, or specify an exact card model explicitly
-flagmega serve https://huggingface.co/flagos/Qwen4-35B-A3B-FlagMega --hardware nvidia-rtx5060ti
+# 从 Hugging Face 或 ModelScope 拉取匹配硬件的 artifact（可附带 :quantization）
+flagmega serve FlagRelease/Qwen4-35B-A3B-FlagMega --fast-load
+flagmega serve FlagRelease/Qwen4-35B-A3B-FlagMega:iq4_xs --hardware nvidia-rtx5060ti
 flagmega serve https://modelscope.cn/models/flagos/Qwen4-35B-A3B-FlagMega --hardware amd-r9700
 
-# Serve an already-compiled local artifact directory
+# 服务本地已编译 artifact，或启动空服务通过 /api/pull 动态拉取
 flagmega serve "$ARTIFACT" --checkpoint "$CHECKPOINT" --name my-model
-
-# Start an empty server and pull models dynamically via /api/pull
 flagmega serve --host 0.0.0.0 --port 11434
 ```
 
-用 Ollama（`/api/chat`、`/api/generate`）、OpenAI（`/v1/chat/completions`）或 Anthropic
-Messages（`/v1/messages`、`/v1/messages/count_tokens`）API 查询服务器 —— 三者都支持结构化
-工具调用（`tools`、`tool_use` / `tool_calls`、`tool_result`）与分离的思考/推理输出：
+完整参数见 [`flagmega serve`](../reference/cli.md#serve)。常用启动参数：
+
+| 参数 | 作用 |
+| --- | --- |
+| `--hardware SKU` | 显式覆盖自动检测到的显卡型号（如 `nvidia-rtx5060ti`、`amd-r9700`）。 |
+| `--checkpoint DIR` | 服务本地 artifact 时提供 tokenizer 与 config 的目录。 |
+| `--name ALIAS` | 在 `/api/tags`、`/v1/models` 及生成端点中对外暴露的模型名。 |
+| `--fast-load` | 在 bundle 支持时启用快速加载。 |
+| `--no-cuda-graph` | 关闭 CUDA Graph decode，改用 eager 模式执行。 |
+| `--no-speculative-decoding` | 在投机解码 bundle 上强制退回标准贪心解码。 |
+| `--models-dir DIR` | 覆盖本地模型缓存目录（默认 `~/.cache/flagmega/models`）。 |
+
+## 协议与端点矩阵
+
+三套生成接口均支持结构化工具调用（`tools`、`tool_use` / `tool_calls`、`tool_result`）以及
+分离的思考/推理内容输出。
+
+| 协议 | 端点 | 说明 |
+| --- | --- | --- |
+| Ollama | `GET /`、`/api/version`、`/api/tags`、`/api/ps`、`/api/hardware`；`POST /api/show`、`/api/pull`、`/api/generate`、`/api/chat`；`DELETE /api/delete` | 原生拉取与检查；响应返回 `cached_prompt_tokens`、`prefill_token_count` 与投机解码计数。 |
+| OpenAI | `GET /v1/models`；`POST /v1/chat/completions`、`/v1/completions` | 标准 OpenAI 对话/补全协议，支持 SSE 流式输出（`"stream": true`）。 |
+| Anthropic | `POST /v1/messages`、`/v1/messages/count_tokens` | 兼容 Claude Code；usage 字段返回 `cache_read_input_tokens` 与 `input_tokens`。 |
+
+### 流式请求示例
 
 ```sh
-curl http://127.0.0.1:11434/api/pull -d '{"model": "FlagRelease/Qwen4-35B-A3B-FlagMega"}'
-curl http://127.0.0.1:11434/api/tags
-curl http://127.0.0.1:11434/api/chat -d '{
-  "model": "FlagRelease/Qwen4-35B-A3B-FlagMega",
-  "messages": [{"role": "user", "content": "Explain paged attention in one sentence."}],
-  "stream": false
-}'
+curl -N http://127.0.0.1:11434/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "FlagRelease/Qwen4-35B-A3B-FlagMega",
+    "messages": [{"role": "user", "content": "Explain paged attention in one sentence."}],
+    "stream": true
+  }'
 ```
 
-### 接入 Claude Code（`/v1/messages`）
+### 协议差异说明（Anthropic 与 Ollama）
 
-用支持工具的模型启动 `flagmega serve`，然后把 Claude Code 指向本地服务器：
+- **接入 Claude Code（`/v1/messages`）**：设置 `ANTHROPIC_BASE_URL=http://127.0.0.1:11434`、
+  `ANTHROPIC_API_KEY=local` 与 `ANTHROPIC_MODEL=<served-model>` 即可指向 `flagmega serve`。
+  客户端使用 Anthropic 模型名（如 `claude-haiku-*`）发起后台请求时会自动回退到当前服务模型；
+  上下文溢出时返回结构化 HTTP 400（绝不静默截断历史），便于客户端触发自身压缩机制。
+- **Ollama（`/api/chat`、`/api/generate`、`/api/show`）**：支持 `/api/pull` 与 `/api/tags`
+  模型管理流程；`/api/show` 上报 `flagmega.speculative_decoding` 与
+  `flagmega.speculative_requests`，生成响应在启用缓存或投机解码时附带对应计数。
+
+## 前缀复用与投机解码
+
+- **对话前缀复用**：宿主机分阶段多桶运行时在后端指定了必需 chunk 大小时直接采用；动态后端先按
+  artifact 最大 prefill 大小切分整块，再依次用半块以及最多 2,048 与 512 token 的短块补齐余量，
+  并为每个块大小保留最近一次 checkpoint。命中前缀会保留 KV 页并恢复循环与 draft 状态；冷启动与
+  命中缓存采用一致边界，前缀不匹配或解码模式变化则重新执行干净的 prefill。
+- **投机解码**：通过 [`--dflash2-checkpoint`](../reference/cli.md#artifact-export-serve)
+  导出的 SM120 bundle 打包了 drafter、其词表及目标模型 BF16 LM head。`flagmega serve` 对落入
+  验证窗口且 `temperature=0` 的请求自动启用（兼容流式与工具调用；draft kernel 在宿主机通过
+  FlagTree/Triton 运行）。传入 `--no-speculative-decoding` 可切回标准贪心解码。
+
+## 服务导出、后端与 Hub 布局
+
+发布前应预编译并剥离仅编译期文件（`programs/*.py`、`buckets/*/ir/`、`*_abi.json`、
+`assets/sources/`），生成全文件 SHA-256 校验的最小化二进制 bundle。Hub 仓库采用**按变体分分支**
+布局：`main`（Hugging Face）或 `master`（ModelScope）存放 `README.md`、`flagmega-hub.json`
+（`flagmega.hub-index/v1`，同卡默认精度排在最前）与可选共享 `tokenizer/`；每个
+`<hardware>-<quantization>` 分支根目录直接放置 `artifact.json`、已编译 kernel 与打包权重。
+
+| 后端 / 硬件 | 导出产物与 Schema | 关键参数 |
+| --- | --- | --- |
+| NVIDIA CUDA（如 `nvidia-rtx5060ti`、`nvidia-h800-sxm`） | `flagmega.serve-artifact/v1`，含双文件 `assets/cubins/` 与扁平 `assets/rdata.bin`（无 Triton，`libcuda.so.1` 直启） | `artifact publish --hardware SKU --quantization DTYPE --checkpoint DIR`（默认私有） |
+| AMD HIP（`amd-ryzen-ai-max-395`、`amd-gfx1151`） | 共享 `assets/rdata_leading.bin` 的多程序 `flagmega.serve-artifact/v1` | `artifact export-serve /path/to/s1 --prefill-artifact /path/to/s256 ... --output DIR` |
+| Qualcomm Hexagon（`qualcomm-x2-elite-extreme`、`hexagon-v81`） | 由解包 `ggml-flagos` 运行时导出的 `flagmega.hexagon-ggml-serve/v1` | `artifact export-serve DIR --hardware SKU --quantization q4_k_m --gguf MODEL.gguf` |
+| SpacemiT K3（`spacemit-k3`，RISC-V C++/FTT） | 双桶 `flagmega.serve-artifact/v1`（4 KiB 对齐 `assets/rdata.bin` + NVMe `assets/host_tables/*.bin`） | `artifact publish DIR --hardware spacemit-k3 --quantization q4_k_m --device cpu` |
 
 ```sh
-# Terminal 1: start FlagMega server
-flagmega serve FlagRelease/Qwen4-35B-A3B-FlagMega --fast-load
-
-# Terminal 2: launch Claude Code against FlagMega
-ANTHROPIC_BASE_URL=http://127.0.0.1:11434 \
-ANTHROPIC_API_KEY=local \
-ANTHROPIC_MODEL=FlagRelease/Qwen4-35B-A3B-FlagMega \
-claude
-```
-
-当 Claude Code 使用 Anthropic 模型名（如 `claude-haiku-*`）发送后台请求时，`/v1/messages`
-与 `/v1/messages/count_tokens` 会自动回退到正在服务的模型。上下文溢出返回结构化 HTTP 400
-错误（绝不静默截断对话历史），让 Claude Code 这类客户端能干净地触发自己的 compaction。
-
-### 推测解码
-
-用 [`--dflash2-checkpoint`](../reference/cli.md#artifact-export-serve) 导出的 SM120 bundle
-包含 drafter、它的词表，以及目标模型的 BF16 LM head。`flagmega serve` 对这类 bundle 要求
-`temperature=0`，并对落在其验证窗口内的请求使用打包的 provider。它同时支持流式与工具调用。
-draft kernel 在服务主机上使用 FlagTree/Triton。用 `--no-speculative-decoding` 以标准 greedy
-解码服务该 bundle。已加载模型在 `/api/show` 中报告 `flagmega.speculative_decoding` 与
-`flagmega.speculative_requests`。推测生效时，Ollama 响应会报告方法以及 drafted 与 accepted
-token 数。
-
-### 复用对话前缀
-
-host-staged 多 bucket 运行时在指定时使用后端要求的 chunk 大小。动态后端在 artifact 的最大
-prefill 大小上使用完整 block，然后用半大小 block 与最多 2,048 和 512 token 的短 chunk 填满
-剩余部分。服务器在每种 block 大小上保留最近的 checkpoint。匹配的前缀会保留其 KV page 并恢复
-其循环与 draft state。当更长的请求补齐了一个此前被切成更小 chunk 的 block 时，prefill 从该
-block 的起点继续。冷请求与缓存请求使用相同边界。前缀不匹配或解码模式变化会开始一次干净的
-prefill。
-
-Ollama 响应报告 `cached_prompt_tokens` 与 `prefill_token_count`。Anthropic usage 把复用的
-token 报告为 `cache_read_input_tokens`，把新求值的 token 报告为 `input_tokens`。
-
-### Hub 仓库布局（每个变体一个分支）
-
-Hugging Face 或 ModelScope 仓库用「每个变体一个分支」的布局发布预编译的 FlagMega artifact：
-
-- **索引分支（Hugging Face 上的 `main`，ModelScope 上的 `master`）**：存放 `README.md`
-  （model card + 硬件/dtype 矩阵）、`flagmega-hub.json`（`flagmega.hub-index/v1`），以及
-  可选的共享 `tokenizer/` 目录。
-- **变体分支（每个 `<card-model>-<dtype>` 一个分支）**：每个分支根目录直接放
-  `artifact.json`，旁边是它编译出的 kernel、ABI 文件与打包权重（`assets/rdata.bin`）。
-
-```json
-{
-  "schema": "flagmega.hub-index/v1",
-  "model": "Qwen4-35B-A3B",
-  "default_tokenizer_path": "tokenizer",
-  "tokenizer_repo": "Qwen/Qwen4-35B-A3B",
-  "variants": [
-    {
-      "id": "nvidia-rtx5060ti-nvfp4",
-      "hardware": ["nvidia-rtx5060ti"],
-      "target": "nvidia-sm120",
-      "quantization": "nvfp4",
-      "revision": "nvidia-rtx5060ti-nvfp4",
-      "min_vram_gb": 16,
-      "backend": "triton"
-    },
-    {
-      "id": "nvidia-rtx5060ti-iq4_xs",
-      "hardware": ["nvidia-rtx5060ti"],
-      "target": "nvidia-sm120",
-      "quantization": "iq4_xs",
-      "revision": "nvidia-rtx5060ti-iq4_xs",
-      "min_vram_gb": 16,
-      "backend": "triton"
-    },
-    {
-      "id": "nvidia-h800-sxm-bf16",
-      "hardware": ["nvidia-h800-sxm"],
-      "target": "nvidia-sm90",
-      "quantization": "bf16",
-      "revision": "nvidia-h800-sxm-bf16",
-      "min_vram_gb": 80,
-      "backend": "triton"
-    },
-    {
-      "id": "amd-ryzen-ai-max-395-int4-gs32",
-      "hardware": ["amd-ryzen-ai-max-395"],
-      "target": "amd-gfx1151",
-      "quantization": "int4-gs32",
-      "revision": "amd-ryzen-ai-max-395-int4-gs32",
-      "min_vram_gb": 48,
-      "backend": "cpp"
-    },
-    {
-      "id": "qualcomm-x2-elite-extreme-q4_k_m",
-      "hardware": ["qualcomm-x2-elite-extreme"],
-      "target": "hexagon-v81",
-      "quantization": "q4_k_m",
-      "revision": "qualcomm-x2-elite-extreme-q4_k_m",
-      "min_vram_gb": 48,
-      "backend": "hexagon-ggml"
-    },
-    {
-      "id": "spacemit-k3-q4-k-m",
-      "hardware": ["spacemit-k3"],
-      "target": "spacemit-k3",
-      "quantization": "q4_k_m",
-      "revision": "spacemit-k3-q4-k-m",
-      "min_vram_gb": 32,
-      "backend": "cpp"
-    }
-  ]
-}
-```
-
-同一个 card model 存在多种数据类型时，把推荐的默认项放在最前面；用户可以用 `:quantization`
-选择另一种数据类型（例如
-`flagmega serve FlagRelease/Qwen4-35B-A3B-FlagMega:iq4_xs`）。只有匹配的变体分支与
-tokenizer 文件会被下载，并且每个下载的 artifact 在注册进本地 store
-（`~/.cache/flagmega/models` 或 `FLAGMEGA_MODELS_DIR`）之前，都会针对它的 manifest、
-card model 与 section 摘要做 verification。
-
-### 发布最小化的预编译 serve artifact（无 Triton）
-
-用 `flagmega artifact publish` 预编译直接启动的 `.cubin` 二进制（打成 2 个文件的
-`assets/cubins/` bundle），把 `assets/sources/` 烘焙成单个扁平稠密的 `assets/rdata.bin`，
-剥掉所有仅编译期需要的文件（`programs/*.py`、`buckets/*/ir/`、`*_abi.json`、
-`assets/sources/`），verify 每个文件的 SHA-256，并把最小的
-`flagmega.serve-artifact/v1` 二进制包推到 Hugging Face 变体分支（默认私有）。终端用户直接
-通过 `libcuda.so.1` 运行 `flagmega serve`，零 Triton 依赖、零冷启动 JIT 编译：
-
-```sh
-flagmega artifact publish /path/to/compiled-artifact \
-  --repo FlagRelease/Qwen4-35B-A3B-FlagMega \
-  --hardware nvidia-rtx5060ti \
-  --quantization nvfp4 \
-  --checkpoint /path/to/tokenizer-checkpoint \
-  --private
-```
-
-发布会在暂存导出之前，把声明的量化与 `--quantization` 做检查。MR100 G32 示例使用 W4A16
-权重，包括其 routed 输出使用 BF16 的情况。通过 serving 导出发布默认的 direct-cubin bundle。
-可选的 MMA 库仅属于该示例本地。
-
-对于 AMD Ryzen AI Max+ 395（`amd-gfx1151`，C++ HIP 后端），把定长 token 的 prefill chunk 与
-decode program 去重成一个共享 `assets/rdata_leading.bin` 的多 program
-`flagmega.serve-artifact/v1` bundle，然后发布到 `amd-ryzen-ai-max-395-int4-gs32`：
-
-```sh
+# 示例：导出多程序 C++ 服务 bundle 并发布到 Hub
 flagmega artifact export-serve /path/to/s1 \
-  --prefill-artifact /path/to/s256 \
-  --prefill-artifact /path/to/s1024 \
-  --prefill-artifact /path/to/s4096 \
+  --prefill-artifact /path/to/s256 --prefill-artifact /path/to/s1024 \
   --output /path/to/serve-bundle
 
 flagmega artifact publish /path/to/serve-bundle \
   --repo FlagRelease/Qwen4-35B-A3B-FlagMega \
-  --hardware amd-ryzen-ai-max-395 \
-  --quantization int4-gs32 \
-  --checkpoint /path/to/amd-qwen4-onnx-checkpoint \
-  --min-vram-gb 48
+  --hardware amd-ryzen-ai-max-395 --quantization int4-gs32 \
+  --checkpoint /path/to/checkpoint --min-vram-gb 48
 ```
 
-对于 Qualcomm Snapdragon X2 Elite Extreme（Hexagon v81，Windows 11 ARM64），把解包的
-`ggml-flagos` Hexagon 运行时 bundle 导出成 `flagmega.hexagon-ggml-serve/v1` artifact，并
-发布到匹配的变体分支（`qualcomm-x2-elite-extreme-q4_k_m`）：
+发布前会校验 artifact 声明的量化格式与 `--quantization` 是否一致（例如 MR100 G32 在路由输出为
+BF16 时仍使用 W4A16 权重；可选 MMA 库仅限示例本地使用）。完整参数与后端能力矩阵见
+[`artifact export-serve`](../reference/cli.md#artifact-export-serve)、
+[`artifact publish`](../reference/cli.md#artifact-publish) 与
+[特性支持矩阵](../features/index.md)。
 
-```sh
-flagmega artifact export-serve /path/to/unpacked-hexagon-runtime \
-  --output /path/to/hexagon-serve-artifact \
-  --hardware qualcomm-x2-elite-extreme \
-  --quantization q4_k_m \
-  --gguf /path/to/Qwen4-35B-A3B-Q4_K_M.gguf
+## 连续批处理（Continuous Batching）
 
-flagmega artifact publish /path/to/hexagon-serve-artifact \
-  --repo FlagRelease/Qwen4-35B-A3B-FlagMega \
-  --hardware qualcomm-x2-elite-extreme \
-  --quantization q4_k_m \
-  --branch qualcomm-x2-elite-extreme-q4_k_m \
-  --min-vram-gb 48
-```
-
-对于 SpacemiT K3（`spacemit-k3`，原生 RISC-V C++/FTT 后端，64K 上下文，4 KiB 对齐的
-`assets/rdata.bin` 与 NVMe 暂存的 `assets/host_tables/*.bin`），把双 bucket
-`flagmega.serve-artifact/v1` bundle 直接导出并发布到 `spacemit-k3-q4-k-m`，然后在板子上
-不带任何额外标志直接服务：
-
-```sh
-flagmega artifact publish /path/to/k3-compiled-artifact \
-  --repo FlagRelease/Qwen4-35B-A3B-FlagMega \
-  --hardware spacemit-k3 \
-  --quantization q4_k_m \
-  --device cpu \
-  --min-vram-gb 32
-
-# On SpacemiT K3:
-flagmega serve FlagRelease/Qwen4-35B-A3B-FlagMega
-```
-
-## 交互式 chat CLI
-
-```sh
-python -m flagmega.serving.chat_cli \
-  --artifact "$ARTIFACT" \
-  --checkpoint "$CHECKPOINT" \
-  --n-predict 128 \
-  --metrics-file .local/chat.jsonl
-```
-
-用下面这些命令为 RTX 5060 Ti 编译并 verify 一个多 bucket 可执行产物。
-
-```sh
-flagmega compile --model "$CHECKPOINT" --full-model --target nvidia-sm120 \
-  --buckets 1,2-16,17-64 --max-num-seqs 8 --emit-executable --output "$ARTIFACT"
-flagmega artifact verify "$ARTIFACT"
-```
-
-在这些区间下，chat CLI 以最多 64 token 的 chunk 消费 prompt。运行时把每个实际 chunk 长度
-分派到匹配的 bucket。20 token 的 prompt 使用 `[17, 64]` 并选中一行 logit，之后每一步 decode
-在 CUDA 上使用 `[1, 1]` CUDA Graph bucket。纯注意力模型会复用下一轮中完全匹配的缓存前缀，
-并 prefill 剩余后缀。host-staged 多 bucket 模型也可以复用匹配的 prompt checkpoint。没有
-匹配 state 的混合模型会重放 prompt。编译单 token artifact 时使用 `--bucket decode`。
-
-## 标志
-
-| 标志 | 含义 |
-| --- | --- |
-| `--artifact PATH` | 已编译的 artifact 目录。 |
-| `--checkpoint PATH` | 用于 tokenizer/config 文件的 checkpoint。 |
-| `--n-predict N` | 最多生成多少 token。 |
-| `--prompt TEXT` | 用该 prompt 跑一轮后退出，除非加了 `--interactive`。 |
-| `--interactive` | 第一轮之后继续。 |
-| `--metrics-file PATH` | 以 JSONL 追加每次响应的指标。 |
-| `--no-cuda-graph` | 使用 eager 执行而非 CUDA Graph（默认：CUDA Graph）。 |
-
-采样遵循 llama.cpp CLI 的惯例：默认 greedy，或带种子的 temperature/top-k/top-p 配置。支持
-EOS 处理与显式上下文上限。**没有隐式的历史截断或上下文平移**；上下文满了就停止，而不是
-静默改写你的对话。
-
-## 交互模式
-
-| 命令 | 动作 |
-| --- | --- |
-| `/reset` | 清空对话状态。 |
-| `/stats` | 打印当前会话统计。 |
-| `/help` | 显示命令列表。 |
-| `/exit` | 退出会话。 |
-
-多行输入以反斜杠（`\`）结尾。系统提示与 checkpoint 的 chat 模板都会被遵守。
-
-```text
-> /help
-Commands: /reset, /stats, /help, /exit
-Multiline input ends with \
-> Explain paged attention in one paragraph.
-...
-```
-
-## 指标
-
-每次响应可以追加一条 JSONL 记录，包含：
-
-| 分组 | 字段 |
-| --- | --- |
-| Preparation | 加载、JIT 与图准备时间 |
-| Prompt | prompt 求值时间、缓存 token 数、首 token 时间（TTFT） |
-| Decode | 每 token 延迟的均值、中位数与 p95；decode 吞吐 |
-| Total | 总生成时间与输出吞吐 |
-| Context | 内存占用、artifact 与 serving 源身份 |
-
-比较数字时有两条惯例很重要：
-
-- **decode 计数不含 prefill 产生的第一个输出 token。** 那是 prefill 的结果，不是 decode 的一步。
-- **交互回调时间计入；等待人类输入与准备时间不计入。**
-
-指标文件是 JSONL，每次响应一条记录，所以可以跨会话追加，并且无需解析 stdout 即可分析。
-
-## 连续批处理
-
-用 `ContinuousBatchEngine` 配合已加载的 Ragged 文本运行时，从一个 host 循环服务多个 token
-prompt。每一步先打包 decode token，再把 prefill chunk 填进剩余预算。运行时接收紧凑的 token
-与 sequence metadata，并只为该步要输出的 sequence 计算 logits。完全由中间 prefill chunk
-组成的 batch 会选中一行 logit 以满足 artifact 的下界，然后丢弃该行。
+将 `ContinuousBatchEngine` 与已加载的 Ragged 文本运行时搭配，即可在单个宿主机循环内并发服务
+多条 prompt。每步优先打包 decode token，再用 prefill 分块填满余量，且只对本步产出 token 的
+序列计算 logits（纯中间 prefill 批次会选中并丢弃 1 行 logit 以满足 artifact 下界）：
 
 ```python
 from flagmega.runtime import load
@@ -339,34 +133,46 @@ with load(artifact_path, device="cuda:0") as runtime:
     print(results[first].token_ids, results[second].metrics)
 ```
 
-`step()` 运行一个 batch 并返回按 request ID 输出的 token ID。在步与步之间继续排入请求，或用
-`generate_batch()` 处理一组生成设置相同的 prompt。回调同步执行。设置 `chunk_size` 可把每步
-总 token 数压到已编译 token 上限以下。
+可通过 `step()` 在步间穿插新请求、通过 `generate_batch()` 批量执行相同参数请求，并用
+`chunk_size` 限制单步 token 上限。引擎在请求间共享一个 KV 池（纯注意力模型复用匹配的完整 KV 页
+并按需驱逐）与循环状态池（活跃请求独占槽位）；`buckets_used` 与 `prefix_cache_hits` 分别统计
+分发次数与页复用次数，`reset()` 清空请求与前缀缓存。
 
-引擎在请求之间共享一个 KV pool，以及（如果存在）一个循环 state pool。纯注意力模型复用完全
-匹配的 KV page，并求值最后一个 prompt token 以产出 logits。循环模型为每个活跃请求分配独立
-的 state slot。`buckets_used` 统计分派次数，`prefix_cache_hits` 统计复用的 page。完成的
-请求释放其 page 与循环 slot。缓存的 page 在空间不足时被驱逐，`reset()` 清空请求与前缀缓存。
+## 交互式对话 CLI
 
-## 一个合理的第一次会话
+编译多桶可执行产物（单 token 使用 `--bucket decode`）后启动独立对话 CLI：
 
 ```sh
-ARTIFACT=.local/trials/full64/artifact
-CHECKPOINT=/path/to/model
+flagmega compile --model "$CHECKPOINT" --full-model --target nvidia-sm120 \
+  --buckets 1,2-16,17-64 --max-num-seqs 8 --emit-executable --output "$ARTIFACT"
+flagmega artifact verify "$ARTIFACT"
 
 python -m flagmega.serving.chat_cli \
   --artifact "$ARTIFACT" --checkpoint "$CHECKPOINT" \
   --prompt "Write one sentence about compiler IRs." \
   --n-predict 32 --metrics-file .local/chat.jsonl
-
-python -m json.tool .local/chat.jsonl | tail -40
 ```
 
-从短的开始。32 token 的样本足以确认路径可用；不足以判断吞吐。要给性能数字，用
-[基准测试](benchmarking.md)里的匹配方法。
+| 参数 | 含义 |
+| --- | --- |
+| `--artifact PATH` | 已编译的 artifact 目录。 |
+| `--checkpoint PATH` | 提供 tokenizer 与 config 文件的 checkpoint 目录。 |
+| `--n-predict N` | 单轮最多生成的 token 数。 |
+| `--prompt TEXT` | 以该 prompt 执行一轮后退出（除非同时传入 `--interactive`）。 |
+| `--interactive` | 首轮结束后继续保持交互会话。 |
+| `--metrics-file PATH` | 将每次响应指标以 JSONL 格式追加写入该文件。 |
+| `--no-cuda-graph` | 使用 eager 模式替代默认的 CUDA Graph 执行。 |
+
+- **交互命令**：`/reset`、`/stats`、`/help`、`/exit`；多行输入以 `\` 结尾。完整保留系统提示词
+  与对话模板；采用 llama.cpp 风格贪心或带种子 temperature/top-k/top-p 采样；上下文满时显式停止，
+  不做隐式截断。
+- **JSONL 指标**：每次响应追加一行，记录准备阶段、Prompt（求值耗时、缓存 token、TTFT）、
+  Decode（均值/中位数/p95 延迟与吞吐）、总耗时/吞吐及上下文/身份信息。Decode 计数不包含 prefill
+  产出的首个输出 token；计入回调耗时，不计入人工等待与初始化耗时。
 
 ## 下一步
 
-- [基准测试](benchmarking.md) —— 测量 decode 而不欺骗自己。
-- [Artifact](artifacts.md) —— 服务之前先 verify artifact。
-- [示例 03](https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md) —— 带 MTP 的已服务量化模型。
+- [性能基准测试](benchmarking.md) —— 采用对齐对照方法评测 decode 吞吐。
+- [Artifact 产物](artifacts.md) —— 校验与编程式加载 artifact。
+- [特性支持矩阵](../features/index.md) —— 已支持的 target、后端与服务能力。
+- [示例 03](https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md) —— 带 MTP 的量化模型服务部署实例。

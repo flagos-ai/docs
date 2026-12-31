@@ -5,7 +5,11 @@ DMA. The result is one library that llama.cpp runs through the
 [`ggml-flagos`](https://github.com/flagos-ai/ggml-flagos) backend. This page explains how the pieces fit and how to
 add a chip or a model.
 
-To run a model now, follow an example. It covers the environment, the build and inference, step by step:
+The examples document the environment, build, and inference for the earlier Hexagon model pipeline.
+The current C++ backend renders supported typed subgraphs, including packed GGUF projections.
+The full decoder recipes still require native lowering for operations such as gated-delta recurrence,
+expert routing, and the Hexagon prefill attention profile. The model build CLI requires a guaranteed
+vector kernel for each selected call by default.
 
 | Example | Chip | Host |
 | --- | --- | --- |
@@ -19,7 +23,7 @@ To run a model now, follow an example. It covers the environment, the build and 
 | llama.cpp, unmodified | its own build | Tokenizer, sampling, server; owns the weights and the KV cache |
 | `ggml-flagos`, provider `hexagon` | its own build | Takes whole graphs of layers from llama.cpp and starts the matching program |
 | `flagmega_rt` | `runtime/native` | Chooses the prefill programs for a prompt; reads the manifests |
-| FastRPC transport | `runtime/device/hexagon_host` (`transport/` for Linux, `windows/` for Windows ARM64) | Maps buffers and calls the NPU |
+| FastRPC transport | `runtime/hal/hexagon/common` (`transport/` for Linux, `windows/` for Windows ARM64) | Maps buffers and calls the NPU |
 | Model library | `flagmega artifact build-hexagon` (`hosting/hexagon_build.py`) | All decode and prefill programs of one model; code only |
 
 A model is cut into **parts**, ranges of decoder layers. Every part is compiled as several **programs**: decode
@@ -28,7 +32,7 @@ KV cache, so switching between prefill and decode copies nothing.
 
 Both kinds of program come from the same importer and compiler pipeline. Prefill uses another numerical profile and
 selects the HMX forms of the kernels. FlagMega's compiler decides the graph, the memory plan, kernel selection and
-kernel fusion. The inner loops are handwritten headers in `codegen/cpp/ftt/include/ftt/arch/hexagon/`.
+kernel fusion. The inner loops are handwritten headers in `src/ftt/include/ftt/arch/hexagon/`.
 
 ## Where the code is
 
@@ -36,27 +40,27 @@ Paths are relative to `src/flagmega/` unless they start with `examples/` or `tes
 
 | Path | Contents |
 | --- | --- |
-| `targets/hexagon/` | Capability table, machine policies and the target base class |
-| `targets/hexagon_v73.py`, `targets/hexagon_v81.py` | One facade per chip generation |
-| `codegen/cpp/build.py` | Compiler flags per architecture; links many programs into one library |
-| `codegen/cpp/hexagon_fusion.py` | Fusion of neighbouring kernel calls in the generated C++ |
-| `codegen/cpp/templates/kernels/**/platforms/hexagon/` | Kernel templates |
-| `codegen/cpp/ftt/include/ftt/arch/hexagon/` | HVX, HMX and DMA kernels |
-| `importer/ggml_decoder.py`, `importer/qwen4_exp.py` | Model graphs |
-| `importer/gguf_in_place.py` | Reads GGUF tensors without changing their bytes |
-| `importer/numerics/dense_decode.py` | Numerical profiles `hexagon-decode`, `hexagon-prefill*` |
-| `codegen/cpp/hexagon_chunks.py` | Native chunked rdata layout table and chunk-lifetime planning |
+| `compiler/targets/hexagon/{target,machine,capability}.py` | Shared target base class, machine policies, and capability table |
+| `compiler/targets/hexagon/v73/target.py`, `compiler/targets/hexagon/v81/target.py` | One target facade per chip generation (with `v73.toml`, `v81.toml`) |
+| `compiler/core/passes/`, `compiler/ops/fused/` | IR/TIR operator fusion before bufferization and codegen (enforced by `arch/no-post-codegen-fusion`) |
+| `compiler/core/codegen/cpp/build.py` | Compiler flags per architecture; links many programs into one library |
+| `compiler/core/codegen/cpp/platforms/hexagon/chunks.py`, `chunk_projection.py`, `dispatch_source.py`, `launch.py` | Native chunked rdata layout table, chunk-lifetime projection, FastRPC dispatch source, and launch capabilities |
+| `compiler/ops/<category>/codegen/cpp/templates/kernels/**/platforms/hexagon/` | Kernel templates |
+| `src/ftt/include/ftt/arch/hexagon/` | HVX, HMX and DMA kernels |
+| `compiler/models/ggml_decoder.py`, `compiler/models/qwen4/partition.py` | Model graphs |
+| `compiler/core/importer/gguf_in_place.py` | Reads GGUF tensors without changing their bytes |
+| `compiler/core/importer/numerics/dense_decode.py` | Numerical profiles `hexagon-decode`, `hexagon-prefill*` |
 | `hosting/hexagon_provider.py`, `hosting/hexagon_build.py` | ggml-flagos manifests and shared multi-part model build orchestration |
-| `runtime/device/hexagon_host/{transport,windows}/` | Linux and Windows ARM64 FastRPC host/DSP transport sources and build scripts |
+| `runtime/hal/hexagon/common/{transport,windows}/` | Linux and Windows ARM64 FastRPC host/DSP transport sources and build scripts |
 | `examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/models/*.json` | Model recipes for X2 Elite Extreme builds |
 | `tests/integration/hexagon_oplib/` | v73 ggml `test-backend-ops` operator library harness |
 
 ## Add a chip
 
-1. **Capability.** Add a `HexagonCapability` value to `targets/hexagon/capability.py`: the architecture name, the
+1. **Capability.** Add a `HexagonCapability` value to `compiler/targets/hexagon/capability.py`: the architecture name, the
    VTCM size and the operand formats of its matrix unit.
-2. **Facade.** Copy `targets/hexagon_v81.py`, change the names, and register the class in `targets/__init__.py`.
-3. **Build defaults.** Add a row to `_HEXAGON_BUILD_DEFAULTS` in `codegen/cpp/build.py`:
+2. **Facade.** Copy `compiler/targets/hexagon/v81/target.py` (along with `v81/__init__.py` and `v81.toml`), change the names, and decorate the class with `@register_builtin_target` (auto-discovered by `compiler/targets/__init__.py`).
+3. **Build defaults.** Add a row to `_HEXAGON_BUILD_DEFAULTS` in `compiler/core/codegen/cpp/build.py`:
 
     | Field | Meaning |
     | --- | --- |
@@ -69,8 +73,8 @@ Paths are relative to `src/flagmega/` unless they start with `examples/` or `tes
 5. **Provider.** Accept the new target name in `ggml-flagos`
    (`ggml-flagos/providers/hexagon/core/flagos-hexagon.cpp`). It refuses names it does not know.
 6. **Transport.** Build the FastRPC runner with the chip's `-mvNN` flag. Windows also requires a signed catalog.
-7. **Tests.** Add the target to the parametrized cases in `tests/targets/test_hexagon_target.py`,
-   `tests/codegen/cpp/test_hexagon_program_library.py` and `tests/hosting/test_hexagon_build.py`.
+7. **Tests.** Add the target to the parametrized cases in `src/flagmega/compiler/core/targets/tests/test_hexagon_target.py`,
+   `src/flagmega/compiler/core/codegen/cpp/tests/test_hexagon_program_library.py` and `src/flagmega/hosting/tests/test_hexagon_build.py`.
 
 Measure before choosing defaults. The fastest kernel on one generation can lose on another: v73 keeps its own prefill
 attention (`attention_prefill_hmx_v73.h`) for that reason.
@@ -113,14 +117,14 @@ How to choose the split:
 - Every prefill size adds one program per part, which costs build time and library size. A prompt remainder that
   matches no size is padded into a chunk or run token by token.
 
-A **new architecture** needs an importer class. `importer/ggml_decoder.py` is the place for a model that differs in
-configuration only. Copy the structure of `importer/qwen4_exp.py` for one with its own layer types. Then:
+A **new architecture** needs an importer class. `compiler/models/ggml_decoder.py` is the place for a model that differs in
+configuration only. Copy the structure of `compiler/models/qwen4/partition.py` for one with its own layer types. Then:
 
-1. Map GGUF tensor names and metadata in `importer/gguf_in_place.py`.
+1. Map GGUF tensor names and metadata in `compiler/core/importer/gguf_in_place.py`.
 2. Build the graph from existing operations. A new operation needs an IR definition and a kernel template for the
    generic platform before it gets a Hexagon one.
 3. Add a small synthetic GGUF to the tests and compile it for every Hexagon target, as
-   `tests/hosting/test_hexagon_build.py` does.
+   `src/flagmega/hosting/tests/test_hexagon_build.py` does.
 
 ## Kernel rules
 
@@ -133,13 +137,12 @@ Break one of these and the kernel still compiles, and often still looks right on
   accumulators in an array indexed by a loop variable, because the compiler keeps those in memory. v73 has no extra
   bits, so a kernel that is correct there can fail on v81.
 - **One deep HMX product takes at most 32 tile pairs** (`hmx_deep_tiles`). Split longer ones.
-- **Choose the kernel when the program is generated.** `hexagon_kernel_plan.py` evaluates each call's index expressions
-  and hands the template constants. A template does not test a layout at run time. For a new kernel family, add its
-  planner to `LAYOUTS`; a call that no planner covers stops the build.
-- **Pair calls by their planned layout, not by their size.** Two broadcasts of the same size can repeat one row for
-  every token or a different row for each. A fused call that finds its partner missing stops the program.
-- **A deferred call must not outlive its inputs.** The memory plan reuses a buffer after its last planned use. If
-  `hexagon_fusion.py` moves a call into a later one, no call in between may write to the buffers it still reads.
+- **Choose the kernel before codegen.** Target catalogs and lowering select every call's kernel family, variant, and
+  compile-time layout parameters before C++ rendering, and `compiler/core/codegen/cpp/platforms/hexagon/launch.py` derives the
+  program's verified launch capabilities. A template never branches on layout at run time.
+- **Fuse in IR/TIR passes before codegen.** All operator fusion happens in `compiler/core/passes/` and `compiler/ops/fused/` before bufferization and C++
+  emission, enforced by `arch/no-post-codegen-fusion`. Never reorder or fuse kernel calls in generated C++ after buffer
+  liveness has been planned.
 
 ## Build settings
 
@@ -159,9 +162,9 @@ The target chooses the defaults. These variables override them for experiments:
 ## Test a change
 
 ```sh
-python -m pytest tests/targets/test_hexagon_target.py tests/codegen/cpp/test_hexagon_program_library.py \
-    tests/hosting tests/importer/test_gguf_in_place.py tests/importer/test_qwen4_exp.py \
-    tests/runtime/test_hexagon_runtime.py tests/runtime/test_native_rt.py
+python -m pytest src/flagmega/compiler/core/targets/tests/test_hexagon_target.py src/flagmega/compiler/core/codegen/cpp/tests/test_hexagon_program_library.py \
+    src/flagmega/hosting/tests src/flagmega/compiler/core/importer/tests/test_gguf_in_place.py src/flagmega/compiler/core/importer/tests/test_qwen4_partition.py \
+    src/flagmega/runtime/hal/hexagon/tests/test_hexagon_runtime.py src/flagmega/runtime/core/tests/test_native_rt.py
 ```
 
 These need no NPU and no Hexagon SDK. They do not prove that a kernel is correct on the chip, so a kernel change also

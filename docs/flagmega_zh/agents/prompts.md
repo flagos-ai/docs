@@ -1,14 +1,13 @@
 # 提示词库
 
-这些提示词是写给拥有 shell 访问权限的编码 agent 的。它们假设 agent 位于一个
-FlagMega checkout 中、已经读过 [`AGENTS.md`](https://github.com/flagos-ai/FlagMega/blob/main/AGENTS.md)，
-并且能够运行 `flagmega` CLI。
+以下提示词面向具备 Shell 执行权限的 coding agent。它们假定 agent 位于 FlagMega 源码仓库中、
+已经阅读过 [`AGENTS.md`](https://github.com/flagos-ai/FlagMega/blob/main/AGENTS.md)，并且
+能够运行 `flagmega` CLI。
 
-每条提示词都写明了目标、它需要的上下文、硬性约束，以及什么算完成。
-把 `<...>` 换成真实值。不要删掉那些约束；它们决定了你拿到的是一个结果，
-还是一个听起来很合理的故事。
+每条提示词都明确写出了目标、所需上下文、硬性约束以及“完成标准”。使用时请将 `<...>` 替换为
+实际值。不要删掉约束条件——它们是区分“可靠结果”与“听起来像回事的故事”的关键。
 
-## 1. 编译并校验一个模型
+## 1. 编译并验证模型
 
 ```text
 Goal: compile <checkpoint> for <target> and produce a verified executable artifact.
@@ -34,7 +33,7 @@ Deliverable: artifact path, verify output, the exact run command, and the observ
 next token. Report any deviation from the expected importer or target.
 ```
 
-## 2. 用实测覆盖一个决策
+## 2. 用实测数据覆盖编译决策
 
 ```text
 Goal: decide whether a proposed distribution/kernel candidate should be overridden for
@@ -59,7 +58,7 @@ Deliverable: a table of candidate, measurement, and decision; the selection plan
 the verified artifact.
 ```
 
-## 3. 调试数值不一致
+## 3. 排查数值不一致
 
 ```text
 Goal: explain why <artifact A> and <reference B> disagree on <prompt/workload>.
@@ -83,7 +82,7 @@ Deliverable: the first diverging stage, the evidence, the suspected boundary, an
 minimal reproduction command.
 ```
 
-## 4. 新增一个目标
+## 4. 新增目标后端
 
 ```text
 Goal: add a FlagMega target for <chip> with the same contracts as an existing target.
@@ -93,7 +92,7 @@ Steps:
 2. Model the target on <closest existing target>; implement the machine/capability and
    the policies the target owns.
 3. Register it and add the codegen platform/architecture.
-4. Add tests under tests/targets/: registration, a CPU-constructible compile, target
+4. Add tests under src/flagmega/compiler/core/targets/tests/: registration, a CPU-constructible compile, target
    verification, and one negative case.
 5. Run the CPU suite and the applicable GPU suite; report the exact commands.
 
@@ -106,7 +105,7 @@ Deliverable: the target name, the files changed, the test results, and the hardw
 actually exercised.
 ```
 
-## 5. 产出一份基准报告
+## 5. 生成基准测试报告
 
 ```text
 Goal: produce a defensible decode benchmark for <model> on <hardware>.
@@ -128,7 +127,7 @@ Constraints:
 Deliverable: a table with method, per-run values, and a short limitations section.
 ```
 
-## 6. 评审一处文档改动
+## 6. 评审文档变更
 
 ```text
 Goal: review this documentation change for correctness and navigability.
@@ -144,9 +143,9 @@ Check:
 Deliverable: a list of concrete defects with file:line, and a yes/no on merge.
 ```
 
-## 与 skill 一起使用
+## 与开发者 Skill 配合使用
 
-对于优化类任务，在前面加上：
+对于性能优化类任务，可以在上述目标前加上这段引导词：
 
 ```text
 Use the flagmega-developer skill. Start with `flagmega opt init` and ask me for every ASK
@@ -154,4 +153,4 @@ field before freezing the contract. Then follow `flagmega opt brief` every turn:
 long work with `flagmega opt dispatch`, wait with `flagmega opt wait --any`, and never poll.
 ```
 
-这套流程带来了什么，见[开发者 skill](skill.md)。
+关于该工作流提供的额外能力，见[开发者 Skill](skill.md)。

@@ -128,8 +128,87 @@ in Python IR, where the compiler can validate them and recompute dependent decis
 
 ## Code-enforced guardrails
 
+### Equivalence and extraction
+
+`EGraphRewriter` (`src/flagmega/compiler/core/rewrite/egraph/`) runs bounded equality
+saturation over pure IR islands and extracts globally with OR-Tools CP-SAT:
+
+- **Additive mode** (default): minimizes $\sum c_n x_n$ over an acyclic expression DAG.
+- **Resource-constrained makespan mode** (`schedule_cost` + `ScheduleHardwareBudget` in
+  `src/flagmega/compiler/core/rewrite/egraph/schedule_cost.py`): attaches optional CP-SAT
+  execution intervals (`OptionalIntervalVar`), dependency precedence with cross-queue sync
+  overhead, and cumulative engine limits (`AddCumulative` / `AddNoOverlap` across compute
+  units, memory bandwidth, copy/DMA engines, and collective engines) to minimize end-to-end
+  **makespan** (critical path) with total work as tie-breaker.
+- **First-class `StreamSchedule` IR contract** (`src/flagmega/ir/schemas/program_order.py`):
+  orthogonal to tensor `Placement`, exact interval-graph coloring (`assign_streams_by_intervals`)
+  maps solved positive-duration intervals onto minimal streams per `(device_domain, QueueKind)`
+  (`compute` / `copy` / `collective`), and `plan_execution_programs` automatically synthesizes
+  explicit `depends_on` concurrent program DAGs consumed directly by `bufferize` (with sound
+  happens-before lifetime closure) and runtime `ProgramDAG`.
+
+### Heterogeneous `device_domain`, unified transfer/offload, and explicit device graphs
+
+FlagMega separates **heterogeneous MPMD domains** from **homogeneous SPMD meshes** along
+three orthogonal axes:
+
+- **Heterogeneous domain (`device_domain`)**: first-class on `TensorType`, `QuantizedTensorType`,
+  `MemorySpace`, and `NodeStreamBinding` (printed as `@<device_domain>` in `.script` and
+  preserved in `.py` checkpoints). Ordinary ops and zero-copy views (`tir.buffer_view`,
+  single-domain `tir.kernel`) fail verification if they mix distinct `device_domain`s without
+  an explicit transfer op.
+- **Homogeneous mesh (`Placement(c/d/b)` + `SBP`)**: unchanged for symmetric multi-chip/multi-node
+  SPMD sharding and collectives (`distributed.boxing` on `QueueKind.COLLECTIVE`), composing cleanly
+  inside a `device_domain` so `COMPUTE`, cross-domain `COPY`, and intra-domain `COLLECTIVE`
+  overlap three ways in one CP-SAT makespan model (`HeterogeneousTopology` in
+  `src/flagmega/ir/schemas/heterogeneous_topology.py`, strict estimators in
+  `src/flagmega/compiler/core/rewrite/egraph/schedule_estimators.py`).
+- **Unified transfer & offload ops (`mem.copy`, `mem.gather`, `mem.scatter`)**: registered in the
+  core `mem` dialect (`src/flagmega/ir/ops/mem/`) with declarative `cross_device_domain = True`
+  and `execution_queue_kind = "copy"`. `mem.gather` unifies MoE expert offload, large embedding
+  offload, and host KV-cache page-in. `plan_transfers` (`src/flagmega/compiler/core/passes/core/plan_transfers.py`)
+  lowers transfers into verified `ProgramExecution` steps (`TransferInvocation`,
+  `HostActionInvocation`, `GraphCaptureRegion`), splitting dynamic indirect gathers into a
+  two-phase submission boundary (pre-routing graph → between-launch host index resolution →
+  downstream graph with in-place memcpy updates).
+- **Explicit device-graph execution (`cuGraphAddNode`)**: hardware-agnostic
+  `ExecutionGraphBuilder` (`src/flagmega/runtime/hal/graph_builder.py`) and
+  `HeterogeneousOrchestrator` (`src/flagmega/runtime/programs/orchestrator.py`) execute
+  `GraphCaptureRegion`s via NVIDIA's CUDA 12.3+ `cuGraphAddNode` + `cuGraphExecNodeSetParams`
+  (`src/flagmega/runtime/hal/nvidia/graph_builder.py`), synchronizing launched streams before
+  releasing callbacks/handles on close or GC, and falling back cleanly to multi-stream HAL
+  execution on capture-only or non-graph drivers.
+
+### Analytical schedule solver and declarative tuning rules
+
+Kernel variant and launch selection obeys a strict **config-first precedence stack**
+after hard legality filtering (hardware feature support, dtype/alignment/encoding contracts,
+and shared-memory limits):
+
+1. **Explicit node decisions** (`--decisions` / edited IR checkpoints on `tir.<node>` and `launch.<node>`).
+2. **External override table** (`FLAGMEGA_SCHEDULE_TUNING_FILE`, `flagmega.schedule-tuning/v1` TOML/JSON) for experiment-scoped tuning across both single-stage scheduled ops and multi-candidate families without rebuilding compiler code.
+3. **Bundled target rules** (`[[schedule_rules]]` in `src/flagmega/compiler/ops/<category>/codegen/platforms/<vendor>/<arch>.toml` plus hardware limits/`[calibration]`/`[policy_thresholds]` in `src/flagmega/compiler/targets/<vendor>/<arch>.toml`, supporting `extends = "../base_gpu.toml"` inheritance and optional `nbytes_range`/`elements_range` matching), driving unified **variant + tile/warp/stage/maxnreg/`cluster_size`/`program_kind`/`num_blocks`/`ctas_per_sm` dispatch**. Candidates configured by a declarative rule keep their configured launch geometry (`default`) and are never silently overwritten by the cost model. Inspect live resolution with `flagmega query schedule --m ... --n ... --k ... --allowed-variants ...`, or visualize the rules directly as compact tables, ASCII decision trees, or Mermaid flowcharts via `--format table|tree|mermaid`.
+4. **Target priority hooks & analytical roofline cost model** (`cost_model.py`, `ScheduleSolver` / `contracts/schedule_heuristics.py`), consulted only when no declarative rule matched.
+5. **Portable / local fallback**, guaranteeing a runnable baseline on every target.
+
+Every declarative rule is resource-checked against the target `HardwareModel` (quantization
+group alignment, `max_threads_per_block`, `max_warps_per_block`, `max_blocks_per_unit`,
+register file, and local memory), checked for shadowed/dead rules and whitelisted
+`extra_params` keys, both at compile time and by `flagmega lint`
+(`arch/schedule-config-purity`) and `flagmega opt tuning validate`.
+
+### Analytical region fusion and declarative fusion policies
+
+Region fusion (`FusionPolicy` / `fuse_regions`) follows the same three-tier declarative
+architecture: external `FLAGMEGA_FUSION_TUNING_FILE` (`flagmega.fusion-tuning/v1`)
+overrides > bundled `[fusion]` and `[[fusion_rules]]` in
+`src/flagmega/compiler/targets/<vendor>/<arch>.toml` > hardware-agnostic analytical scoring
+(`FusionPolicy.evaluate`, combining elided DRAM traffic and calibrated launch savings
+minus register-pressure penalty, bounded by `max_region_ops`, `max_live_intermediates`,
+and on-chip SRAM `max_sram_fraction`). Inspect active policies with `flagmega query fusion`.
+
 ```sh
-flagmega lint --rule arch/layer-dag --rule taxonomy/transform-verb-prefix --json
+flagmega lint --rule arch/layer-dag --rule arch/schedule-config-purity --rule taxonomy/transform-verb-prefix --json
 flagmega query stage --json
 flagmega query stage propose-distribution --json
 flagmega query deps passes --json

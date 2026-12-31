@@ -98,11 +98,52 @@ agents/skill.md
 ```
 
 ```{toctree}
+:caption: Models & Artifacts
+:maxdepth: 3
+:hidden:
+
+models/dreamwaq-espressif-esp32p4-fp32.md
+models/index.md
+models/llama3.2-1b-nvidia-h800-bf16.md
+models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.md
+models/qwen3-1.7b-amd-rdna-bf16.md
+models/qwen3.5-4b-qualcomm-qcs9075-q4_k_m.md
+models/qwen3.8-27b-amd-rdna-iq4.md
+models/qwen3.8-27b-nvidia-rtx5060ti-iq4.md
+models/qwen4-35b-a3b-amd-ryzen-ai-max-395-int4-gs32.md
+models/qwen4-35b-a3b-ascend-910-q4_0.md
+models/qwen4-35b-a3b-iluvatar-mr100-w4a16.md
+models/qwen4-35b-a3b-nvidia-h800-iq4.md
+models/qwen4-35b-a3b-nvidia-rtx5060ti-nvfp4.md
+models/qwen4-35b-a3b-qualcomm-x2-elite-extreme-q4_k_m.md
+models/qwen4-35b-a3b-radxa-orion-o6n-q4_0.md
+models/qwen4-35b-a3b-spacemit-k3-q4_k_m.md
+```
+
+```{toctree}
+:caption: Features
+:maxdepth: 3
+:hidden:
+
+features/index.md
+features/compiler-core.md
+features/backends-and-packaging.md
+features/distributed.md
+features/execution-and-acceleration.md
+features/memory-and-offloading.md
+features/quantization-and-formats.md
+features/serving-and-batching.md
+features/speculative-and-sampling.md
+```
+
+```{toctree}
 :caption: Hardware Vendors
 :maxdepth: 3
 :hidden:
 
 vendors/index.md
+vendors/listenai.md
+vendors/listenai-typed-pool-design.md
 ```
 
 ```{toctree}
@@ -118,6 +159,31 @@ design/02-pipeline-and-selection.md
 design/03-targets-and-codegen.md
 design/04-abi-artifacts-and-runtime.md
 design/05-numerics-and-gates.md
+```
+
+```{toctree}
+:caption: Code Atlas
+:maxdepth: 3
+:hidden:
+
+atlas/index.md
+atlas/radar.md
+atlas/subsystems/abi.md
+atlas/subsystems/artifacts.md
+atlas/subsystems/codegen.md
+atlas/subsystems/codegen-cpp.md
+atlas/subsystems/codegen-triton.md
+atlas/subsystems/contracts.md
+atlas/subsystems/dialects.md
+atlas/subsystems/engines.md
+atlas/subsystems/importer.md
+atlas/subsystems/io.md
+atlas/subsystems/ir.md
+atlas/subsystems/passes.md
+atlas/subsystems/runtime.md
+atlas/subsystems/targets.md
+atlas/subsystems/tooling.md
+atlas/subsystems/weight_quantization.md
 ```
 
 ```{toctree}

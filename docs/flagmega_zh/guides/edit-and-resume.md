@@ -1,12 +1,10 @@
-# 编辑与继续
+# 编辑与恢复编译
 
-这是 FlagMega 存在的意义所在：在边界停下编译器，改掉你不同意的部分，verify 这个改动，然后
-继续。编译器不会要求你重新实现一个 pass，也不会要求你 patch 生成的源码。
+这正是 FlagMega 为之设计的核心工作流：在任意阶段边界暂停编译器，修改你不认同的决策或结构，校验修改，然后继续编译。编译器不会强迫你重写一个 pass，也不需要你去给生成的源码打补丁。
 
-**你将获得：** 一次 selection 覆盖与一个手工编辑的 checkpoint，两者都 resume 到已 verify 的
-artifact。**耗时：** 20 分钟。
+**你将获得：** 一份选择覆盖方案与一份手工编辑过的 checkpoint，两者均会恢复编译为经过校验的 artifact。**预计耗时：** 20 分钟。
 
-## 循环
+## 核心闭环
 
 ```text
 import → compile to a boundary → read → change → verify → resume → verify artifact → measure
@@ -14,33 +12,31 @@ import → compile to a boundary → read → change → verify → resume → v
             └──── diff / candidates ──┘
 ```
 
-每个箭头都是一个文件加一条命令。没有隐藏的会话状态。
+每一个箭头都对应一个具体文件和一条命令，没有任何隐藏的会话状态。
 
-## 路线 A —— 覆盖一个 selection
+## 路径 A —— 覆盖编译选择
 
-当编译器已经提出某个分布或 kernel 实现、而你想要另一个候选时用它。不要重写图。
+当编译器已经提出了分布方案或 kernel 实现候选，而你希望改用另一个候选时，请走这条路径，不要直接改写计算图。
 
-### 1. 在提交之前停下
+### 1. 在提交前暂停
 
 ```sh
 flagmega compile --model "$CHECKPOINT" --full-model --bucket decode \
-  --target nvidia-sm120 --stop-after propose-distribution \
+  --target nvidia-sm120 --stop-after distribute \
   --output "$WORK_DIR/candidates"
 ```
 
-`--stop-after` 接受阶段名（`propose-distribution`）、组名，或输出状态
-（`distribution_candidates`）。停止点在任何东西运行之前就被校验。
+`--stop-after distribute` 会保存待决的分布选择。编译器会在运行流水线前校验 stage 名称的合法性。
 
-### 2. 读候选
+### 2. 查看候选项
 
 ```sh
 flagmega candidates "$WORK_DIR/candidates/ir/final.py"
 ```
 
-每个条目有 `id`、`kind`、`owner`、`default`、`selected` 与 `alternatives`。`alternatives`
-携带标识它们的候选数据；用这些身份，而不是猜名字。
+每条记录包含 `id`、`kind`、`owner`、`default`、`selected` 和 `alternatives`。`alternatives` 中携带了用于唯一标识候选的数据；请直接使用这些标识，不要凭空猜测名称。
 
-### 3. 写一个 plan
+### 3. 编写选择计划
 
 ```sh
 flagmega select "$WORK_DIR/candidates/ir/final.py" \
@@ -50,21 +46,19 @@ flagmega select "$WORK_DIR/candidates/ir/final.py" \
   --output "$WORK_DIR/selection.json"
 ```
 
-`select` 写的是 plan。它不改动 checkpoint。rationale 会随选择一起被记录；写测量结果，
-而不是「看起来更好」。
+`select` 会输出一份选择计划文件，不会修改原 checkpoint。选择理由会随决策一起记录；请写明实测依据，而不是“看起来更好”。
 
 ### 4. 提交决策
 
 ```sh
-flagmega stage auto-distributed --input "$WORK_DIR/candidates/ir/final.py" \
+flagmega stage distribute --input "$WORK_DIR/candidates/ir/final.py" \
   --target nvidia-sm120 --decisions "$WORK_DIR/selection.json" \
   --output "$WORK_DIR/distributed.py"
 ```
 
-`--decisions` 只在 `stage` 上可用，也就是恰好运行消费该 plan 的那个阶段的命令。`compile`
-与 `resume` 不接受 plan；它们从给定的 IR 继续。
+`--decisions` 仅由 `stage` 命令提供，该命令只执行消费该决策的那个 stage。`compile` 和 `resume` 不接受选择计划文件，它们直接从传入的 IR 继续向下编译。
 
-### 5. 继续并 verify
+### 5. 恢复编译并校验
 
 ```sh
 flagmega resume --input "$WORK_DIR/distributed.py" \
@@ -74,59 +68,54 @@ flagmega resume --input "$WORK_DIR/distributed.py" \
 flagmega artifact verify "$WORK_DIR/artifact"
 ```
 
-artifact 记录了这次 selection 及其 rationale。后来的读者能看到选了什么、为什么选。
+最终 artifact 会记录本次选择及其理由。后续读者可以清晰看到选了什么以及为何这样选。
 
-## 路线 B —— 编辑图
+## 路径 B —— 编辑计算图
 
-当改动是结构性的时用它：替换一个操作、增加一个调用、改一个融合体，或重新定型某个值。
+当变更属于结构性改动时使用此路径：替换算子、新增调用、修改融合体（fusion body），或调整数值类型。
 
-### 1. 做一份可编辑的副本
+### 1. 创建可编辑副本
 
 ```sh
 cp "$WORK_DIR/candidates/ir/final.py" "$WORK_DIR/edited.py"
 ```
 
-编辑这个 Python checkpoint。**不要**编辑 `generated_kernels.py`、`artifact.json` 或
-`.script` 伴随文件。
+只编辑 Python IR checkpoint。**切勿**编辑生成的 kernel 源码（`program_sources/*.py`、`generated_kernels.cpp`）、`artifact.json` 或 `.script` 伴随文件。
 
-### 2. 改 builder 调用
+### 2. 修改构建器调用
 
-用 `flagmega inspect` 或文本形式找到节点，然后改定义它的 builder 调用。例如，节点 id 为 `y`
-的调用是：
+使用 `flagmega inspect` 或文本形式定位目标节点，然后修改定义该节点的 builder 调用。例如，节点 `y` 原本的调用为：
 
 ```python
 y = fm.call('math.silu', [x], TYPE_0004, id='y')
 ```
 
-可以换成类型兼容的另一个 op：
+可以改为类型兼容的另一个算子：
 
 ```python
 y = fm.call('math.sigmoid', [x], TYPE_0004, id='y')
 ```
 
-类型改动不是一行就能完事：该值的每个使用者都必须同意新类型。verifier 会拒绝不一致的图——
-这正是它的用意。
+类型修改绝不只是改一行代码：该值的所有使用方都必须与新类型一致。校验器会拒绝不一致的计算图，这正是校验的意义所在。
 
-### 3. 在你以为所在的边界上 verify
+### 3. 在预期边界执行校验
 
 ```sh
 flagmega verify "$WORK_DIR/edited.py" \
-  --expect-stage distribution_candidates --expect-dialect high_level
+  --expect-stage distribute --expect-dialect high_level
 ```
 
-`--expect-stage` 与 `--expect-dialect` 用来发现改错了 checkpoint。verification 失败会指出
-节点或 schema 问题；resume 之前先修好。
+`--expect-stage` 和 `--expect-dialect` 可防止误编错误的 checkpoint。一旦校验失败，错误信息会指出具体节点或 schema 问题；请先修复后再恢复编译。
 
-### 4. 确认语义 diff
+### 4. 确认语义差异
 
 ```sh
 flagmega diff "$WORK_DIR/candidates/ir/final.py" "$WORK_DIR/edited.py"
 ```
 
-`diff` 报告新增、删除与变化的节点和常量 recipe，以及 semantic hash 是否相等。纯格式改动
-不是语义变化。如果你预期只有一个节点变化却看到五个，停下来看看。
+`diff` 会报告新增、删除和修改的节点与常量配方（constant recipe），以及两者的语义哈希是否相等。纯格式调整不会引起语义变化。如果你预期只改了 1 个节点却看到 5 处变更，请立刻停下来核查。
 
-### 5. Resume
+### 5. 恢复编译
 
 ```sh
 flagmega resume --input "$WORK_DIR/edited.py" \
@@ -134,50 +123,44 @@ flagmega resume --input "$WORK_DIR/edited.py" \
   --output "$WORK_DIR/artifact"
 ```
 
-Resume 会重跑该 checkpoint 状态之后的阶段。依赖被编辑图的决策会重新计算；不再成立的证明
-会失败，而不是被复用。
+`resume` 会从该 checkpoint 所处的状态之后重新运行后续 stage。依赖已编辑计算图的决策会重新计算；不再成立的证明会直接失败，而不会错误复用。
 
-## 哪里可以改什么
+## 各边界允许编辑的内容
 
-| 边界 | 可编辑 | 不可编辑 |
+| 边界 | 可编辑内容 | 不可编辑内容 |
 | --- | --- | --- |
-| `imported` | 图结构、op 属性、类型 | 分布选择（此时还不存在） |
-| `freeze-constants` 之前 | 常量参数表达式、权重预处理 | 已物化的 TIR |
-| `distribution_candidates` | 候选属性、selection plan | buffer offset（还没有 plan） |
-| `selected_tir_variants` | `launch.<node>` 候选与 selection plan | 已提交的分布 |
-| `selected_tir` | lowerer 接受的 TIR 级属性 | buffer plan |
-| `bufferized_tir` | 结构性内容一律不可 | offset、生命周期、调用绑定 |
+| `imported` | 图结构、算子属性、类型 | 分布选择（此时尚未生成） |
+| `fuse-regions` 之前 | 常量参数表达式、权重预处理 | 已物化的 TIR |
+| `distribute` | 候选属性、选择计划 | Buffer 偏移（尚未规划） |
+| `fuse-regions` | `launch.<node>` 候选与选择计划 | 已提交的分布方案 |
+| `lower-tir` | lowerer 接受的 TIR 级属性 | Buffer 规划 |
+| `bufferized_tir` | 不可做结构性编辑 | 偏移量、生命周期、调用绑定 |
 
-两条硬规则：
+两条硬性规则：
 
-1. **已冻结或已下降的 TIR 不能做结构性编辑。** 从更早的 checkpoint resume。特别地，要在
-   `FreezeConstantIslands` 物化之前编辑普通 Python 常量表达式，请停在
-   `lift-constant-parameters`。
-2. **buffer plan 是封闭契约。** 在 Bufferize 之后修改 bufferize 优化级别会被拒绝；要改它，
-   请在 `bufferize` 之前 resume。
+1. **已冻结或已 lower 的 TIR 不可进行结构性编辑。** 请退回更早的 checkpoint 恢复编译。普通 Python 常量表达式应在 `plan-layout` 处（即分布阶段冻结只读配方之前）进行编辑。
+2. **Buffer 规划是封闭契约。** 在 Bufferize 之后修改 bufferize 优化级别会被拒绝；如需调整，请从 `bufferize` 之前恢复编译。
 
-## Review 门禁
+## 审查门禁（Review gates）
 
 ```sh
 flagmega compile ... --require-review
 ```
 
-在 selection point 上，这会抛 `ReviewRequired`（退出码 30）而不是直接选择。在 CI 或 agent
-循环中，这就是把 checkpoint 交给人或另一位 reviewer 的时刻。进程以非零码退出，所以流水线
-无法静默继续。
+在遇到选择点时，该选项会抛出 `ReviewRequired`（退出码 30）而不是自动决策。在 CI 或 agent 循环中，这标志着需要将 checkpoint 交由人工或独立审查者确认。由于进程返回非零退出码，流水线不会静默继续执行。
 
 ## 检查清单
 
-- [ ] 我停在了暴露该决策的最早边界。
-- [ ] 我在预期的 stage 与 dialect 上 verify 了编辑后的 checkpoint。
-- [ ] `diff` 只显示了我想改的内容。
-- [ ] 我用与原始构建相同的 `--target` 与 `--checkpoint` resume。
-- [ ] `artifact verify` 通过。
-- [ ] 我跑了数值检查，而不只是编译。
-- [ ] 我记录了每项测量及其方法。
+- [ ] 我在暴露目标决策的最早边界暂停了编译。
+- [ ] 我已在预期的 stage 和 dialect 上校验了编辑后的 checkpoint。
+- [ ] `diff` 显示的变更与预期完全一致，没有多余改动。
+- [ ] 恢复编译时使用了与原始构建相同的 `--target` 和 `--checkpoint`。
+- [ ] `artifact verify` 已通过。
+- [ ] 我不仅完成了编译，还运行了数值正确性检查。
+- [ ] 我已按规范记录所有性能测量及其方法。
 
 ## 下一步
 
-- [Artifact](artifacts.md) —— resume 后的编译产出了什么。
-- [CLI 参考](../reference/cli.md) —— `stage`、`select`、`resume` 的确切标志。
-- [提示词](../agents/prompts.md) —— 同一个循环写成 agent 目标。
+- [Artifact 产物](artifacts.md) —— 恢复编译后生成的产物结构与用法。
+- [CLI 参考](../reference/cli.md) —— `stage`、`select`、`resume` 的完整参数说明。
+- [Agent 提示词](../agents/prompts.md) —— 将上述闭环表述为 agent 任务目标。
