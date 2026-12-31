@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="基准测试" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="guides/benchmarking.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="性能数字是关于一次测量的断言，不是关于编译器的断言。本页是 FlagMega 期望一个结果所携带的 方法。它很短，因为规则简单；它很严格，因为大多数糟糕的 benchmark 表都是跳过其中一条造成 的。 1. 先定义边界: 运行之前先决定计时器里包含什么：,, 问题, 例子,,, 加载时间算吗？, 通常不算；写明。,, JIT / kernel 编译算吗？, 通常不算；写明。,, 图捕获算吗？, 稳态 decode 不算；写明。,, prompt 摄取算吗？, 计入 TTFT，或从 decode 中排除；写明。,, 采样算吗？, 如果基线计入 GPU greedy 选择，就计入。,, ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="性能数字是关于一次测量的断言，不是关于编译器的断言。本页是 FlagMega 期望一个结果所携带的 方法。它很短，因为规则简单；它很严格，因为大多数糟糕的 benchmark 表都是跳过其中一条造成 的。 1. 先定义边界: 运行之前先决定计时器里包含什么：,, 问题, 例子,,, 加载时间算吗？, 通常不算；写明。,, JIT / kernel 编译算吗？, 通常不算；写明。,, 图捕获算吗？, 稳态 decode 不算；写明。,, prompt 摄取算吗？, 计入 TTFT，或从 decode 中排除；写明。,, 采样算吗？, 如果基线计入 GPU greedy 选择，就计入。,, ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>基准测试 &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/guides/benchmarking.9f03ce07-0490-42e0-a2ef-51489e5a9bd0.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guides/benchmarking';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/guides/benchmarking.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="分布式执行" href="distributed.html" />
+    <link rel="prev" title="服务" href="serving.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="import.html">导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与继续</a></li>
+<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving.html">服务</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">架构与设计评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">审阅改动</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/guides/benchmarking.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>基准测试</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 先定义边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 计时前先过正确性门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 匹配基线</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#warmup">4. Warmup 并重复</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">5. 报告结果的形状</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">6. 保留负面结果</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">7. 让图表可溯源</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">检查清单</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-ci-decode">FlagTree CI 中的 decode 性能门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>基准测试<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>性能数字是关于一次测量的断言，不是关于编译器的断言。本页是 FlagMega 期望一个结果所携带的
+方法。它很短，因为规则简单；它很严格，因为大多数糟糕的 benchmark 表都是跳过其中一条造成
+的。</p>
+<section id="id2">
+<h2>1. 先定义边界<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>运行之前先决定计时器里包含什么：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>问题</p></th>
+<th class="head"><p>例子</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>加载时间算吗？</p></td>
+<td><p>通常不算；写明。</p></td>
+</tr>
+<tr class="row-odd"><td><p>JIT / kernel 编译算吗？</p></td>
+<td><p>通常不算；写明。</p></td>
+</tr>
+<tr class="row-even"><td><p>图捕获算吗？</p></td>
+<td><p>稳态 decode 不算；写明。</p></td>
+</tr>
+<tr class="row-odd"><td><p>prompt 摄取算吗？</p></td>
+<td><p>计入 TTFT，或从 decode 中排除；写明。</p></td>
+</tr>
+<tr class="row-even"><td><p>采样算吗？</p></td>
+<td><p>如果基线计入 GPU greedy 选择，就计入。</p></td>
+</tr>
+<tr class="row-odd"><td><p>host 往返算吗？</p></td>
+<td><p>如果基线包含一次 CPU token 返回，就计入。</p></td>
+</tr>
+<tr class="row-even"><td><p>计入多少 token？</p></td>
+<td><p>固定数量，而不是「直到它停下」。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>如果两个实现使用不同边界，那这个比较就不是比较。Qwen3.8 示例明确写出它的边界：每个生成
+token 的 host 毫秒数，包含 GPU greedy 选择与一次 CPU token 返回，不含加载、JIT、warmup、
+state 重置与 prompt 注入。</p>
+</section>
+<section id="id3">
+<h2>2. 计时前先过正确性门禁<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>绝不计时一个没过数值门禁的运行。快的错答案仍然是错的。</p>
+<ul class="simple">
+<li><p>生成的 token 必须与同一 prompt 上新生成的参考一致。</p></li>
+<li><p>所有 logits 必须有限。</p></li>
+<li><p>在 artifact 支持的地方，eager、graph 与 reset 轨迹必须一致。</p></li>
+<li><p>推测解码必须通过目标模型 verify 每个被接受的 token；接受率要报告，而不是假设。</p></li>
+</ul>
+<p>门禁失败就停下。先修数值问题，再收集计时。</p>
+</section>
+<section id="id4">
+<h2>3. 匹配基线<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>当以下各项一致（或差异被写明）时，基线才算匹配：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>维度</p></th>
+<th class="head"><p>必须匹配</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Checkpoint</p></td>
+<td><p>同一文件、同一量化、同一哈希</p></td>
+</tr>
+<tr class="row-odd"><td><p>Prompt</p></td>
+<td><p>同一文本与模板，包括是否添加 role/system token</p></td>
+</tr>
+<tr class="row-even"><td><p>Sampling</p></td>
+<td><p>greedy 还是采样；种子；temperature/top-k/top-p</p></td>
+</tr>
+<tr class="row-odd"><td><p>Context</p></td>
+<td><p>prompt 长度、生成长度、KV 容量</p></td>
+</tr>
+<tr class="row-even"><td><p>Hardware</p></td>
+<td><p>同一张卡、同一功耗上限、同一频率（或报告差异）</p></td>
+</tr>
+<tr class="row-odd"><td><p>Software</p></td>
+<td><p>双方都固定 revision</p></td>
+</tr>
+<tr class="row-even"><td><p>Metric</p></td>
+<td><p>同一边界与同一计入 token 数</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Qwen3.8 示例把原始 prompt 与模型 69 token 的 chat 模板分开比较，因为模板会改变 token 数与
+结果。它报告 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> 在同样 127 个 token 上的 <code class="docutils literal notranslate"><span class="pre">predicted_ms</span> <span class="pre">+</span> <span class="pre">dur(g,a)</span></code>，以及 FlagMega
+在同一数量上的完整循环 wall time。</p>
+</section>
+<section id="warmup">
+<h2>4. Warmup 并重复<a class="headerlink" href="#warmup" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>每个 prompt 至少丢弃一次 warmup。</p></li>
+<li><p>每个条件至少跑两次被测运行。</p></li>
+<li><p>当热漂移或频率漂移可能存在时，在实现之间交替顺序。</p></li>
+<li><p>如果测量对驻留敏感，就清缓存，并说明。</p></li>
+<li><p>报告每一次运行，而不是最好那一次。</p></li>
+</ul>
+<p>单次运行是轶事。两次运行加上写明的离散度才是证据。如果两次运行的均值差 0.1%，就称其为
+打平。</p>
+</section>
+<section id="id5">
+<h2>5. 报告结果的形状<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>对 decode，至少报告：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>指标</p></th>
+<th class="head"><p>为什么</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>每 token 毫秒数</p></td>
+<td><p>主要的延迟数字。</p></td>
+</tr>
+<tr class="row-odd"><td><p>每秒 token 数</p></td>
+<td><p>它的倒数，给按吞吐思考的读者。</p></td>
+</tr>
+<tr class="row-even"><td><p>TTFT</p></td>
+<td><p>prompt 摄取，与 decode 分开。</p></td>
+</tr>
+<tr class="row-odd"><td><p>p50 / p95 每 token 延迟</p></td>
+<td><p>均值会掩盖卡顿。</p></td>
+</tr>
+<tr class="row-even"><td><p>接受率与每步输出 token 数</p></td>
+<td><p>推测解码必需。</p></td>
+</tr>
+<tr class="row-odd"><td><p>分组件拆解</p></td>
+<td><p>draft、verify、commit、host。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>对推测解码，没有接受率的每秒 token 数无法解读。「每步 2.4 token、接受率 0.478」解释了
+结果；单说「49 tok/s」没有。</p>
+</section>
+<section id="id6">
+<h2>6. 保留负面结果<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>打平也是结果。就按打平报告。</p></li>
+<li><p>退化也是结果。留在表里或留在链接的报告里。</p></li>
+<li><p>当前 tree 无法复现的构建，不是这个 tree 的结果。标注它，并把它排除在头条之外。</p></li>
+<li><p>更早 lineage 的数字（不同 harness、不同打包）不可比较。说明这一点，而不是混进来。</p></li>
+</ul>
+<p>Qwen3.8 示例三样都做了：它把原始 prompt 的 MTP 结果报告为打平，把更早的 75.9 tok/s
+lineage 标注为当前 tree 未复现，并说明 draft 与单个 K = 10240 点积不是逐位相等。</p>
+</section>
+<section id="id7">
+<h2>7. 让图表可溯源<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p>一张图应该指名它的输入、它的变换与它的哈希。在 Qwen3.8 示例中，每张图都由已编译 artifact
+的一次捕获调用渲染而成；源与派生数据集存放在本地发布物的 <code class="docutils literal notranslate"><span class="pre">figures/</span></code> 下。有了发布的 JSON，
+就可以从它固定的源重新渲染一张图。</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>opt<span class="w"> </span>figures<span class="w"> </span>render<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source<span class="w"> </span>examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/figures/sources/graph-trace.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/figures/graph-trace.svg
+</pre></div>
+</div>
+<p>在一次优化运行期间，<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">collect</span></code> 改为从记录的状态派生每张图，不管任务指标
+是什么都画 decode 吞吐（tokens/s）；<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">publish</span> <span class="pre">--output</span> <span class="pre">&lt;dir&gt;</span></code> 复制那份
+bundle 连同它固定的快照，供 tutorial 提交。见 <a class="reference internal" href="../agents/skill.html"><span class="std std-doc">Developer skill</span></a>。</p>
+<p>没有 provenance 的图表是装饰。有 provenance 的图表是证据。</p>
+</section>
+<section id="id8">
+<h2>检查清单<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<ul class="contains-task-list simple">
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">运行前已定义边界。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">数值门禁已通过。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">基线在 checkpoint、prompt、sampling、context、hardware、software、metric 上匹配。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">warmup 已丢弃；至少两次被测运行。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">所有运行都已报告；包含打平与退化。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">推测结果携带接受率与每步 token 数。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">图表有固定的源。</p></li>
+<li class="task-list-item"><p><input class="task-list-item-checkbox" disabled="disabled" type="checkbox">计时前已 verify artifact。</p></li>
+</ul>
+</section>
+<section id="flagtree-ci-decode">
+<h2>FlagTree CI 中的 decode 性能门禁<a class="headerlink" href="#flagtree-ci-decode" title="Link to this heading">#</a></h2>
+<p>FlagTree 的 <code class="docutils literal notranslate"><span class="pre">FlagMega-Test</span></code> 复用当前 job 已安装的 FlagTree 与 FlagMega。现有示例步骤在
+NVIDIA 上跑 Llama、Qwen3 与 Qwen4 IQ4_XS，在 AMD 上跑 Qwen3，在 Ascend 上跑 Qwen4 Q4_0，
+针对面向 <code class="docutils literal notranslate"><span class="pre">main</span></code> 的 pull request。共享的 <code class="docutils literal notranslate"><span class="pre">ci/run-performance-gates.py</span></code> runner 报告每个模型的
+中位 decode 延迟、可用时的基线对比，以及结果。每个门禁都记录其原始样本、revision 与测量
+边界。</p>
+<p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/examples/01-llama3.2-1b/nvidia-h800-bf16/README.md#ci-decode-gate-with-random-weights">Llama 3.2 1B 示例</a>
+从本地 seed-2026 checkpoint 编译全部 16 个 BF16 layer，verify <code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code> PDL artifact，
+然后检查 logits 有限、greedy 选择与 KV 长度。它在 128 个固定 prompt token 之后，对 100 步
+greedy decode 测量五个同步 host 时间样本。计时器包含 GPU token 选择与 GPU 回灌。Checkpoint
+生成、artifact 加载、JIT 与 prompt 摄取都在计时器之外。H800 基线保存原始样本与构建
+provenance。匹配的配置强制执行 10% 的中位变慢上限。没有匹配基线的 SM90 配置只报告实测
+延迟，不做对比。已发布的 H800 目录结果使用 Instruct checkpoint、CUDA Graph replay 与 host
+token 回读。</p>
+<p>Qwen3 门禁用本地生成的随机权重（seed 2026）构建一个临时的 Qwen3-1.7B BF16 artifact，
+verify 它，并在计时前检查 logits 有限且 greedy token 与 logits 一致。</p>
+<p>该示例的 <code class="docutils literal notranslate"><span class="pre">benchmark/performance_baseline.json</span></code> 为每个 target 与 GPU 记录五次实测延迟、硬件
+与 provenance。门禁用当前构建测五个样本，若其中位数比记录的中位数高超过 10% 则失败。每个
+样本测量 128 个 warmup token 之后 100 步 decode 的每 token 同步 host 时间，包含 GPU token
+选择与回灌。已记录的 CI 基线覆盖 H100 与 AMD gfx1100 runner。新 runner 需要先为其硬件测出
+基线才能跑该门禁。</p>
+<p>要在已有 FlagMega 环境中独立构建该 artifact，运行</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">MKL_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python<span class="w"> </span>examples/02-qwen3-1.7b/benchmark/build_performance_artifact.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--output<span class="w"> </span>/tmp/qwen3-1.7b-artifact
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h2>下一步<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md">示例 03</a> —— 该方法端到端的落地。</p></li>
+<li><p><a class="reference internal" href="artifacts.html"><span class="std std-doc">Artifact</span></a> —— 测量之前先 verify。</p></li>
+<li><p><a class="reference internal" href="../agents/prompts.html"><span class="std std-doc">Agent 提示词</span></a> —— 如何让 agent 产出站得住的结果。</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="serving.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">服务</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="distributed.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">分布式执行</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 先定义边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 计时前先过正确性门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 匹配基线</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#warmup">4. Warmup 并重复</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">5. 报告结果的形状</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">6. 保留负面结果</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">7. 让图表可溯源</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">检查清单</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-ci-decode">FlagTree CI 中的 decode 性能门禁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/guides/benchmarking.html">English</a></body>
+</html>

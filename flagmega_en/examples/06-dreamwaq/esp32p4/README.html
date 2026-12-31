@@ -1,0 +1,948 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="DreamWaQ FP32 on ESP32-P4" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="examples/06-dreamwaq/esp32p4/README.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagMega’s C++/FTT backend runs the batch-one DreamWaQ policy in 9.8660 ms/step(101.36 Hz) on one ESP32-P4-GY hart at 360 MHz. The verified final artifact( g002, candidate-322a97) delivers 15.06× the scalar FTT baseline’s rate and 176.1% of the upstream ESP-DSP reference’s rate. Its median rate i..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagMega’s C++/FTT backend runs the batch-one DreamWaQ policy in 9.8660 ms/step(101.36 Hz) on one ESP32-P4-GY hart at 360 MHz. The verified final artifact( g002, candidate-322a97) delivers 15.06× the scalar FTT baseline’s rate and 176.1% of the upstream ESP-DSP reference’s rate. Its median rate i..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>DreamWaQ FP32 on ESP32-P4 &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../../_static/tippy/examples/06-dreamwaq/esp32p4/README.b0dc38b7-668e-4f29-b5f7-a97a9c3ee48d.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/06-dreamwaq/esp32p4/README';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/examples/06-dreamwaq/esp32p4/README.html" />
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/examples/06-dreamwaq/esp32p4/README.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>DreamWaQ FP32 on ESP32-P4</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#environment-and-measurement-boundary">1. Environment and measurement boundary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#end-to-end-progression">2. End-to-end progression</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-optimization">3. Kernel optimization</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s1-g001-hardware-fpu-gemv">S1 <code class="docutils literal notranslate"><span class="pre">g001</span></code> · Hardware FPU GEMV</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s2-g002-inline-elu-and-software-pipelined-gemv">S2 <code class="docutils literal notranslate"><span class="pre">g002</span></code> · Inline ELU and software-pipelined GEMV</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproduction">4. Reproduction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#published-files">Published files</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="dreamwaq-fp32-on-esp32-p4">
+<h1>DreamWaQ FP32 on ESP32-P4<a class="headerlink" href="#dreamwaq-fp32-on-esp32-p4" title="Link to this heading">#</a></h1>
+<p>FlagMega’s C++/FTT backend runs the batch-one DreamWaQ policy in <strong>9.8660 ms/step
+(101.36 Hz)</strong> on one ESP32-P4-GY hart at 360 MHz. The verified final artifact
+(<code class="docutils literal notranslate"><span class="pre">g002</span></code>, <code class="docutils literal notranslate"><span class="pre">candidate-322a97</span></code>) delivers <strong>15.06×</strong> the scalar FTT baseline’s rate
+and <strong>176.1%</strong> of the upstream ESP-DSP reference’s rate. Its median rate is more
+than twice the 50 Hz policy target (20.0 ms/step per call).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">Seeded</span> <span class="pre">DreamWaQ</span> <span class="pre">FP32</span> <span class="pre">(seed</span> <span class="pre">2023)</span></code> checkpoint exercises the DreamWaQ policy topology. Five
+45-element observations feed the CENet encoder and its 19-element velocity and
+latent head. The actor combines that code with the current observation and
+produces 12 joint actions. The graph has 236,352 multiply-accumulates and 237,471
+FP32 parameters. The safetensors checkpoint uses seed 2023, Xavier-initialized
+weights, and small biases for compiler validation.</p>
+<p><a href="../../../_images/comparison6.svg" data-lightbox="image-set">
+<img alt="Verified end-to-end comparison between ESP-DSP and the final FlagMega artifact" src="../../../_images/comparison6.svg" /></a>
+</p>
+<p><a href="../../../_images/history6.svg" data-lightbox="image-set">
+<img alt="Verified optimization history from the scalar FTT baseline through g002" src="../../../_images/history6.svg" /></a>
+</p>
+<p>The comparison and history figures plot the recorded median latency in ms/step.</p>
+<section id="environment-and-measurement-boundary">
+<h2>1. Environment and measurement boundary<a class="headerlink" href="#environment-and-measurement-boundary" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p>Recorded configuration</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Board</p></td>
+<td><p>ESP32-P4-GY, NOMMU Linux <code class="docutils literal notranslate"><span class="pre">7.2.11</span></code>, one 360 MHz hart, 128 KiB L2 cache, 16 MiB PSRAM</p></td>
+</tr>
+<tr class="row-odd"><td><p>Compiler and runtime</p></td>
+<td><p>FlagMega <code class="docutils literal notranslate"><span class="pre">espressif-esp32p4</span></code> target, native C++/FTT backend, Espressif GCC <code class="docutils literal notranslate"><span class="pre">14.2.0</span></code>, Buildroot <code class="docutils literal notranslate"><span class="pre">2025.02.15</span></code> bFLT linker with <code class="docutils literal notranslate"><span class="pre">elf2flt</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Revisions</p></td>
+<td><p>The S0 and S1 timing jobs recorded FlagMega HEAD <code class="docutils literal notranslate"><span class="pre">37fdb21e4cea420e737c11820380197d6b428d1d</span></code>. The S2 timing job recorded HEAD <code class="docutils literal notranslate"><span class="pre">53d4183b47055db3b0b7b14de150d0a930785249</span></code>. These are the harness HEADs. The artifact digests below identify the exact compiled variants. The published kernel changes are in <code class="docutils literal notranslate"><span class="pre">a805d86f5ce9a7b0fb6fe2d1467e4f43966b4c39</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>FP32 reference</p></td>
+<td><p>Host PyTorch <code class="docutils literal notranslate"><span class="pre">2.8.0+cu128</span></code>, using the same checkpoint and eight seeded observation pairs</p></td>
+</tr>
+<tr class="row-even"><td><p>End-to-end boundary</p></td>
+<td><p>Warm, batch-one DreamWaQ policy call on ESP32-P4, with in-memory FP32 input and output. Timing starts after the input buffers are populated and ends when the action buffer is ready. SSH, weight loading, warmup, and output serialization occur outside the timed region.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Timing statistic</p></td>
+<td><p>Five runs with 50 warmup and 50 measured steps per run. The board records elapsed <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> time and <code class="docutils literal notranslate"><span class="pre">rdcycle</span></code> deltas. The reported value is the median of the five per-run mean latencies.</p></td>
+</tr>
+<tr class="row-even"><td><p>Numerical gate</p></td>
+<td><p>All eight outputs must be finite and satisfy <code class="docutils literal notranslate"><span class="pre">max_abs</span> <span class="pre">&lt;=</span> <span class="pre">1e-4</span></code> and <code class="docutils literal notranslate"><span class="pre">min_cos</span> <span class="pre">&gt;=</span> <span class="pre">0.999999</span></code> against PyTorch FP32. The FlagMega harness verifies the executable and checks its packed weights against the checkpoint byte for byte before inference.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The S0 ESP-DSP reference uses upstream <code class="docutils literal notranslate"><span class="pre">dsps_dotprod_f32_ansi</span></code> from
+<code class="docutils literal notranslate"><span class="pre">espressif/esp-dsp&#64;84c1e1abdc8cac1e72d788c7a21c4cb5817b04c4</span></code>, compiled with
+<code class="docutils literal notranslate"><span class="pre">-O3</span></code> and the RV32IMAFC FPU ISA. It uses the same FP32 tensors and observation
+pairs. The upstream ARP4 hardware-loop entry faulted on this NOMMU Linux build.
+<a class="reference external" href="https://github.com/espressif/esp-dsp/tree/84c1e1abdc8cac1e72d788c7a21c4cb5817b04c4">ESP-DSP source at the pinned revision</a></p>
+</section>
+<section id="end-to-end-progression">
+<h2>2. End-to-end progression<a class="headerlink" href="#end-to-end-progression" title="Link to this heading">#</a></h2>
+<p>All rows use the same end-to-end boundary. Runs are listed in recorded order.
+The optimization state retains the unrounded samples.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Verified measurement</p></th>
+<th class="head text-right"><p>Median (ms/step)</p></th>
+<th class="head text-right"><p>Rate (Hz)</p></th>
+<th class="head"><p>Five runs (ms/step)</p></th>
+<th class="head text-right"><p>Max absolute error</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>S0 scalar soft-float RV32IMAC FTT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">baseline-1b5abc</span></code></p></td>
+<td class="text-right"><p>148.6268</p></td>
+<td class="text-right"><p>6.73</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[148.6453,</span> <span class="pre">148.6268,</span> <span class="pre">148.4947,</span> <span class="pre">148.7978,</span> <span class="pre">148.5080]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">5.66e-7</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>S0 ESP-DSP ANSI RV32IMAFC FPU</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sota_e2e-a654cd</span></code></p></td>
+<td class="text-right"><p>17.3718</p></td>
+<td class="text-right"><p>57.56</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[17.3541,</span> <span class="pre">17.4202,</span> <span class="pre">17.2746,</span> <span class="pre">17.5387,</span> <span class="pre">17.3718]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.41e-7</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>S1 <code class="docutils literal notranslate"><span class="pre">g001</span></code> RV32IMAFC FPU</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">candidate-038fa5</span></code></p></td>
+<td class="text-right"><p>15.2228</p></td>
+<td class="text-right"><p>65.69</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[15.1629,</span> <span class="pre">15.3155,</span> <span class="pre">15.0526,</span> <span class="pre">15.2228,</span> <span class="pre">15.4652]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">3.43e-7</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>S2 <code class="docutils literal notranslate"><span class="pre">g002</span></code> RV32IMAFC FPU</strong></p></td>
+<td><p><strong><code class="docutils literal notranslate"><span class="pre">candidate-322a97</span></code></strong></p></td>
+<td class="text-right"><p><strong>9.8660</strong></p></td>
+<td class="text-right"><p><strong>101.36</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[9.8367,</span> <span class="pre">9.8660,</span> <span class="pre">9.9315,</span> <span class="pre">9.8813,</span> <span class="pre">9.8518]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">4.17e-7</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The baseline recorded <code class="docutils literal notranslate"><span class="pre">min_cos</span> <span class="pre">&gt;</span> <span class="pre">0.999999</span></code>. The final candidate recorded
+<code class="docutils literal notranslate"><span class="pre">min_cos</span> <span class="pre">=</span> <span class="pre">0.9999999999995106</span></code>. Independent GPT verifier jobs reran S1
+(<code class="docutils literal notranslate"><span class="pre">j1797701911-1204</span></code>, <strong>15.1948 ms/step</strong>) and S2
+(<code class="docutils literal notranslate"><span class="pre">j1797704343-d465</span></code>, <strong>9.8255 ms/step</strong>) on the board. The recorded medians in
+the table are the primary comparison.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>FlagMega measurement</p></th>
+<th class="head"><p>Executable artifact SHA-256</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">baseline-1b5abc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1354987db3303826157f005e77b90869d846740e7cbce0961167f2737e322bf5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">candidate-038fa5</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">811722055b2cf4eae45ae498271ff810341d5aefd1c99912f5ba7edf19ad23d3</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">candidate-322a97</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">79277f897c1074768e4cfcd58d69e1f5434a3781cc099f09c0fdd3981b10df7c</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><a href="../../../_images/operator-latency6.svg" data-lightbox="image-set">
+<img alt="Per-operator device latency on the final verified artifact" src="../../../_images/operator-latency6.svg" /></a>
+</p>
+<p><a href="../../../_images/graph-trace6.svg" data-lightbox="image-set">
+<img alt="Recorded full-policy execution timeline on the final verified artifact" src="../../../_images/graph-trace6.svg" /></a>
+</p>
+</section>
+<section id="kernel-optimization">
+<h2>3. Kernel optimization<a class="headerlink" href="#kernel-optimization" title="Link to this heading">#</a></h2>
+<section id="s1-g001-hardware-fpu-gemv">
+<h3>S1 <code class="docutils literal notranslate"><span class="pre">g001</span></code> · Hardware FPU GEMV<a class="headerlink" href="#s1-g001-hardware-fpu-gemv" title="Link to this heading">#</a></h3>
+<p>The scalar FTT baseline uses one accumulator per output row and the system
+<code class="docutils literal notranslate"><span class="pre">expf</span></code> for ELU. S1 enables the RV32IMAFC FPU and uses a two-row GEMV tile with
+four reduction elements unrolled (<code class="docutils literal notranslate"><span class="pre">NR=2,</span> <span class="pre">KU=4</span></code>). The kernel uses <code class="docutils literal notranslate"><span class="pre">fmadd.s</span></code> to
+accumulate each output row. The resulting policy reaches <strong>114.1% of the ESP-DSP
+reference rate</strong> and <strong>9.76× the scalar baseline rate</strong>.</p>
+</section>
+<section id="s2-g002-inline-elu-and-software-pipelined-gemv">
+<h3>S2 <code class="docutils literal notranslate"><span class="pre">g002</span></code> · Inline ELU and software-pipelined GEMV<a class="headerlink" href="#s2-g002-inline-elu-and-software-pipelined-gemv" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>ELU.</strong> The inline RV32IMAFC implementation uses Cody–Waite range reduction
+and a degree-6 minimax approximation for <code class="docutils literal notranslate"><span class="pre">expm1</span></code>. Across the four profiled
+ELU hotspots, latency falls from <strong>4.70 ms/step</strong> in S1 to <strong>0.1305 ms/step</strong>,
+a <strong>36.0×</strong> speedup on that operator boundary.</p></li>
+<li><p><strong>GEMV.</strong> The four-row kernel unrolls eight reduction elements
+(<code class="docutils literal notranslate"><span class="pre">NR=4,</span> <span class="pre">KU=8</span></code>) and double-buffers the loads to overlap them with the
+<code class="docutils literal notranslate"><span class="pre">fmadd.s</span></code> sequence. Across the four profiled GEMV hotspots, it measures
+<strong>9.2478 ms/step</strong>, or <strong>125.4%</strong> of the rate of the ESP-DSP reference at
+<strong>11.59 ms/step</strong>. The GEMV change versus S1 is within the run’s 2% noise
+band, as is the sweep comparison between the two four-row unroll settings.</p></li>
+<li><p><strong>PIE prefetch.</strong> The best 128-bit PIE prefetch variant recorded a
+<strong>−4.83%</strong> performance result against the fastest FPU-only variant in the
+four-hotspot FP32 GEMV sweep (<code class="docutils literal notranslate"><span class="pre">j1797703364-c0e7</span></code>). The final build uses the
+FPU-only ISA.</p></li>
+</ul>
+<p>The kernel figures summarize separate profiling measurements. The GEMV boundary
+sums <code class="docutils literal notranslate"><span class="pre">act_fc2.matmul</span></code>, <code class="docutils literal notranslate"><span class="pre">act_fc3.matmul</span></code>, <code class="docutils literal notranslate"><span class="pre">act_fc1.matmul</span></code>, and <code class="docutils literal notranslate"><span class="pre">enc_fc1.matmul</span></code>
+device spans per warm policy step. The ELU boundary sums <code class="docutils literal notranslate"><span class="pre">act_fc1.elu</span></code>,
+<code class="docutils literal notranslate"><span class="pre">act_fc2.elu</span></code>, <code class="docutils literal notranslate"><span class="pre">enc_fc1.elu</span></code>, and <code class="docutils literal notranslate"><span class="pre">act_fc3.elu</span></code>.</p>
+<p><a href="../../../_images/kernel-dense_matmul_fpu.svg" data-lightbox="image-set">
+<img alt="Verified four-hotspot GEMV comparison with ESP-DSP" src="../../../_images/kernel-dense_matmul_fpu.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-elu_fpu.svg" data-lightbox="image-set">
+<img alt="Verified four-hotspot ELU latency" src="../../../_images/kernel-elu_fpu.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-swimlane-dense_matmul_fpu.svg" data-lightbox="image-set">
+<img alt="Recorded GEMV kernel swimlane" src="../../../_images/kernel-swimlane-dense_matmul_fpu.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-swimlane-elu_fpu.svg" data-lightbox="image-set">
+<img alt="Recorded ELU kernel swimlane" src="../../../_images/kernel-swimlane-elu_fpu.svg" /></a>
+</p>
+</section>
+</section>
+<section id="reproduction">
+<h2>4. Reproduction<a class="headerlink" href="#reproduction" title="Link to this heading">#</a></h2>
+<p>The host needs PyTorch, safetensors, Espressif’s C++20 compiler, and the
+Buildroot Linux compiler with <code class="docutils literal notranslate"><span class="pre">elf2flt</span></code>. Set <code class="docutils literal notranslate"><span class="pre">ESP32P4_CXX</span></code> and <code class="docutils literal notranslate"><span class="pre">ESP32P4_CC</span></code>
+to the compiler executables if needed. The benchmark harness uses batch-mode
+SSH and a temporary bFLT on the board. Use <code class="docutils literal notranslate"><span class="pre">ESP32P4_HOST</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ESP32P4_KNOWN_HOSTS</span></code> to select the board.</p>
+<p>Run from the repository root. The build uses the target’s default FPU ISA
+(<code class="docutils literal notranslate"><span class="pre">rv32imafc_zicsr_zifencei</span></code>) for the final configuration.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/src"</span>
+<span class="nv">py</span><span class="o">=</span>/home/sunnycase/miniconda3/envs/flagtree/bin/python
+<span class="nv">example</span><span class="o">=</span>examples/06-dreamwaq/esp32p4
+<span class="nv">final</span><span class="o">=</span><span class="s2">"</span><span class="nv">$example</span><span class="s2">/.local/reproduction-fpu"</span>
+
+<span class="s2">"</span><span class="nv">$py</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$example</span><span class="s2">/compile.py"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$final</span><span class="s2">"</span>
+<span class="s2">"</span><span class="nv">$py</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">"</span><span class="nv">$final</span><span class="s2">"</span>
+
+<span class="s2">"</span><span class="nv">$py</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$example</span><span class="s2">/benchmark/numerics.py"</span><span class="w"> </span>--artifact<span class="w"> </span><span class="s2">"</span><span class="nv">$final</span><span class="s2">"</span>
+<span class="s2">"</span><span class="nv">$py</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$example</span><span class="s2">/benchmark/benchmark.py"</span><span class="w"> </span>--artifact<span class="w"> </span><span class="s2">"</span><span class="nv">$final</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$final</span><span class="s2">/runs.json"</span>
+</pre></div>
+</div>
+<p>For the S0 scalar soft-float baseline, pass <code class="docutils literal notranslate"><span class="pre">--isa</span> <span class="pre">rv32imac_zicsr_zifencei</span></code>
+to <code class="docutils literal notranslate"><span class="pre">compile.py</span></code> and use a separate output directory throughout. For the
+ESP-DSP reference, run <code class="docutils literal notranslate"><span class="pre">&quot;$py&quot;</span> <span class="pre">&quot;$example/benchmark/benchmark_sota.py&quot;</span> <span class="pre">--per-op</span></code>.</p>
+</section>
+<section id="published-files">
+<h2>Published files<a class="headerlink" href="#published-files" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="./artifacts/published.json"><span class="xref myst">Artifact manifest</span></a> pins the final executable’s
+digest and the hashes of the exported IR, bufferized TIR, and generated C++.</p></li>
+<li><p><a class="reference external" href="./model.json"><span class="xref myst">Model catalog entry</span></a> records the final benchmark and lists the
+published figures.</p></li>
+<li><p><a class="reference external" href="./benchmark/benchmark.py"><span class="xref myst">Board timing harness</span></a>,
+<a class="reference external" href="./benchmark/numerics.py"><span class="xref myst">numerical gate</span></a>, and
+<a class="reference external" href="./benchmark/profile_capture.py"><span class="xref myst">profile capture</span></a> provide the on-board workflow.</p></li>
+<li><p><a class="reference external" href="./figures/"><span class="xref myst">Figures</span></a> were generated from the recorded optimization state and
+refreshed by <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">report</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#environment-and-measurement-boundary">1. Environment and measurement boundary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#end-to-end-progression">2. End-to-end progression</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-optimization">3. Kernel optimization</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s1-g001-hardware-fpu-gemv">S1 <code class="docutils literal notranslate"><span class="pre">g001</span></code> · Hardware FPU GEMV</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#s2-g002-inline-elu-and-software-pipelined-gemv">S2 <code class="docutils literal notranslate"><span class="pre">g002</span></code> · Inline ELU and software-pipelined GEMV</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproduction">4. Reproduction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#published-files">Published files</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../../../flagmega_zh/examples/06-dreamwaq/esp32p4/README.html">中文</a></body>
+</html>

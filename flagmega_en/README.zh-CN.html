@@ -1,0 +1,1059 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="为什么是 FlagMega" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="README.zh-CN.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="面向 FlagTree 的分阶段模型编译器与运行时 —— IR 可以停下来读、改完再继续。 FlagMega 把模型 checkpoint 导入为带类型的 Python IR，重写计算图，为目标选择分布方案与 kernel 实现，降到 TIR，并规划运行时缓冲区。最终产物是一个可执行 artifact：生成的 Triton kernel、 manifest，以及打包好的只读权重。 它真正的区别在 阶段边界 ：每一个编译阶段都结束在一个可以读取、diff、编辑、继续的 checkpoint 上。 你可以接受编译器的决定，也可以打开这个决定、改掉它，然后从停下的地方继续——手工改、在 CI ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="面向 FlagTree 的分阶段模型编译器与运行时 —— IR 可以停下来读、改完再继续。 FlagMega 把模型 checkpoint 导入为带类型的 Python IR，重写计算图，为目标选择分布方案与 kernel 实现，降到 TIR，并规划运行时缓冲区。最终产物是一个可执行 artifact：生成的 Triton kernel、 manifest，以及打包好的只读权重。 它真正的区别在 阶段边界 ：每一个编译阶段都结束在一个可以读取、diff、编辑、继续的 checkpoint 上。 你可以接受编译器的决定，也可以打开这个决定、改掉它，然后从停下的地方继续——手工改、在 CI ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>为什么是 FlagMega &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="_static/tippy/README.zh-CN.f93b8fa4-c423-42cc-9bea-1b88bab96309.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'README.zh-CN';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/README.zh-CN.html" />
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/README.zh-CN.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>为什么是 FlagMega</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">为什么是 FlagMega</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu">30 秒跑通（不需要 GPU）</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">编译一个模型</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#agent">交给 agent</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">社区</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">实测结果</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">示例</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">当前支持</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">文档</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">仓库结构</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">许可证</a></li>
+</ul>
+
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <p align="center">
+  <img src="docs/assets/banner.svg" alt="FlagMega —— 面向 FlagTree 的分阶段模型编译器" width="100%">
+</p>
+<p align="center">
+  <a href="https://github.com/flagos-ai/FlagMega/actions/workflows/flagmega-ci.yml"><img src="https://github.com/flagos-ai/FlagMega/actions/workflows/flagmega-ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/flagos-ai/FlagMega/actions/workflows/docs.yml"><img src="https://github.com/flagos-ai/FlagMega/actions/workflows/docs.yml/badge.svg?branch=main" alt="Docs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License"></a>
+  <a href="docs/start/installation.md"><img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB" alt="Python 3.10–3.12"></a>
+  <a href="docs/design/03-targets-and-codegen.md"><img src="https://img.shields.io/badge/backends-NVIDIA%20%7C%20AMD%20%7C%20Iluvatar-76B900" alt="Backends"></a>
+  <a href="docs/community/qq.md"><img src="https://img.shields.io/badge/QQ%20group-1085142103-12B7F5" alt="QQ 群 1085142103"></a>
+</p>
+<h1 align="center">FlagMega</h1>
+<p><strong>面向 <a class="reference external" href="https://github.com/flagos-ai/FlagTree">FlagTree</a> 的分阶段模型编译器与运行时 —— IR 可以停下来读、改完再继续。</strong></p>
+<p>FlagMega 把模型 checkpoint 导入为带类型的 Python IR，重写计算图，为目标选择分布方案与 kernel
+实现，降到 TIR，并规划运行时缓冲区。最终产物是一个可执行 artifact：生成的 Triton kernel、
+manifest，以及打包好的只读权重。</p>
+<p>它真正的区别在<strong>阶段边界</strong>：每一个编译阶段都结束在一个可以读取、diff、编辑、继续的 checkpoint 上。
+你可以接受编译器的决定，也可以打开这个决定、改掉它，然后从停下的地方继续——手工改、在 CI 里改，
+或者交给 coding agent 改。</p>
+<blockquote>
+<div><p>English landing page: <a class="reference internal" href="README.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">README.md</span></code></span></a></p>
+</div></blockquote>
+<section id="flagmega">
+<h1>为什么是 FlagMega<a class="headerlink" href="#flagmega" title="Link to this heading">#</a></h1>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>每个阶段都可编辑</strong></p></td>
+<td><p>Python IR 是可执行的序列化格式，不是调试 dump。产出某个阶段、编辑、<code class="docutils literal notranslate"><span class="pre">verify</span></code>、<code class="docutils literal notranslate"><span class="pre">resume</span></code>。命令：<code class="docutils literal notranslate"><span class="pre">stage</span></code>、<code class="docutils literal notranslate"><span class="pre">resume</span></code>、<code class="docutils literal notranslate"><span class="pre">replay</span></code>、<code class="docutils literal notranslate"><span class="pre">diff</span></code>、<code class="docutils literal notranslate"><span class="pre">select</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>一套 IR，两种 codegen 后端</strong></p></td>
+<td><p>同一份 buffer plan 与调用 ABI，可生成 Triton Python（默认）或基于 FTT 的 C++。后端选择记录在 artifact 里。</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>数值契约是显式的</strong></p></td>
+<td><p>导入 profile 明确标注来源运行时（<code class="docutils literal notranslate"><span class="pre">nncase</span></code>、vLLM 级别）；舍入边界在融合与下降中保持；放宽的变换会明确标注为放宽。</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>为 agent 而设计</strong></p></td>
+<td><p>所有命令都有稳定的 JSON 外壳（<code class="docutils literal notranslate"><span class="pre">flagmega.cli/v1</span></code>）与分类退出码。<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code>、<code class="docutils literal notranslate"><span class="pre">llms.txt</span></code> 和 <code class="docutils literal notranslate"><span class="pre">flagmega-developer</span></code> skill 给 agent 一份短契约；<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code> 用代码强制执行优化流程。</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>拿数据说话</strong></p></td>
+<td><p>示例附带实测数字、匹配口径的基线和可检查的 artifact。打平的结果就写成打平。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  A["Checkpoint&lt;br/&gt;safetensors / GGUF"] --&gt; B["Import&lt;br/&gt;带类型 Python IR"]
+  B --&gt; C["Rewrite&lt;br/&gt;decompose · fuse · pack"]
+  C --&gt; D["Select&lt;br/&gt;分布 · kernel"]
+  D --&gt; E["Lower&lt;br/&gt;TIR · buffer plan"]
+  E --&gt; F["Artifact&lt;br/&gt;kernels · manifest · rdata"]
+  C -. "停下 · 编辑 · 继续" .-&gt; C
+  D -. "停下 · 编辑 · 继续" .-&gt; D
+</pre></div>
+</div>
+</section>
+<section id="gpu">
+<h1>30 秒跑通（不需要 GPU）<a class="headerlink" href="#gpu" title="Link to this heading">#</a></h1>
+<p>这一段只验证安装与 IR 工作流，不加载权重、不编译 GPU kernel。</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
+<span class="s">from flagmega import ir</span>
+
+<span class="s">builder = ir.IRBuilder(dialect="high_level", stage="imported")</span>
+<span class="s">tensor = ir.tensor_type("bfloat16", [1, 128])</span>
+<span class="s">x = builder.var("x", tensor, id="x")</span>
+<span class="s">y = builder.call("math.silu", [x], tensor, id="y")</span>
+<span class="s">builder.function("main", [x], [y])</span>
+<span class="s">ir.emit_module(builder.build(entry="main"), "silu.py")</span>
+<span class="s">PY</span>
+
+flagmega<span class="w"> </span>verify<span class="w"> </span>silu.py
+flagmega<span class="w"> </span>inspect<span class="w"> </span>silu.py<span class="w"> </span>--json
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">verify</span></code> 输出 stage、dialect、semantic hash 和节点数；<code class="docutils literal notranslate"><span class="pre">inspect</span> <span class="pre">--json</span></code> 还给出 metadata、
+常量 recipe 和 selection point。所有编译阶段消费和产出的都是同一种 checkpoint。</p>
+</section>
+<section id="id1">
+<h1>编译一个模型<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>先安装对应后端的 FlagTree，再安装 FlagMega（完整矩阵见<a class="reference external" href="docs/start/installation.md"><span class="xref myst">安装</span></a>）：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/flagos-ai/FlagMega.git
+<span class="nb">cd</span><span class="w"> </span>FlagMega
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[safetensors]'</span>
+flagmega<span class="w"> </span>--help
+</pre></div>
+</div>
+<p>以 H800 上 Llama 3.2 1B 的 batch-one decode 为例：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">0</span>
+<span class="nv">CHECKPOINT</span><span class="o">=</span>/path/to/Llama-3.2-1B-Instruct
+<span class="nv">WORK_DIR</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span><span class="s2">"</span>
+
+flagmega<span class="w"> </span>compile<span class="w"> </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$CHECKPOINT</span><span class="s2">"</span><span class="w"> </span>--full-model<span class="w"> </span>--mode<span class="w"> </span>decode-1<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--emit-executable<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/artifact"</span>
+flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/artifact"</span>
+
+python<span class="w"> </span>-<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/input.pt"</span><span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
+<span class="s">import sys, torch</span>
+<span class="s">torch.save(torch.tensor([128000], dtype=torch.int32), sys.argv[1])</span>
+<span class="s">PY</span>
+
+flagmega<span class="w"> </span>artifact<span class="w"> </span>run<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/artifact"</span><span class="w"> </span>--input<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/input.pt"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--device<span class="w"> </span>cuda:0<span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/output.pt"</span>
+</pre></div>
+</div>
+<p>输出包含 logits、greedy 下一个 token，以及这一步之后的 paged KV cache。完整步骤、前置条件和
+结果解读见<a class="reference external" href="docs/start/first-model.md"><span class="xref myst">跑通第一个模型</span></a>。</p>
+</section>
+<section id="agent">
+<h1>交给 agent<a class="headerlink" href="#agent" title="Link to this heading">#</a></h1>
+<p>FlagMega 不需要一套专门的 agent API：<strong>CLI 就是 API，IR 就是编辑面，每个边界都是一个文件。</strong></p>
+<ol class="arabic simple">
+<li><p>把 agent 放进仓库，它会读 <a class="reference internal" href="AGENTS.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></span></a>——里面是命令、护栏和“什么算完成”。</p></li>
+<li><p>做优化时，让它读 <a class="reference internal" href="skills/flagmega-developer/SKILL.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">skills/flagmega-developer/</span></code></span></a>。这个 skill
+驱动 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code>：一个状态机，负责测量 SOTA、跑图级与算子级的循环，并拒绝任何无法验证的步骤或数字。</p></li>
+<li><p>给它目标，而不是 diff：</p></li>
+</ol>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Work in this FlagMega checkout. Read AGENTS.md first.
+
+Goal: compile &lt;checkpoint&gt; for &lt;target&gt; and produce a verified artifact.
+Constraints:
+- Use the `flagmega` CLI for every compiler action; add `--json` when parsing output.
+- Stop at a boundary with --stop-after, edit only the emitted Python IR, then resume.
+- Run `flagmega artifact verify` before claiming success.
+- Report measured numbers only. Never estimate, copy, or round a result into a claim.
+
+Deliverable: the artifact path, the verify output, one decode run, and a short report
+of what you changed and why.
+</pre></div>
+</div>
+<p>完整的 agent 接入方式见 <a class="reference external" href="docs/agents/README.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/agents/</span></code></span></a>，现成提示词见
+<a class="reference external" href="docs/agents/prompts.md"><span class="xref myst">提示词库</span></a>。</p>
+<p>在源码仓库中用 <a class="reference external" href="docs/reference/cli.md#query"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">query</span></code></span></a> 查找算子、编译目标、阶段和源码符号。</p>
+</section>
+<section id="id2">
+<h1>社区<a class="headerlink" href="#id2" title="Link to this heading">#</a></h1>
+<ul class="simple">
+<li><p><strong>QQ 群：<a class="reference external" href="docs/community/qq.md"><span class="xref myst">1085142103</span></a></strong>——讨论 FlagTree/FlagMega、贴 trace、报后端问题的
+最快渠道。提问时请附：命令、target、stage、完整报错。</p></li>
+<li><p><strong>Issue</strong>：<a class="github reference external" href="https://github.com/flagos-ai/FlagMega/issues">flagos-ai/FlagMega#issues</a>。最好附一个可复现命令和它的 JSON 报错。</p></li>
+<li><p><strong>贡献</strong>：<a class="reference internal" href="CONTRIBUTING.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">CONTRIBUTING.md</span></code></span></a>——开发环境、测试、文档规则和 review 清单。</p></li>
+</ul>
+</section>
+<section id="id3">
+<h1>实测结果<a class="headerlink" href="#id3" title="Link to this heading">#</a></h1>
+<p>Qwen3.8 27B IQ4_XS，单张 <strong>RTX 5060 Ti 16 GB</strong>，默认频率，greedy 采样；对照为固定 commit 的
+上游 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code>，相同 checkpoint、相同 prompt。完整方法、逐步拆解和限制见
+<a class="reference internal" href="examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.html"><span class="std std-doc">示例</span></a>。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>条件</p></th>
+<th class="head text-right"><p>FlagMega</p></th>
+<th class="head text-right"><p>llama.cpp</p></th>
+<th class="head"><p>结论</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Plain decode，每步 1 token</p></td>
+<td class="text-right"><p>28.27 tok/s</p></td>
+<td class="text-right"><p>28.2 tok/s</p></td>
+<td><p>持平</p></td>
+</tr>
+<tr class="row-odd"><td><p>MTP k = 3，原始 prompt</p></td>
+<td class="text-right"><p>49.353 / 49.320 tok/s</p></td>
+<td class="text-right"><p>49.192 / 49.355 tok/s</p></td>
+<td><p>打平</p></td>
+</tr>
+<tr class="row-even"><td><p>MTP k = 3，GGUF chat 模板</p></td>
+<td class="text-right"><p>45.604 / 45.603 tok/s</p></td>
+<td class="text-right"><p>42.596 / 42.400 tok/s</p></td>
+<td><p>领先 7.1%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>原始 prompt 的 MTP 结果是<strong>打平，不是胜出</strong>：双方各跑两次，均值差 0.13%。chat 模板的结果领先。
+两个都放上来，是因为只展示胜场的 benchmark 页不叫 benchmark 页。</p>
+</section>
+<section id="id4">
+<h1>示例<a class="headerlink" href="#id4" title="Link to this heading">#</a></h1>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>示例</p></th>
+<th class="head"><p>模型</p></th>
+<th class="head"><p>硬件</p></th>
+<th class="head"><p>学到什么</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="examples/01-llama3.2-1b/nvidia-h800-bf16/README.html"><span class="std std-doc">01 · Llama 3.2 1B BF16</span></a></p></td>
+<td><p>Llama 3.2 1B</p></td>
+<td><p>NVIDIA H800 (SM90)</p></td>
+<td><p>端到端路径：编译、验证、运行、读 logits 与 KV state</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="examples/02-qwen3-1.7b/amd-rdna-bf16/README.html"><span class="std std-doc">02 · Qwen3 1.7B BF16</span></a></p></td>
+<td><p>Qwen3 1.7B</p></td>
+<td><p>AMD RDNA3/RDNA4</p></td>
+<td><p>AMD 后端、脚本化运行、decode 基准</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.html"><span class="std std-doc">03 · Qwen3.8 27B IQ4_XS</span></a></p></td>
+<td><p>Qwen3.8 27B</p></td>
+<td><p>NVIDIA RTX 5060 Ti (SM120)</p></td>
+<td><p>量化权重流式、MTP 推测解码、匹配口径基准、图溯源</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id5">
+<h1>当前支持<a class="headerlink" href="#id5" title="Link to this heading">#</a></h1>
+<p><strong>模型</strong>——导入器按 <code class="docutils literal notranslate"><span class="pre">config.json</span></code> 的 <code class="docutils literal notranslate"><span class="pre">architectures</span></code> / <code class="docutils literal notranslate"><span class="pre">model_type</span></code> 分派。格式支持
+<code class="docutils literal notranslate"><span class="pre">safetensors</span></code>（目录）或 <code class="docutils literal notranslate"><span class="pre">GGUF</span></code>，按需安装 extra。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>家族</p></th>
+<th class="head"><p>导入器</p></th>
+<th class="head"><p>模式</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Llama 3.x</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">llama3</span></code></p></td>
+<td><p>decode-1, prefill</p></td>
+</tr>
+<tr class="row-odd"><td><p>Qwen3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3</span></code></p></td>
+<td><p>decode-1, prefill</p></td>
+</tr>
+<tr class="row-even"><td><p>Qwen3.5 dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3.5</span></code></p></td>
+<td><p>decode-1（仅 layer 0）</p></td>
+</tr>
+<tr class="row-odd"><td><p>Qwen3.5 / Qwen3.8 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3.5_moe</span></code></p></td>
+<td><p>decode-1, prefill</p></td>
+</tr>
+<tr class="row-even"><td><p>GLM5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">glm5_moe</span></code></p></td>
+<td><p>decode-1</p></td>
+</tr>
+<tr class="row-odd"><td><p>DFlash</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dflash</span></code></p></td>
+<td><p>decode-1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>目标</strong>——<code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code>、<code class="docutils literal notranslate"><span class="pre">nvidia-sm89</span></code>、<code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code>、<code class="docutils literal notranslate"><span class="pre">amd-gfx1100</span></code>、<code class="docutils literal notranslate"><span class="pre">amd-gfx1151</span></code>、<code class="docutils literal notranslate"><span class="pre">amd-gfx1201</span></code>、
+<code class="docutils literal notranslate"><span class="pre">iluvatar-bi-v150</span></code>、<code class="docutils literal notranslate"><span class="pre">ascend-910</span></code>、<code class="docutils literal notranslate"><span class="pre">espressif-esp32p4</span></code>、<code class="docutils literal notranslate"><span class="pre">hexagon-v73</span></code>、<code class="docutils literal notranslate"><span class="pre">hexagon-v81</span></code>。见<a class="reference external" href="docs/design/03-targets-and-codegen.md"><span class="xref myst">目标</span></a>。</p>
+<p><strong>后端</strong>——默认生成基于 Triton Language Extensions (TLE) 的 kernel；也可走 FTT 的 C++ 预编译
+后端。两者消费同一套 buffer plan 和调用 ABI。</p>
+</section>
+<section id="id6">
+<h1>文档<a class="headerlink" href="#id6" title="Link to this heading">#</a></h1>
+<p><a class="reference external" href="https://flagos-ai.github.io/FlagMega/">FlagMega 文档站</a>提供英文原版的
+<a class="reference external" href="docs/design/index.md"><span class="xref myst">设计评审首页</span></a>和构建时生成的
+<a class="reference external" href="https://flagos-ai.github.io/FlagMega/atlas/">代码图谱</a>。可使用浏览器翻译阅读。</p>
+<p>按你正在做的事选入口：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>你在做什么</p></th>
+<th class="head"><p>从这里开始</p></th>
+<th class="head"><p>时间</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>跑一个模型</p></td>
+<td><p><a class="reference external" href="docs/start/installation.md"><span class="xref myst">安装</span></a> → <a class="reference external" href="docs/start/quickstart.md"><span class="xref myst">快速开始</span></a> → <a class="reference external" href="docs/start/first-model.md"><span class="xref myst">第一个模型</span></a></p></td>
+<td><p>~30 分钟</p></td>
+</tr>
+<tr class="row-odd"><td><p>理解编译器</p></td>
+<td><p><a class="reference external" href="docs/design/00-architecture.md"><span class="xref myst">架构与设计哲学</span></a> → <a class="reference external" href="docs/design/02-pipeline-and-selection.md"><span class="xref myst">流水线</span></a> → <a class="reference external" href="docs/design/01-ir-and-dialects.md"><span class="xref myst">IR</span></a> → <a class="reference external" href="docs/design/03-targets-and-codegen.md"><span class="xref myst">目标</span></a></p></td>
+<td><p>~50 分钟</p></td>
+</tr>
+<tr class="row-even"><td><p>改编译决策</p></td>
+<td><p><a class="reference external" href="docs/guides/edit-and-resume.md"><span class="xref myst">编辑与继续</span></a> → <a class="reference external" href="docs/guides/artifacts.md"><span class="xref myst">Artifact</span></a></p></td>
+<td><p>~20 分钟</p></td>
+</tr>
+<tr class="row-odd"><td><p>用 agent 驱动</p></td>
+<td><p><a class="reference external" href="docs/agents/README.md"><span class="xref myst">Agent 指南</span></a> → <a class="reference external" href="docs/agents/prompts.md"><span class="xref myst">提示词</span></a> → <a class="reference external" href="docs/agents/skill.md"><span class="xref myst">Skill</span></a></p></td>
+<td><p>~15 分钟</p></td>
+</tr>
+<tr class="row-even"><td><p>查命令</p></td>
+<td><p><a class="reference external" href="docs/reference/cli.md"><span class="xref myst">CLI 参考</span></a> → <a class="reference external" href="docs/reference/stages.md"><span class="xref myst">阶段表</span></a></p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>查看<a class="reference external" href="https://flagos-ai.github.io/FlagMega/models/">模型与产物目录</a>和<a class="reference external" href="docs/vendors/index.md"><span class="xref myst">硬件接入指南</span></a>。
+<a class="reference external" href="llms.txt"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></span></a> 是给模型的紧凑索引。</p>
+</section>
+<section id="id7">
+<h1>仓库结构<a class="headerlink" href="#id7" title="Link to this heading">#</a></h1>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>目录</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="src/flagmega/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/flagmega/</span></code></span></a></p></td>
+<td><p>Python 包与 CLI：导入器、IR、pass、target、codegen、artifact、runtime、serving</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="tests/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">tests/</span></code></span></a></p></td>
+<td><p>按子系统组织的编译、codegen、运行时、数值与 CLI 测试</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="examples/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/</span></code></span></a></p></td>
+<td><p>可运行的模型教程，附带实测结果与图溯源</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="skills/flagmega-developer/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">skills/flagmega-developer/</span></code></span></a></p></td>
+<td><p>优化 skill：编排者契约、参考文档，以及 <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span></code> 使用的专家/任务提示词</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="docs/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/</span></code></span></a></p></td>
+<td><p>本文档集</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id8">
+<h1>许可证<a class="headerlink" href="#id8" title="Link to this heading">#</a></h1>
+<p>Apache License 2.0，见 <a class="reference external" href="LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">LICENSE</span></code></span></a>。</p>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">为什么是 FlagMega</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu">30 秒跑通（不需要 GPU）</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">编译一个模型</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#agent">交给 agent</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">社区</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">实测结果</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">示例</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">当前支持</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">文档</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">仓库结构</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">许可证</a></li>
+</ul>
+
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../flagmega_zh/README.zh-CN.html">中文</a></body>
+</html>

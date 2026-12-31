@@ -1,0 +1,1135 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Qwen4-35B-A3B Q4_K_M 64K Prefill + Decode (pp512 / tg128, No MTP) & Serving on SpacemiT K3" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="examples/04-qwen4-35b-a3b/spacemit-k3-q4_k_m/README.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Dual-bucket ( ShapeBucket/v2: decode [1, 1] eager static + prefill [2, 512] eager dynamic, 64K context= 256×256-token KV pages) native C++/FTT(--target spacemit-k3 --codegen-backend cpp) executable flagmega.artifact/v3(and precompiled flagmega.serve-artifact/v1 published at FlagRelease/Qwen4-35B-..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Dual-bucket ( ShapeBucket/v2: decode [1, 1] eager static + prefill [2, 512] eager dynamic, 64K context= 256×256-token KV pages) native C++/FTT(--target spacemit-k3 --codegen-backend cpp) executable flagmega.artifact/v3(and precompiled flagmega.serve-artifact/v1 published at FlagRelease/Qwen4-35B-..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Qwen4-35B-A3B Q4_K_M 64K Prefill + Decode (pp512 / tg128, No MTP) &amp; Serving on SpacemiT K3 &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../../_static/tippy/examples/04-qwen4-35b-a3b/spacemit-k3-q4_k_m/README.a2ac1446-b40d-4382-981b-cae439bdaf7b.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/04-qwen4-35b-a3b/spacemit-k3-q4_k_m/README';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/examples/04-qwen4-35b-a3b/spacemit-k3-q4_k_m/README.html" />
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../start/installation.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/first-model.html">你的第一个模型</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/import.html">导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/edit-and-resume.html">编辑与继续</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/artifacts.html">Artifact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/serving.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/distributed.html">分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/prompts.html">提示词库</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/skill.html">开发者 skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../vendors/index.html">接入硬件后端</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../design/index.html">架构与设计评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/reviewing-changes.html">审阅改动</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/artifact-format.html">Artifact 格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/environment.html">环境</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">故障排查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../community/qq.html">QQ 群</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/examples/04-qwen4-35b-a3b/spacemit-k3-q4_k_m/README.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Qwen4-35B-A3B Q4_K_M 64K Prefill + Decode (pp512 / tg128, No MTP) & Serving on SpacemiT K3</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quickstart-serve-directly-from-hugging-face-hub">1. Quickstart: Serve Directly from Hugging Face Hub</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-environment-measurement-boundary">2. Hardware, Environment &amp; Measurement Boundary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measured-performance-vs-llama-cpp-stacks-on-baai-k3">3. Measured Performance vs <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> Stacks on <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-scenario-prefill-decode-comparison-baai-k3-locked-clocks-2-20-1-80-ghz-3-warm-runs-each">3.1 Multi-Scenario Prefill &amp; Decode Comparison (<code class="docutils literal notranslate"><span class="pre">baai-k3</span></code>, Locked Clocks <code class="docutils literal notranslate"><span class="pre">[2.20,</span> <span class="pre">1.80]</span> <span class="pre">GHz</span></code>, 3 Warm Runs Each)</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#prefill-throughput-tokens-s-median-of-3-warm-runs">Prefill Throughput (<code class="docutils literal notranslate"><span class="pre">tokens/s</span></code>, Median of 3 Warm Runs)</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#decode-throughput-tokens-s-median-of-3-warm-runs-tg128-at-context-depth-d">Decode Throughput (<code class="docutils literal notranslate"><span class="pre">tokens/s</span></code>, Median of 3 Warm Runs, <code class="docutils literal notranslate"><span class="pre">tg128</span></code> at Context Depth <code class="docutils literal notranslate"><span class="pre">d</span></code>)</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#end-to-end-pp512-tg128-audit-history-no-mtp-3-measured-runs-each">3.2 End-to-End <code class="docutils literal notranslate"><span class="pre">pp512</span> <span class="pre">/</span> <span class="pre">tg128</span></code> Audit History (No MTP, 3 Measured Runs Each)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#optimization-progression-across-loops-s0-g001-g002-g003-g004-g005">3.3 Optimization Progression Across Loops (<code class="docutils literal notranslate"><span class="pre">S0</span> <span class="pre">-&gt;</span> <span class="pre">g001</span> <span class="pre">-&gt;</span> <span class="pre">g002</span> <span class="pre">-&gt;</span> <span class="pre">g003</span> <span class="pre">-&gt;</span> <span class="pre">g004</span> <span class="pre">-&gt;</span> <span class="pre">g005</span></code>)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-graph-kernel-profiles">4. Execution Graph &amp; Kernel Profiles</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-spacemit-k3-engineering-takeaways">Key SpacemiT K3 Engineering Takeaways</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-compilation-verification-benchmarks">5. Reproducing Compilation, Verification &amp; Benchmarks</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="qwen4-35b-a3b-q4-k-m-64k-prefill-decode-pp512-tg128-no-mtp-serving-on-spacemit-k3">
+<h1>Qwen4-35B-A3B Q4_K_M 64K Prefill + Decode (<code class="docutils literal notranslate"><span class="pre">pp512</span> <span class="pre">/</span> <span class="pre">tg128</span></code>, No MTP) &amp; Serving on SpacemiT K3<a class="headerlink" href="#qwen4-35b-a3b-q4-k-m-64k-prefill-decode-pp512-tg128-no-mtp-serving-on-spacemit-k3" title="Link to this heading">#</a></h1>
+<p>Dual-bucket (<code class="docutils literal notranslate"><span class="pre">ShapeBucket/v2</span></code>: <code class="docutils literal notranslate"><span class="pre">decode</span> <span class="pre">[1,</span> <span class="pre">1]</span></code> eager static + <code class="docutils literal notranslate"><span class="pre">prefill</span> <span class="pre">[2,</span> <span class="pre">512]</span></code> eager dynamic, <strong>64K context</strong> = 256×256-token KV pages) native <strong>C++/FTT</strong> (<code class="docutils literal notranslate"><span class="pre">--target</span> <span class="pre">spacemit-k3</span> <span class="pre">--codegen-backend</span> <span class="pre">cpp</span></code>) executable <code class="docutils literal notranslate"><span class="pre">flagmega.artifact/v3</span></code> (and precompiled <code class="docutils literal notranslate"><span class="pre">flagmega.serve-artifact/v1</span></code> published at <a class="reference external" href="https://huggingface.co/FlagRelease/Qwen4-35B-A3B-FlagMega/tree/spacemit-k3-q4-k-m"><code class="docutils literal notranslate"><span class="pre">FlagRelease/Qwen4-35B-A3B-FlagMega</span></code></a>) for <strong>Qwen4-35B-A3B-Q4_K_M</strong> (30.63 GiB across 3 GGUF shards) on a single <strong>SpacemiT K3</strong> board (<code class="docutils literal notranslate"><span class="pre">31.3</span> <span class="pre">GiB</span></code> RAM + NVMe SSD offloading for <code class="docutils literal notranslate"><span class="pre">11.5</span> <span class="pre">GiB</span></code> <code class="docutils literal notranslate"><span class="pre">IQ4_NL</span></code> PLE tables and <code class="docutils literal notranslate"><span class="pre">540</span> <span class="pre">MiB</span></code> <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> <code class="docutils literal notranslate"><span class="pre">token_embd</span></code>), <strong>without MTP</strong>.</p>
+<ul class="simple">
+<li><p><strong>Decode (<code class="docutils literal notranslate"><span class="pre">tg128</span></code> across depths <code class="docutils literal notranslate"><span class="pre">d64..d512</span></code>, 64K context, standard 4 KiB-aligned <code class="docutils literal notranslate"><span class="pre">assets/rdata.bin</span></code>, greedy, no MTP)</strong>:</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">k3_runner</span></code> (<code class="docutils literal notranslate"><span class="pre">42b4de98</span></code>)</strong>: <strong><code class="docutils literal notranslate"><span class="pre">8.6289</span> <span class="pre">tok/s</span></code></strong> median at <code class="docutils literal notranslate"><span class="pre">d512</span></code> (<strong><code class="docutils literal notranslate"><span class="pre">115.89</span> <span class="pre">ms/tok</span></code></strong>, <code class="docutils literal notranslate"><span class="pre">runs</span> <span class="pre">=</span> <span class="pre">[8.6289,</span> <span class="pre">8.6161,</span> <span class="pre">8.6426]</span> <span class="pre">tok/s</span></code>, peak RSS <code class="docutils literal notranslate"><span class="pre">22.31</span> <span class="pre">GiB</span></code>) and <strong><code class="docutils literal notranslate"><span class="pre">8.7853</span> <span class="pre">tok/s</span></code></strong> at <code class="docutils literal notranslate"><span class="pre">d64</span></code> (<strong><code class="docutils literal notranslate"><span class="pre">113.83</span> <span class="pre">ms/tok</span></code></strong>) — <strong><code class="docutils literal notranslate"><span class="pre">+1.74%</span></code></strong> faster than our previous published 4K external-GGUF winner (<code class="docutils literal notranslate"><span class="pre">8.4813</span> <span class="pre">tok/s</span></code> &#64;d512) at <strong>16× larger context</strong>, <strong><code class="docutils literal notranslate"><span class="pre">+23.62%</span></code></strong> over S1 (<code class="docutils literal notranslate"><span class="pre">6.9804</span> <span class="pre">tok/s</span></code>), <strong><code class="docutils literal notranslate"><span class="pre">9.61x</span></code></strong> over S0 (<code class="docutils literal notranslate"><span class="pre">0.8981</span> <span class="pre">tok/s</span></code>), beating <strong>all three <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> stacks</strong> across every context depth (<code class="docutils literal notranslate"><span class="pre">+24.05%</span></code> vs <code class="docutils literal notranslate"><span class="pre">ggml-flagos&#64;fb09cbc</span></code> <code class="docutils literal notranslate"><span class="pre">6.9558</span> <span class="pre">tok/s</span></code>, <code class="docutils literal notranslate"><span class="pre">+25.51%</span></code> vs <code class="docutils literal notranslate"><span class="pre">ggml-flagos-qwen4</span></code> <code class="docutils literal notranslate"><span class="pre">6.8752</span> <span class="pre">tok/s</span></code>, <code class="docutils literal notranslate"><span class="pre">+26.90%</span></code> vs <code class="docutils literal notranslate"><span class="pre">spacemit/llama.cpp</span></code> <code class="docutils literal notranslate"><span class="pre">6.7999</span> <span class="pre">tok/s</span></code> at <code class="docutils literal notranslate"><span class="pre">d512</span></code>; <code class="docutils literal notranslate"><span class="pre">+26.4%..+29.6%</span></code> at <code class="docutils literal notranslate"><span class="pre">d64</span></code>).</p></li>
+<li><p><strong>Unified Python <code class="docutils literal notranslate"><span class="pre">ArtifactBackend</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">serve</span></code></strong>: <strong><code class="docutils literal notranslate"><span class="pre">8.4212</span> <span class="pre">tok/s</span></code></strong> median (<code class="docutils literal notranslate"><span class="pre">118.75</span> <span class="pre">ms/tok</span></code>, <code class="docutils literal notranslate"><span class="pre">runs</span> <span class="pre">=</span> <span class="pre">[8.3710,</span> <span class="pre">8.4388,</span> <span class="pre">8.4212]</span> <span class="pre">tok/s</span></code>, <code class="docutils literal notranslate"><span class="pre">pp512</span> <span class="pre">=</span> <span class="pre">78.97</span> <span class="pre">tok/s</span></code>) via <code class="docutils literal notranslate"><span class="pre">ArtifactBackend</span></code>, and <strong><code class="docutils literal notranslate"><span class="pre">8.675</span> <span class="pre">tok/s</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">115.28</span> <span class="pre">ms/tok</span></code>, <code class="docutils literal notranslate"><span class="pre">eval_count=128</span></code>) over live HTTP <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">serve</span> <span class="pre">/api/chat</span></code> on <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code>.</p></li>
+</ul>
+</li>
+<li><p><strong>Decode Bandwidth Utilization on <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code> (<code class="docutils literal notranslate"><span class="pre">tg128&#64;d512</span></code>, <code class="docutils literal notranslate"><span class="pre">115.89</span> <span class="pre">ms/tok</span></code>; cold DRAM→TCM peak <code class="docutils literal notranslate"><span class="pre">31.27</span> <span class="pre">GB/s</span></code>, single-op <code class="docutils literal notranslate"><span class="pre">k3_q8_0_linear</span></code> peak <code class="docutils literal notranslate"><span class="pre">32.23</span> <span class="pre">GB/s</span></code>)</strong>:</p>
+<ul>
+<li><p><strong>Original Q4_K_M checkpoint active bytes (<code class="docutils literal notranslate"><span class="pre">3,363.60</span> <span class="pre">MB/tok</span></code>, weights + FP16 GDN state + KV&#64;avg576)</strong>: <strong><code class="docutils literal notranslate"><span class="pre">29.02</span> <span class="pre">GB/s</span></code></strong> (<strong><code class="docutils literal notranslate"><span class="pre">92.82%</span></code></strong> of <code class="docutils literal notranslate"><span class="pre">31.27</span> <span class="pre">GB/s</span></code>; <code class="docutils literal notranslate"><span class="pre">90.05%</span></code> of <code class="docutils literal notranslate"><span class="pre">32.23</span> <span class="pre">GB/s</span></code>).</p></li>
+<li><p><strong>Actual packed DRAM bytes in <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> (<code class="docutils literal notranslate"><span class="pre">3,131.10</span> <span class="pre">MB/tok</span></code>)</strong>: <strong><code class="docutils literal notranslate"><span class="pre">27.02</span> <span class="pre">GB/s</span></code></strong> (<strong><code class="docutils literal notranslate"><span class="pre">86.40%</span></code></strong> of <code class="docutils literal notranslate"><span class="pre">31.27</span> <span class="pre">GB/s</span></code>; <code class="docutils literal notranslate"><span class="pre">83.83%</span></code> of <code class="docutils literal notranslate"><span class="pre">32.23</span> <span class="pre">GB/s</span></code>).</p></li>
+</ul>
+</li>
+<li><p><strong>Prefill (<code class="docutils literal notranslate"><span class="pre">pp64..pp512</span></code>, 64K context, greedy, no MTP)</strong>: <strong><code class="docutils literal notranslate"><span class="pre">79.22</span> <span class="pre">tok/s</span></code></strong> median at <code class="docutils literal notranslate"><span class="pre">pp512</span></code> (<code class="docutils literal notranslate"><span class="pre">runs</span> <span class="pre">=</span> <span class="pre">[79.20,</span> <span class="pre">79.22,</span> <span class="pre">79.25]</span> <span class="pre">tok/s</span></code>; <code class="docutils literal notranslate"><span class="pre">pp256</span> <span class="pre">=</span> <span class="pre">78.26</span></code>, <code class="docutils literal notranslate"><span class="pre">pp128</span> <span class="pre">=</span> <span class="pre">72.68</span></code>, <code class="docutils literal notranslate"><span class="pre">pp64</span> <span class="pre">=</span> <span class="pre">63.97</span> <span class="pre">tok/s</span></code>) — <strong><code class="docutils literal notranslate"><span class="pre">78.7x</span></code></strong> over S0 (<code class="docutils literal notranslate"><span class="pre">1.006</span> <span class="pre">tok/s</span></code>), <strong><code class="docutils literal notranslate"><span class="pre">+9.7%</span></code></strong> over <code class="docutils literal notranslate"><span class="pre">ggml-flagos&#64;fb09cbc</span></code> (<code class="docutils literal notranslate"><span class="pre">72.21</span> <span class="pre">tok/s</span></code>), <strong><code class="docutils literal notranslate"><span class="pre">+12.7%</span></code></strong> over <code class="docutils literal notranslate"><span class="pre">ggml-flagos-qwen4</span></code> (<code class="docutils literal notranslate"><span class="pre">70.28</span> <span class="pre">tok/s</span></code>), and <strong><code class="docutils literal notranslate"><span class="pre">2.33x</span></code></strong> over official <code class="docutils literal notranslate"><span class="pre">spacemit-com/llama.cpp&#64;a6d4a24</span></code> (<code class="docutils literal notranslate"><span class="pre">33.96</span> <span class="pre">tok/s</span></code>).</p></li>
+<li><p><strong>Numerics, Serving &amp; Claude Code Verification</strong>:</p>
+<ul>
+<li><p><strong>128-token teacher-forced PPL gate</strong>: <strong><code class="docutils literal notranslate"><span class="pre">PASS</span></code></strong> on <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code> — <code class="docutils literal notranslate"><span class="pre">native</span> <span class="pre">PPL</span> <span class="pre">=</span> <span class="pre">1.078142</span></code> vs canonical CPU <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> <code class="docutils literal notranslate"><span class="pre">1.077687</span></code> (<strong><code class="docutils literal notranslate"><span class="pre">relative_perplexity_delta</span> <span class="pre">=</span> <span class="pre">0.0423%</span></code></strong>, <code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">1.0%</span></code> limit; <code class="docutils literal notranslate"><span class="pre">first_logit_cosine</span> <span class="pre">=</span> <span class="pre">0.9859</span></code>, exact first-token match <code class="docutils literal notranslate"><span class="pre">15</span> <span class="pre">==</span> <span class="pre">15</span></code>, all logits finite).</p></li>
+<li><p><strong>Real Claude Code <code class="docutils literal notranslate"><span class="pre">2.1.358</span></code> E2E multi-turn + tool calling</strong>: Verified 3 consecutive <code class="docutils literal notranslate"><span class="pre">--resume</span></code> turns (<code class="docutils literal notranslate"><span class="pre">session_id</span></code>, 6/6 HTTP 200 on <code class="docutils literal notranslate"><span class="pre">/v1/messages?beta=true</span></code>) invoking <code class="docutils literal notranslate"><span class="pre">Read</span></code>, <code class="docutils literal notranslate"><span class="pre">Bash</span></code> (<code class="docutils literal notranslate"><span class="pre">unittest</span></code>), and <code class="docutils literal notranslate"><span class="pre">Edit</span></code> against live <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">serve</span></code> on <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code> (<code class="docutils literal notranslate"><span class="pre">64–68</span> <span class="pre">°C</span></code>, <code class="docutils literal notranslate"><span class="pre">23</span> <span class="pre">GiB</span></code> RAM used / <code class="docutils literal notranslate"><span class="pre">8.0</span> <span class="pre">GiB</span></code> available).</p></li>
+<li><p><strong>Verification gates</strong>: <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">verify</span></code> exit <code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">lint</span> <span class="pre">--json</span></code> <strong><code class="docutils literal notranslate"><span class="pre">0</span></code> findings across <code class="docutils literal notranslate"><span class="pre">16</span></code> rules</strong>, <code class="docutils literal notranslate"><span class="pre">ruff</span></code> / op stubs / docs links all green.</p></li>
+</ul>
+</li>
+</ul>
+<p><a href="../../../_images/comparison-prefill1.svg" data-lightbox="image-set">
+<img alt="Prefill backend comparison across prompt lengths" src="../../../_images/comparison-prefill1.svg" /></a>
+</p>
+<p><a href="../../../_images/comparison-decode1.svg" data-lightbox="image-set">
+<img alt="Decode backend comparison across context depths" src="../../../_images/comparison-decode1.svg" /></a>
+</p>
+<p><a href="../../../_images/history4.svg" data-lightbox="image-set">
+<img alt="Optimization history" src="../../../_images/history4.svg" /></a>
+</p>
+<hr class="docutils" />
+<section id="quickstart-serve-directly-from-hugging-face-hub">
+<h2>1. Quickstart: Serve Directly from Hugging Face Hub<a class="headerlink" href="#quickstart-serve-directly-from-hugging-face-hub" title="Link to this heading">#</a></h2>
+<p>A verified 64K <code class="docutils literal notranslate"><span class="pre">flagmega.serve-artifact/v1</span></code> bundle (<code class="docutils literal notranslate"><span class="pre">assets/rdata.bin</span></code> + <code class="docutils literal notranslate"><span class="pre">assets/host_tables/{0000,0001}.bin</span></code> + compiled <code class="docutils literal notranslate"><span class="pre">decode</span></code>/<code class="docutils literal notranslate"><span class="pre">prefill</span></code> <code class="docutils literal notranslate"><span class="pre">.so</span></code> libraries) is published on the <code class="docutils literal notranslate"><span class="pre">spacemit-k3-q4-k-m</span></code> branch of <a class="reference external" href="https://huggingface.co/FlagRelease/Qwen4-35B-A3B-FlagMega/tree/spacemit-k3-q4-k-m"><code class="docutils literal notranslate"><span class="pre">FlagRelease/Qwen4-35B-A3B-FlagMega</span></code></a>. On a SpacemiT K3 board, <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">serve</span></code> auto-detects <code class="docutils literal notranslate"><span class="pre">spacemit-k3</span></code>, downloads and SHA-256-verifies the bundle plus shared tokenizer, and serves Ollama (<code class="docutils literal notranslate"><span class="pre">/api/chat</span></code>), OpenAI (<code class="docutils literal notranslate"><span class="pre">/v1/chat/completions</span></code>), and Anthropic Messages (<code class="docutils literal notranslate"><span class="pre">/v1/messages</span></code>) APIs with zero extra CPU flags:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># Terminal 1 (on SpacemiT K3): download, verify, and serve</span>
+flagmega<span class="w"> </span>serve<span class="w"> </span>FlagRelease/Qwen4-35B-A3B-FlagMega
+
+<span class="c1"># Terminal 2: connect Claude Code directly to FlagMega on K3</span>
+<span class="nv">ANTHROPIC_BASE_URL</span><span class="o">=</span>http://127.0.0.1:11434<span class="w"> </span><span class="se">\</span>
+<span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span><span class="nb">local</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">ANTHROPIC_MODEL</span><span class="o">=</span>FlagRelease/Qwen4-35B-A3B-FlagMega<span class="w"> </span><span class="se">\</span>
+claude
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="hardware-environment-measurement-boundary">
+<h2>2. Hardware, Environment &amp; Measurement Boundary<a class="headerlink" href="#hardware-environment-measurement-boundary" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Board &amp; SoC</strong></p></td>
+<td><p>SpacemiT K3 (<code class="docutils literal notranslate"><span class="pre">baai-k3</span></code>), 8× X100 (<code class="docutils literal notranslate"><span class="pre">policy0</span></code>, locked <code class="docutils literal notranslate"><span class="pre">2.20</span> <span class="pre">GHz</span></code>, <code class="docutils literal notranslate"><span class="pre">userspace</span></code>) + 8× A100 with IME2 &amp; 384 KiB TCM/core (<code class="docutils literal notranslate"><span class="pre">policy8</span></code>, locked <code class="docutils literal notranslate"><span class="pre">1.80</span> <span class="pre">GHz</span></code>, <code class="docutils literal notranslate"><span class="pre">userspace</span></code>), <code class="docutils literal notranslate"><span class="pre">32,828,820</span> <span class="pre">KiB</span></code> (<code class="docutils literal notranslate"><span class="pre">31.3</span> <span class="pre">GiB</span></code>) LPDDR5, 931 GB NVMe SSD</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>OS &amp; Toolchain</strong></p></td>
+<td><p>Linux <code class="docutils literal notranslate"><span class="pre">6.18.3-generic</span> <span class="pre">#1.0.5.4</span> <span class="pre">SMP</span> <span class="pre">PREEMPT_DYNAMIC</span> <span class="pre">riscv64</span></code>, <code class="docutils literal notranslate"><span class="pre">riscv64-linux-gnu-g++-15</span></code> (<code class="docutils literal notranslate"><span class="pre">Bianbu</span> <span class="pre">15.2.0</span></code>), <code class="docutils literal notranslate"><span class="pre">-O3</span> <span class="pre">-march=rv64gcv_zfh_zvfh_zba_zbb_zbs_zicbop_zihintpause_zawrs_zicond_zvbb</span> <span class="pre">-ffp-contract=off</span></code> (no fast-math), <code class="docutils literal notranslate"><span class="pre">libspert</span></code> resident A100 spin-pool</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>FlagMega Revision</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e29409fc9d6c0575947d8cbdad0002ec2aeec9c7</span></code> (<code class="docutils literal notranslate"><span class="pre">--target</span> <span class="pre">spacemit-k3</span> <span class="pre">--codegen-backend</span> <span class="pre">cpp</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Checkpoint</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen4-35B-A3B-Q4_K_M</span></code> (3 GGUF shards at <code class="docutils literal notranslate"><span class="pre">/mnt/nvme/models/ggml-org-Q4_K_M</span></code>, <code class="docutils literal notranslate"><span class="pre">30.63</span> <span class="pre">GiB</span></code> total; 40 layers = 30 GDN + 10 QSA, 256 routed <code class="docutils literal notranslate"><span class="pre">Q4_K</span></code> experts Top-8 + shared <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> expert, 4-stream HC, <code class="docutils literal notranslate"><span class="pre">IQ4_NL</span></code> PLE + <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> <code class="docutils literal notranslate"><span class="pre">token_embd</span></code> staged from NVMe SSD)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Published Artifact</strong></p></td>
+<td><p>64K standard <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> dual-bucket build <code class="docutils literal notranslate"><span class="pre">qwen4-k3-64k-v2-full</span></code> (<code class="docutils literal notranslate"><span class="pre">flagmega.artifact/v3</span></code>, <code class="docutils literal notranslate"><span class="pre">decode</span> <span class="pre">[1,1]</span></code> + <code class="docutils literal notranslate"><span class="pre">prefill</span> <span class="pre">[2,512]</span></code>, <code class="docutils literal notranslate"><span class="pre">context</span> <span class="pre">=</span> <span class="pre">65536</span></code>, <code class="docutils literal notranslate"><span class="pre">rdata.bin</span> <span class="pre">=</span> <span class="pre">21,853,659,136</span></code> bytes, <code class="docutils literal notranslate"><span class="pre">artifact_sha256:</span> <span class="pre">42b4de983a644286ac9772a836aef6c685a94c075dc979219128212a077dcf52</span></code>, pinned in <a class="reference external" href="./artifacts/published.json"><span class="xref myst">artifacts/published.json</span></a>) and matching <code class="docutils literal notranslate"><span class="pre">flagmega.serve-artifact/v1</span></code> (<code class="docutils literal notranslate"><span class="pre">4e0b9089...</span></code>) on Hugging Face Hub</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Boundary</strong></p></td>
+<td><p>Warm batch-1 greedy <code class="docutils literal notranslate"><span class="pre">pp64..512</span> <span class="pre">/</span> <span class="pre">tg128&#64;d64..512</span></code> (no MTP) on idle <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code> (<code class="docutils literal notranslate"><span class="pre">55–59</span> <span class="pre">°C</span></code>) with NVMe SSD staging enabled, excluding model load, compilation, and 1 warmup run (<code class="docutils literal notranslate"><span class="pre">3</span></code> measured runs). Every FlagMega <code class="docutils literal notranslate"><span class="pre">tg128&#64;dN</span></code> run times 128 decode steps <strong>after</strong> prefilling the <code class="docutils literal notranslate"><span class="pre">N</span></code>-token prompt (<code class="docutils literal notranslate"><span class="pre">KV</span> <span class="pre">=</span> <span class="pre">N..N+128</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="docutils" />
+<section id="measured-performance-vs-llama-cpp-stacks-on-baai-k3">
+<h2>3. Measured Performance vs <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> Stacks on <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code><a class="headerlink" href="#measured-performance-vs-llama-cpp-stacks-on-baai-k3" title="Link to this heading">#</a></h2>
+<section id="multi-scenario-prefill-decode-comparison-baai-k3-locked-clocks-2-20-1-80-ghz-3-warm-runs-each">
+<h3>3.1 Multi-Scenario Prefill &amp; Decode Comparison (<code class="docutils literal notranslate"><span class="pre">baai-k3</span></code>, Locked Clocks <code class="docutils literal notranslate"><span class="pre">[2.20,</span> <span class="pre">1.80]</span> <span class="pre">GHz</span></code>, 3 Warm Runs Each)<a class="headerlink" href="#multi-scenario-prefill-decode-comparison-baai-k3-locked-clocks-2-20-1-80-ghz-3-warm-runs-each" title="Link to this heading">#</a></h3>
+<p>Measured on the same <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code> board, same checkpoint (<code class="docutils literal notranslate"><span class="pre">/mnt/nvme/models/ggml-org-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf</span></code>), and locked clocks (<code class="docutils literal notranslate"><span class="pre">policy0</span> <span class="pre">=</span> <span class="pre">2.20</span> <span class="pre">GHz</span></code>, <code class="docutils literal notranslate"><span class="pre">policy8</span> <span class="pre">=</span> <span class="pre">1.80</span> <span class="pre">GHz</span></code>, <code class="docutils literal notranslate"><span class="pre">userspace</span></code>) across all 4 prompt lengths (<code class="docutils literal notranslate"><span class="pre">pp64</span></code>, <code class="docutils literal notranslate"><span class="pre">pp128</span></code>, <code class="docutils literal notranslate"><span class="pre">pp256</span></code>, <code class="docutils literal notranslate"><span class="pre">pp512</span></code>) and all 4 decode context depths (<code class="docutils literal notranslate"><span class="pre">tg128&#64;d64</span></code>, <code class="docutils literal notranslate"><span class="pre">tg128&#64;d128</span></code>, <code class="docutils literal notranslate"><span class="pre">tg128&#64;d256</span></code>, <code class="docutils literal notranslate"><span class="pre">tg128&#64;d512</span></code>). These exact measurements back <a class="reference download internal" download="" href="../../../_downloads/579197e05e6a4007f1d43ab6993fc491/comparison-prefill.svg"><span class="xref download myst">comparison-prefill.svg</span></a> and <a class="reference download internal" download="" href="../../../_downloads/122dcc601d0e52714327c1944bec0317/comparison-decode.svg"><span class="xref download myst">comparison-decode.svg</span></a>.</p>
+<section id="prefill-throughput-tokens-s-median-of-3-warm-runs">
+<h4>Prefill Throughput (<code class="docutils literal notranslate"><span class="pre">tokens/s</span></code>, Median of 3 Warm Runs)<a class="headerlink" href="#prefill-throughput-tokens-s-median-of-3-warm-runs" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Backend</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">pp64</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">pp128</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">pp256</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">pp512</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>FlagMega 64K <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> (<code class="docutils literal notranslate"><span class="pre">42b4de98</span></code>)</strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">63.97</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">72.68</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">78.26</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">79.22</span></code></strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos&#64;fb09cbc</span></code> (<code class="docutils literal notranslate"><span class="pre">llama-bench</span></code>, <code class="docutils literal notranslate"><span class="pre">-ub</span> <span class="pre">512</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">62.46</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">67.18</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">71.62</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">72.21</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos-qwen4</span></code> (<code class="docutils literal notranslate"><span class="pre">llama-bench</span></code>, <code class="docutils literal notranslate"><span class="pre">-ub</span> <span class="pre">512</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">62.84</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">66.79</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">70.32</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">70.28</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">spacemit/llama.cpp</span></code> (<code class="docutils literal notranslate"><span class="pre">llama-bench</span></code>, <code class="docutils literal notranslate"><span class="pre">-ub</span> <span class="pre">128</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">28.81</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">34.28</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">33.97</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">33.96</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>FlagMega vs best <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+1.8%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+8.2%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+9.3%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+9.7%</span></code></strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>FlagMega vs <code class="docutils literal notranslate"><span class="pre">spacemit/llama.cpp</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">2.22x</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">2.12x</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">2.30x</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">2.33x</span></code></strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="decode-throughput-tokens-s-median-of-3-warm-runs-tg128-at-context-depth-d">
+<h4>Decode Throughput (<code class="docutils literal notranslate"><span class="pre">tokens/s</span></code>, Median of 3 Warm Runs, <code class="docutils literal notranslate"><span class="pre">tg128</span></code> at Context Depth <code class="docutils literal notranslate"><span class="pre">d</span></code>)<a class="headerlink" href="#decode-throughput-tokens-s-median-of-3-warm-runs-tg128-at-context-depth-d" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Backend</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tg128&#64;d64</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tg128&#64;d128</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tg128&#64;d256</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tg128&#64;d512</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>FlagMega 64K <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> (<code class="docutils literal notranslate"><span class="pre">42b4de98</span></code>)</strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">8.7853</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">8.6982</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">8.7423</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">8.6289</span></code></strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos&#64;fb09cbc</span></code> (<code class="docutils literal notranslate"><span class="pre">llama-bench</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.7791</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.7634</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.9760</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.9558</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos-qwen4</span></code> (<code class="docutils literal notranslate"><span class="pre">llama-bench</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.9477</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.9226</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.8829</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.8752</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">spacemit/llama.cpp</span></code> (<code class="docutils literal notranslate"><span class="pre">llama-bench</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.8364</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.8076</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.8315</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.7999</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>FlagMega vs best <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+26.4%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+25.6%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+25.3%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+24.1%</span></code></strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>FlagMega vs <code class="docutils literal notranslate"><span class="pre">spacemit/llama.cpp</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+28.5%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+27.8%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+28.0%</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">+26.9%</span></code></strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="end-to-end-pp512-tg128-audit-history-no-mtp-3-measured-runs-each">
+<h3>3.2 End-to-End <code class="docutils literal notranslate"><span class="pre">pp512</span> <span class="pre">/</span> <span class="pre">tg128</span></code> Audit History (No MTP, 3 Measured Runs Each)<a class="headerlink" href="#end-to-end-pp512-tg128-audit-history-no-mtp-3-measured-runs-each" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Stack / Run</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">pp512</span></code> Median (<code class="docutils literal notranslate"><span class="pre">tok/s</span></code>)</p></th>
+<th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">pp512</span></code> Runs (<code class="docutils literal notranslate"><span class="pre">tok/s</span></code>)</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tg128</span></code> Median (<code class="docutils literal notranslate"><span class="pre">tok/s</span></code>)</p></th>
+<th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">tg128</span></code> Runs (<code class="docutils literal notranslate"><span class="pre">tok/s</span></code>)</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tg128</span></code> (<code class="docutils literal notranslate"><span class="pre">ms/tok</span></code>)</p></th>
+<th class="head text-center"><p>Numerics</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Official <code class="docutils literal notranslate"><span class="pre">spacemit-com/llama.cpp&#64;a6d4a24</span></code> (<code class="docutils literal notranslate"><span class="pre">SPACEMIT0</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">33.39</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[33.24,</span> <span class="pre">33.39,</span> <span class="pre">33.43]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.4664</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[6.469,</span> <span class="pre">6.466,</span> <span class="pre">6.453]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">154.65</span></code></p></td>
+<td class="text-center"><p>Ref</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos-qwen4</span> <span class="pre">+</span> <span class="pre">llama.cpp</span></code> (<code class="docutils literal notranslate"><span class="pre">FlagOS:SpacemiT:0</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">71.13</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[71.11,</span> <span class="pre">71.13,</span> <span class="pre">71.22]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.7351</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[6.735,</span> <span class="pre">6.727,</span> <span class="pre">6.739]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">148.48</span></code></p></td>
+<td class="text-center"><p>Ref</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos&#64;fb09cbc</span> <span class="pre">+</span> <span class="pre">llama.cpp</span></code> (<code class="docutils literal notranslate"><span class="pre">sota_e2e-8fed19</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">68.58</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[68.58,</span> <span class="pre">68.55,</span> <span class="pre">68.61]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.9037</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[6.9202,</span> <span class="pre">6.9037,</span> <span class="pre">6.6587]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">144.85</span></code></p></td>
+<td class="text-center"><p>Ref</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>FlagMega S0 Native Baseline (<code class="docutils literal notranslate"><span class="pre">baseline-156681</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">1.006</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[1.006,</span> <span class="pre">1.006]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0.8981</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.8999,</span> <span class="pre">0.8964]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">1113.40</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>FlagMega S1 Winner (<code class="docutils literal notranslate"><span class="pre">candidate-682c3e</span></code>, <code class="docutils literal notranslate"><span class="pre">g001</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">80.53</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[80.40,</span> <span class="pre">80.55,</span> <span class="pre">80.53]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.9804</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[6.9804,</span> <span class="pre">6.9814,</span> <span class="pre">6.9756]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">143.26</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code> (strict)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>FlagMega BW90 4K External-GGUF (<code class="docutils literal notranslate"><span class="pre">c66166a7</span></code>, <code class="docutils literal notranslate"><span class="pre">g004</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">80.01</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[80.10,</span> <span class="pre">80.01,</span> <span class="pre">79.96]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">8.5094</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[8.5094,</span> <span class="pre">8.5171,</span> <span class="pre">8.4868]</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">117.52</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code> (PPL 0.149%)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>FlagMega 64K <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> v2 <code class="docutils literal notranslate"><span class="pre">k3_runner</span></code> (<code class="docutils literal notranslate"><span class="pre">42b4de98</span></code>, <code class="docutils literal notranslate"><span class="pre">g005</span></code>, published)</strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">79.22</span></code></strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[79.20,</span> <span class="pre">79.22,</span> <span class="pre">79.25]</span></code></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">8.6289</span></code></strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[8.6289,</span> <span class="pre">8.6161,</span> <span class="pre">8.6426]</span></code></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">115.89</span></code></strong></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">pass</span></code> (PPL 0.042%)</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>FlagMega 64K <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> v2 <code class="docutils literal notranslate"><span class="pre">ArtifactBackend</span></code> (<code class="docutils literal notranslate"><span class="pre">42b4de98</span></code>, Python)</strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">78.97</span></code></strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[79.05,</span> <span class="pre">78.71,</span> <span class="pre">78.97]</span></code></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">8.4212</span></code></strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[8.3710,</span> <span class="pre">8.4388,</span> <span class="pre">8.4212]</span></code></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">118.75</span></code></strong></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">pass</span></code> (PPL 0.042%)</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="optimization-progression-across-loops-s0-g001-g002-g003-g004-g005">
+<h3>3.3 Optimization Progression Across Loops (<code class="docutils literal notranslate"><span class="pre">S0</span> <span class="pre">-&gt;</span> <span class="pre">g001</span> <span class="pre">-&gt;</span> <span class="pre">g002</span> <span class="pre">-&gt;</span> <span class="pre">g003</span> <span class="pre">-&gt;</span> <span class="pre">g004</span> <span class="pre">-&gt;</span> <span class="pre">g005</span></code>)<a class="headerlink" href="#optimization-progression-across-loops-s0-g001-g002-g003-g004-g005" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Stage / Milestone</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">pp512</span></code> (<code class="docutils literal notranslate"><span class="pre">tok/s</span></code>)</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tg128&#64;d512</span></code> (<code class="docutils literal notranslate"><span class="pre">tok/s</span></code>)</p></th>
+<th class="head text-center"><p>Numerics</p></th>
+<th class="head text-left"><p>Primary Architectural Wins</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>S0 Baseline</strong> (<code class="docutils literal notranslate"><span class="pre">baseline-156681</span></code>)</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">1.006</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0.8981</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code></p></td>
+<td class="text-left"><p>Native C++/FTT dual-bucket + NVMe SSD offloading (<code class="docutils literal notranslate"><span class="pre">15.3</span> <span class="pre">GiB</span></code> RSS)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Loop 1 (<code class="docutils literal notranslate"><span class="pre">g001</span></code>, S1 Winner)</strong></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">80.53</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">6.9804</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code> (strict)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Q8PanelV2</span></code>, lossless <code class="docutils literal notranslate"><span class="pre">Q4PanelV2</span></code>, <code class="docutils literal notranslate"><span class="pre">BF16PanelV2</span></code>, 8×A100 IME2+TCM 4-stream stagger, pure-A100 GDN (<code class="docutils literal notranslate"><span class="pre">-20.6</span> <span class="pre">ms/tok</span></code>), paired GQA, subnormal-safe BF16 IME2 prefill, F1–F6 fusions</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Loop 2 (<code class="docutils literal notranslate"><span class="pre">g002</span></code>, BW90 Sprint 8)</strong></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">80.58</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">7.9470</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code></p></td>
+<td class="text-left"><p>40/40 <code class="docutils literal notranslate"><span class="pre">moe_super_block</span></code> + <code class="docutils literal notranslate"><span class="pre">attn_hc_pre_block</span></code> + <code class="docutils literal notranslate"><span class="pre">mlp_hc_pre_block</span></code>, 30/30 <code class="docutils literal notranslate"><span class="pre">gdn_conv_recurrent_out</span></code> (FP16 state), 10/10 <code class="docutils literal notranslate"><span class="pre">qsa_bf16_pair_cached</span></code>, <code class="docutils literal notranslate"><span class="pre">BindingCache</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Loop 3 (<code class="docutils literal notranslate"><span class="pre">g003</span></code>, BW90 Sprint 12)</strong></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">77.12</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">8.4175</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code> (PPL)</p></td>
+<td class="text-left"><p>Q8 compaction (<code class="docutils literal notranslate"><span class="pre">panels-v9</span></code>) for router + 4 BF16 shapes + 2-tile shared-<code class="docutils literal notranslate"><span class="pre">pa</span></code> <code class="docutils literal notranslate"><span class="pre">q4_ime2_dot2_tcm_prepacked</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Loop 4 (<code class="docutils literal notranslate"><span class="pre">g004</span></code>, BW90 Final 4K)</strong></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">80.20</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">8.4813</span></code> (<code class="docutils literal notranslate"><span class="pre">8.5094</span></code> standalone)</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">pass</span></code> (PPL 0.149%)</p></td>
+<td class="text-left"><p>BF16 dual panels (<code class="docutils literal notranslate"><span class="pre">panels-v8</span></code>) restoring <code class="docutils literal notranslate"><span class="pre">pp512</span></code> + <code class="docutils literal notranslate"><span class="pre">vle8</span></code> <code class="docutils literal notranslate"><span class="pre">u2</span></code> TCM copy + <code class="docutils literal notranslate"><span class="pre">100</span> <span class="pre">KiB</span></code> Q8 burst budget</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Loop 5 (<code class="docutils literal notranslate"><span class="pre">g005</span></code>, 64K <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> v2, Published <code class="docutils literal notranslate"><span class="pre">42b4de98</span></code>)</strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">79.22</span></code></strong></p></td>
+<td class="text-right"><p><strong><code class="docutils literal notranslate"><span class="pre">8.6289</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">115.89</span> <span class="pre">ms/tok</span></code>, <code class="docutils literal notranslate"><span class="pre">d64</span> <span class="pre">=</span> <span class="pre">8.7853</span></code>, <strong>92.82%</strong> ckpt / <strong>86.40%</strong> packed BW)</p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">pass</span></code> (PPL 0.042%)</strong></p></td>
+<td class="text-left"><p><strong>16× context (64K)</strong> over standard <strong>4 KiB page-aligned <code class="docutils literal notranslate"><span class="pre">assets/rdata.bin</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">-2.5..3.0</span> <span class="pre">ms/tok</span></code> TLB/bank-conflict recovery), 2 MiB-aligned anonymous THP streaming with per-chunk <code class="docutils literal notranslate"><span class="pre">POSIX_FADV_DONTNEED</span></code> (<code class="docutils literal notranslate"><span class="pre">100%</span></code> 2 MiB THP), packed epilogue <code class="docutils literal notranslate"><span class="pre">hc_projection</span></code> GEMVs (<code class="docutils literal notranslate"><span class="pre">n348</span></code>/<code class="docutils literal notranslate"><span class="pre">n355</span></code>), <code class="docutils literal notranslate"><span class="pre">q8_compact_tails</span></code> binding fix, zero-miss CPU <code class="docutils literal notranslate"><span class="pre">BindingCache</span></code>, and vectorized NumPy <code class="docutils literal notranslate"><span class="pre">IQ4_NL</span></code> + LRU host staging (<code class="docutils literal notranslate"><span class="pre">0.15</span> <span class="pre">ms/tok</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="execution-graph-kernel-profiles">
+<h2>4. Execution Graph &amp; Kernel Profiles<a class="headerlink" href="#execution-graph-kernel-profiles" title="Link to this heading">#</a></h2>
+<p><a href="../../../_images/operator-latency4.svg" data-lightbox="image-set">
+<img alt="Per-operator device time" src="../../../_images/operator-latency4.svg" /></a>
+</p>
+<p><a href="../../../_images/graph-trace4.svg" data-lightbox="image-set">
+<img alt="Execution graph trace" src="../../../_images/graph-trace4.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-k3_q8_0_linear.svg" data-lightbox="image-set">
+<img alt="Q8_0 dense linear microbenchmark" src="../../../_images/kernel-k3_q8_0_linear.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-swimlane-k3_q8_0_linear.svg" data-lightbox="image-set">
+<img alt="Q8_0 dense linear swimlane" src="../../../_images/kernel-swimlane-k3_q8_0_linear.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-k3_q4k_moe.svg" data-lightbox="image-set">
+<img alt="Q4_K MoE routed GEMV microbenchmark" src="../../../_images/kernel-k3_q4k_moe.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-swimlane-k3_q4k_moe.svg" data-lightbox="image-set">
+<img alt="Q4_K MoE swimlane" src="../../../_images/kernel-swimlane-k3_q4k_moe.svg" /></a>
+</p>
+<p><a href="../../../_images/kernel-swimlane-k3_gdn_qsa_seq.svg" data-lightbox="image-set">
+<img alt="GDN and QSA sequence swimlane" src="../../../_images/kernel-swimlane-k3_gdn_qsa_seq.svg" /></a>
+</p>
+<section id="key-spacemit-k3-engineering-takeaways">
+<h3>Key SpacemiT K3 Engineering Takeaways<a class="headerlink" href="#key-spacemit-k3-engineering-takeaways" title="Link to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong>Even/Odd 4-Stream TCM Staging (<code class="docutils literal notranslate"><span class="pre">q8_kernels.h</span></code>, <code class="docutils literal notranslate"><span class="pre">q4_kernels.h</span></code>, <code class="docutils literal notranslate"><span class="pre">bf16_kernels.h</span></code>)</strong>: On K3 LPDDR5, 16 concurrent memory streams thrash row buffers (<code class="docutils literal notranslate"><span class="pre">17–25</span> <span class="pre">GB/s</span></code>). Staging weights into each A100 core’s 384 KiB TCM using 2×-unrolled <code class="docutils literal notranslate"><span class="pre">RVV</span> <span class="pre">e8,</span> <span class="pre">m8</span></code> loads with 4-stream pair staggering (<code class="docutils literal notranslate"><span class="pre">pair_turn[4]</span></code>) hides 100% of compute behind DRAM transfers, sustaining <strong><code class="docutils literal notranslate"><span class="pre">31.0–32.2</span> <span class="pre">GB/s</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">k3_q8_0_linear</span></code>: <strong><code class="docutils literal notranslate"><span class="pre">0.8296</span> <span class="pre">ms</span></code></strong>, beating <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code> <code class="docutils literal notranslate"><span class="pre">0.894</span> <span class="pre">ms</span></code> by <strong><code class="docutils literal notranslate"><span class="pre">-7.2%</span></code></strong> with <code class="docutils literal notranslate"><span class="pre">max_abs</span> <span class="pre">=</span> <span class="pre">0.0</span></code>).</p></li>
+<li><p><strong>4 KiB Page-Aligned <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> &amp; 2 MiB THP Streaming (<code class="docutils literal notranslate"><span class="pre">plan_builder.py</span></code>, <code class="docutils literal notranslate"><span class="pre">machine.py</span></code>, <code class="docutils literal notranslate"><span class="pre">runtime.h</span></code>)</strong>: Aligning every <code class="docutils literal notranslate"><span class="pre">rdata</span></code> weight entry to 4 KiB (only <code class="docutils literal notranslate"><span class="pre">+1.2</span> <span class="pre">MiB</span></code> out of <code class="docutils literal notranslate"><span class="pre">21.85</span> <span class="pre">GB</span></code>) eliminates LPDDR5 sub-page/row-buffer misalignment across all 40 layers + <code class="docutils literal notranslate"><span class="pre">lm_head</span></code> (<code class="docutils literal notranslate"><span class="pre">-2.5</span> <span class="pre">to</span> <span class="pre">-3.0</span> <span class="pre">ms/tok</span></code>), while streaming <code class="docutils literal notranslate"><span class="pre">rdata.bin</span></code> in 64 MiB chunks into a 2 MiB-aligned <code class="docutils literal notranslate"><span class="pre">MAP_PRIVATE</span> <span class="pre">|</span> <span class="pre">MAP_ANONYMOUS</span></code> THP arena with per-chunk <code class="docutils literal notranslate"><span class="pre">POSIX_FADV_DONTNEED</span></code> achieves <strong>100.0% 2 MiB THP</strong> coverage (<code class="docutils literal notranslate"><span class="pre">22.3</span> <span class="pre">GiB</span></code> RSS at 64K context) with zero ext4 page-cache bloat.</p></li>
+<li><p><strong>Eliminating X100-to-A100 Dirty-State Coherency Thrashing (<code class="docutils literal notranslate"><span class="pre">-20.6</span> <span class="pre">ms/tok</span></code>)</strong>: Running <code class="docutils literal notranslate"><span class="pre">gdn_recurrent</span></code> on X100 (<code class="docutils literal notranslate"><span class="pre">2.1</span> <span class="pre">MiB</span></code> state/layer) penalized every downstream A100 GEMV in all 30 linear layers by <code class="docutils literal notranslate"><span class="pre">25–64%</span></code>. Moving all 32 GDN heads onto A100 (<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_K3_GDN_A100_HEADS=32</span></code>) eliminated the cross-cluster coherency stall immediately, while tiny scalar/streaming ops (<code class="docutils literal notranslate"><span class="pre">staged_routing</span></code>, <code class="docutils literal notranslate"><span class="pre">hc_post_inject_add</span></code>) run inline on caller CPU 0 (<code class="docutils literal notranslate"><span class="pre">2.2</span> <span class="pre">GHz</span></code>) with zero dispatch overhead.</p></li>
+<li><p><strong>Zero-Miss Serving Path (<code class="docutils literal notranslate"><span class="pre">host_staging.py</span></code>, <code class="docutils literal notranslate"><span class="pre">backend.py</span></code>, <code class="docutils literal notranslate"><span class="pre">launch.cpp.jinja</span></code>)</strong>: Disabling ping-pong buffer swaps on CPU and copying <code class="docutils literal notranslate"><span class="pre">next_history</span> <span class="pre">-&gt;</span> <span class="pre">history</span></code> in-place keeps every decode pointer invariant so <code class="docutils literal notranslate"><span class="pre">BindingCache</span></code> achieves 100% hits across all decode steps (eliminating <code class="docutils literal notranslate"><span class="pre">117,376</span></code> C→Python callbacks per <code class="docutils literal notranslate"><span class="pre">tg128</span></code>), while pure-NumPy vectorized <code class="docutils literal notranslate"><span class="pre">IQ4_NL</span></code> decoding (<code class="docutils literal notranslate"><span class="pre">92.5x</span></code> faster than 16× PyTorch calls) with 64K/4K row LRUs holds NVMe host staging to <strong><code class="docutils literal notranslate"><span class="pre">0.15</span> <span class="pre">ms/tok</span></code></strong>.</p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="reproducing-compilation-verification-benchmarks">
+<h2>5. Reproducing Compilation, Verification &amp; Benchmarks<a class="headerlink" href="#reproducing-compilation-verification-benchmarks" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/.venv/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+<span class="nv">WORK_DIR</span><span class="o">=</span><span class="s2">"examples/04-qwen4-35b-a3b/spacemit-k3-q4_k_m"</span>
+<span class="nv">OUT_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/.local/repro-artifact"</span>
+
+<span class="c1"># When compiling/running from a non-RISC-V host, point to your SpacemiT K3 SSH host:</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGMEGA_K3_BUILD_HOST</span><span class="o">=</span><span class="s2">"&lt;your-k3-ssh-host&gt;"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGMEGA_K3_HOST</span><span class="o">=</span><span class="s2">"&lt;your-k3-ssh-host&gt;"</span>
+
+<span class="c1"># 1. Compile self-contained 64K dual-bucket C++/FTT executable targeting SpacemiT K3</span>
+<span class="c1">#    (packs all K3 hardware panels into 4 KiB-aligned assets/rdata.bin and PLE/token_embd into assets/host_tables/*.bin)</span>
+<span class="nv">FLAGMEGA_K3_Q8_BF16_PANELS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">FLAGMEGA_K3_Q8_ROUTER_PANEL</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">FLAGMEGA_QWEN4_MAX_CONTEXT</span><span class="o">=</span><span class="m">65536</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">/compile.py"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--checkpoint<span class="w"> </span><span class="s2">"/mnt/nvme/models/ggml-org-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">"</span>
+
+<span class="c1"># 2. Verify executable artifact integrity (assets/rdata.bin, host_tables, and IR buffer plan)</span>
+flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">"</span><span class="w"> </span>--json
+
+<span class="c1"># 3. Benchmark warm pp512 / tg128 on SpacemiT K3 (PPL-verified 0.0423% delta vs canonical CPU llama.cpp;</span>
+<span class="c1">#    8.63 tok/s @d512, 8.79 tok/s @d64, 79.22 tok/s pp512)</span>
+<span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/k3_runner"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">"</span><span class="w"> </span><span class="s2">"&lt;prompt-token-ids&gt;"</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">128</span><span class="w"> </span>--runs<span class="w"> </span><span class="m">3</span><span class="w"> </span>--warmup<span class="w"> </span><span class="m">1</span>
+
+<span class="c1"># 4. Serve directly via FlagMega's unified Ollama/OpenAI/Anthropic HTTP server on SpacemiT K3:</span>
+flagmega<span class="w"> </span>serve<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span><span class="s2">"/mnt/nvme/models/ggml-org-Q4_K_M"</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quickstart-serve-directly-from-hugging-face-hub">1. Quickstart: Serve Directly from Hugging Face Hub</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-environment-measurement-boundary">2. Hardware, Environment &amp; Measurement Boundary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measured-performance-vs-llama-cpp-stacks-on-baai-k3">3. Measured Performance vs <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> Stacks on <code class="docutils literal notranslate"><span class="pre">baai-k3</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-scenario-prefill-decode-comparison-baai-k3-locked-clocks-2-20-1-80-ghz-3-warm-runs-each">3.1 Multi-Scenario Prefill &amp; Decode Comparison (<code class="docutils literal notranslate"><span class="pre">baai-k3</span></code>, Locked Clocks <code class="docutils literal notranslate"><span class="pre">[2.20,</span> <span class="pre">1.80]</span> <span class="pre">GHz</span></code>, 3 Warm Runs Each)</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#prefill-throughput-tokens-s-median-of-3-warm-runs">Prefill Throughput (<code class="docutils literal notranslate"><span class="pre">tokens/s</span></code>, Median of 3 Warm Runs)</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#decode-throughput-tokens-s-median-of-3-warm-runs-tg128-at-context-depth-d">Decode Throughput (<code class="docutils literal notranslate"><span class="pre">tokens/s</span></code>, Median of 3 Warm Runs, <code class="docutils literal notranslate"><span class="pre">tg128</span></code> at Context Depth <code class="docutils literal notranslate"><span class="pre">d</span></code>)</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#end-to-end-pp512-tg128-audit-history-no-mtp-3-measured-runs-each">3.2 End-to-End <code class="docutils literal notranslate"><span class="pre">pp512</span> <span class="pre">/</span> <span class="pre">tg128</span></code> Audit History (No MTP, 3 Measured Runs Each)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#optimization-progression-across-loops-s0-g001-g002-g003-g004-g005">3.3 Optimization Progression Across Loops (<code class="docutils literal notranslate"><span class="pre">S0</span> <span class="pre">-&gt;</span> <span class="pre">g001</span> <span class="pre">-&gt;</span> <span class="pre">g002</span> <span class="pre">-&gt;</span> <span class="pre">g003</span> <span class="pre">-&gt;</span> <span class="pre">g004</span> <span class="pre">-&gt;</span> <span class="pre">g005</span></code>)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-graph-kernel-profiles">4. Execution Graph &amp; Kernel Profiles</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-spacemit-k3-engineering-takeaways">Key SpacemiT K3 Engineering Takeaways</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-compilation-verification-benchmarks">5. Reproducing Compilation, Verification &amp; Benchmarks</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../../../flagmega_en/examples/04-qwen4-35b-a3b/spacemit-k3-q4_k_m/README.html">English</a></body>
+</html>

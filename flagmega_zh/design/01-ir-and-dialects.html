@@ -1,0 +1,947 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="核心 IR、融合与 Dialect" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="design/01-ir-and-dialects.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="收益与时间。 12 分钟之后，你就能把一条算子声明追进一个带类型的 checkpoint，并在 归属边界上评审一处融合或 dialect 改动。 前置条件。 阅读 系统分层 。用 快速开始 拿到一个小的可信 checkpoint，用于下面的校验命令。 算子描述带类型的语义。校验器可以在编译器选择目标之前检查导入的计算图，后端也可以 消费一个带有显式放置与启动决策的后续 checkpoint。 负责范围与非目标:,,, 所有者, 负责, 不负责,,, L1 ir/, 带类型的 SSA、builder、校验、中性 op 与 checkpoint 源码, 芯片后端、kernel 调度策略与参考..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="收益与时间。 12 分钟之后，你就能把一条算子声明追进一个带类型的 checkpoint，并在 归属边界上评审一处融合或 dialect 改动。 前置条件。 阅读 系统分层 。用 快速开始 拿到一个小的可信 checkpoint，用于下面的校验命令。 算子描述带类型的语义。校验器可以在编译器选择目标之前检查导入的计算图，后端也可以 消费一个带有显式放置与启动决策的后续 checkpoint。 负责范围与非目标:,,, 所有者, 负责, 不负责,,, L1 ir/, 带类型的 SSA、builder、校验、中性 op 与 checkpoint 源码, 芯片后端、kernel 调度策略与参考..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>核心 IR、融合与 Dialect &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/design/01-ir-and-dialects.5382b837-aa41-4b17-819e-cb456021c358.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'design/01-ir-and-dialects';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/design/01-ir-and-dialects.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="分阶段流水线、重写与选择" href="02-pipeline-and-selection.html" />
+    <link rel="prev" title="系统分层与五轴分类" href="00-architecture.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与继续</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">架构与设计评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">审阅改动</a></li>
+<li class="toctree-l1"><a class="reference internal" href="00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">核心 IR、融合与 Dialect</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/design/01-ir-and-dialects.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>核心 IR、融合与 Dialect</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">负责范围与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">关键权衡与不变量</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">模块标识与序列化</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">一处算子声明</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">融合是一个带类型的值</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">融合准入与具体边界</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">表示与归属</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">代码强制的护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下钻</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">下一步</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="ir-dialect">
+<h1>核心 IR、融合与 Dialect<a class="headerlink" href="#ir-dialect" title="Link to this heading">#</a></h1>
+<p><strong>收益与时间。</strong> 12 分钟之后，你就能把一条算子声明追进一个带类型的 checkpoint，并在
+归属边界上评审一处融合或 dialect 改动。</p>
+<p><strong>前置条件。</strong> 阅读<a class="reference internal" href="00-architecture.html"><span class="std std-doc">系统分层</span></a>。用<a class="reference internal" href="../start/quickstart.html"><span class="std std-doc">快速开始</span></a>
+拿到一个小的可信 checkpoint，用于下面的校验命令。</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  Core["L1 · Neutral operator declarations"]
+  Dialect["L4 · Dialect operator declarations"]
+  Registry["Typed operator registry"]
+  Stub["Generated constructor and matcher stubs"]
+  Build["IRBuilder and typed SSA"]
+  Fusion["Closed typed Fusion bodies"]
+  Check["Verified Python checkpoint"]
+  Eval["L2 · Reference evaluator providers"]
+
+  Core --&gt; Registry
+  Dialect --&gt; Registry
+  Registry --&gt; Stub &amp; Build
+  Fusion --&gt; Build
+  Build --&gt; Check
+  Eval --&gt;|"implements reference behavior"| Registry
+</pre></div>
+</div>
+<p>算子描述带类型的语义。校验器可以在编译器选择目标之前检查导入的计算图，后端也可以
+消费一个带有显式放置与启动决策的后续 checkpoint。</p>
+<section id="id1">
+<h2>负责范围与非目标<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>所有者</p></th>
+<th class="head"><p>负责</p></th>
+<th class="head"><p>不负责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>L1 <code class="docutils literal notranslate"><span class="pre">ir/</span></code></p></td>
+<td><p>带类型的 SSA、builder、校验、中性 op 与 checkpoint 源码</p></td>
+<td><p>芯片后端、kernel 调度策略与参考求值分派实现</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pattern_match/</span></code></p></td>
+<td><p>针对算子词汇表的带类型匹配</p></td>
+<td><p>选择代价与重写调度</p></td>
+</tr>
+<tr class="row-even"><td><p>L4 <code class="docutils literal notranslate"><span class="pre">dialects/</span></code></p></td>
+<td><p>使用共享 schema 的 FTT、硬件与量化算子扩展</p></td>
+<td><p>从 L1 指向插件包的边</p></td>
+</tr>
+<tr class="row-odd"><td><p>L2 求值提供方</p></td>
+<td><p>已注册运算的参考行为</p></td>
+<td><p>由哪个硬件候选实现某次调用</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id2">
+<h2>关键权衡与不变量<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id3">
+<h3>模块标识与序列化<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<p>一个 <code class="docutils literal notranslate"><span class="pre">IRModule</span></code> 包含带类型的 SSA 函数、一个入口函数、常量 recipe、编译器元数据，
+以及阶段与 dialect 声明。张量类型携带维度与元素类型。向量类型包含 lane 几何，
+分布式类型携带放置与 SBP。checkpoint 记录自身的语义哈希与父哈希，因此一次编辑可以
+穿过后续阶段被追溯。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagmega</span><span class="w"> </span><span class="kn">import</span> <span class="n">ir</span>
+
+<span class="n">builder</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">IRBuilder</span><span class="p">(</span><span class="n">dialect</span><span class="o">=</span><span class="s2">"high_level"</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"imported"</span><span class="p">)</span>
+<span class="n">tensor</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">tensor_type</span><span class="p">(</span><span class="s2">"bfloat16"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">])</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">tensor</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"x"</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="s2">"math.silu"</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">tensor</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"y"</span><span class="p">)</span>
+<span class="n">builder</span><span class="o">.</span><span class="n">function</span><span class="p">(</span><span class="s2">"main"</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="p">[</span><span class="n">y</span><span class="p">])</span>
+<span class="n">ir</span><span class="o">.</span><span class="n">emit_module</span><span class="p">(</span><span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">entry</span><span class="o">=</span><span class="s2">"main"</span><span class="p">),</span> <span class="s2">"silu.py"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">emit_module</span></code> 写出可执行的 Python builder。加载时会执行这些 builder，所以请使用可信的
+checkpoint。CLI 会针对边界校验结果，并可以渲染一份可读的 <code class="docutils literal notranslate"><span class="pre">.script</span></code> 或 <code class="docutils literal notranslate"><span class="pre">.il</span></code> 伴生文件。
+它的局部 SSA 名在行尾注释中保留原始节点 ID。<code class="docutils literal notranslate"><span class="pre">weights</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code> 组对已证明的常量表达式
+与冻结 recipe 使用单独的 <code class="docutils literal notranslate"><span class="pre">%w0</span></code> 显示序列。常量参数的证明会用到每一个调用点。在调用方
+上下文不完整时，这些表达式会留在计算体中。Splat 保持压缩，打印时不需要权重载荷。
+这些显示选择不会改变 Python 源码、语义标识与选择 ID。</p>
+</section>
+<section id="id4">
+<h3>一处算子声明<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">&#64;op_definition</span></code> 把带类型的算子与其注册名和参数绑定在一起。从这些定义生成的 stub
+向编辑器与类型工具暴露构造器与模式。对照声明、它的参考行为以及它的调用点来评审一处
+算子改动。stub 检查能抓出生成面被落下的声明。</p>
+<p>当运算表示的是其向量或硬件词汇表特有的语义时，dialect 可以添加带类型的扩展。
+dialect 算子模块可以使用中性 IR，并在自己的 dialect 内组合算子。L1 通过暴露注册契约
+保持与扩展无关。具体 dialect 的安装发生在组装阶段。</p>
+<p>这样划分词汇表，使中性算子可以跨导入器、求值路径与后端复用。dialect 算子仍然有精确的
+类型与校验契约，因此下游消费者可以拒绝它无法实现的形式。</p>
+</section>
+<section id="id5">
+<h3>融合是一个带类型的值<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Fusion</span></code> 是一个封闭的一元 SSA 体。PreOp 绑定到某个具体输入，PostOp 绑定到某个具体
+结果字段。这种绑定把类型转换或激活的放置贯穿 checkpoint，因此评审者可以把一个可观测
+的舍入边界追到实现它的生产者或消费者。</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  X["Typed input"] --&gt; Pre["PreOp · typed conversion"]
+  Pre --&gt; Op["Registered operator"]
+  Op --&gt; Post["PostOp · typed activation"]
+  Post --&gt; Y["Typed result"]
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>评审重点</p></th>
+<th class="head"><p>不变量</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>区域作用域</p></td>
+<td><p>融合体使用的每个值都在该体的封闭作用域内解析。</p></td>
+</tr>
+<tr class="row-odd"><td><p>重写资格</p></td>
+<td><p>跨融合边界运作的规则必须声明 <code class="docutils literal notranslate"><span class="pre">supports_fusion=True</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p>标识</p></td>
+<td><p>该体参与推断缓存、e-graph 标识与代价统计。</p></td>
+</tr>
+<tr class="row-odd"><td><p>序列化</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&#64;fm.fusion</span></code> 定义与 <code class="docutils literal notranslate"><span class="pre">F.with_ops</span></code> 调用在 Python checkpoint 中保留该体。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>如果一个 op 获得新的融合，请同时评审语义行为与受支持的下降路径。类型正确的体仍然
+可能需要边界生成器的显式支持。</p>
+</section>
+<section id="id6">
+<h3>融合准入与具体边界<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">F.with_ops</span></code> 通过带类型的输入描述符（如 <code class="docutils literal notranslate"><span class="pre">Softmax.value</span></code>）绑定 PreOp，通过结果字段
+绑定 PostOp。访问者可以进入这些体。<code class="docutils literal notranslate"><span class="pre">body.rewrite(rules)</span></code> 在融合自身的 SSA 作用域内
+运行数据流重写。PyFTT 路径围绕逐元素运算与标量轴 softmax 形成一元类型转换与激活。
+<code class="docutils literal notranslate"><span class="pre">BroadcastTo</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ReduceSum</span></code> 上保持坐标的类型转换保留归约树与基础舍入。物化的 Boxing
+拷贝可以在目标存储处转换，从而保留源所有权与同级读取。恒等拷贝、独占或部分值以及
+副作用需要各自独立的支持。</p>
+<p>当类型与所有权不变时，私有类型转换可以穿过分片视图与保持 lane 的位重解释。
+每次转换仍然按顺序舍入。共享或导出的生产者保留其原始行为。后端准入会拒绝不受支持的体。</p>
+<p><code class="docutils literal notranslate"><span class="pre">FTT.PagedAttentionGatedCombine</span></code> 把 max、sum、累加器部分量与 gate 作为显式操作数。
+它保留两次 BF16 生产者舍入与结果类型。gate 与输出具有相同的类型与所有者，被释放的
+部分轴可以成为输出分片。形成作用于私有的注意力结果，位于资源规划之前。</p>
+<p><code class="docutils literal notranslate"><span class="pre">nn.qkv_parallel_linear</span></code> 在独立的 gate 投影之前使用显式的 Q、K 与 V。
+导入器通过常量视图解开按 head 交错的 checkpoint。在 <code class="docutils literal notranslate"><span class="pre">QKVRoPEWithCache</span></code> 中，Q 与 K
+被物化，两个 FP32 归一化统计量是独立的必选操作数。类型关系只允许在 rotary 对同属一个
+所有者时对 head 维度做分片。<code class="docutils literal notranslate"><span class="pre">rotary_dim</span></code> 是以标量坐标跨向量 lane 度量的正偶数前缀长度，
+以上界为 head 宽度。Apply 保留归一化后的尾部与 cache/position 效应。</p>
+<p><code class="docutils literal notranslate"><span class="pre">F.nn.update_paged_attention_kv_cache_pair</span></code> 接受一个 BF16 <code class="docutils literal notranslate"><span class="pre">[T,H,2D]</span></code> 输入，其中 K 与 V
+在每个 head 内相邻。它的参考实现提供 cache 几何与 lane。两个字段读取同一个旧位置，
+只有在所有所有者完成且调用请求推进时，序列才按 <code class="docutils literal notranslate"><span class="pre">T</span></code> 推进。每款芯片都需要完整的块。
+由独立的 K 与 V 更新形成时，保留共享使用者，并拒绝中间状态观察者或介入的副作用。</p>
+<p><code class="docutils literal notranslate"><span class="pre">FTT.AddNormStats</span></code> 接受一个物化的或 Sum 部分量的加数，返回舍入后的和与加性统计量。
+<code class="docutils literal notranslate"><span class="pre">FTT.MatMulNormStats</span></code> 单独拥有该投影。旧的 <code class="docutils literal notranslate"><span class="pre">MatMulNormStatsCombine</span></code> 名称需要从更早的
+边界重新生成。<code class="docutils literal notranslate"><span class="pre">NormApply.output_dtype</span></code> 在输入 dtype 舍入之后转换，
+<code class="docutils literal notranslate"><span class="pre">MatMulNormStats.addend_cast_dtypes</span></code> 指定加法之前的有序转换。</p>
+</section>
+</section>
+<section id="id7">
+<h2>表示与归属<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p>块缩放 MatMul、ReduceSum 与 KDA 递归运算上可选的 <code class="docutils literal notranslate"><span class="pre">output_lanes</span></code> 属性把最后一个结果
+维度划分成向量 lane，同时保持 dtype 与舍入。FP8 权重打包使用它自己的 K 布局。
+对 KDA，输出 lane 只作用于激活字段。递归状态保持其标量 FP32 类型与变更顺序。</p>
+<p><code class="docutils literal notranslate"><span class="pre">nn.sparse_experts</span></code> 在分布之前分解为 Dispatch、GateUp、按 route 的 FP32 Down 与 Combine。
+Dispatch 把 <code class="docutils literal notranslate"><span class="pre">[T,H]</span></code> 映射为 <code class="docutils literal notranslate"><span class="pre">[T,R,H]</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">R</span></code> 索引被选中的 route 槽位。专家库轴保持
+广播。分布之后，私有的 Dispatch/GateUp 与 Down/WeightedSum 对可以融合。Route 与 split-K
+归约在最终类型转换之前保持显式的 Boxing 运算。Qwen3.5 的共享专家作为独立的常驻组
+运行，拥有自己的 sigmoid 系数与中间宽度。</p>
+</section>
+<section id="id8">
+<h2>代码强制的护栏<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>lint<span class="w"> </span>--rule<span class="w"> </span>arch/core-purity<span class="w"> </span>--rule<span class="w"> </span>arch/plugin-isolation<span class="w"> </span>--json
+flagmega<span class="w"> </span>lint<span class="w"> </span>--rule<span class="w"> </span>static/stubs-and-types<span class="w"> </span>--json
+python<span class="w"> </span>scripts/generate_op_stubs.py<span class="w"> </span>--check
+flagmega<span class="w"> </span>query<span class="w"> </span>op<span class="w"> </span>nn.rms_norm<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>recipe<span class="w"> </span>add-op<span class="w"> </span>--json
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">query</span> <span class="pre">op</span></code> 从声明与相关源码开始。沿着求值器或重写条目评审行为，用 Atlas 依赖检查包归属。</p>
+<p>用阶段与 dialect 一起校验一个可信的 quickstart checkpoint。</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>verify<span class="w"> </span>silu.py<span class="w"> </span>--expect-stage<span class="w"> </span>imported<span class="w"> </span>--expect-dialect<span class="w"> </span>high_level
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h2>下钻<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="../atlas/subsystems/ir.md#core-types"><span class="xref myst">核心 IR</span></a> 查看类型与注册表定义。</p></li>
+<li><p><a class="reference external" href="../atlas/subsystems/dialects.md#file-placement"><span class="xref myst">Dialect</span></a> 查看扩展放置。</p></li>
+<li><p><a class="reference external" href="../atlas/radar.md#cross-subdomain-dependency-hotspots"><span class="xref myst">Review Radar</span></a> 查看跨包依赖。</p></li>
+</ul>
+</section>
+<section id="id10">
+<h2>下一步<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<p>阅读<a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">分阶段流水线、重写与选择</span></a>，跟随一个算子走过重写、
+选择与下降。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="00-architecture.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">系统分层与五轴分类</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="02-pipeline-and-selection.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">分阶段流水线、重写与选择</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">负责范围与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">关键权衡与不变量</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">模块标识与序列化</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">一处算子声明</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">融合是一个带类型的值</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">融合准入与具体边界</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">表示与归属</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">代码强制的护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下钻</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">下一步</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/design/01-ir-and-dialects.html">English</a></body>
+</html>

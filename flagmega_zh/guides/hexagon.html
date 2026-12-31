@@ -1,0 +1,1077 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Qualcomm Hexagon NPU" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="guides/hexagon.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagMega 把 GGUF decoder 模型编译成面向 Hexagon NPU（cDSP）的 C++：HVX 向量代码、HMX 矩阵 代码与 DMA。结果是一个库，llama.cpp 通过 ggml-flagos 后端运行它。本页说明各部分如何 配合，以及如何新增一颗芯片或一个模型。 想现在就跑一个模型，请跟着示例走。它逐步覆盖环境、构建与推理：,,, 示例, 芯片, 主机,,, Qwen4-35B-A3B Q4_K_M （另含 MiniCPM5 / MiniCPM-V-4.7 recipe）, Snapdragon X2 Elite Extreme， hexagon-v81, ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagMega 把 GGUF decoder 模型编译成面向 Hexagon NPU（cDSP）的 C++：HVX 向量代码、HMX 矩阵 代码与 DMA。结果是一个库，llama.cpp 通过 ggml-flagos 后端运行它。本页说明各部分如何 配合，以及如何新增一颗芯片或一个模型。 想现在就跑一个模型，请跟着示例走。它逐步覆盖环境、构建与推理：,,, 示例, 芯片, 主机,,, Qwen4-35B-A3B Q4_K_M （另含 MiniCPM5 / MiniCPM-V-4.7 recipe）, Snapdragon X2 Elite Extreme， hexagon-v81, ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Qualcomm Hexagon NPU &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/guides/hexagon.e0cbe90a-2e58-4b8f-a82b-d74889b025f9.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guides/hexagon';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/guides/hexagon.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Agent 指南" href="../agents/README.html" />
+    <link rel="prev" title="分布式执行" href="distributed.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="import.html">导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">编辑与继续</a></li>
+<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">分布式执行</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">架构与设计评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">审阅改动</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/guides/hexagon.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Qualcomm Hexagon NPU</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">什么在哪里跑</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">代码在哪里</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新增一颗芯片</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新增一个模型</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建设置</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测试一次改动</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">限制</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下一步</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="qualcomm-hexagon-npu">
+<h1>Qualcomm Hexagon NPU<a class="headerlink" href="#qualcomm-hexagon-npu" title="Link to this heading">#</a></h1>
+<p>FlagMega 把 GGUF decoder 模型编译成面向 Hexagon NPU（cDSP）的 C++：HVX 向量代码、HMX 矩阵
+代码与 DMA。结果是一个库，llama.cpp 通过
+<a class="reference external" href="https://github.com/flagos-ai/ggml-flagos"><code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code></a> 后端运行它。本页说明各部分如何
+配合，以及如何新增一颗芯片或一个模型。</p>
+<p>想现在就跑一个模型，请跟着示例走。它逐步覆盖环境、构建与推理：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>示例</p></th>
+<th class="head"><p>芯片</p></th>
+<th class="head"><p>主机</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/tree/main/examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m">Qwen4-35B-A3B Q4_K_M</a>（另含 MiniCPM5 / MiniCPM-V-4.7 recipe）</p></td>
+<td><p>Snapdragon X2 Elite Extreme，<code class="docutils literal notranslate"><span class="pre">hexagon-v81</span></code></p></td>
+<td><p>Windows ARM64</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/tree/main/examples/07-qwen3.5-4b/qualcomm-qcs9075-q4_k_m">Qwen3.5-4B Q4_K_M / Q8_0</a></p></td>
+<td><p>QCS9075，<code class="docutils literal notranslate"><span class="pre">hexagon-v73</span></code></p></td>
+<td><p>Linux aarch64</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="id1">
+<h2>什么在哪里跑<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>部件</p></th>
+<th class="head"><p>由谁产出</p></th>
+<th class="head"><p>职责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>llama.cpp，未修改</p></td>
+<td><p>它自己的构建</p></td>
+<td><p>tokenizer、采样、服务器；拥有权重与 KV cache</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code>，provider <code class="docutils literal notranslate"><span class="pre">hexagon</span></code></p></td>
+<td><p>它自己的构建</p></td>
+<td><p>从 llama.cpp 接收整图层并启动匹配的 program</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flagmega_rt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">runtime/native</span></code></p></td>
+<td><p>为 prompt 选择 prefill program；读取 manifest</p></td>
+</tr>
+<tr class="row-odd"><td><p>FastRPC transport</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">runtime/device/hexagon_host</span></code>（Linux 用 <code class="docutils literal notranslate"><span class="pre">transport/</span></code>，Windows ARM64 用 <code class="docutils literal notranslate"><span class="pre">windows/</span></code>）</p></td>
+<td><p>映射 buffer 并调用 NPU</p></td>
+</tr>
+<tr class="row-even"><td><p>模型库</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">build-hexagon</span></code>（<code class="docutils literal notranslate"><span class="pre">hosting/hexagon_build.py</span></code>）</p></td>
+<td><p>一个模型的全部 decode 与 prefill program；只有代码</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>一个模型被切成若干 <strong>part</strong>，即 decoder layer 的区间。每个 part 被编译成若干 <strong>program</strong>：
+decode（一个 token）以及每个 chunk 大小一个 prefill program。一个 part 的所有 program 读取
+相同的权重 chunk 与相同的 KV cache，所以在 prefill 与 decode 之间切换不复制任何东西。</p>
+<p>两类 program 都来自同一套导入器与编译器流水线。Prefill 使用另一个数值 profile 并选择
+kernel 的 HMX 形式。FlagMega 的编译器决定图、内存规划、kernel 选择与 kernel 融合。内层循环
+是 <code class="docutils literal notranslate"><span class="pre">codegen/cpp/ftt/include/ftt/arch/hexagon/</span></code> 下的手写头文件。</p>
+</section>
+<section id="id2">
+<h2>代码在哪里<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>除非以 <code class="docutils literal notranslate"><span class="pre">examples/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">tests/</span></code> 开头，路径都相对于 <code class="docutils literal notranslate"><span class="pre">src/flagmega/</span></code>。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>路径</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">targets/hexagon/</span></code></p></td>
+<td><p>能力表、机器策略与 target 基类</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">targets/hexagon_v73.py</span></code>、<code class="docutils literal notranslate"><span class="pre">targets/hexagon_v81.py</span></code></p></td>
+<td><p>每代芯片一个 facade</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/build.py</span></code></p></td>
+<td><p>按架构的编译器标志；把多个 program 链接成一个库</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/hexagon_fusion.py</span></code></p></td>
+<td><p>生成的 C++ 中相邻 kernel 调用的融合</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/templates/kernels/**/platforms/hexagon/</span></code></p></td>
+<td><p>kernel 模板</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/ftt/include/ftt/arch/hexagon/</span></code></p></td>
+<td><p>HVX、HMX 与 DMA kernel</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">importer/ggml_decoder.py</span></code>、<code class="docutils literal notranslate"><span class="pre">importer/qwen4_exp.py</span></code></p></td>
+<td><p>模型图</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">importer/gguf_in_place.py</span></code></p></td>
+<td><p>读取 GGUF tensor 而不改变其字节</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">importer/numerics/dense_decode.py</span></code></p></td>
+<td><p>数值 profile <code class="docutils literal notranslate"><span class="pre">hexagon-decode</span></code>、<code class="docutils literal notranslate"><span class="pre">hexagon-prefill*</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">codegen/cpp/hexagon_chunks.py</span></code></p></td>
+<td><p>原生分块 rdata 布局表与 chunk 生命周期规划</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hosting/hexagon_provider.py</span></code>、<code class="docutils literal notranslate"><span class="pre">hosting/hexagon_build.py</span></code></p></td>
+<td><p>ggml-flagos manifest 与共享的多 part 模型构建编排</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">runtime/device/hexagon_host/{transport,windows}/</span></code></p></td>
+<td><p>Linux 与 Windows ARM64 的 FastRPC host/DSP transport 源码与构建脚本</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/models/*.json</span></code></p></td>
+<td><p>X2 Elite Extreme 构建的模型 recipe</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/</span></code></p></td>
+<td><p>v73 ggml <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code> 算子库 harness</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id3">
+<h2>新增一颗芯片<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<ol class="arabic">
+<li><p><strong>能力。</strong> 往 <code class="docutils literal notranslate"><span class="pre">targets/hexagon/capability.py</span></code> 加一个 <code class="docutils literal notranslate"><span class="pre">HexagonCapability</span></code> 值：架构名、
+VTCM 大小与其矩阵单元的操作数格式。</p></li>
+<li><p><strong>Facade。</strong> 复制 <code class="docutils literal notranslate"><span class="pre">targets/hexagon_v81.py</span></code>，改名字，并在 <code class="docutils literal notranslate"><span class="pre">targets/__init__.py</span></code> 注册该类。</p></li>
+<li><p><strong>构建默认值。</strong> 在 <code class="docutils literal notranslate"><span class="pre">codegen/cpp/build.py</span></code> 的 <code class="docutils literal notranslate"><span class="pre">_HEXAGON_BUILD_DEFAULTS</span></code> 加一行：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">native_hmx</span></code></p></td>
+<td><p>使用本仓库的 HMX 指令，而不是 Qualcomm 的 HexKL 插件</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">w8a8_hmx</span></code></p></td>
+<td><p>启用 INT8 矩阵 projection</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pool_parts</span></code></p></td>
+<td><p>HVX worker 数</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li><p><strong>Kernel。</strong> 用 <code class="docutils literal notranslate"><span class="pre">__HEXAGON_ARCH__</span></code> 保护需要新指令集的代码。这些头文件仍必须能对每个已
+注册架构编译通过。</p></li>
+<li><p><strong>Provider。</strong> 在 <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code>
+（<code class="docutils literal notranslate"><span class="pre">ggml-flagos/providers/hexagon/core/flagos-hexagon.cpp</span></code>）中接受新的 target 名。它会
+拒绝不认识的名字。</p></li>
+<li><p><strong>Transport。</strong> 用该芯片的 <code class="docutils literal notranslate"><span class="pre">-mvNN</span></code> 标志构建 FastRPC runner。Windows 还需要签名的 catalog。</p></li>
+<li><p><strong>测试。</strong> 把 target 加进 <code class="docutils literal notranslate"><span class="pre">tests/targets/test_hexagon_target.py</span></code>、
+<code class="docutils literal notranslate"><span class="pre">tests/codegen/cpp/test_hexagon_program_library.py</span></code> 与 <code class="docutils literal notranslate"><span class="pre">tests/hosting/test_hexagon_build.py</span></code>
+的参数化用例。</p></li>
+</ol>
+<p>选默认值之前先测量。某一代上最快的 kernel 在另一代上可能更慢：v73 因此保留了自己的 prefill
+注意力（<code class="docutils literal notranslate"><span class="pre">attention_prefill_hmx_v73.h</span></code>）。</p>
+</section>
+<section id="id4">
+<h2>新增一个模型<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>如果已有导入器覆盖该架构，模型只需要一个 JSON recipe 文件（例如放在它的示例目录旁，如
+<code class="docutils literal notranslate"><span class="pre">examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/models/</span></code>）。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code>、<code class="docutils literal notranslate"><span class="pre">library</span></code></p></td>
+<td><p>输出名</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">importer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ggml_decoder</span></code>（Qwen3、Qwen3.5、Qwen3.5-MoE、MiniCPM5-MoE）或 <code class="docutils literal notranslate"><span class="pre">qwen4_exp</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code>、<code class="docutils literal notranslate"><span class="pre">parts</span></code></p></td>
+<td><p>layer 数量，以及每个 part 的 layer 区间</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">host_embedding</span></code>、<code class="docutils literal notranslate"><span class="pre">host_output</span></code></p></td>
+<td><p>把 token embedding，或最终 norm 与 LM head，留在 CPU</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpu_tensors</span></code></p></td>
+<td><p>上面两个字段留在 CPU 的 tensor 的 llama.cpp <code class="docutils literal notranslate"><span class="pre">-ot</span></code> 模式</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">context</span></code></p></td>
+<td><p>以 token 计的 KV 容量，256 的倍数；llama.cpp 必须用相同的 <code class="docutils literal notranslate"><span class="pre">-c</span></code> 运行</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefill_sizes</span></code></p></td>
+<td><p>每个 prefill program 的 token 数，从大到小</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numerics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">decode</span></code> 与 <code class="docutils literal notranslate"><span class="pre">prefill</span></code> 的数值 profile</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_chunk_mib</span></code></p></td>
+<td><p>最大权重 chunk</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>通过包的 CLI 入口构建它：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>artifact<span class="w"> </span>build-hexagon<span class="w"> </span>--model<span class="w"> </span>/path/to/NAME.json<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--target<span class="w"> </span>hexagon-v81<span class="w"> </span>--gguf<span class="w"> </span>MODEL.gguf<span class="w"> </span>--out<span class="w"> </span>OUT
+</pre></div>
+</div>
+<p>构建需要 <code class="docutils literal notranslate"><span class="pre">HEXAGON_SDK_ROOT</span></code> 与 <code class="docutils literal notranslate"><span class="pre">HEXAGON_TOOLS_ROOT</span></code>（含 <code class="docutils literal notranslate"><span class="pre">bin/hexagon-clang++</span></code> 的目录），以及
+<code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code> 上的 llama.cpp <code class="docutils literal notranslate"><span class="pre">gguf-py</span></code>。它写出库、每个 part 一个 manifest，以及 <code class="docutils literal notranslate"><span class="pre">OUT/parts.txt</span></code>，
+<code class="docutils literal notranslate"><span class="pre">FLAGOS_HEXAGON_PARTS=&#64;OUT/parts.txt</span></code> 会把它传给 provider。</p>
+<p>如何选择切分：</p>
+<ul class="simple">
+<li><p>part 作为一个整体被映射与调用。更大的 part 意味着每 token 调用更少；更小的 part 能适应
+更紧的映射限制。</p></li>
+<li><p>链式调用中的 decode program 共享一个权重映射滑动窗口
+（<code class="docutils literal notranslate"><span class="pre">ftt/arch/hexagon/map_window.h</span></code>）：一个辅助线程在最后一个读者之后 unmap 一个 chunk，同时
+map 下一个 part 的 chunk。host 库必须在 unmap 一个 buffer 之前发送一个「无 segment」的链，
+正如 X2 Elite Extreme 示例中的 <code class="docutils literal notranslate"><span class="pre">unmap_buffer</span></code> 所做。</p></li>
+<li><p>每个 prefill 大小为每个 part 增加一个 program，这会消耗构建时间与库体积。不匹配任何大小的
+prompt 余量会被 pad 进一个 chunk，或逐 token 运行。</p></li>
+</ul>
+<p><strong>新架构</strong>需要一个导入器类。仅在配置上不同的模型放在 <code class="docutils literal notranslate"><span class="pre">importer/ggml_decoder.py</span></code>。有自己
+layer 类型的模型，复制 <code class="docutils literal notranslate"><span class="pre">importer/qwen4_exp.py</span></code> 的结构。然后：</p>
+<ol class="arabic simple">
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">importer/gguf_in_place.py</span></code> 中映射 GGUF tensor 名与 metadata。</p></li>
+<li><p>用已有操作构建图。新操作需要先有 IR 定义与通用平台的 kernel 模板，之后才有 Hexagon 版本。</p></li>
+<li><p>往测试里加一个小的合成 GGUF，并对每个 Hexagon target 编译它，就像
+<code class="docutils literal notranslate"><span class="pre">tests/hosting/test_hexagon_build.py</span></code> 所做的那样。</p></li>
+</ol>
+</section>
+<section id="kernel">
+<h2>Kernel 规则<a class="headerlink" href="#kernel" title="Link to this heading">#</a></h2>
+<p>违反其中一条，kernel 仍然能编译，而且往往在大多数 token 上看起来仍然正确。</p>
+<ul class="simple">
+<li><p><strong>让 qfloat 值留在 qfloat 算术内。</strong> 从 v79 起，持有 <code class="docutils literal notranslate"><span class="pre">qf32</span></code> 或 <code class="docutils literal notranslate"><span class="pre">qf16</span></code> 结果的 HVX 寄存器有
+额外位。存储、复制，或让它经过 <code class="docutils literal notranslate"><span class="pre">vror</span></code>、<code class="docutils literal notranslate"><span class="pre">valign</span></code>、<code class="docutils literal notranslate"><span class="pre">vshuff</span></code>、<code class="docutils literal notranslate"><span class="pre">vdeal</span></code>、<code class="docutils literal notranslate"><span class="pre">vmux</span></code> 都会丢掉这些位。
+抵消之后该值可能错上若干个数量级。先转成 IEEE
+（<code class="docutils literal notranslate"><span class="pre">Q6_Vsf_equals_Vqf32</span></code>、<code class="docutils literal notranslate"><span class="pre">Q6_Vhf_equals_Vqf16</span></code>，或 <code class="docutils literal notranslate"><span class="pre">math_hvx.h</span></code> 里的 <code class="docutils literal notranslate"><span class="pre">hvx_pack_*</span></code> helper）。
+这包括以循环变量索引的数组中的累加器，因为编译器把那些留在内存里。v73 没有额外位，
+所以在 v73 上正确的 kernel 可能在 v81 上失败。</p></li>
+<li><p><strong>一次 deep HMX 乘积最多 32 对 tile</strong>（<code class="docutils literal notranslate"><span class="pre">hmx_deep_tiles</span></code>）。更长的要拆开。</p></li>
+<li><p><strong>在生成 program 时选定 kernel。</strong> <code class="docutils literal notranslate"><span class="pre">hexagon_kernel_plan.py</span></code> 求值每次调用的索引表达式并
+交出模板常量。模板不会在运行时测试布局。新 kernel 家族要把它自己的 planner 加进
+<code class="docutils literal notranslate"><span class="pre">LAYOUTS</span></code>；没有 planner 覆盖的调用会中止构建。</p></li>
+<li><p><strong>按计划布局而不是按大小配对调用。</strong> 两个同大小的 broadcast 可能对每个 token 重复同一行，
+也可能各用不同行。找不到配对伙伴的融合调用会中止 program。</p></li>
+<li><p><strong>延迟的调用不能比它的输入活得久。</strong> 内存规划会在最后一次计划使用之后复用 buffer。如果
+<code class="docutils literal notranslate"><span class="pre">hexagon_fusion.py</span></code> 把一个调用挪进更后面的调用，中间任何调用都不得写入它仍在读取的
+buffer。</p></li>
+</ul>
+</section>
+<section id="id5">
+<h2>构建设置<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>默认值由 target 决定。下面这些变量可为实验覆盖它们：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>变量</p></th>
+<th class="head"><p>作用</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_NATIVE_HMX</span></code>、<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_W8A8_HMX</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 或 <code class="docutils literal notranslate"><span class="pre">0</span></code>：上面同名字段。v81 拒绝 <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_W8A8_HMX=0</span></code>：那些 prefill kernel 会返回 NaN</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_POOL_PARTS</span></code></p></td>
+<td><p>HVX worker 数</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_BUILD_JOBS</span></code></p></td>
+<td><p>并行编译进程数</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_LONG_CALLS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 强制 long call；从 20 个 program 起自动启用</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_REQUIRE_KERNELS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 在某调用没有向量 kernel、只能跑标量循环时中止构建；<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">build-hexagon</span></code> 会设置它，<code class="docutils literal notranslate"><span class="pre">0</span></code> 接受它们</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_KERNEL_PROFILE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 加 per-kernel 周期计数器</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HEXKL_ROOT</span></code></p></td>
+<td><p>在该路径使用 HexKL 插件做 HMX</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FLAGMEGA_HEXAGON_Q4K_VRMPY</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 启用更快的 Q4_K 路径，会改变结果；默认关闭</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id6">
+<h2>测试一次改动<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/targets/test_hexagon_target.py<span class="w"> </span>tests/codegen/cpp/test_hexagon_program_library.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>tests/hosting<span class="w"> </span>tests/importer/test_gguf_in_place.py<span class="w"> </span>tests/importer/test_qwen4_exp.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>tests/runtime/test_hexagon_runtime.py<span class="w"> </span>tests/runtime/test_native_rt.py
+</pre></div>
+</div>
+<p>这些不需要 NPU，也不需要 Hexagon SDK。它们不能证明 kernel 在芯片上正确，所以 kernel 改动
+还需要在设备上跑一次：</p>
+<ol class="arabic simple">
+<li><p>先单独调一个算子。一次模型构建约一小时，一次算子构建只需几秒。</p></li>
+<li><p>在比较速度之前，先把该算子的输出字节与上一版本比较。</p></li>
+<li><p>同时与参考比较，例如 CPU 上的 llama.cpp，逐 token 且用真实文本。字节完全相同并不能暴露
+两个版本共有的错误，而对 token 取平均会掩盖少数几个错的。Qwen4-35B 示例按 subpart 这样做，
+见 <a class="reference external" href="https://github.com/flagos-ai/FlagMega/tree/main/examples/04-qwen4-35b-a3b/qualcomm-x2-elite-extreme-q4_k_m/check"><code class="docutils literal notranslate"><span class="pre">check/</span></code></a>
+（其 README 的「Check the NPU against the CPU」）。</p></li>
+<li><p>用 <code class="docutils literal notranslate"><span class="pre">--force</span></code> 重建模型，然后把 greedy 输出与 <code class="docutils literal notranslate"><span class="pre">llama-bench</span></code> 跟上一次构建比较。</p></li>
+<li><p>一次只跑一个 NPU 进程，benchmark 期间让 CPU 空闲。</p></li>
+</ol>
+<p>要针对 <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> 的 <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code> 逐个测试 Hexagon v73 ggml 算子，在
+<code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/</span></code> 下构建硬件算子测试库（见
+<a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/tests/integration/hexagon_oplib/README.md"><code class="docutils literal notranslate"><span class="pre">tests/integration/hexagon_oplib/README.md</span></code></a>）：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tests/integration/hexagon_oplib/build_oplib.py<span class="w"> </span>/tmp/hexagon-oplib<span class="w"> </span>--jobs<span class="w"> </span><span class="m">8</span>
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<h2>限制<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>一次一个 sequence，仅文本。</p></li>
+<li><p>一个库只适配一个 GGUF 文件的 tensor 类型、一个上下文大小与一组 prefill 大小。</p></li>
+<li><p>Hexagon target 只使用 C++ 后端。</p></li>
+</ul>
+</section>
+<section id="id8">
+<h2>下一步<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../design/03-targets-and-codegen.html"><span class="std std-doc">目标</span></a>：target 决定什么。</p></li>
+<li><p><a class="reference internal" href="../design/05-numerics-and-gates.html"><span class="std std-doc">编译器契约</span></a>：新操作或新 kernel 必须守住的规则。</p></li>
+<li><p><a class="reference internal" href="benchmarking.html"><span class="std std-doc">基准测试</span></a>：如何报告速度。</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="distributed.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">分布式执行</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../agents/README.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Agent 指南</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">什么在哪里跑</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">代码在哪里</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">新增一颗芯片</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">新增一个模型</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel">Kernel 规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">构建设置</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">测试一次改动</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">限制</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下一步</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/guides/hexagon.html">English</a></body>
+</html>

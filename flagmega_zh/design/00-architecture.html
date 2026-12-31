@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="系统分层与五轴分类" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="design/00-architecture.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="收益与时间。 12 分钟之后，你就能把一处改动放进层 DAG，识别它的宿主，并检查提议的 源码路径是否符合分类。 前置条件。 阅读 设计中心 和 流水线总览 。 源码查询需要在 FlagMega checkout 中运行。 这张图画的是有代表性的路径。 Atlas 分层视图 给出实测的 import 计数。运行时对 L4 的访问被限制在特定的 artifact 读取模块上。 L4 插件的权限也比层级别图所能展示的更窄。,,, 层, 包, 职责,,, L0, io/, Checkpoint 存储、字节范围、哈希与原子写。,, L1, ir/, pattern_match/, contrac..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="收益与时间。 12 分钟之后，你就能把一处改动放进层 DAG，识别它的宿主，并检查提议的 源码路径是否符合分类。 前置条件。 阅读 设计中心 和 流水线总览 。 源码查询需要在 FlagMega checkout 中运行。 这张图画的是有代表性的路径。 Atlas 分层视图 给出实测的 import 计数。运行时对 L4 的访问被限制在特定的 artifact 读取模块上。 L4 插件的权限也比层级别图所能展示的更窄。,,, 层, 包, 职责,,, L0, io/, Checkpoint 存储、字节范围、哈希与原子写。,, L1, ir/, pattern_match/, contrac..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>系统分层与五轴分类 &#8212; FlagMega 文档中心</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/design/00-architecture.5ef9b7d7-908c-4b9f-ae99-9b32382ae516.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'design/00-architecture';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/design/00-architecture.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="核心 IR、融合与 Dialect" href="01-ir-and-dialects.html" />
+    <link rel="prev" title="审阅改动" href="../guides/reviewing-changes.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/zh-cn/latest/"
+   class="return-to-main-link"
+   aria-label="返回 FlagOS 文档"
+   title="返回 FlagOS 文档">
+  ← 返回 FlagOS 文档</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega 文档中心 - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega 文档中心 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">开始使用</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">安装</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">快速开始：五分钟上手 IR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">你的第一个模型</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">工作流</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">编辑与继续</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifact</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">基准测试</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">分布式执行</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent 优化</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent 指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">提示词库</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">开发者 skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">接入硬件后端</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">架构与设计评审中心</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">审阅改动</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">系统分层与五轴分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="01-ir-and-dialects.html">核心 IR、融合与 Dialect</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-pipeline-and-selection.html">分阶段流水线、重写与选择</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03-targets-and-codegen.html">目标、codegen 后端与 microkernel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04-abi-artifacts-and-runtime.html">ABI、自校验 v2 artifact 与运行时隔离</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05-numerics-and-gates.html">数值契约、lint 门禁与 agent query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">参考</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI 参考</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">阶段</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact 格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">环境</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">故障排查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ 群</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/design/00-architecture.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>系统分层与五轴分类</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nncase">来自 nncase 的四根支柱</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">负责范围与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">关键权衡与不变量</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">依赖规则</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">文件放置的五个轴</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">零遗留边界契约</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">代码强制的护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下钻</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>系统分层与五轴分类<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p><strong>收益与时间。</strong> 12 分钟之后，你就能把一处改动放进层 DAG，识别它的宿主，并检查提议的
+源码路径是否符合分类。</p>
+<p><strong>前置条件。</strong> 阅读<a class="reference internal" href="index.html"><span class="std std-doc">设计中心</span></a>和<a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">流水线总览</span></a>。
+源码查询需要在 <a class="reference internal" href="../start/installation.html"><span class="std std-doc">FlagMega checkout</span></a> 中运行。</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
+  H["L6 · CompilerHost, CompileSession, RuntimeHost"]
+  R["L5 · Runtime adapters and device HALs"]
+  P["L4 · Dialects, importers, targets, codegen"]
+  A["L4 · Artifact codecs"]
+  S["L3 · Stages, passes, selection"]
+  E["L2 · ABI, evaluation, rewriting, diagnostics"]
+  I["L1 · IR, pattern matching, protocols"]
+  F["L0 · Storage, hashing, errors"]
+
+  H --&gt; R &amp; P &amp; A &amp; S
+  R --&gt;|"verified artifact reader surface"| A
+  R --&gt;|"typed execution ABI"| E
+  P --&gt;|"target extensions use pass contracts"| S
+  P --&gt; E
+  A --&gt; E
+  S --&gt; E --&gt; I --&gt; F
+</pre></div>
+</div>
+<p>这张图画的是有代表性的路径。<a class="reference external" href="../atlas/index.md#layer-dependencies"><span class="xref myst">Atlas 分层视图</span></a>
+给出实测的 import 计数。运行时对 L4 的访问被限制在特定的 artifact 读取模块上。
+L4 插件的权限也比层级别图所能展示的更窄。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>层</p></th>
+<th class="head"><p>包</p></th>
+<th class="head"><p>职责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>L0</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io/</span></code></p></td>
+<td><p>Checkpoint 存储、字节范围、哈希与原子写。</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>L1</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ir/</span></code>, <code class="docutils literal notranslate"><span class="pre">pattern_match/</span></code>, <code class="docutils literal notranslate"><span class="pre">contracts/</span></code></p></td>
+<td><p>带类型的 SSA IR、<code class="docutils literal notranslate"><span class="pre">&#64;op_definition</span></code> 注册表、模式匹配器与扩展协议。</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>L2</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">abi/</span></code>, <code class="docutils literal notranslate"><span class="pre">evaluator/</span></code>, <code class="docutils literal notranslate"><span class="pre">rules/</span></code>, <code class="docutils literal notranslate"><span class="pre">egraph/</span></code>, <code class="docutils literal notranslate"><span class="pre">diagnostics/</span></code></p></td>
+<td><p>执行包 ABI (<code class="docutils literal notranslate"><span class="pre">abi.package/v1</span></code>, <code class="docutils literal notranslate"><span class="pre">abi.programs/v1</span></code>)、<code class="docutils literal notranslate"><span class="pre">MaterializationContract/v2</span></code>、参考求值提供方、重写引擎与诊断。</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>L3</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">passes/</span></code>, <code class="docutils literal notranslate"><span class="pre">stages.py</span></code>, <code class="docutils literal notranslate"><span class="pre">selection/</span></code></p></td>
+<td><p>与目标无关的 pass 组、具名阶段边界与选择机制。</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>L4</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dialects/</span></code>, <code class="docutils literal notranslate"><span class="pre">importer/</span></code>, <code class="docutils literal notranslate"><span class="pre">targets/</span></code>, <code class="docutils literal notranslate"><span class="pre">codegen/</span></code>, <code class="docutils literal notranslate"><span class="pre">artifacts/</span></code></p></td>
+<td><p>具体 dialect、模型导入器、目标机器/策略插件、Triton/C++ 后端与 artifact 编解码器。</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>L5</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">runtime/</span></code></p></td>
+<td><p>独立的 artifact 加载、<code class="docutils literal notranslate"><span class="pre">BaseCallGraphRuntime</span></code>、同级的 <code class="docutils literal notranslate"><span class="pre">TritonCallGraphRuntime</span></code> 与 <code class="docutils literal notranslate"><span class="pre">CppCallGraphRuntime</span></code>，以及 <code class="docutils literal notranslate"><span class="pre">DeviceHal</span></code> 插件。</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>L6</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hosting/</span></code>, <code class="docutils literal notranslate"><span class="pre">compiler.py</span></code>, <code class="docutils literal notranslate"><span class="pre">cli.py</span></code>, <code class="docutils literal notranslate"><span class="pre">lint/</span></code>, <code class="docutils literal notranslate"><span class="pre">query/</span></code>, <code class="docutils literal notranslate"><span class="pre">optimize/</span></code>, <code class="docutils literal notranslate"><span class="pre">analyze/</span></code>, <code class="docutils literal notranslate"><span class="pre">serving/</span></code></p></td>
+<td><p>编译器与运行时的组装、用户入口与开发者工具。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="nncase">
+<h2>来自 nncase 的四根支柱<a class="headerlink" href="#nncase" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>支柱</p></th>
+<th class="head"><p>评审问题</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>严格分层</p></td>
+<td><p>这个 import 是流向被允许的基础层，还是经过带类型的协议？</p></td>
+</tr>
+<tr class="row-odd"><td><p>职责清晰</p></td>
+<td><p>状态与决策能否归属到唯一的所有者？</p></td>
+</tr>
+<tr class="row-even"><td><p>核心稳定</p></td>
+<td><p>新的芯片、模型或后端能否通过核心已经暴露的契约注册？</p></td>
+</tr>
+<tr class="row-odd"><td><p>外围可扩展</p></td>
+<td><p>宿主能否在不改动全局应用、也不新增核心分派分支的前提下选择插件？</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id2">
+<h2>负责范围与非目标<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>所有者</p></th>
+<th class="head"><p>负责</p></th>
+<th class="head"><p>不负责</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CompilerHost</span></code></p></td>
+<td><p>dialect、导入器、目标、阶段定义与后端提供方的编译器注册表</p></td>
+<td><p>加载或服务可执行包</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CompileSession</span></code></p></td>
+<td><p>每次调用冻结的容器：解析出的目标、后端、选项与诊断</p></td>
+<td><p>运行时设备准入与进程级默认值</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RuntimeHost</span></code></p></td>
+<td><p>包后端适配器与设备 HAL 注册</p></td>
+<td><p>目标编译策略与 pass 顺序</p></td>
+</tr>
+<tr class="row-odd"><td><p>L0–L3 基础层</p></td>
+<td><p>存储、IR、协议、ABI、通用引擎与阶段契约</p></td>
+<td><p>具体模型家族、硬件 dialect 与 kernel 生成</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>宿主解析出具体实现。会话回答一次编译适用哪个阶段与目标扩展，包括从已校验边界续跑时。
+执行时，artifact 提供运行时宿主所用的后端标识与带类型的包信息。</p>
+</section>
+<section id="id3">
+<h2>关键权衡与不变量<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h3>依赖规则<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<p>编译器插件在插入点上依赖窄契约。L4 后端互为同级，可以共享 L4 codegen 基础设施。
+L5 运行时消费 L2 ABI 与受限的 artifact 读取面。编译器与运行时共享数据 schema，但互不
+依赖对方的具体实现。L6 负责组装，可以依赖其中任意一层。</p>
+</section>
+<section id="id5">
+<h3>文件放置的五个轴<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>轴</p></th>
+<th class="head"><p>放置决策</p></th>
+<th class="head"><p>示例</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>层</p></td>
+<td><p>依赖可以指向哪个方向？</p></td>
+<td><p>L4 codegen 消费 L2 ABI</p></td>
+</tr>
+<tr class="row-odd"><td><p>角色</p></td>
+<td><p>这个文件做什么工作？</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">microkernels/</span></code>、<code class="docutils literal notranslate"><span class="pre">renderers/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">catalogs/</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>平台</p></td>
+<td><p>哪个厂商与架构拥有这份实现？</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">platforms/nvidia/sm120/</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>算子类别</p></td>
+<td><p>它实现哪一族运算？</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">quantized/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">attention/</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>数据类型或格式</p></td>
+<td><p>哪种载荷表示约束它？</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iq4_xs_q8_1/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">block_fp8/</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>把角色与平台放进目录，文件名才能描述真正的实现。pass 与规则文件名以动作动词开头。
+扁平目录上限是 20 个直接 Python 模块，不含 <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code>，指定的枚举目录可豁免。
+原生源码与 Jinja partial 有各自固定的位置。</p>
+<p>即使某个角色在路径中没有用到全部五个轴，这些轴仍然能识别归属。对一次改动涉及的每类
+文件使用角色查询。一个 microkernel 与它的运行时辅助代码即使同属某款芯片，也放在不同位置。</p>
+<p><a class="reference external" href="../vendors/matrix.md#five-axis-placement"><span class="xref myst">实时放置矩阵</span></a>给出按角色区分的路径，
+<a class="reference external" href="../vendors/matrix.md#built-in-targets"><span class="xref myst">内置目标</span></a>把平台目录映射到目标名。
+共享的平台实现使用 <code class="docutils literal notranslate"><span class="pre">common/</span></code>。FTT 的 RISC-V 向量支持位于原生头文件下的
+<code class="docutils literal notranslate"><span class="pre">riscv64/rvv</span></code>。源码名使用规范平台拼写，如 <code class="docutils literal notranslate"><span class="pre">ascend/c220</span></code> 与 <code class="docutils literal notranslate"><span class="pre">iluvatar/bi_v150</span></code>。
+省略外层目录已经表达过的冗余角色后缀与架构前缀。</p>
+</section>
+<section id="id6">
+<h3>零遗留边界契约<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<p>带版本的 IR、物化与 artifact 契约让不匹配在加载时就暴露出来。使用规范的源码路径，
+不加重定位钩子。整个包在当前配置下通过 Ruff 门禁。生成的 stub 必须与用户和编译器
+实际 import 的算子声明一致。</p>
+<p>带类型的边界要求在新增扩展时显式注册与校验。它们也让行为改动可以与使其成立的包组装
+分开评审。</p>
+</section>
+</section>
+<section id="id7">
+<h2>代码强制的护栏<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>lint<span class="w"> </span>--rule<span class="w"> </span>arch/layer-dag<span class="w"> </span>--rule<span class="w"> </span>arch/plugin-isolation<span class="w"> </span>--json
+flagmega<span class="w"> </span>lint<span class="w"> </span>--pack<span class="w"> </span>taxonomy<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>ext<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>deps<span class="w"> </span>hosting<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>where<span class="w"> </span>--role<span class="w"> </span>microkernel<span class="w"> </span>--platform<span class="w"> </span>nvidia/sm120<span class="w"> </span>--category<span class="w"> </span>quantized<span class="w"> </span>--json
+</pre></div>
+</div>
+<p>用 <code class="docutils literal notranslate"><span class="pre">arch/layer-dag</span></code> 检查 import，用 <code class="docutils literal notranslate"><span class="pre">taxonomy/max-flat-files</span></code> 检查目录宽度。
+放置结果给出所请求角色的规范路径、文件名约定与相关检查。</p>
+</section>
+<section id="id8">
+<h2>下钻<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="../atlas/index.md"><span class="xref myst">Code Atlas</span></a> 查看实测依赖图。</p></li>
+<li><p><a class="reference external" href="../atlas/subsystems/io.md"><span class="xref myst">I/O 与错误</span></a> 与 <a class="reference external" href="../atlas/subsystems/contracts.md"><span class="xref myst">契约</span></a>，
+查看 IR 边界两侧的基础层。</p></li>
+<li><p><a class="reference external" href="../atlas/subsystems/tooling.md#module-inventory"><span class="xref myst">宿主与工具</span></a> 查看宿主与会话定义。</p></li>
+<li><p><a class="reference external" href="../atlas/radar.md#directories-near-the-20-file-cap"><span class="xref myst">Review Radar</span></a> 查看目录压力。</p></li>
+</ul>
+</section>
+<section id="id9">
+<h2>下一步<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<p>阅读<a class="reference internal" href="01-ir-and-dialects.html"><span class="std std-doc">核心 IR、融合与 dialect</span></a>，判断一个新算子该属于核心词汇表
+还是某个 dialect。</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../guides/reviewing-changes.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">审阅改动</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="01-ir-and-dialects.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">核心 IR、融合与 Dialect</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nncase">来自 nncase 的四根支柱</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">负责范围与非目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">关键权衡与不变量</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">依赖规则</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">文件放置的五个轴</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">零遗留边界契约</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">代码强制的护栏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">下钻</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">下一步</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_en/design/00-architecture.html">English</a></body>
+</html>

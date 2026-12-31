@@ -1,0 +1,937 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Architecture & Design Review Hub" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="design/index.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Outcome and time. In 10 minutes you will be able to trace a proposed change from its layer boundary to the owning module, its symbols, and the evidence needed to review it. Prerequisites. Start with the pipeline overview if the staged compiler is new to you. The browser covers the walkthrough. Us..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Outcome and time. In 10 minutes you will be able to trace a proposed change from its layer boundary to the owning module, its symbols, and the evidence needed to review it. Prerequisites. Start with the pipeline overview if the staged compiler is new to you. The browser covers the walkthrough. Us..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Architecture &amp; Design Review Hub &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/design/index.c7130670-69f9-4b01-8b26-65b069a67906.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'design/index';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/design/index.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reviewing changes" href="../guides/reviewing-changes.html" />
+    <link rel="prev" title="Integrate a hardware backend" href="../vendors/index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/design/index.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Architecture & Design Review Hub</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-zoom-levels">Three zoom levels</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and non-goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-trade-offs-and-invariants">Key trade-offs and invariants</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#design-reviews">Design reviews</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#published-benchmark-gallery">Published benchmark gallery</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-rtx-5060-ti-qwen3-8-27b-iq4-xs">NVIDIA RTX 5060 Ti · Qwen3.8 27B IQ4_XS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-h800-llama-3-2-1b-bf16">NVIDIA H800 · Llama 3.2 1B BF16</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-enforced-guardrails">Code-enforced guardrails</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="architecture-design-review-hub">
+<h1>Architecture &amp; Design Review Hub<a class="headerlink" href="#architecture-design-review-hub" title="Link to this heading">#</a></h1>
+<p><strong>Outcome and time.</strong> In 10 minutes you will be able to trace a proposed change from its
+layer boundary to the owning module, its symbols, and the evidence needed to review it.</p>
+<p><strong>Prerequisites.</strong> Start with the <a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">pipeline overview</span></a> if the staged
+compiler is new to you. The browser covers the walkthrough. Use a source checkout and
+<a class="reference internal" href="../start/installation.html"><span class="std std-doc">FlagMega installation</span></a> for the CLI examples.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
+  L6["L6 · Hosts, CLI, serving, query"]
+  L5["L5 · Call graph, adapters, device HAL"]
+  L4["L4 · Dialects, importers, targets, backends"]
+  R["L4 · Artifact reader"]
+  L3["L3 · Common passes, stages, selection"]
+  L2["L2 · ABI, evaluator, rewrites, e-graph"]
+  L1["L1 · Typed IR and extension contracts"]
+  L0["L0 · I/O and integrity"]
+
+  L6 --&gt; L5 &amp; L4
+  L5 --&gt;|"reads package"| R
+  L5 --&gt; L2
+  L4 --&gt; L3 &amp; L2
+  R --&gt; L2
+  L3 --&gt; L2 --&gt; L1 --&gt; L0
+</pre></div>
+</div>
+<p>Arrows show selected dependency directions. The <a class="reference internal" href="00-architecture.html"><span class="std std-doc">layer review</span></a> explains
+the allowed boundaries. The <a class="reference internal" href="../atlas/index.html#layer-dependencies"><span class="std std-ref">live layer diagram</span></a>
+counts actual imports in the checkout used to build this site.</p>
+<section id="three-zoom-levels">
+<h2>Three zoom levels<a class="headerlink" href="#three-zoom-levels" title="Link to this heading">#</a></h2>
+<div class="grid cards review-cards" markdown="1">
+<ul>
+<li><p><strong>Zoom 1 · Macro design</strong></p>
+<p>Choose a boundary from the <a class="reference internal" href="#design-reviews"><span class="xref myst">design reviews</span></a>. Identify the invariant
+that the proposed change needs to preserve.</p>
+</li>
+<li><p><strong>Zoom 2 · Subsystem module and type atlas</strong></p>
+<p>Open a <a class="reference internal" href="../atlas/index.html#subsystems"><span class="std std-ref">subsystem</span></a> to inspect its subpackage dependencies,
+key types, and placement table.</p>
+</li>
+<li><p><strong>Zoom 3 · Module and function inventory</strong></p>
+<p>Expand a file in its subsystem inventory for signatures and source lines. Use the
+<a class="reference internal" href="../atlas/radar.html"><span class="std std-doc">Review Radar</span></a> to spot coupling, size, and complexity worth inspecting.</p>
+</li>
+</ul>
+</div>
+</section>
+<section id="owns-and-non-goals">
+<h2>Owns and non-goals<a class="headerlink" href="#owns-and-non-goals" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Review surface</p></th>
+<th class="head"><p>Owns</p></th>
+<th class="head"><p>Does not own</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Design</p></td>
+<td><p>Rationale, boundaries, trade-offs, and review questions</p></td>
+<td><p>The current file and symbol inventory</p></td>
+</tr>
+<tr class="row-odd"><td><p>Code Atlas</p></td>
+<td><p>Import edges, selected type hierarchies, per-file symbols, and source links</p></td>
+<td><p>Numerical equivalence or benchmark conclusions</p></td>
+</tr>
+<tr class="row-even"><td><p>Review Radar</p></td>
+<td><p>Rankings of observable source properties</p></td>
+<td><p>A pass/fail verdict on the architecture</p></td>
+</tr>
+<tr class="row-odd"><td><p>Benchmark gallery</p></td>
+<td><p>Published evidence for a particular workload and device</p></td>
+<td><p>Performance forecasts for other targets or contexts</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="key-trade-offs-and-invariants">
+<h2>Key trade-offs and invariants<a class="headerlink" href="#key-trade-offs-and-invariants" title="Link to this heading">#</a></h2>
+<p>Design pages explain why a boundary exists. Atlas pages derive from the source at build
+time, and their GitHub links identify the source revision used for review. The shared
+introspection engine also serves <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">query</span></code> from a local checkout.</p>
+<p>An import edge locates a dependency. To judge whether it belongs there, check the layer
+contract and the specific call site. A high fan-in protocol may mark a stable shared
+boundary, while a high fan-out registry may be doing the composition its layer owns.</p>
+<p>A chart carries its own workload and measurement boundary. The two systems below exercise
+different models and targets, so review each comparison within its own example.</p>
+</section>
+<section id="design-reviews">
+<h2>Design reviews<a class="headerlink" href="#design-reviews" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Review</p></th>
+<th class="head"><p>Subsystem drill-down</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="00-architecture.html"><span class="std std-doc">System layering and taxonomy</span></a></p></td>
+<td><p><a class="reference internal" href="../atlas/subsystems/io.html"><span class="std std-doc">I/O and errors</span></a> · <a class="reference internal" href="../atlas/subsystems/contracts.html"><span class="std std-doc">Pattern matching and contracts</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="01-ir-and-dialects.html"><span class="std std-doc">Core IR, fusion, and dialects</span></a></p></td>
+<td><p><a class="reference internal" href="../atlas/subsystems/ir.html"><span class="std std-doc">Core IR</span></a> · <a class="reference internal" href="../atlas/subsystems/dialects.html"><span class="std std-doc">Dialects</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">Staged pipeline, rewrites, and selection</span></a></p></td>
+<td><p><a class="reference internal" href="../atlas/subsystems/passes.html"><span class="std std-doc">Passes and stages</span></a> · <a class="reference internal" href="../atlas/subsystems/engines.html"><span class="std std-doc">Evaluation and rewrite engines</span></a> · <a class="reference internal" href="../atlas/subsystems/importer.html"><span class="std std-doc">Importers</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="03-targets-and-codegen.html"><span class="std std-doc">Targets, codegen, and microkernels</span></a></p></td>
+<td><p><a class="reference internal" href="../atlas/subsystems/targets.html"><span class="std std-doc">Targets</span></a> · <a class="reference internal" href="../atlas/subsystems/codegen.html"><span class="std std-doc">Shared codegen</span></a> · <a class="reference internal" href="../atlas/subsystems/codegen-triton.html"><span class="std std-doc">Triton</span></a> · <a class="reference internal" href="../atlas/subsystems/codegen-cpp.html"><span class="std std-doc">C++</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI, artifacts, and runtime</span></a></p></td>
+<td><p><a class="reference internal" href="../atlas/subsystems/abi.html"><span class="std std-doc">ABI</span></a> · <a class="reference internal" href="../atlas/subsystems/artifacts.html"><span class="std std-doc">Artifacts</span></a> · <a class="reference internal" href="../atlas/subsystems/runtime.html"><span class="std std-doc">Runtime</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="05-numerics-and-gates.html"><span class="std std-doc">Numerical contracts, lint, and query</span></a></p></td>
+<td><p><a class="reference internal" href="../atlas/subsystems/tooling.html"><span class="std std-doc">Hosts and tooling</span></a> · <a class="reference internal" href="../atlas/radar.html"><span class="std std-doc">Review Radar</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="published-benchmark-gallery">
+<h2>Published benchmark gallery<a class="headerlink" href="#published-benchmark-gallery" title="Link to this heading">#</a></h2>
+<p>The SVGs are copied from the example bundles produced by <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">publish</span></code>.
+Open the original-size SVG for dense trace labels and the example for runs, gates, and
+reproduction commands.</p>
+<section id="nvidia-rtx-5060-ti-qwen3-8-27b-iq4-xs">
+<h3>NVIDIA RTX 5060 Ti · Qwen3.8 27B IQ4_XS<a class="headerlink" href="#nvidia-rtx-5060-ti-qwen3-8-27b-iq4-xs" title="Link to this heading">#</a></h3>
+<figure class="review-figure" markdown="1">
+![Measured decode throughput by MTP depth on RTX 5060 Ti](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg)
+<figcaption markdown="1">
+FlagMega `g003` versus `llama.cpp@aa631e0` on a single 16 GB SM120 GPU with FlagTree
+`649f646c0dc5ef4c563f153425113215be359304`. The batch-one greedy sweep times host-visible
+decode across five MTP depths with 127 timed output tokens after a shared 32-token prefill.
+Dashed bars denote unavailable Strata end-to-end measurements.
+[Open SVG](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/comparison.svg) ·
+[Method and runs](https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/nvidia-rtx5060ti-iq4/README.md)
+</figcaption>
+</figure>
+<figure class="review-figure" markdown="1">
+![Device program timeline for one Qwen3.8 verification step](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/graph-trace.svg)
+<figcaption markdown="1">
+The `g003` `verify_t6` trace shows device activity during one multi-row verification
+step. The throughput chart includes draft, acceptance, state commit, and host readback
+across the full speculative decode run.
+[Open SVG](../models/assets/qwen3.8-27b-nvidia-rtx5060ti-iq4/graph-trace.svg)
+</figcaption>
+</figure>
+</section>
+<section id="nvidia-h800-llama-3-2-1b-bf16">
+<h3>NVIDIA H800 · Llama 3.2 1B BF16<a class="headerlink" href="#nvidia-h800-llama-3-2-1b-bf16" title="Link to this heading">#</a></h3>
+<figure class="review-figure" markdown="1">
+![Measured BF16 decode throughput on H800](../models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg)
+<figcaption markdown="1">
+FlagMega `g008` versus Hazy Megakernels `7309cec8` on a single H800 (SM90) with FlagTree
+`32c8240b9201d92dbe1d39c822543a3869d62334`. The median covers five runs of host-visible
+batch-one greedy BF16 decode, with a 32-token input and 256-token output, CUDA Graph replay,
+token delivery to the host, and stream synchronization.
+[Open SVG](../models/assets/llama3.2-1b-nvidia-h800-bf16/comparison.svg) ·
+[Method and runs](https://github.com/flagos-ai/FlagMega/blob/main/examples/01-llama3.2-1b/nvidia-h800-bf16/README.md)
+</figcaption>
+</figure>
+<figure class="review-figure" markdown="1">
+![Device program timeline for one H800 BF16 decode step](../models/assets/llama3.2-1b-nvidia-h800-bf16/graph-trace.svg)
+<figcaption markdown="1">
+One `g008` device step shows program activity relative to a common clock. The legend
+distinguishes recorded intervals from envelopes and inferred ranges. Use the end-to-end
+runs to assess host-visible performance.
+[Open SVG](../models/assets/llama3.2-1b-nvidia-h800-bf16/graph-trace.svg)
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="code-enforced-guardrails">
+<h2>Code-enforced guardrails<a class="headerlink" href="#code-enforced-guardrails" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>lint<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>deps<span class="w"> </span>runtime<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>symbols<span class="w"> </span>runtime.programs.call_graph_runtime<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>radar<span class="w"> </span>--top<span class="w"> </span><span class="m">15</span><span class="w"> </span>--json
+</pre></div>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">arch/layer-dag</span></code> for import directions and <code class="docutils literal notranslate"><span class="pre">arch/runtime-isolation</span></code> for the compiler-free
+runtime boundary. The <a class="reference internal" href="../reference/cli.html#query"><span class="std std-ref">CLI reference</span></a> lists the source queries for
+operators, stages, targets, protocols, and placement.</p>
+</section>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
+<p>Open <a class="reference internal" href="00-architecture.html"><span class="std std-doc">System layering and taxonomy</span></a> for the import contract, or use
+the <a class="reference internal" href="../atlas/index.html"><span class="std std-doc">Code Atlas</span></a> to start at a subsystem you are reviewing.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../vendors/index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Integrate a hardware backend</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../guides/reviewing-changes.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Reviewing changes</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-zoom-levels">Three zoom levels</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and non-goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-trade-offs-and-invariants">Key trade-offs and invariants</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#design-reviews">Design reviews</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#published-benchmark-gallery">Published benchmark gallery</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-rtx-5060-ti-qwen3-8-27b-iq4-xs">NVIDIA RTX 5060 Ti · Qwen3.8 27B IQ4_XS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nvidia-h800-llama-3-2-1b-bf16">NVIDIA H800 · Llama 3.2 1B BF16</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-enforced-guardrails">Code-enforced guardrails</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_zh/design/index.html">中文</a></body>
+</html>

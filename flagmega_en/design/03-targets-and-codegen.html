@@ -1,0 +1,1020 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Targets, Codegen Backends & Microkernels" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="design/03-targets-and-codegen.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Outcome and time. In 12 minutes you will be able to trace a kernel choice from target capabilities through a catalog and renderer to the execution package. Prerequisites. Read Pipeline and selection and vendor integration. Use a source checkout for the flagmega query commands. The target name and..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Outcome and time. In 12 minutes you will be able to trace a kernel choice from target capabilities through a catalog and renderer to the execution package. Prerequisites. Read Pipeline and selection and vendor integration. Use a source checkout for the flagmega query commands. The target name and..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Targets, Codegen Backends &amp; Microkernels &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy/design/03-targets-and-codegen.8a52e101-4873-4b06-ae50-99a4002068cf.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'design/03-targets-and-codegen';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="/design/03-targets-and-codegen.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation" href="04-abi-artifacts-and-runtime.html" />
+    <link rel="prev" title="Staged Pipeline, Rewrites &amp; Selection" href="02-pipeline-and-selection.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <!--preview-badge-css--><style>html{scroll-padding-top:36px}body{padding-top:36px !important}</style></head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/design/03-targets-and-codegen.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Targets, Codegen Backends & Microkernels</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and non-goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-trade-offs-and-invariants">Key trade-offs and invariants</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-choice-through-a-shared-package">Backend choice through a shared package</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-12-category-import-hierarchy">A 12-category import hierarchy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#three-kinds-of-device-code">Three kinds of device code</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-families">Kernel families</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#target-admission-and-launch-geometry">Target admission and launch geometry</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ftt">FTT</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-enforced-guardrails">Code-enforced guardrails</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#drill-down">Drill down</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="targets-codegen-backends-microkernels">
+<h1>Targets, Codegen Backends &amp; Microkernels<a class="headerlink" href="#targets-codegen-backends-microkernels" title="Link to this heading">#</a></h1>
+<p><strong>Outcome and time.</strong> In 12 minutes you will be able to trace a kernel choice from target
+capabilities through a catalog and renderer to the execution package.</p>
+<p><strong>Prerequisites.</strong> Read <a class="reference internal" href="02-pipeline-and-selection.html"><span class="std std-doc">Pipeline and selection</span></a> and
+<a class="reference internal" href="../vendors/index.html"><span class="std std-doc">vendor integration</span></a>. Use a source checkout for the <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">query</span></code> commands.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+  H["CompilerHost"] --&gt; T["Target · compile policy"]
+  M["TargetMachine · capabilities and topology"] --&gt; T
+  T --&gt; C["Backend implementation catalog"]
+  C --&gt; P["Propose and select implementation"]
+  P --&gt; ABI["Bufferized TIR and execution package"]
+  ABI --&gt; TR["Triton · TLE kernels"]
+  ABI --&gt; CPP["C++ · FTT source and library"]
+  TR --&gt; A["Verified artifact"]
+  CPP --&gt; A
+</pre></div>
+</div>
+<p>The target name and codegen backend describe different choices. A target can place and
+prepare an operation for a device. A backend can emit it when its catalog and lowering
+support the selected implementation.</p>
+<section id="owns-and-non-goals">
+<h2>Owns and non-goals<a class="headerlink" href="#owns-and-non-goals" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Owner</p></th>
+<th class="head"><p>Owns</p></th>
+<th class="head"><p>Does not own</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TargetMachine</span></code></p></td>
+<td><p>Capability facts, topology, architecture, and hardware-derived planning constraints</p></td>
+<td><p>The suite of policies for a particular workload</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Target</span></code></p></td>
+<td><p>Placement, eligible programs, policy hooks, and target extension passes</p></td>
+<td><p>Template source and runtime admission</p></td>
+</tr>
+<tr class="row-even"><td><p>Implementation catalog</p></td>
+<td><p>Backend-specific implementation IDs, families, and lookup filters</p></td>
+<td><p>Graph rewrite ordering</p></td>
+</tr>
+<tr class="row-odd"><td><p>Renderer and template</p></td>
+<td><p>Concrete emission from selected bindings and launch facts</p></td>
+<td><p>Implicit candidate selection or numerical policy changes</p></td>
+</tr>
+<tr class="row-even"><td><p>Runtime kernel</p></td>
+<td><p>Device work owned by the runtime adapter, such as a runtime data movement helper</p></td>
+<td><p>Compiler template expansion</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="key-trade-offs-and-invariants">
+<h2>Key trade-offs and invariants<a class="headerlink" href="#key-trade-offs-and-invariants" title="Link to this heading">#</a></h2>
+<section id="backend-choice-through-a-shared-package">
+<h3>Backend choice through a shared package<a class="headerlink" href="#backend-choice-through-a-shared-package" title="Link to this heading">#</a></h3>
+<p>Triton emits Python kernels using Triton Language Extensions (TLE). The C++ backend emits
+source using FTT and builds a native library. Both consume the same buffer-plan and call
+ABI vocabulary, with backend-specific bindings, launch facts, and source sections. Review
+a backend change against the execution package that supplies its buffers and schedule.
+The ESP32-P4 DreamWaQ example under <code class="docutils literal notranslate"><span class="pre">examples/06-dreamwaq/esp32p4/</span></code> builds
+an executable bFLT runner with a contiguous readonly image. The runner binds tensors
+and pools from the same package ABI and records operator timestamps on the ESP32-P4 clock.</p>
+<p>Hardware capability is a condition for a candidate, and the catalog must also supply an
+implementation for the selected backend. An optional variant enters compilation through
+the normal proposal and selection path. Declared workspace and synchronization
+requirements must reach bufferization before a renderer consumes them.</p>
+</section>
+<section id="a-12-category-import-hierarchy">
+<h3>A 12-category import hierarchy<a class="headerlink" href="#a-12-category-import-hierarchy" title="Link to this heading">#</a></h3>
+<p>Read the levels from shared helpers upward. Cross-category renderer imports point down
+the levels, and imports within a category must remain acyclic.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
+  H["matmul · attention · recurrent · moe · residual · embedding · sampling"]
+  Q["quantized · norm"]
+  E["tensor · elementwise"]
+  D["distributed"]
+  C["common helpers"]
+  H --&gt; Q --&gt; E --&gt; D --&gt; C
+</pre></div>
+</div>
+<p>The twelve categories are maintained in <code class="docutils literal notranslate"><span class="pre">flagmega.codegen.categories</span></code>. The diagram orders
+them by permitted import level, including the shared helper layer.</p>
+</section>
+<section id="three-kinds-of-device-code">
+<h3>Three kinds of device code<a class="headerlink" href="#three-kinds-of-device-code" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind</p></th>
+<th class="head"><p>Placement</p></th>
+<th class="head"><p>Reviewer checks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Microkernel</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">codegen/triton/microkernels/&lt;category&gt;/</span></code>, with platform variants</p></td>
+<td><p>Selected family, admissible shapes and formats, and declared resources</p></td>
+</tr>
+<tr class="row-odd"><td><p>Template</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">codegen/triton/kernels/</span></code> or <code class="docutils literal notranslate"><span class="pre">codegen/cpp/templates/kernels/</span></code></p></td>
+<td><p>Explicit binding parameters and launch assumptions, canonical family, and valid Jinja AST</p></td>
+</tr>
+<tr class="row-even"><td><p>Runtime kernel</p></td>
+<td><p>Backend runtime kernel package under <code class="docutils literal notranslate"><span class="pre">runtime/backends/</span></code></p></td>
+<td><p>The runtime owns the operation and can execute it with compiler imports blocked</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>When reviewing a quantized variant, follow the data type from the IR declaration and
+catalog conditions into the template. A change to scale rounding belongs in the explicit
+numerical contract. The template implements that contract using the available device
+instructions.</p>
+</section>
+</section>
+<section id="kernel-families">
+<h2>Kernel families<a class="headerlink" href="#kernel-families" title="Link to this heading">#</a></h2>
+<p>Triton kernel families live under <code class="docutils literal notranslate"><span class="pre">codegen/triton/kernels/&lt;category&gt;/&lt;family&gt;/</span></code>.
+Use <code class="docutils literal notranslate"><span class="pre">platforms/&lt;vendor&gt;/&lt;arch&gt;/</span></code> for target variants and <code class="docutils literal notranslate"><span class="pre">kernels/_shared/</span></code> for cross-family
+partials. Related <code class="docutils literal notranslate"><span class="pre">renderers/</span></code>, <code class="docutils literal notranslate"><span class="pre">candidates/</span></code>, <code class="docutils literal notranslate"><span class="pre">microkernels/</span></code>, and <code class="docutils literal notranslate"><span class="pre">catalogs/</span></code> follow the
+same categories. Format-specific renderers use <code class="docutils literal notranslate"><span class="pre">renderers/quantized/&lt;format&gt;/</span></code>. Native
+CUDA helpers belong in <code class="docutils literal notranslate"><span class="pre">codegen/triton/assets/cuda/&lt;vendor&gt;/&lt;arch&gt;/</span></code>. Runtime helpers use
+<code class="docutils literal notranslate"><span class="pre">runtime/backends/triton/kernels/</span></code>, with separate portable and vendor directories.
+See the <a class="reference internal" href="../vendors/matrix.html#five-axis-placement"><span class="std std-ref">live placement matrix</span></a> for concrete paths.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Family</p></th>
+<th class="head"><p>Variant</p></th>
+<th class="head"><p>Idea</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dense matmul</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">packed_k_major_mma_prefetch</span></code></p></td>
+<td><p>XOR-swizzled shared prefetch, same K32 MMA order</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dense matmul</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">packed_k_major_mma_accumulator</span></code></p></td>
+<td><p>split-K partitions merged with FP32 <code class="docutils literal notranslate"><span class="pre">add_rn</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Block FP8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_wgmma</span></code></p></td>
+<td><p>grid-wide raw dots, ordered scale merge</p></td>
+</tr>
+<tr class="row-odd"><td><p>Partitioned linear</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mma</span></code>, <code class="docutils literal notranslate"><span class="pre">wgmma_local</span></code></p></td>
+<td><p>one BF16 rounding per K part, FP32 sum</p></td>
+</tr>
+<tr class="row-even"><td><p>Partitioned block-scaled linear</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
+<td><p>K128 parts rounded independently; <code class="docutils literal notranslate"><span class="pre">P</span></code> stays visible</p></td>
+</tr>
+<tr class="row-odd"><td><p>Matmul GLU</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_wgmma</span></code></p></td>
+<td><p>two-phase barrier, ordered merge</p></td>
+</tr>
+<tr class="row-even"><td><p>Sparse experts gate/up</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_wgmma</span></code></p></td>
+<td><p>distributed K128 raw dots, preserved merge</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sparse experts gate/up</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complete_k_wgmma</span></code></p></td>
+<td><p>quantize once, one full-K accumulator</p></td>
+</tr>
+<tr class="row-even"><td><p>KDA input projection</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">wgmma_local</span></code>, <code class="docutils literal notranslate"><span class="pre">wgmma</span></code>, <code class="docutils literal notranslate"><span class="pre">mma</span></code></p></td>
+<td><p>six projections, 64-row tasks, TMA double buffer</p></td>
+</tr>
+<tr class="row-odd"><td><p>mHC pre</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cooperative_stream_fma</span></code>, <code class="docutils literal notranslate"><span class="pre">cooperative_contiguous_tf32</span></code></p></td>
+<td><p>three phases, two grid barriers</p></td>
+</tr>
+<tr class="row-even"><td><p>FTT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;ftt/ftt.h&gt;</span></code></p></td>
+<td><p>Static-shape and vector API for C++ codegen</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These variants are selected explicitly. Dense prefetch preserves K32 MMA order and
+the accumulator variant merges equal K splits in ascending order. SM90 block FP8 and
+FP8 GLU publish FP32 raw dots and scales to declared scratch and keep the ordered
+scale merge. Partitioned BF16 linear rounds each contiguous K part before the FP32
+sum. Its FP8 counterpart exposes the partition dimension and rounds each complete K128
+part separately. Sparse expert gate/up can publish partials for an ordered merge or
+publish quantized activations once for complete-K output tasks. The KDA WGMMA variants
+need complete K512 tiles, and the MMA path handles masked K32 tails. Cooperative mHC
+pre separates projection, merge, and collapse with barriers and chip-visible storage.</p>
+<section id="target-admission-and-launch-geometry">
+<h3>Target admission and launch geometry<a class="headerlink" href="#target-admission-and-launch-geometry" title="Link to this heading">#</a></h3>
+<p>Target policies choose legal vectorization, packing, distribution, and bufferization
+along with implementation candidates. NVIDIA and RDNA rank candidates with topology,
+tile geometry, and register, shared-memory, and cache costs. Ordinary single-chip BF16
+and FP16 projections can use independent CTA tasks and split-KV attention. On Hopper,
+the estimate may favor a cooperative path for offline-packed projections with TMA.
+Use the numerical gate for explicit lossy requantization. RDNA3 supports software
+GGUF dequantization, while native FP8 and dynamic FP8 expert paths require the
+corresponding capability. SM90 routed-bank and shared-expert PTX kernels require
+explicit catalog registration and hardware support.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">launch.&lt;node&gt;</span></code> point can record an alternative in <code class="docutils literal notranslate"><span class="pre">selected_tir_variants</span></code>. An
+authored candidate binds <code class="docutils literal notranslate"><span class="pre">LaunchGeometry(...).to_data()</span></code> to its selected <code class="docutils literal notranslate"><span class="pre">tir.&lt;node&gt;</span></code>
+identity. The built-in policy retains the reviewed geometry unless a legal alternative
+improves estimated cycles by at least 2%. Warp counts are powers of two in <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">32]</span></code>
+subject to the kernel’s minimum, and <code class="docutils literal notranslate"><span class="pre">maxnreg</span></code> is a multiple of 8 in <code class="docutils literal notranslate"><span class="pre">[8,</span> <span class="pre">256]</span></code>.
+A smaller <code class="docutils literal notranslate"><span class="pre">max_ctas</span></code> requires a dynamic mesh and a persistent task mapping.
+<code class="docutils literal notranslate"><span class="pre">lower-tir</span></code> applies the selection after distribution. <code class="docutils literal notranslate"><span class="pre">ScheduleGeometry</span></code> v2 also
+describes tile, split, staging, and transport. <code class="docutils literal notranslate"><span class="pre">StagedTaskLaunchRecipe</span></code> resolves the
+grid against device SM count and <code class="docutils literal notranslate"><span class="pre">validate_resources</span></code> checks resource limits.</p>
+<p>Implementations declare <code class="docutils literal notranslate"><span class="pre">source_memory_scope</span></code> and per-input <code class="docutils literal notranslate"><span class="pre">source_memory_scopes</span></code> in
+their typed memory effects before allocation. An inferred override preserves any
+semantic visibility requirement. A private activation requires a complete same-owner
+replica with the correct pool index. Peer-read weights and cross-phase scratch retain
+their shared scopes.</p>
+</section>
+<section id="ftt">
+<h3>FTT<a class="headerlink" href="#ftt" title="Link to this heading">#</a></h3>
+<p>FTT’s common headers expose fixed-shape views, lane-aware <code class="docutils literal notranslate"><span class="pre">cast_elem</span></code>, loads, stores,
+reductions, and <code class="docutils literal notranslate"><span class="pre">vmma</span></code>. Architecture dispatch selects
+<code class="docutils literal notranslate"><span class="pre">arch/&lt;vendor&gt;/{arch_types,primitive_ops}.h</span></code> through <code class="docutils literal notranslate"><span class="pre">&lt;ftt/ftt.h&gt;</span></code>. The header library
+retains upstream notices in its third-party license.</p>
+<p>The C++ renderer projects the shared descriptor into a scalar thread-strided loop and
+CTA shared reductions where needed. Its expression translator permits integer division
+after proving nonnegative indices and maps Triton’s elementwise boolean operators.
+Unsupported expressions, missing C++ templates, or unsupported descriptor features
+such as producer/consumer pipelines and host tensor descriptors cause a compile error.
+The library exposes <code class="docutils literal notranslate"><span class="pre">flagmega_launch(void</span> <span class="pre">**arguments,</span> <span class="pre">void</span> <span class="pre">*stream)</span></code> and reports its
+argument count and ABI version before launch. C++ resources are unreported when the
+vendor compiler cannot supply them. The BI-V150 Qwen3 1.7B check validated greedy
+token identity with Triton over 9-token and 47-token generations.</p>
+<p>External hosts register a <code class="docutils literal notranslate"><span class="pre">CodegenBackend</span></code>, select its name in <code class="docutils literal notranslate"><span class="pre">CompileOptions</span></code>, and
+pass the backend to artifact writing and loading. The backend declares its additional
+sections and verifies its descriptor after the reader validates the IR and digests.</p>
+</section>
+</section>
+<section id="code-enforced-guardrails">
+<h2>Code-enforced guardrails<a class="headerlink" href="#code-enforced-guardrails" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>lint<span class="w"> </span>--rule<span class="w"> </span>arch/plugin-isolation<span class="w"> </span>--rule<span class="w"> </span>arch/layer-dag<span class="w"> </span>--json
+flagmega<span class="w"> </span>lint<span class="w"> </span>--rule<span class="w"> </span>taxonomy/platform-placement<span class="w"> </span>--rule<span class="w"> </span>static/jinja-ast<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>target<span class="w"> </span>nvidia-sm120<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>where<span class="w"> </span>--role<span class="w"> </span>microkernel<span class="w"> </span>--platform<span class="w"> </span>nvidia/sm120<span class="w"> </span>--category<span class="w"> </span>quantized<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>ext<span class="w"> </span>CodegenBackend<span class="w"> </span>--json
+</pre></div>
+</div>
+<p>Start at the target query to see the machine, policies, catalogs, and HAL in one place.
+Review the implementation under the backend that actually emits it.</p>
+</section>
+<section id="drill-down">
+<h2>Drill down<a class="headerlink" href="#drill-down" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../atlas/subsystems/targets.html#core-types"><span class="std std-ref">Targets</span></a> for machine and policy declarations.</p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/codegen-triton.html#file-placement"><span class="std std-ref">Triton codegen</span></a> for renderers, candidates, and templates.</p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/codegen-cpp.html#module-inventory"><span class="std std-ref">C++ codegen</span></a> for FTT emission and native entries.</p></li>
+<li><p><a class="reference internal" href="../atlas/radar.html#highest-fan-out"><span class="std std-ref">Review Radar</span></a> for dependency-heavy modules worth inspecting.</p></li>
+</ul>
+</section>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
+<p>Read <a class="reference internal" href="04-abi-artifacts-and-runtime.html"><span class="std std-doc">ABI, artifacts, and runtime</span></a> to review what the
+emitter must hand to the standalone runtime.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="02-pipeline-and-selection.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Staged Pipeline, Rewrites &amp; Selection</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="04-abi-artifacts-and-runtime.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and non-goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-trade-offs-and-invariants">Key trade-offs and invariants</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#backend-choice-through-a-shared-package">Backend choice through a shared package</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-12-category-import-hierarchy">A 12-category import hierarchy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#three-kinds-of-device-code">Three kinds of device code</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-families">Kernel families</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#target-admission-and-launch-geometry">Target admission and launch geometry</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ftt">FTT</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-enforced-guardrails">Code-enforced guardrails</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#drill-down">Drill down</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  <!--preview-badge--><div style="position:fixed;top:0;left:0;right:0;height:36px;line-height:36px;z-index:2147483647;background:#f59e0b;color:#000;text-align:center;font:700 15px sans-serif;letter-spacing:.08em;box-shadow:0 2px 6px rgba(0,0,0,.25)">PREVIEW</div><!--langswitch-css--><style>a.langswitch{position:fixed;bottom:18px;right:16px;z-index:2147483646;display:inline-block;padding:8px 16px;border-radius:999px;background:#111827;color:#fff !important;font:600 14px/1.2 sans-serif;text-decoration:none !important;box-shadow:0 2px 10px rgba(0,0,0,.3)}a.langswitch:hover{background:#374151}</style><a class="langswitch" href="../../flagmega_zh/design/03-targets-and-codegen.html">中文</a></body>
+</html>
