@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Hexagon v73 ggml Operator Test Harness (oplib)" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="tests/integration/hexagon_oplib/README.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="build_oplib.py, oplib_libm.cpp, and oplib_cases/ compile a multi-program Hexagon v73 operator library ( libflagmega_oplib.so) and manifest ( oplib.txt) covering the contiguous, non-broadcast llama.cpp test-backend-ops cases for RMS_NORM, UNARY_SILU, ADD, MUL, GET_ROWS, SOFT_MAX, and MUL_MAT( Q4_K..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="build_oplib.py, oplib_libm.cpp, and oplib_cases/ compile a multi-program Hexagon v73 operator library ( libflagmega_oplib.so) and manifest ( oplib.txt) covering the contiguous, non-broadcast llama.cpp test-backend-ops cases for RMS_NORM, UNARY_SILU, ADD, MUL, GET_ROWS, SOFT_MAX, and MUL_MAT( Q4_K..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Hexagon v73 ggml Operator Test Harness (oplib) &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../../_static/tippy\tests\integration\hexagon_oplib\README.e8e7b8e3-fb73-4136-b54d-3442fbfb9e38.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'tests/integration/hexagon_oplib/README';</script>
+    <link rel="canonical" href="/tests/integration/hexagon_oplib/README.html" />
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/tests/integration/hexagon_oplib/README.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Hexagon v73 ggml Operator Test Harness (oplib)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">Prerequisites</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-the-operator-library-host">Build the operator library (host)</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="hexagon-v73-ggml-operator-test-harness-oplib">
+<h1>Hexagon v73 ggml Operator Test Harness (<code class="docutils literal notranslate"><span class="pre">oplib</span></code>)<a class="headerlink" href="#hexagon-v73-ggml-operator-test-harness-oplib" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">build_oplib.py</span></code>, <code class="docutils literal notranslate"><span class="pre">oplib_libm.cpp</span></code>, and <code class="docutils literal notranslate"><span class="pre">oplib_cases/</span></code> compile a multi-program Hexagon v73 operator
+library (<code class="docutils literal notranslate"><span class="pre">libflagmega_oplib.so</span></code>) and manifest (<code class="docutils literal notranslate"><span class="pre">oplib.txt</span></code>) covering the contiguous, non-broadcast
+<code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code> cases for <code class="docutils literal notranslate"><span class="pre">RMS_NORM</span></code>, <code class="docutils literal notranslate"><span class="pre">UNARY_SILU</span></code>, <code class="docutils literal notranslate"><span class="pre">ADD</span></code>, <code class="docutils literal notranslate"><span class="pre">MUL</span></code>, <code class="docutils literal notranslate"><span class="pre">GET_ROWS</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SOFT_MAX</span></code>, and <code class="docutils literal notranslate"><span class="pre">MUL_MAT</span></code> (<code class="docutils literal notranslate"><span class="pre">Q4_K</span></code> / <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code>).</p>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Hexagon SDK 6.5.0.0 and Hexagon Tools 19.0.02 (<code class="docutils literal notranslate"><span class="pre">HEXAGON_SDK_ROOT</span></code>, <code class="docutils literal notranslate"><span class="pre">HEXAGON_TOOLS_ROOT</span></code>).</p></li>
+<li><p>FlagMega installed (or <code class="docutils literal notranslate"><span class="pre">PYTHONPATH=src</span></code>) on the host.</p></li>
+<li><p>A Qualcomm QCS9075 (Hexagon v73) board with <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code> built with the <code class="docutils literal notranslate"><span class="pre">hexagon</span></code> provider and
+<code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code>’s <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code>.</p></li>
+</ul>
+</section>
+<section id="build-the-operator-library-host">
+<h2>Build the operator library (host)<a class="headerlink" href="#build-the-operator-library-host" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">HEXAGON_SDK_ROOT</span><span class="o">=</span>/path/to/Hexagon_SDK/6.5.0.0
+<span class="nb">export</span><span class="w"> </span><span class="nv">HEXAGON_TOOLS_ROOT</span><span class="o">=</span>/path/to/HEXAGON_Tools/19.0.02/Tools
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="nv">$PWD</span>/src
+
+<span class="c1"># Build all supported operator cases into /tmp/hexagon-oplib:</span>
+python<span class="w"> </span>tests/integration/hexagon_oplib/build_oplib.py<span class="w"> </span>/tmp/hexagon-oplib<span class="w"> </span>--jobs<span class="w"> </span><span class="m">8</span>
+
+<span class="c1"># Or filter to a subset of test-backend-ops cases:</span>
+python<span class="w"> </span>tests/integration/hexagon_oplib/build_oplib.py<span class="w"> </span>/tmp/hexagon-oplib<span class="w"> </span>--only<span class="w"> </span><span class="s1">&#39;RMS_NORM|MUL_MAT&#39;</span>
+</pre></div>
+</div>
+<p>Outputs in <code class="docutils literal notranslate"><span class="pre">/tmp/hexagon-oplib/</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">libflagmega_oplib.so</span></code> — linked multi-program DSP library (built with
+<code class="docutils literal notranslate"><span class="pre">FTT_HEXAGON_OPLIB_STAGE_WEIGHTS</span></code> and the <code class="docutils literal notranslate"><span class="pre">oplib_libm.cpp</span></code> <code class="docutils literal notranslate"><span class="pre">expf</span></code> shim).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">oplib.txt</span></code> — program/argument manifest consumed by the <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code> Hexagon op-library runner.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">refused.txt</span></code> — unsupported cases with explicit reasons.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">p*/</span></code> — per-case FlagMega artifacts (<code class="docutils literal notranslate"><span class="pre">generated_kernels.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">assets/rdata.bin</span></code>).</p></li>
+</ul>
+<p>Copy <code class="docutils literal notranslate"><span class="pre">/tmp/hexagon-oplib</span></code> to the QCS9075 board and point the <code class="docutils literal notranslate"><span class="pre">ggml-flagos</span></code> Hexagon provider’s
+op-library test runner at <code class="docutils literal notranslate"><span class="pre">oplib.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">libflagmega_oplib.so</span></code> before running <code class="docutils literal notranslate"><span class="pre">test-backend-ops</span></code>.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">Prerequisites</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-the-operator-library-host">Build the operator library (host)</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

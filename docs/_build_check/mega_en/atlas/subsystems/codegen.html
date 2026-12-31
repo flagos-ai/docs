@@ -1,0 +1,1086 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Shared code generation (L4)" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="atlas/subsystems/codegen.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Code Atlas · Architecture Review Radar Subpackage dependencies: Internal edges connect subpackages; other subsystems are grouped by layer. Core types: Selected protocols, base classes, and dataclasses. Full signatures appear in the inventory. File placement: Fan-in and fan-out count distinct inte..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Code Atlas · Architecture Review Radar Subpackage dependencies: Internal edges connect subpackages; other subsystems are grouped by layer. Core types: Selected protocols, base classes, and dataclasses. Full signatures appear in the inventory. File placement: Fan-in and fan-out count distinct inte..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Shared code generation (L4) &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../_static/tippy\atlas\subsystems\codegen.fda28b38-cbe9-48a5-bbd4-ec27f9c6a6cb.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'atlas/subsystems/codegen';</script>
+    <link rel="canonical" href="/atlas/subsystems/codegen.html" />
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/atlas/subsystems/codegen.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Shared code generation (L4)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#subpackage-dependencies">Subpackage dependencies</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#core-types">Core types</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#file-placement">File placement</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-inventory">Module inventory</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="shared-code-generation-l4">
+<h1>Shared code generation (L4)<a class="headerlink" href="#shared-code-generation-l4" title="Link to this heading">#</a></h1>
+<p><a class="reference internal" href="../index.html"><span class="std std-doc">Code Atlas</span></a> · <a class="reference internal" href="../radar.html"><span class="std std-doc">Architecture Review Radar</span></a></p>
+<section id="subpackage-dependencies">
+<h2>Subpackage dependencies<a class="headerlink" href="#subpackage-dependencies" title="Link to this heading">#</a></h2>
+<p>Internal edges connect subpackages; other subsystems are grouped by layer.</p>
+<div class="mermaid">
+            flowchart LR
+  n0[&quot;L0&quot;]
+  n1[&quot;L1&quot;]
+  n2[&quot;L2&quot;]
+  n3[&quot;L4&quot;]
+  n4[&quot;L6&quot;]
+  n5[&quot;flagmega.codegen&quot;]
+  n6[&quot;flagmega.codegen.artifact_sections&quot;]
+  n7[&quot;flagmega.codegen.backend_options&quot;]
+  n8[&quot;flagmega.codegen.block_scaled_precision&quot;]
+  n9[&quot;flagmega.codegen.categories&quot;]
+  n10[&quot;flagmega.codegen.gdn_head_gates&quot;]
+  n11[&quot;flagmega.codegen.package_diagnostics&quot;]
+  n12[&quot;flagmega.codegen.readonly_layout&quot;]
+  n13[&quot;flagmega.codegen.readonly_layout_policy&quot;]
+  n14[&quot;flagmega.codegen.registry&quot;]
+  n15[&quot;flagmega.codegen.source_package&quot;]
+  n3 --&gt;|2| n6
+  n3 --&gt;|2| n7
+  n3 --&gt;|1| n8
+  n3 --&gt;|3| n9
+  n3 --&gt;|3| n10
+  n3 --&gt;|5| n11
+  n3 --&gt;|1| n12
+  n3 --&gt;|1| n13
+  n3 --&gt;|3| n15
+  n4 --&gt;|1| n9
+  n4 --&gt;|2| n14
+  n6 --&gt;|1| n1
+  n6 --&gt;|1| n2
+  n7 --&gt;|2| n2
+  n7 --&gt;|1| n13
+  n8 --&gt;|2| n1
+  n10 --&gt;|1| n0
+  n10 --&gt;|1| n1
+  n10 --&gt;|1| n2
+  n11 --&gt;|1| n1
+  n11 --&gt;|4| n2
+  n12 --&gt;|1| n2
+  n13 --&gt;|1| n0
+  n14 --&gt;|1| n1
+  n15 --&gt;|1| n0
+  n15 --&gt;|4| n1
+  n15 --&gt;|10| n2
+  n15 --&gt;|1| n8
+        </div></section>
+<section id="core-types">
+<h2>Core types<a class="headerlink" href="#core-types" title="Link to this heading">#</a></h2>
+<p>Selected protocols, base classes, and dataclasses. Full signatures appear in the inventory.</p>
+<div class="mermaid">
+            classDiagram
+  class C0_ReadonlyLayoutPolicy[&quot;ReadonlyLayoutPolicy&quot;]
+  C0_ReadonlyLayoutPolicy : +kind
+  C0_ReadonlyLayoutPolicy : +families
+  C0_ReadonlyLayoutPolicy : +to_data()
+  class C1_SourcePackageServices[&quot;SourcePackageServices&quot;]
+  C1_SourcePackageServices : +prepare_kernel_calls
+  C1_SourcePackageServices : +build_pipeline_source_schedule
+  C1_SourcePackageServices : +describe_kernel_programs
+  C1_SourcePackageServices : +function_call_storage_roots
+  C1_SourcePackageServices : +emit_function_call_arguments
+  C1_SourcePackageServices : +counter_contract
+        </div></section>
+<section id="file-placement">
+<h2>File placement<a class="headerlink" href="#file-placement" title="Link to this heading">#</a></h2>
+<p>Fan-in and fan-out count distinct internal module edges.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Path</p></th>
+<th class="head"><p>Subpackage</p></th>
+<th class="head"><p>LOC</p></th>
+<th class="head"><p>Classes</p></th>
+<th class="head"><p>Functions and methods</p></th>
+<th class="head"><p>Fan-in</p></th>
+<th class="head"><p>Fan-out</p></th>
+<th class="head"><p>Max C901</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/__init__.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/__init__.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen</span></code></p></td>
+<td><p>3</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/artifact_sections.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/artifact_sections.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.artifact_sections</span></code></p></td>
+<td><p>14</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/backend_options.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/backend_options.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.backend_options</span></code></p></td>
+<td><p>17</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>2</p></td>
+<td><p>3</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/block_scaled_precision.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/block_scaled_precision.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.block_scaled_precision</span></code></p></td>
+<td><p>22</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+<td><p>6</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/categories.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/categories.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.categories</span></code></p></td>
+<td><p>174</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>4</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/gdn_head_gates.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.gdn_head_gates</span></code></p></td>
+<td><p>201</p></td>
+<td><p>0</p></td>
+<td><p>8</p></td>
+<td><p>3</p></td>
+<td><p>3</p></td>
+<td><p>17</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/package_diagnostics.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/package_diagnostics.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.package_diagnostics</span></code></p></td>
+<td><p>135</p></td>
+<td><p>0</p></td>
+<td><p>2</p></td>
+<td><p>5</p></td>
+<td><p>5</p></td>
+<td><p>6</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/readonly_layout.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.readonly_layout</span></code></p></td>
+<td><p>8</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout_policy.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/readonly_layout_policy.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.readonly_layout_policy</span></code></p></td>
+<td><p>33</p></td>
+<td><p>1</p></td>
+<td><p>3</p></td>
+<td><p>2</p></td>
+<td><p>1</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/registry.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.registry</span></code></p></td>
+<td><p>39</p></td>
+<td><p>1</p></td>
+<td><p>7</p></td>
+<td><p>2</p></td>
+<td><p>1</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1"><code class="docutils literal notranslate"><span class="pre">src/flagmega/codegen/source_package.py</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flagmega.codegen.source_package</span></code></p></td>
+<td><p>1337</p></td>
+<td><p>1</p></td>
+<td><p>27</p></td>
+<td><p>3</p></td>
+<td><p>16</p></td>
+<td><p>17</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="module-inventory">
+<h2>Module inventory<a class="headerlink" href="#module-inventory" title="Link to this heading">#</a></h2>
+<p>??? note “src/flagmega/codegen/<strong>init</strong>.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/__init__.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/__init__.py#L1)
+
+FlagMega reader-only code generators.
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/artifact_sections.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/artifact_sections.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/artifact_sections.py#L1)
+
+Section identities shared by packaged code generators.
+
+**Functions and methods**
+
+- [`program_source_sections(codegen)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/artifact_sections.py#L10) · C901 1
+
+**Internal imports**
+
+- [`flagmega.abi.programs.contracts`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/programs/contracts.py#L1)
+- [`flagmega.contracts.codegen`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/contracts/codegen.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/backend_options.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/backend_options.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/backend_options.py#L1)
+
+Validate the built-in backend options shared by the compiler and artifact writer.
+
+**Functions and methods**
+
+- [`validate_builtin_options(backend_options, *, target, backend, emit_executable)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/backend_options.py#L10) · C901 2
+
+**Internal imports**
+
+- [`flagmega.abi.diagnostics.trace_schema`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/diagnostics/trace_schema.py#L1)
+- [`flagmega.abi.native.config`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/native/config.py#L1)
+- [`flagmega.codegen.readonly_layout_policy`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout_policy.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/block_scaled_precision.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/block_scaled_precision.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/block_scaled_precision.py#L1)
+
+Target support for block-scaled numerical profiles.
+
+**Functions and methods**
+
+- [`block_scaled_precision_supports_target(attrs, platform, architecture)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/block_scaled_precision.py#L9) · C901 6
+
+**Internal imports**
+
+- [`flagmega.ir.formats.block_scaled`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/ir/formats/block_scaled.py#L1)
+- [`flagmega.ir.ops.compute_profile`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/ir/ops/compute_profile.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/categories.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/categories.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/categories.py#L1)
+
+Canonical operation categories for kernel template families.
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/gdn_head_gates.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/gdn_head_gates.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L1)
+
+Validate the typed publication ABI for scalar-ordered CTA head gates.
+
+**Functions and methods**
+
+- [`dense_head_geometry(hierarchy, heads, dim)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L15) · C901 6 · Prove complete dense CTA intervals fit the two-cell head cache.
+- [`_shape(tensor)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L37) · C901 1
+- [`_dense(tensor)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L41) · C901 1
+- [`dense_value_geometry(out, heads, dim)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L46) · C901 3 · One scalar contiguous split across all physical block axes.
+- [`_binding(raw, group, formal, index=0)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L61) · C901 1
+- [`_reject_alias(a, b)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L65) · C901 6
+- [`prepare_fields(raw, call)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L89) · C901 12
+- [`validate_call(call, context)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/gdn_head_gates.py#L136) · C901 17
+
+**Internal imports**
+
+- [`flagmega.abi.package.safe_expr`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/safe_expr.py#L1)
+- [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+- [`flagmega.ir`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/ir/__init__.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/package_diagnostics.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/package_diagnostics.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/package_diagnostics.py#L1)
+
+Schedule and generated-source diagnostic producers.
+
+**Functions and methods**
+
+- [`dump_schedules(module: IRModule, dumper: Dumper | None) -&gt; None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/package_diagnostics.py#L16) · C901 6
+- [`dump_codegen(module: IRModule, descriptor: dict[str, object], source: str, dumper: Dumper | None) -&gt; None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/package_diagnostics.py#L100) · C901 2
+
+**Internal imports**
+
+- [`flagmega.abi.package.package_plan`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/package_plan.py#L1)
+- [`flagmega.abi.package.runtime_binding`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/runtime_binding.py#L1)
+- [`flagmega.abi.programs.schedule`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/programs/schedule.py#L1)
+- [`flagmega.diagnostics`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/diagnostics/__init__.py#L1)
+- [`flagmega.ir`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/ir/__init__.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/readonly_layout.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/readonly_layout.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout.py#L1)
+
+Compatibility exports for the readonly storage ABI.
+
+**Internal imports**
+
+- [`flagmega.abi.memory.readonly_layout`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/memory/readonly_layout.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/readonly_layout_policy.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/readonly_layout_policy.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout_policy.py#L1)
+
+Explicit opt-in policies for readonly runtime byte layouts.
+
+**Classes**
+
+- [`ReadonlyLayoutPolicy`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout_policy.py#L11) · Select a proved device layout without changing canonical artifact bytes.
+    - Fields `kind: str = &#39;owner_major_k_walk&#39;`, `families: tuple[str, ...] = (&#39;dense_matmul_glu&#39;,)`
+    - [`__post_init__(self)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout_policy.py#L17) · C901 2
+    - [`to_data(self)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout_policy.py#L22) · C901 1
+
+**Functions and methods**
+
+- [`validate_option(policy, *, target, codegen_backend, emit_executable)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/readonly_layout_policy.py#L27) · C901 2
+
+**Internal imports**
+
+- [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/registry.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/registry.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L1)
+
+Registered code generation backends and their package identities.
+
+**Classes**
+
+- [`CodegenBackendRegistry`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L8)
+    - [`__init__(self) -&gt; None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L9) · C901 1
+    - [`register(self, backend: CodegenBackend) -&gt; CodegenBackend`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L12) · C901 2
+    - [`get(self, name: str) -&gt; CodegenBackend`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L18) · C901 2
+    - [`names(self) -&gt; tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L25) · C901 1
+    - [`backends(self) -&gt; tuple[CodegenBackend, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L29) · C901 1
+    - [`resolve_optional(self, name: str | None) -&gt; CodegenBackend | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L32) · C901 1
+
+**Functions and methods**
+
+- [`default_codegen_backends() -&gt; CodegenBackendRegistry`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/registry.py#L37) · C901 1 · Return the registry assembled by the default compiler host.
+
+**Internal imports**
+
+- [`flagmega.contracts.codegen`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/contracts/codegen.py#L1)
+</pre></div>
+</div>
+<p>??? note “src/flagmega/codegen/source_package.py”</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[`src/flagmega/codegen/source_package.py`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1)
+
+Project a verified execution ABI into the source template call graph.
+
+**Classes**
+
+- [`SourcePackageServices`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L40)
+    - Fields `prepare_kernel_calls: Callable`, `build_pipeline_source_schedule: Callable`, `describe_kernel_programs: Callable`, `function_call_storage_roots: Callable`, `emit_function_call_arguments: Callable`, `counter_contract: Callable`, `attach_flat_sme_calls: Callable`, `add_next_invocation_qkv_prefetch: Callable`, `add_split_k_weight_tile_prefetch: Callable`, `amd_uniform_parameters: Callable`, `trace_plan: Callable`, `plan_readonly_layout: Callable`, `finish_layout_data: Callable`, `select_iluvatar_readonly_layouts: Callable`
+
+**Functions and methods**
+
+- [`default_source_services() -&gt; SourcePackageServices`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L57) · C901 1
+- [`project_source_package(module: IRModule, abi: ExecutionPackageDescriptor, *, services: SourcePackageServices, resolve_templates: Callable, descriptor_schema: str, pool_function_arguments: bool, template_target: tuple[str, str] | None=None, specialize_readonly_layout: bool=False, triton_trace=None, readonly_layout_policy=None) -&gt; dict[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L61) · C901 17 · Extend the execution ABI with source expressions and program namespaces.
+- [`_project_entry_signature(package_plan, resolve_templates, platform, architecture, generated_descriptor_specs, root_signature, source_schedule, needs_device_dptr, root_binding)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L289) · C901 4
+- [`_validate_call_targets(platform, architecture, encoded_calls, plan_launch)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L355) · C901 13
+- [`_annotate_wrappers(source_schedule, wrappers, encoded_calls)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L409) · C901 7
+- [`_project_entry_schedule(services, module, bindings, encoded_calls, generated_descriptor_specs, pool_function_arguments, cooperative, triton_trace, platform, architecture, mesh)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L431) · C901 3
+- [`_attach_device_counters(module, services, platform, architecture, encoded_calls, function_names, bindings)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L497) · C901 13
+- [`_thread_device_context(bindings, encoded_calls, needs_device_dptr)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L556) · C901 6
+- [`_project_kernel_calls(module, abi, services, bindings, function_names, platform, readonly_layout_policy)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L572) · C901 5
+- [`_host_tensor_descriptor_specs(package_plan: Mapping[str, object], root_signature: list[str]) -&gt; tuple[Mapping[str, object], ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L608) · C901 5
+- [`_merge_host_tensor_descriptor_specs(explicit: tuple[Mapping[str, object], ...], generated: tuple[Mapping[str, object], ...], root_signature: list[str]) -&gt; tuple[Mapping[str, object], ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L634) · C901 5
+- [`_trip_scoped_stage_calls(source_schedule)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L656) · C901 9 · Return call ids of stages invoked once per counted-loop trip.
+- [`_attach_greedy_sample_workspace_slots(call)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L685) · C901 4
+- [`_expand_entry_events(module: IRModule, function_name: str, bindings: Mapping[str, Mapping[str, object]], encoded_calls: Mapping[str, list[dict[str, object]]], actual_by_formal: Mapping[str, str], active: tuple[str, ...], storage_roots: Mapping[str, tuple[str, int]], descriptor_specs: list[Mapping[str, object]], call_path: tuple[str, ...], *, services: SourcePackageServices) -&gt; list[dict[str, object]]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L706) · C901 9
+- [`_kernel_source_event(call: Mapping[str, object], actual_by_formal: Mapping[str, str], storage_roots: Mapping[str, tuple[str, int]], descriptor_specs: list[Mapping[str, object]], call_path: tuple[str, ...], *, memory_dependencies) -&gt; dict[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L796) · C901 2
+- [`_dependency_barrier_requirement(dependencies, *, force_full_grid: bool=False) -&gt; tuple[str, tuple[int, ...]] | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L859) · C901 8
+- [`_merge_barrier_requirements(lhs: tuple[str, tuple[int, ...]] | None, rhs: tuple[str, tuple[int, ...]] | None) -&gt; tuple[str, tuple[int, ...]]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L886) · C901 7
+- [`_device_window_storage(wrappers: list[dict[str, object]], root_binding: Mapping[str, object]) -&gt; str | None`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L906) · C901 5 · Return the pool a kernel reads through peer chips, if any.
+- [`_attach_grid_barrier_axis_groups(entry_events: list[dict[str, object]], pipeline_schedule: Mapping[str, object] | None, mesh: Mapping[str, object]) -&gt; tuple[dict[str, object], ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L946) · C901 10 · Validate axis-group barriers, attach symbols, and deduplicate globals.
+- [`_instantiate_descriptor_requests(call: Mapping[str, object], storage_roots: Mapping[str, tuple[str, int]], descriptor_specs: list[Mapping[str, object]], call_path: tuple[str, ...]) -&gt; tuple[str, ...]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1015) · C901 14
+- [`_rebase_descriptor_table(request, parameter, root_offset, storage_roots, name, root_source)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1120) · C901 7
+- [`_descriptor_instance_name(call_path: tuple[str, ...], parameter: str) -&gt; str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1164) · C901 3
+- [`_execution_events(module, function_name, binding)`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1174) · C901 3
+- [`_substitute(expression: str, values: Mapping[str, str]) -&gt; str`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1186) · C901 3
+- [`_local_mesh(value: object=None) -&gt; dict[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1196) · C901 2
+- [`_mesh_context(value: object) -&gt; dict[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1225) · C901 9
+- [`_shared_template_context(calls: list[dict[str, object]]) -&gt; dict[str, object]`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/source_package.py#L1307) · C901 1
+
+**Internal imports**
+
+- [`flagmega.abi.diagnostics.trace_schema`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/diagnostics/trace_schema.py#L1)
+- [`flagmega.abi.memory.descriptor_resources`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/memory/descriptor_resources.py#L1)
+- [`flagmega.abi.package.call_abi`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/call_abi.py#L1)
+- [`flagmega.abi.package.dim_format`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/dim_format.py#L1)
+- [`flagmega.abi.package.package_descriptor`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/package_descriptor.py#L1)
+- [`flagmega.abi.package.package_plan`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/package_plan.py#L1)
+- [`flagmega.abi.package.runtime_binding`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/package/runtime_binding.py#L1)
+- [`flagmega.abi.programs.counter_lifetime`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/programs/counter_lifetime.py#L1)
+- [`flagmega.abi.programs.prefetch`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/programs/prefetch.py#L1)
+- [`flagmega.abi.programs.schedule`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/abi/programs/schedule.py#L1)
+- [`flagmega.codegen.block_scaled_precision`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/codegen/block_scaled_precision.py#L1)
+- [`flagmega.contracts.codegen`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/contracts/codegen.py#L1)
+- [`flagmega.errors`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/errors.py#L1)
+- [`flagmega.ir`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/ir/__init__.py#L1)
+- [`flagmega.ir.schemas.launch_recipe`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/ir/schemas/launch_recipe.py#L1)
+- [`flagmega.ir.schemas.persistent_window`](https://github.com/flagos-ai/FlagMega/blob/main/src/flagmega/ir/schemas/persistent_window.py#L1)
+</pre></div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#subpackage-dependencies">Subpackage dependencies</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#core-types">Core types</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#file-placement">File placement</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-inventory">Module inventory</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

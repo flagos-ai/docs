@@ -1,0 +1,998 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Workflow and state machine" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="skills/flagmega-developer/references/workflow.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="The run is one append-only event log ( optimize/state/events.jsonl) and one repaired snapshot ( optimize/state/run.json). Every command appends an event through one lock; a command that the current state forbids exits 1 and writes nothing. Read the state with flagmega opt status --json; never edi..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="The run is one append-only event log ( optimize/state/events.jsonl) and one repaired snapshot ( optimize/state/run.json). Every command appends an event through one lock; a command that the current state forbids exits 1 and writes nothing. Read the state with flagmega opt status --json; never edi..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Workflow and state machine &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../../_static/tippy\skills\flagmega-developer\references\workflow.307d376c-b795-4344-9b85-24f5a11a34db.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'skills/flagmega-developer/references/workflow';</script>
+    <link rel="canonical" href="/skills/flagmega-developer/references/workflow.html" />
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/skills/flagmega-developer/references/workflow.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Workflow and state machine</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phases">Phases</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-big-loop">A big loop</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-plan-file">The plan file</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#jobs-fast-iteration-policy">Jobs &amp; Fast-Iteration Policy</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#work-directory-script-layout">Work-directory script layout</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mandatory-fast-iteration-discipline-kernel-loops">Mandatory Fast-Iteration Discipline (<code class="docutils literal notranslate"><span class="pre">KERNEL_LOOPS</span></code>)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gates-and-waivers">Gates and waivers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source-placement-and-verification">Source placement and verification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stopping-and-done-closure">Stopping and <code class="docutils literal notranslate"><span class="pre">DONE</span></code> closure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#commands-at-a-glance">Commands at a glance</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="workflow-and-state-machine">
+<h1>Workflow and state machine<a class="headerlink" href="#workflow-and-state-machine" title="Link to this heading">#</a></h1>
+<p>The run is one append-only event log (<code class="docutils literal notranslate"><span class="pre">optimize/state/events.jsonl</span></code>) and one
+repaired snapshot (<code class="docutils literal notranslate"><span class="pre">optimize/state/run.json</span></code>). Every command appends an event
+through one lock; a command that the current state forbids exits 1 and writes
+nothing. Read the state with <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">status</span> <span class="pre">--json</span></code>; never edit it.</p>
+<section id="phases">
+<h2>Phases<a class="headerlink" href="#phases" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Phase</p></th>
+<th class="head"><p>Entered by</p></th>
+<th class="head"><p>Leaves by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BASELINE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">init</span> <span class="pre">--apply</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">start</span></code> once the s0 gate passes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">S1</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">start</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">s1_pass</span></code> → <code class="docutils literal notranslate"><span class="pre">S2</span></code>; <code class="docutils literal notranslate"><span class="pre">s1_blocked</span></code> → a question from <code class="docutils literal notranslate"><span class="pre">decide</span></code>; <code class="docutils literal notranslate"><span class="pre">finish</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">S2</span></code></p></td>
+<td><p>an <code class="docutils literal notranslate"><span class="pre">s1_pass</span></code> close</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">s2_done</span></code>, <code class="docutils literal notranslate"><span class="pre">s2_stalled</span></code>, <code class="docutils literal notranslate"><span class="pre">s2_budget</span></code>, <code class="docutils literal notranslate"><span class="pre">finish</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BLOCKED_USER</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">block</span></code> (or a gate the run cannot pass)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">unblock</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DONE</span></code></p></td>
+<td><p>the closing decision or <code class="docutils literal notranslate"><span class="pre">finish</span></code></p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A blocked run accepts only the answer, bookkeeping for jobs that were already
+running, and an asynchronous verifier. Time spent paused is recorded and is
+not charged to the stage budget.</p>
+</section>
+<section id="a-big-loop">
+<h2>A big loop<a class="headerlink" href="#a-big-loop" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">loop</span> <span class="pre">start</span></code> → <code class="docutils literal notranslate"><span class="pre">PROFILE</span></code> → <code class="docutils literal notranslate"><span class="pre">GRAPH_PLAN</span></code> → <code class="docutils literal notranslate"><span class="pre">KERNEL_LOOPS</span></code> → <code class="docutils literal notranslate"><span class="pre">INTEGRATE</span></code> →
+<code class="docutils literal notranslate"><span class="pre">VERIFY_MEASURE</span></code> → <code class="docutils literal notranslate"><span class="pre">DECIDE</span></code> → <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">loop</span> <span class="pre">close</span> <span class="pre">--outcome</span> <span class="pre">...</span> <span class="pre">--rationale</span> <span class="pre">...</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>You record</p></th>
+<th class="head"><p>The state refuses to advance until</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PROFILE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">profile</span> <span class="pre">capture</span></code> in a <code class="docutils literal notranslate"><span class="pre">--kind</span> <span class="pre">command</span></code> job, then <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">profile</span> <span class="pre">--file</span> <span class="pre">&lt;profile.json&gt;</span> <span class="pre">--job</span> <span class="pre">&lt;job&gt;</span></code></p></td>
+<td><p>a succeeded job recorded a valid <code class="docutils literal notranslate"><span class="pre">flagmega.profile/v1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GRAPH_PLAN</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">plan</span> <span class="pre">--file</span> <span class="pre">plan.json</span></code></p></td>
+<td><p>every hotspot is planned or has an <code class="docutils literal notranslate"><span class="pre">unplanned</span></code> reason</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KERNEL_LOOPS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">loop</span> <span class="pre">attempt</span> <span class="pre">--kernel</span> <span class="pre">X</span></code>, then <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">measure</span> <span class="pre">--kind</span> <span class="pre">kernel_result</span></code> (including for <code class="docutils literal notranslate"><span class="pre">no_sota</span></code> kernels); for each accepted kernel, run <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">kernel</span> <span class="pre">trace</span> <span class="pre">--kernel</span> <span class="pre">X</span></code> in a <code class="docutils literal notranslate"><span class="pre">--kind</span> <span class="pre">command</span></code> job, then <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">kernel</span> <span class="pre">record</span> <span class="pre">--file</span> <span class="pre">&lt;trace&gt;</span> <span class="pre">--job</span> <span class="pre">&lt;job&gt;</span></code></p></td>
+<td><p>every kernel is qualified, <code class="docutils literal notranslate"><span class="pre">no_sota</span></code>, or replanned/waived, and every accepted kernel pins its swimlane (or the user waives it)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">INTEGRATE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">loop</span> <span class="pre">artifact</span> <span class="pre">--path</span> <span class="pre">&lt;artifact</span> <span class="pre">dir&gt;</span></code></p></td>
+<td><p>artifact verification, generalization, and architecture lint pass</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VERIFY_MEASURE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">measure</span> <span class="pre">--kind</span> <span class="pre">candidate</span> <span class="pre">...</span></code></p></td>
+<td><p>at least one verified candidate for this loop</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DECIDE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">loop</span> <span class="pre">close</span></code></p></td>
+<td><p>the outcome matches what <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">decide</span></code> reports</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>After <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">loop</span> <span class="pre">close</span></code>, run <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">collect</span></code> (the orchestrator runs
+it directly, or through the collector role) and report the figures and the
+dashboard line that moved. <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">report</span></code> refreshes the figures from the state
+before it records, so a recorded report cannot lack current figures.</p>
+<p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">decide</span></code> prints the outcome and why; <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">loop</span> <span class="pre">close</span></code> refuses an outcome
+that contradicts it. Outcomes: <code class="docutils literal notranslate"><span class="pre">s1_pass</span></code>, <code class="docutils literal notranslate"><span class="pre">s1_blocked</span></code>, <code class="docutils literal notranslate"><span class="pre">continue</span></code>,
+<code class="docutils literal notranslate"><span class="pre">s2_done</span></code>, <code class="docutils literal notranslate"><span class="pre">s2_stalled</span></code>, <code class="docutils literal notranslate"><span class="pre">s2_budget</span></code>.</p>
+</section>
+<section id="the-plan-file">
+<h2>The plan file<a class="headerlink" href="#the-plan-file" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#../assets/examples/plan.json"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">../assets/examples/plan.json</span></code></span></a> is a complete
+plan the CLI accepts (a CPU test records it). Each kernel has an <code class="docutils literal notranslate"><span class="pre">id</span></code>, a
+one-line <code class="docutils literal notranslate"><span class="pre">spec</span></code>, the profiled hotspots it <code class="docutils literal notranslate"><span class="pre">covers</span></code>, and either a pinned
+<code class="docutils literal notranslate"><span class="pre">sota_per_op</span></code> measurement — taken on the task device at the kernel’s boundary,
+with its runs — or <code class="docutils literal notranslate"><span class="pre">&quot;no_sota&quot;:</span> <span class="pre">true</span></code> with a <code class="docutils literal notranslate"><span class="pre">no_sota_reason</span></code> that names the
+projects searched. Pinning a SOTA and claiming <code class="docutils literal notranslate"><span class="pre">no_sota</span></code> at once is refused.
+<code class="docutils literal notranslate"><span class="pre">unplanned</span></code> maps every hotspot the plan deliberately leaves alone to the
+reason. A later plan moves earlier kernels to <code class="docutils literal notranslate"><span class="pre">kernel_archive</span></code>, where their
+records stay.</p>
+</section>
+<section id="jobs-fast-iteration-policy">
+<h2>Jobs &amp; Fast-Iteration Policy<a class="headerlink" href="#jobs-fast-iteration-policy" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">dispatch</span></code> starts a detached worker that leases its cards by UUID, runs the
+command in its own process group, writes <code class="docutils literal notranslate"><span class="pre">done.json</span></code>, and appends
+<code class="docutils literal notranslate"><span class="pre">job_finished</span></code>. Kinds:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--kind</span> <span class="pre">codex</span></code> takes <code class="docutils literal notranslate"><span class="pre">--prompt</span></code>/<code class="docutils literal notranslate"><span class="pre">--prompt-file</span></code>; the model defaults to
+<code class="docutils literal notranslate"><span class="pre">gpt-6.2-sol</span></code> and executor dispatches should use <code class="docutils literal notranslate"><span class="pre">--effort</span> <span class="pre">high</span></code> (reserving
+<code class="docutils literal notranslate"><span class="pre">xhigh</span></code> for open-ended root-cause debugging). A codex job must write
+<code class="docutils literal notranslate"><span class="pre">result.json</span></code> in its job directory (see <a class="reference internal" href="roles.html"><span class="std std-doc">roles</span></a>) or it is recorded
+as failed.</p></li>
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">--kind</span> <span class="pre">command</span></code> for deterministic runs that need no edits, including
+<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">profile</span> <span class="pre">capture</span></code>, <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">kernel</span> <span class="pre">trace</span></code>, and existing harnesses under
+<code class="docutils literal notranslate"><span class="pre">DIR/benchmark/</span></code> or <code class="docutils literal notranslate"><span class="pre">DIR/benchmark/kernels/</span></code> (<code class="docutils literal notranslate"><span class="pre">benchmark/benchmark.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">benchmark/numerics.py</span></code>, or SOTA harnesses). Pass the command’s argv after
+<code class="docutils literal notranslate"><span class="pre">--</span></code>, as in
+<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">dispatch</span> <span class="pre">--kind</span> <span class="pre">command</span> <span class="pre">--</span> <span class="pre">python</span> <span class="pre">benchmark/kernels/bench_op.py</span> <span class="pre">--out</span> <span class="pre">r.json</span></code>.</p></li>
+</ul>
+<section id="work-directory-script-layout">
+<h3>Work-directory script layout<a class="headerlink" href="#work-directory-script-layout" title="Link to this heading">#</a></h3>
+<p>Keep the top level of <code class="docutils literal notranslate"><span class="pre">DIR/</span></code> limited to <code class="docutils literal notranslate"><span class="pre">README.md</span></code>, an optional top-level
+entrypoint (<code class="docutils literal notranslate"><span class="pre">compile.py</span></code>), and curated subdirectories:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DIR/benchmark/</span></code> — end-to-end measurement harnesses (<code class="docutils literal notranslate"><span class="pre">benchmark.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">measure_e2e.py</span></code>), SOTA end-to-end and per-operator harnesses
+(<code class="docutils literal notranslate"><span class="pre">benchmark_sota*.py</span></code>, <code class="docutils literal notranslate"><span class="pre">sota_per_op*.py</span></code>), <code class="docutils literal notranslate"><span class="pre">numerics.py</span></code>, and prompt/reference
+token fixtures (<code class="docutils literal notranslate"><span class="pre">prompts.json</span></code>, <code class="docutils literal notranslate"><span class="pre">reference_tokens.json</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DIR/benchmark/kernels/</span></code> — standalone per-operator microbenchmarks and parity
+scripts (<code class="docutils literal notranslate"><span class="pre">bench_&lt;kernel&gt;.py</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DIR/&lt;mode&gt;/</span></code> (for example <code class="docutils literal notranslate"><span class="pre">DIR/mtp/</span></code>) — mode-specific multi-artifact builders,
+transactional numerics gates, and mode benchmarks (<code class="docutils literal notranslate"><span class="pre">build_mtp_suite.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">numerics_mtp.py</span></code>, <code class="docutils literal notranslate"><span class="pre">benchmark_mtp.py</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DIR/artifacts/</span></code> and <code class="docutils literal notranslate"><span class="pre">DIR/figures/</span></code> — tool-published lightweight checkpoints
+(<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">artifact</span> <span class="pre">publish</span></code>) and derived figures (<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">figures</span> <span class="pre">publish</span></code>).
+Keep Python checkpoints, generated kernels, and figure JSON in the local
+publication. Keep the rendered SVGs with the versioned report.</p></li>
+</ul>
+<p>Never dump <code class="docutils literal notranslate"><span class="pre">bench_*.py</span></code>, <code class="docutils literal notranslate"><span class="pre">benchmark*.py</span></code>, <code class="docutils literal notranslate"><span class="pre">numerics*.py</span></code>, or <code class="docutils literal notranslate"><span class="pre">sota_*.py</span></code> flat
+into the root of <code class="docutils literal notranslate"><span class="pre">DIR/</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--gpu</span> <span class="pre">auto</span></code> leases free cards matching the task device; <code class="docutils literal notranslate"><span class="pre">--gpus</span> <span class="pre">N</span></code> requests
+more than one. <code class="docutils literal notranslate"><span class="pre">--timeout</span></code> kills a job that overruns. <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">wait</span> <span class="pre">--any</span></code> blocks
+until the first job ends and wakes you — run it in the background and end your
+turn. <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">devices</span></code> shows cards, free/busy state, and whether each matches the
+task device. <code class="docutils literal notranslate"><span class="pre">max_parallel_jobs</span></code> bounds running jobs.</p>
+<p>Dispatched workers execute their assigned task and write
+<code class="docutils literal notranslate"><span class="pre">$FLAGMEGA_JOB_DIR/result.json</span></code>. They can use <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">profile</span> <span class="pre">capture</span></code>,
+<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">kernel</span> <span class="pre">trace</span></code>, and <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">devices</span></code>. The orchestrator can cancel a job with
+<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">job</span> <span class="pre">cancel</span> <span class="pre">&lt;job-id&gt;</span> <span class="pre">--reason</span> <span class="pre">&quot;&lt;reason&gt;&quot;</span></code>.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">wait</span> <span class="pre">--any</span> <span class="pre">--follow-state</span></code> to wait through a gap between jobs.
+<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">wait</span> <span class="pre">--since-revision</span> <span class="pre">&lt;revision&gt;</span></code> lets a session observe the next state
+change while the run is idle. When another live session holds the orchestrator
+lease, <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">brief</span></code> identifies it. Use <code class="docutils literal notranslate"><span class="pre">--takeover</span></code> on <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">brief</span></code> or <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">wait</span></code>
+to claim the lease.</p>
+<p>An S2 plan can pin a previously verified per-operator SOTA for the same kernel
+by measurement ID in its <code class="docutils literal notranslate"><span class="pre">sota</span></code> field. An inline S2 SOTA measurement can cite
+the succeeded benchmark job from the earlier loop.</p>
+</section>
+<section id="mandatory-fast-iteration-discipline-kernel-loops">
+<h3>Mandatory Fast-Iteration Discipline (<code class="docutils literal notranslate"><span class="pre">KERNEL_LOOPS</span></code>)<a class="headerlink" href="#mandatory-fast-iteration-discipline-kernel-loops" title="Link to this heading">#</a></h3>
+<p>To prevent multi-hour single-kernel turns while keeping every verification gate
+100% intact:</p>
+<ol class="arabic simple">
+<li><p><strong>Parallel Isolated Worktrees (<code class="docutils literal notranslate"><span class="pre">--worktree</span></code>)</strong>: When <code class="docutils literal notranslate"><span class="pre">max_parallel_jobs</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code>
+and multiple task GPUs are free, run independent kernel small loops in
+parallel across isolated <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">worktree</span></code> checkouts (<code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">dispatch</span> <span class="pre">--worktree</span> <span class="pre">&lt;wt&gt;</span> <span class="pre">--gpu</span> <span class="pre">auto</span> <span class="pre">--effort</span> <span class="pre">high</span> <span class="pre">...</span></code>), ensuring <code class="docutils literal notranslate"><span class="pre">&lt;wt&gt;/src</span></code> precedes the main
+checkout on <code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code>. Merge verified kernel diffs once at <code class="docutils literal notranslate"><span class="pre">INTEGRATE</span></code>.</p></li>
+<li><p><strong>Standalone GPU Parity &amp; Micro-Bench First — Full-Model Build Once</strong>:
+Validate standalone operator numerical parity (<code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">1e-5</span></code> vs reference/SIMT)
+and run standalone micro-benchmark geometry sweeps (<code class="docutils literal notranslate"><span class="pre">tile</span> <span class="pre">/</span> <span class="pre">warps</span> <span class="pre">/</span> <span class="pre">maxnreg</span></code>,
+zero spills) in seconds <em>before</em> building a full-model executable artifact.
+Build the full-model executable <strong>once</strong> for the winning configuration.</p></li>
+<li><p><strong>Reuse <code class="docutils literal notranslate"><span class="pre">rdata</span></code>, Integrity, and Triton Cubin Caches</strong>: Do not pass
+<code class="docutils literal notranslate"><span class="pre">--no-rdata-cache</span></code> unless debugging weight-packing layout itself. Reuse the
+job’s <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_OPT_RDATA_CACHE_DIR</span></code> default or a shared <code class="docutils literal notranslate"><span class="pre">--rdata-cache-dir</span></code>,
+reuse <code class="docutils literal notranslate"><span class="pre">--checkpoint-integrity-report</span></code>, and pre-seed
+<code class="docutils literal notranslate"><span class="pre">$FLAGMEGA_JOB_DIR/triton-cache</span></code> (e.g. via <code class="docutils literal notranslate"><span class="pre">cp</span> <span class="pre">-al</span></code>) from a shared warmed
+cubin seed cache so unmodified background programs do not cold-compile.</p></li>
+<li><p><strong>Scoped Small-Loop Testing &amp; Conditional Heavy Profiling</strong>: Run targeted
+unit tests (<code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">5s</span></code> / affected modules only) during iteration, including
+intermediate multi-wave optimization jobs even while the run is in
+<code class="docutils literal notranslate"><span class="pre">INTEGRATE</span></code>. Run the full non-GPU CPU <code class="docutils literal notranslate"><span class="pre">pytest</span></code> suite <strong>once</strong> at final
+closure / handoff after the performance goal is met, and only if the final
+diff changes <code class="docutils literal notranslate"><span class="pre">src/flagmega/</span></code>. Jobs limited to <code class="docutils literal notranslate"><span class="pre">examples/</span></code> and intermediate
+<code class="docutils literal notranslate"><span class="pre">KERNEL_LOOPS</span></code> or multi-wave attempts must never re-run the full CPU suite.
+Do not re-measure baseline E2E inside <code class="docutils literal notranslate"><span class="pre">KERNEL_LOOPS</span></code>. Run
+heavy <code class="docutils literal notranslate"><span class="pre">ncu</span> <span class="pre">--set</span> <span class="pre">full</span></code> only when a kernel misses its target and needs
+hardware stall counters to guide the next attempt; keep <code class="docutils literal notranslate"><span class="pre">report.md</span></code> concise
+(<code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">100</span></code> lines of key tables and log paths).</p></li>
+</ol>
+</section>
+</section>
+<section id="gates-and-waivers">
+<h2>Gates and waivers<a class="headerlink" href="#gates-and-waivers" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">gate</span> <span class="pre">--stage</span> <span class="pre">s0|s1|s2|done</span></code> evaluates a stage without changing anything;
+<code class="docutils literal notranslate"><span class="pre">--record</span></code> stores the evaluation as a diagnostic. <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">gate</span> <span class="pre">--json</span></code> lists every
+check by id with its detail — typically <code class="docutils literal notranslate"><span class="pre">profile</span></code>, <code class="docutils literal notranslate"><span class="pre">baseline</span></code>, <code class="docutils literal notranslate"><span class="pre">best</span></code>,
+<code class="docutils literal notranslate"><span class="pre">e2e_ratio</span></code>, <code class="docutils literal notranslate"><span class="pre">kernels</span></code>, <code class="docutils literal notranslate"><span class="pre">plan</span></code>, <code class="docutils literal notranslate"><span class="pre">artifact</span></code>, <code class="docutils literal notranslate"><span class="pre">hardware</span></code>, <code class="docutils literal notranslate"><span class="pre">target</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">architecture</span></code>. The <code class="docutils literal notranslate"><span class="pre">best</span></code>, <code class="docutils literal notranslate"><span class="pre">artifact</span></code>, <code class="docutils literal notranslate"><span class="pre">hardware</span></code>, <code class="docutils literal notranslate"><span class="pre">generalization</span></code>,
+<code class="docutils literal notranslate"><span class="pre">architecture</span></code>, and <code class="docutils literal notranslate"><span class="pre">completion</span></code> checks are unwaivable.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">lint</span> <span class="pre">--json</span></code> from the edited checkout before a full-model build.
+The loop artifact receipt records architecture evidence alongside generalization.</p>
+<p>A waiver is granted only while the run is blocked, only for the gate of the
+paused phase, and only for named checks that are failing <em>now</em>:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>opt<span class="w"> </span>block<span class="w"> </span>--question<span class="w"> </span><span class="s2">&quot;accept the e2e gap?&quot;</span><span class="w"> </span>--option<span class="w"> </span><span class="s2">&quot;waive ratio&quot;</span><span class="w"> </span>--option<span class="w"> </span><span class="s2">&quot;keep working&quot;</span>
+flagmega<span class="w"> </span>opt<span class="w"> </span>waive<span class="w"> </span>--gate<span class="w"> </span>s1<span class="w"> </span>--check<span class="w"> </span>e2e_ratio<span class="w"> </span>--reason<span class="w"> </span><span class="s2">&quot;user accepts 93% of SOTA for this card&quot;</span>
+flagmega<span class="w"> </span>opt<span class="w"> </span>unblock<span class="w"> </span>--answer<span class="w"> </span><span class="s2">&quot;waive ratio&quot;</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--check</span> <span class="pre">kernels</span></code> covers only the kernel ids that were failing when it was
+granted; a new failing kernel reopens the gate.</p>
+<p>A missing kernel swimlane is not a gate check: it is waived only by the user’s
+answer at KERNEL_LOOPS, <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">unblock</span> <span class="pre">--answer</span> <span class="pre">...</span> <span class="pre">--waive-trace</span> <span class="pre">K</span></code>, which is
+scoped to the loop and to the accepted kernels that were missing a trace then.
+See <a class="reference internal" href="kernel-trace-method.html"><span class="std std-doc">kernel traces</span></a>.</p>
+</section>
+<section id="source-placement-and-verification">
+<h2>Source placement and verification<a class="headerlink" href="#source-placement-and-verification" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Layer</p></th>
+<th class="head"><p>Placement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>L0</p></td>
+<td><p>Storage and file integrity in <code class="docutils literal notranslate"><span class="pre">io/</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>L1</p></td>
+<td><p>Typed IR and generic patterns in <code class="docutils literal notranslate"><span class="pre">ir/</span></code> and <code class="docutils literal notranslate"><span class="pre">pattern_match/</span></code>. Extension protocols in <code class="docutils literal notranslate"><span class="pre">contracts/</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>L2</p></td>
+<td><p>Execution ABI in <code class="docutils literal notranslate"><span class="pre">abi/</span></code>. Reference implementations in <code class="docutils literal notranslate"><span class="pre">evaluator/providers/</span></code> and rewrite engines in <code class="docutils literal notranslate"><span class="pre">rules/</span></code> and <code class="docutils literal notranslate"><span class="pre">egraph/</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>L3</p></td>
+<td><p>Shared passes in <code class="docutils literal notranslate"><span class="pre">passes/</span></code> and stage contracts in <code class="docutils literal notranslate"><span class="pre">stages.py</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>L4</p></td>
+<td><p>Custom operators in <code class="docutils literal notranslate"><span class="pre">dialects/</span></code> (<code class="docutils literal notranslate"><span class="pre">dialects/hardware/&lt;vendor&gt;/&lt;arch&gt;/</span></code>). Target policies and passes in <code class="docutils literal notranslate"><span class="pre">targets/&lt;vendor&gt;/&lt;arch&gt;/</span></code> and <code class="docutils literal notranslate"><span class="pre">targets/&lt;vendor&gt;/passes/</span></code> registered via <code class="docutils literal notranslate"><span class="pre">TargetPipelineExtension</span></code>. Backend emission in <code class="docutils literal notranslate"><span class="pre">codegen/&lt;backend&gt;/</span></code> (platform templates under <code class="docutils literal notranslate"><span class="pre">platforms/&lt;vendor&gt;/&lt;arch&gt;/</span></code>, quantized renderers under <code class="docutils literal notranslate"><span class="pre">renderers/quantized/&lt;format&gt;/</span></code>, native CUDA assets under <code class="docutils literal notranslate"><span class="pre">codegen/triton/assets/cuda/&lt;vendor&gt;/&lt;arch&gt;/</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p>L5</p></td>
+<td><p>Runtime adapters in <code class="docutils literal notranslate"><span class="pre">runtime/backends/</span></code> (Triton runtime kernels under <code class="docutils literal notranslate"><span class="pre">runtime/backends/triton/kernels/{portable,&lt;vendor&gt;/&lt;arch&gt;}/</span></code>). Device launch knobs in <code class="docutils literal notranslate"><span class="pre">runtime/hal/&lt;vendor&gt;/</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>L6</p></td>
+<td><p>Host composition in <code class="docutils literal notranslate"><span class="pre">hosting/</span></code>. Application entry points and gates in <code class="docutils literal notranslate"><span class="pre">compiler.py</span></code>, <code class="docutils literal notranslate"><span class="pre">cli.py</span></code>, <code class="docutils literal notranslate"><span class="pre">optimize/</span></code>, and <code class="docutils literal notranslate"><span class="pre">lint/</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Keep hardware and backend dispatch out of core operators and generic stages.
+Follow the 5-axis taxonomy (<code class="docutils literal notranslate"><span class="pre">Layer</span> <span class="pre">×</span> <span class="pre">Role</span> <span class="pre">×</span> <span class="pre">Platform</span> <span class="pre">×</span> <span class="pre">OpCategory</span> <span class="pre">×</span> <span class="pre">DataType/Format</span></code>):
+no deprecated <code class="docutils literal notranslate"><span class="pre">corex</span></code>/<code class="docutils literal notranslate"><span class="pre">ascend_910</span></code> paths, no redundant role/platform affixes, verb-first
+pass/rule filenames, and at most 20 direct <code class="docutils literal notranslate"><span class="pre">.py</span></code> files per non-op-enum directory.
+Write one Python statement per line. Run <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">lint</span> <span class="pre">--json</span></code> (all 16 rules across
+<code class="docutils literal notranslate"><span class="pre">arch</span></code>, <code class="docutils literal notranslate"><span class="pre">taxonomy</span></code>, <code class="docutils literal notranslate"><span class="pre">static</span></code>, and <code class="docutils literal notranslate"><span class="pre">style</span></code>) from the updated checkout before a full-model
+build, and regenerate stubs with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/generate_op_stubs.py</span> <span class="pre">--write</span></code> after
+changing operator definitions.</p>
+</section>
+<section id="stopping-and-done-closure">
+<h2>Stopping and <code class="docutils literal notranslate"><span class="pre">DONE</span></code> closure<a class="headerlink" href="#stopping-and-done-closure" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">finish</span> <span class="pre">--reason</span> <span class="pre">&quot;&lt;what</span> <span class="pre">the</span> <span class="pre">user</span> <span class="pre">decided&gt;&quot;</span></code> stops the run and records
+<code class="docutils literal notranslate"><span class="pre">stop_kind:</span> <span class="pre">manual</span></code>; a gate verdict is not a reason. The run also stops on the
+task’s target, three consecutive no-gain loops, or budget.</p>
+<p>Before finishing a completed (<code class="docutils literal notranslate"><span class="pre">s2_done</span></code> / <code class="docutils literal notranslate"><span class="pre">s2_stalled</span></code> / <code class="docutils literal notranslate"><span class="pre">s2_budget</span></code>) run in <code class="docutils literal notranslate"><span class="pre">DONE</span></code>:</p>
+<ol class="arabic simple">
+<li><p><strong>Profile the final winning artifact</strong> if the closing loop produced a new
+<code class="docutils literal notranslate"><span class="pre">best</span></code> digest (<code class="docutils literal notranslate"><span class="pre">profile.artifact_sha256</span> <span class="pre">!=</span> <span class="pre">best.artifact_sha256</span></code>): dispatch a
+<code class="docutils literal notranslate"><span class="pre">--kind</span> <span class="pre">command</span></code> job running <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">profile</span> <span class="pre">capture</span> <span class="pre">--artifact</span> <span class="pre">&lt;best&gt;</span> <span class="pre">--input</span> <span class="pre">&lt;input.pt&gt;</span></code>, then record it with <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">profile</span> <span class="pre">--file</span> <span class="pre">&lt;profile.json&gt;</span> <span class="pre">--job</span> <span class="pre">&lt;job&gt;</span></code> so <code class="docutils literal notranslate"><span class="pre">graph-trace.svg</span></code> and <code class="docutils literal notranslate"><span class="pre">operator-latency.svg</span></code>
+describe the final build rather than the previous loop’s baseline.</p></li>
+<li><p><strong>Publish lightweight reviewable artifacts</strong>: run
+<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">artifact</span> <span class="pre">publish</span></code> (adding <code class="docutils literal notranslate"><span class="pre">--subdir</span> <span class="pre">&lt;name&gt;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">--stage-checkpoint</span> <span class="pre">&lt;stage&gt;=&lt;path.py&gt;</span></code> for multi-artifact suites) so
+<code class="docutils literal notranslate"><span class="pre">DIR/artifacts/</span></code> holds up-to-date IR/TIR checkpoints and
+<code class="docutils literal notranslate"><span class="pre">generated_kernels.py</span></code> pinned in <code class="docutils literal notranslate"><span class="pre">published.json</span></code>, with no <code class="docutils literal notranslate"><span class="pre">.bin</span></code> weights,
+<code class="docutils literal notranslate"><span class="pre">.gitkeep</span></code>, or <code class="docutils literal notranslate"><span class="pre">__pycache__</span></code>.</p></li>
+<li><p><strong>Record the report and clean published figures</strong>: run
+<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">report</span> <span class="pre">--file</span> <span class="pre">README.md</span></code>, which records the report sha256,
+rebuilds <code class="docutils literal notranslate"><span class="pre">.local/optimize/figures/</span></code>, cleans and re-publishes <code class="docutils literal notranslate"><span class="pre">DIR/figures/</span></code>
+to a single state snapshot, and validates every embedded <code class="docutils literal notranslate"><span class="pre">figures/*.svg</span></code> link.</p></li>
+<li><p><strong>Verify the <code class="docutils literal notranslate"><span class="pre">done</span></code> gate</strong>: <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">gate</span> <span class="pre">--stage</span> <span class="pre">done</span> <span class="pre">--json</span></code> checks
+<code class="docutils literal notranslate"><span class="pre">s2_gate</span></code>, <code class="docutils literal notranslate"><span class="pre">final_profile</span></code>, <code class="docutils literal notranslate"><span class="pre">published_artifacts</span></code>, and <code class="docutils literal notranslate"><span class="pre">report</span></code> (file hash +
+figure bundle provenance).</p></li>
+</ol>
+</section>
+<section id="commands-at-a-glance">
+<h2>Commands at a glance<a class="headerlink" href="#commands-at-a-glance" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>opt<span class="w"> </span>init<span class="w"> </span><span class="o">[</span>--answers<span class="w"> </span>@answers.json<span class="o">]</span><span class="w"> </span><span class="o">[</span>--apply<span class="o">]</span>
+flagmega<span class="w"> </span>opt<span class="w"> </span>brief<span class="w"> </span><span class="p">|</span><span class="w"> </span>status<span class="w"> </span><span class="o">[</span>--json<span class="o">]</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>check<span class="w"> </span>--action<span class="w"> </span>&lt;a&gt;<span class="w"> </span>--payload<span class="w"> </span>&lt;json&gt;
+flagmega<span class="w"> </span>opt<span class="w"> </span>measure<span class="w"> </span>--kind<span class="w"> </span>baseline<span class="p">|</span>sota_e2e<span class="p">|</span>candidate<span class="p">|</span>sota_per_op<span class="p">|</span>kernel_result<span class="w"> </span>...
+flagmega<span class="w"> </span>opt<span class="w"> </span>start<span class="w"> </span><span class="p">|</span><span class="w"> </span>loop<span class="w"> </span>start<span class="p">|</span>advance<span class="p">|</span>attempt<span class="p">|</span>replan<span class="p">|</span>artifact<span class="p">|</span>close
+flagmega<span class="w"> </span>opt<span class="w"> </span>profile<span class="w"> </span>capture<span class="w"> </span>--artifact<span class="w"> </span>&lt;dir&gt;<span class="w"> </span>--input<span class="w"> </span>&lt;slot0.pt&gt;<span class="w">  </span><span class="c1"># repeat --input once per prepare() slot</span>
+flagmega<span class="w"> </span>opt<span class="w"> </span>profile<span class="w"> </span>--file<span class="w"> </span>&lt;profile.json&gt;<span class="w"> </span>--job<span class="w"> </span>&lt;job<span class="w"> </span>id&gt;
+flagmega<span class="w"> </span>opt<span class="w"> </span>kernel<span class="w"> </span>trace<span class="w"> </span>--kernel<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--artifact<span class="w"> </span>&lt;dir&gt;<span class="w"> </span>--input<span class="w"> </span>&lt;slot0.pt&gt;<span class="w">  </span><span class="c1"># repeat --input once per prepare() slot</span>
+flagmega<span class="w"> </span>opt<span class="w"> </span>kernel<span class="w"> </span>record<span class="w"> </span>--file<span class="w"> </span>&lt;job&gt;/kernel-trace.json<span class="w"> </span>--job<span class="w"> </span>&lt;job<span class="w"> </span>id&gt;
+flagmega<span class="w"> </span>opt<span class="w"> </span>plan<span class="w"> </span>--file<span class="w"> </span>&lt;plan.json&gt;
+flagmega<span class="w"> </span>opt<span class="w"> </span>gate<span class="w"> </span>--stage<span class="w"> </span>&lt;s&gt;<span class="w"> </span><span class="o">[</span>--record<span class="o">]</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>decide<span class="w"> </span><span class="p">|</span><span class="w"> </span>block<span class="w"> </span><span class="p">|</span><span class="w"> </span>unblock<span class="w"> </span><span class="p">|</span><span class="w"> </span>waive
+flagmega<span class="w"> </span>opt<span class="w"> </span>verify-measurement<span class="w"> </span>--id<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--status<span class="w"> </span>verified<span class="p">|</span>disputed<span class="w"> </span><span class="o">[</span>--note<span class="w"> </span>...<span class="o">]</span>
+flagmega<span class="w"> </span>opt<span class="w"> </span>dispatch<span class="w"> </span>...<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nb">wait</span><span class="w"> </span><span class="o">[</span>--any<span class="o">]</span><span class="w"> </span><span class="o">[</span>--timeout<span class="w"> </span>s<span class="o">]</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>devices
+flagmega<span class="w"> </span>opt<span class="w"> </span>job<span class="w"> </span>record<span class="p">|</span>finish<span class="p">|</span>cancel<span class="w"> </span>...<span class="w"> </span><span class="p">|</span><span class="w"> </span>figures<span class="w"> </span>collect<span class="p">|</span>render<span class="p">|</span>publish<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifact<span class="w"> </span>publish<span class="w"> </span><span class="p">|</span><span class="w"> </span>finish<span class="w"> </span><span class="p">|</span><span class="w"> </span>report
+</pre></div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phases">Phases</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-big-loop">A big loop</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-plan-file">The plan file</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#jobs-fast-iteration-policy">Jobs &amp; Fast-Iteration Policy</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#work-directory-script-layout">Work-directory script layout</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mandatory-fast-iteration-discipline-kernel-loops">Mandatory Fast-Iteration Discipline (<code class="docutils literal notranslate"><span class="pre">KERNEL_LOOPS</span></code>)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gates-and-waivers">Gates and waivers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source-placement-and-verification">Source placement and verification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stopping-and-done-closure">Stopping and <code class="docutils literal notranslate"><span class="pre">DONE</span></code> closure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#commands-at-a-glance">Commands at a glance</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,973 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Qwen3.8 27B IQ4_XS — AMD RDNA (R9700 / gfx1201, W7900 / gfx1100)" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="examples/03-qwen3.8-27b/amd-rdna-iq4/README.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="FlagMega compiles the original IQ4_XS GGUF used by the RTX 5060 Ti example into one cooperative decode megakernel for the amd-gfx1201/ amd-gfx1100 targets. The megakernel covers all 64 layers (48 GDN, 16 gated full attention), the IQ4_XS output head and GPU greedy sampling. Weights stay packed IQ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="FlagMega compiles the original IQ4_XS GGUF used by the RTX 5060 Ti example into one cooperative decode megakernel for the amd-gfx1201/ amd-gfx1100 targets. The megakernel covers all 64 layers (48 GDN, 16 gated full attention), the IQ4_XS output head and GPU greedy sampling. Weights stay packed IQ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Qwen3.8 27B IQ4_XS — AMD RDNA (R9700 / gfx1201, W7900 / gfx1100) &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../../_static/tippy\examples\03-qwen3.8-27b\amd-rdna-iq4\README.219a49b4-968b-4ccd-92be-b9943dd42275.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/03-qwen3.8-27b/amd-rdna-iq4/README';</script>
+    <link rel="canonical" href="/examples/03-qwen3.8-27b/amd-rdna-iq4/README.html" />
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/examples/03-qwen3.8-27b/amd-rdna-iq4/README.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Qwen3.8 27B IQ4_XS — AMD RDNA (R9700 / gfx1201, W7900 / gfx1100)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#performance-batch-1-decode-rocm-7-2-4-one-gpu">Performance (batch 1 decode, ROCm 7.2.4, one GPU)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-makes-it-fast">What makes it fast</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#launch">Launch</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figures">Figures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness">Correctness</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproduce">Reproduce</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="qwen3-8-27b-iq4-xs-amd-rdna-r9700-gfx1201-w7900-gfx1100">
+<h1>Qwen3.8 27B IQ4_XS — AMD RDNA (R9700 / gfx1201, W7900 / gfx1100)<a class="headerlink" href="#qwen3-8-27b-iq4-xs-amd-rdna-r9700-gfx1201-w7900-gfx1100" title="Link to this heading">#</a></h1>
+<p>FlagMega compiles the original IQ4_XS GGUF used by the
+<a class="reference internal" href="../nvidia-rtx5060ti-iq4/README.html"><span class="std std-doc">RTX 5060 Ti example</span></a> into one cooperative decode
+megakernel for the <code class="docutils literal notranslate"><span class="pre">amd-gfx1201</span></code> / <code class="docutils literal notranslate"><span class="pre">amd-gfx1100</span></code> targets. The megakernel covers
+all 64 layers (48 GDN, 16 gated full attention), the IQ4_XS output head and GPU
+greedy sampling. Weights stay packed IQ4_XS from the IR to GPU memory.</p>
+<section id="performance-batch-1-decode-rocm-7-2-4-one-gpu">
+<h2>Performance (batch 1 decode, ROCm 7.2.4, one GPU)<a class="headerlink" href="#performance-batch-1-decode-rocm-7-2-4-one-gpu" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>GPU</p></th>
+<th class="head"><p>Workload</p></th>
+<th class="head text-right"><p>FlagMega</p></th>
+<th class="head text-right"><p>llama.cpp (HIP)</p></th>
+<th class="head text-right"><p>Speedup</p></th>
+<th class="head text-right"><p>Weight bandwidth</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Radeon AI PRO R9700 (gfx1201)</p></td>
+<td><p>Synthetic32</p></td>
+<td class="text-right"><p><strong>26.14 ms</strong> (38.25 tok/s)</p></td>
+<td class="text-right"><p>29.38 ms (34.03 tok/s)</p></td>
+<td class="text-right"><p><strong>1.12x</strong></p></td>
+<td class="text-right"><p>521 GB/s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Radeon AI PRO R9700 (gfx1201)</p></td>
+<td><p>Chinese64</p></td>
+<td class="text-right"><p><strong>26.14 ms</strong> (38.25 tok/s)</p></td>
+<td class="text-right"><p>29.39 ms (34.03 tok/s)</p></td>
+<td class="text-right"><p><strong>1.12x</strong></p></td>
+<td class="text-right"><p>521 GB/s</p></td>
+</tr>
+<tr class="row-even"><td><p>Radeon PRO W7900 (gfx1100)</p></td>
+<td><p>Synthetic32</p></td>
+<td class="text-right"><p><strong>25.63 ms</strong> (39.02 tok/s)</p></td>
+<td class="text-right"><p>29.41 ms (34.00 tok/s)</p></td>
+<td class="text-right"><p><strong>1.15x</strong></p></td>
+<td class="text-right"><p>531 GB/s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Radeon PRO W7900 (gfx1100)</p></td>
+<td><p>Chinese64</p></td>
+<td class="text-right"><p><strong>25.66 ms</strong> (38.97 tok/s)</p></td>
+<td class="text-right"><p>29.46 ms (33.94 tok/s)</p></td>
+<td class="text-right"><p><strong>1.15x</strong></p></td>
+<td class="text-right"><p>530 GB/s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>Measured with <code class="docutils literal notranslate"><span class="pre">benchmark.py</span> <span class="pre">--measurement</span> <span class="pre">host-token</span></code>: graph replay, GPU
+sampling and one token returned to the host per step, the same boundary as
+<code class="docutils literal notranslate"><span class="pre">llama_performance.py</span></code>.</p></li>
+<li><p>Three interleaved FlagMega / llama.cpp rounds of three repeats per workload
+(alternating which runs first); the table gives the median of the round medians.
+The local <code class="docutils literal notranslate"><span class="pre">figures/data/backend-comparison.json</span></code> records every run.
+ROCm 7.2.4, PyTorch 2.10.0+rocm7.2.4, FlagTree revision from
+<a class="reference internal" href="#../../../ci/flagtree-ref.txt"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">ci/flagtree-ref.txt</span></code></span></a>, measured 2026-12-05. rocm-smi
+reports performance level <code class="docutils literal notranslate"><span class="pre">auto</span></code> on both cards; these records were read on 2026-12-06,
+after the rounds (marked so per GPU in <code class="docutils literal notranslate"><span class="pre">figures/data</span></code>), not during them.</p></li>
+<li><p>Weight bandwidth = 13,611,666,080 bytes read per decode call / latency. The
+W7900 has inline VRAM ECC, which caps it at about 700 of its 864 GB/s.</p></li>
+<li><p>Starting point: the generic native GGUF GEMV took 257 ms (R9700) and 192 ms
+(W7900) per token.</p></li>
+</ul>
+</section>
+<section id="what-makes-it-fast">
+<h2>What makes it fast<a class="headerlink" href="#what-makes-it-fast" title="Link to this heading">#</a></h2>
+<p>The step effects below were measured while the optimizations were developed
+(flagos-ai/FlagTree#1498).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Optimization</p></th>
+<th class="head"><p>Where</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RDNA IQ4_XS / Q4_K GEMV templates: wide loads, <code class="docutils literal notranslate"><span class="pre">v_perm_b32</span></code> codebook lookup, one scale per 32-value group, one cross-thread reduction per tile</p></td>
+<td><p>both</p></td>
+<td><p>257 → 32 ms (R9700)</p></td>
+</tr>
+<tr class="row-odd"><td><p>q8_1 activations dotted with <code class="docutils literal notranslate"><span class="pre">v_dot4_i32_iu8</span></code> (llama.cpp MMVQ contract), quantized once per block into LDS</p></td>
+<td><p>both</p></td>
+<td><p>R9700 30.1 → 28.2 ms, W7900 34.3 → 28.4 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>Attention heads sharded over the mesh; GDN q/k norms and gates computed once per head</p></td>
+<td><p>both</p></td>
+<td><p>R9700 31.8 → 29.9 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>gate+up row tiles taken from an atomic tile queue, so slower blocks take fewer tiles</p></td>
+<td><p>both</p></td>
+<td><p>W7900 −1.1 ms, R9700 −0.3 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>8-row projection tiles with each row reduced within one wave</p></td>
+<td><p>both</p></td>
+<td><p>−0.3 to −0.4 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>Compiler: same-chip parameter reshards read as views; residual add fused with the next RMSNorm statistics</p></td>
+<td><p>both</p></td>
+<td><p>W7900 26.7 → 25.7 ms, R9700 26.6 → 26.3 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>64 KB <code class="docutils literal notranslate"><span class="pre">s_prefetch_data</span></code> of each weight during quantization; write-through GDN state stores</p></td>
+<td><p>gfx1201</p></td>
+<td><p>28.2 → 27.3 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pointers kept in SGPRs and 64-bit activation offsets (no <code class="docutils literal notranslate"><span class="pre">readfirstlane</span></code> waterfalls)</p></td>
+<td><p>gfx1100</p></td>
+<td><p>42.7 → 38.5 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>8x24 = 192-block mesh (128 blocks cannot saturate ECC GDDR6)</p></td>
+<td><p>gfx1100</p></td>
+<td><p>37.2 → 34.3 ms</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The example’s templates live in <code class="docutils literal notranslate"><span class="pre">agent_optimizations/templates/kernels/**/platforms/amd/</span></code>
+(arch-specific ones under <code class="docutils literal notranslate"><span class="pre">gfx1100/</span></code> and <code class="docutils literal notranslate"><span class="pre">gfx1201/</span></code>); the core templates only gain
+default-off hooks, so other targets render unchanged.</p>
+<p>Three target facts keep this megakernel fast on RDNA (all in <code class="docutils literal notranslate"><span class="pre">src/flagmega</span></code>):</p>
+<ul class="simple">
+<li><p>RDNA keeps Qwen3.8’s attention q/gate projection a block-scaled MatMul and
+does not form an interleaved projection, which has no RDNA kernel yet.</p></li>
+<li><p>The paged-attention partial issues its V tile after the QK score; issuing it
+before the score spills the megakernel.</p></li>
+<li><p>Per-block workspace frames are padded off the 4 KiB grid, so the blocks do not
+hit the same DRAM channels at once.</p></li>
+</ul>
+<section id="launch">
+<h3>Launch<a class="headerlink" href="#launch" title="Link to this heading">#</a></h3>
+<p>The megakernel uses 26.7 KB of LDS per block, and HIP’s cooperative-launch
+check budgets only 64 KB of LDS per WGP (RDNA has 128 KB), so HIP rejects the
+cooperative launch of the 8x16 / 8x24 grid. An ordinary launch keeps every block
+of the grid barrier resident only when no other kernel shares the GPU, which the
+runtime cannot enforce. FlagMega therefore launches the grid ordinarily only when
+the caller states that the device is exclusive with <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDNA_RESIDENT_LAUNCH=1</span></code>,
+and then still proves from the WGP’s real LDS and register limits that all blocks
+fit. The caller makes that statement: every GPU command below runs with
+<code class="docutils literal notranslate"><span class="pre">FLAGMEGA_RDNA_RESIDENT_LAUNCH=1</span></code> on an otherwise idle GPU, and the benchmark report records
+<code class="docutils literal notranslate"><span class="pre">&quot;launch_admission&quot;:</span> <span class="pre">&quot;rdna-resident&quot;</span></code> and the residency assumption. Without it, preparation fails with HIP’s rejection.</p>
+</section>
+</section>
+<section id="figures">
+<h2>Figures<a class="headerlink" href="#figures" title="Link to this heading">#</a></h2>
+<p>The figures follow the <code class="docutils literal notranslate"><span class="pre">flagmega-developer</span></code> figure contract: <code class="docutils literal notranslate"><span class="pre">figures/data/</span></code> holds the
+audited measurement summary (every run, with the SHA-256 of its benchmark report),
+<code class="docutils literal notranslate"><span class="pre">figures/sources/</span></code> the render inputs pinned to it and bound to the skill’s figure
+templates. From the repository root, <code class="docutils literal notranslate"><span class="pre">render_figures.py</span></code> rebuilds all three from the
+measurement directories of the “Reproduce” protocol (<code class="docutils literal notranslate"><span class="pre">fm-*</span></code> / <code class="docutils literal notranslate"><span class="pre">llama-*</span></code> per round) and
+the compiled artifacts’ <code class="docutils literal notranslate"><span class="pre">build.json</span></code>:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># $RUNS and $TRIALS as in &quot;Reproduce&quot; (steps 1-4 on both GPUs); each GPU&#39;s environment.json</span>
+<span class="c1"># is read from its runs directory.</span>
+python<span class="w"> </span>examples/03-qwen3.8-27b/amd-rdna-iq4/render_figures.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--runs<span class="w"> </span><span class="nv">gfx1201</span><span class="o">=</span><span class="nv">$RUNS</span>/gfx1201<span class="w"> </span>--runs<span class="w"> </span><span class="nv">gfx1100</span><span class="o">=</span><span class="nv">$RUNS</span>/gfx1100<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--build<span class="w"> </span><span class="nv">gfx1201</span><span class="o">=</span><span class="nv">$TRIALS</span>/gfx1201/build.json<span class="w"> </span>--build<span class="w"> </span><span class="nv">gfx1100</span><span class="o">=</span><span class="nv">$TRIALS</span>/gfx1100/build.json
+<span class="c1"># or re-render one figure from its pinned source:</span>
+python<span class="w"> </span>skills/flagmega-developer/scripts/render_workspace_figures.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>examples/03-qwen3.8-27b/amd-rdna-iq4/figures/sources/backend-comparison.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>examples/03-qwen3.8-27b/amd-rdna-iq4/figures/backend-comparison.svg
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Figure</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference download internal" download="" href="../../../_downloads/6f65569bc5e1a09393960324401be97d/backend-comparison.svg"><span class="xref download myst">backend-comparison.svg</span></a></p></td>
+<td><p>Decode throughput per GPU and workload, FlagMega and llama.cpp; bar = median of the round medians, interval = smallest to largest round median</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference download internal" download="" href="../../../_downloads/63d5fc7758b2cc8ab1308146b6c98aa1/graph-trace.svg"><span class="xref download myst">graph-trace.svg</span></a></p></td>
+<td><p>Pending: no per-operator capture of the RDNA megakernel exists yet (FlagMega’s TIR call trace records the NVIDIA globaltimer only)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference download internal" download="" href="../../../_downloads/e9b5d047f68c29a519bacfb7b52a9edc/operator-latency.svg"><span class="xref download myst">operator-latency.svg</span></a></p></td>
+<td><p>Pending, for the same reason</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><a href="../../../_images/backend-comparison.svg" data-lightbox="image-set">
+<img alt="Decode throughput" src="../../../_images/backend-comparison.svg" /></a>
+</p>
+</section>
+<section id="correctness">
+<h2>Correctness<a class="headerlink" href="#correctness" title="Link to this heading">#</a></h2>
+<p>Checked against llama.cpp HIP built from the same pinned commit, on the same GGUF and GPU:</p>
+<ul class="simple">
+<li><p><strong>Synthetic32</strong> (token 1, 32 steps): accepted on both cards. On the R9700 all
+32 tokens equal llama.cpp. On the W7900 the first 18 do; step 18 is a golden-logit
+near-tie (llama.cpp’s top two are 0.022 logits apart) where FlagMega emits
+llama.cpp’s second choice, after which the generations differ.</p></li>
+<li><p><strong>Chinese64</strong> (17-token prompt, 64 steps): accepted on both cards. Step 22 is a
+golden-logit near-tie that llama.cpp ranks 0.0003 (W7900) / 0.009 (R9700)
+logits apart, and FlagMega’s token is llama.cpp’s second choice.</p></li>
+<li><p><strong>Near-tie rule:</strong> <code class="docutils literal notranslate"><span class="pre">benchmark.py</span></code> accepts a first difference where llama.cpp’s
+top-1/top-2 margin is below <code class="docutils literal notranslate"><span class="pre">--near-tie-margin</span></code> (default 0.1) and FlagMega’s
+token is llama.cpp’s second choice. After that step the two contexts differ,
+so later tokens are not compared.</p></li>
+<li><p><strong>Accuracy</strong> (measured in flagos-ai/FlagTree#1498): against an fp64 one-step
+reference on the R9700, the logits max error is 0.19, against 0.22 for
+llama.cpp HIP; both have the same top-5.</p></li>
+</ul>
+</section>
+<section id="reproduce">
+<h2>Reproduce<a class="headerlink" href="#reproduce" title="Link to this heading">#</a></h2>
+<p>Run from the repository root. Install the AMD build of FlagTree with TLE (see the
+<a class="reference internal" href="#../../../docs/start/installation.md"><span class="xref myst">installation guide</span></a>) and ROCm PyTorch, then FlagMega
+with the GGUF extra:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>env<span class="w"> </span><span class="nv">FLAGTREE_BACKEND</span><span class="o">=</span>amd<span class="w"> </span><span class="nv">FLAGTREE_TLE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>/path/to/FlagTree
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">&#39;.[gguf]&#39;</span>
+
+<span class="nb">export</span><span class="w"> </span><span class="nv">EXAMPLE</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/examples/03-qwen3.8-27b/amd-rdna-iq4&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">LOCAL</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/.local&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CHECKPOINT</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/checkpoint/qwen3.8-27b-IQ4_XS-pure.gguf&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">TRITON_CACHE_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/triton-cache&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">ARCH</span><span class="o">=</span>gfx1201<span class="w">   </span><span class="c1"># gfx1100 on a W7900</span>
+<span class="c1"># State that this GPU runs nothing else (see &quot;Launch&quot;); without it HIP&#39;s rejection stands.</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGMEGA_RDNA_RESIDENT_LAUNCH</span><span class="o">=</span><span class="m">1</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/protocol/requirements.txt&quot;</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/protocol/download_checkpoint.py&quot;</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/checkpoint&quot;</span>
+
+<span class="c1"># 1. Compile (CPU only, about 1-2 min) and smoke-run four steps.</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/compile.py&quot;</span><span class="w"> </span>--checkpoint<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--arch<span class="w"> </span><span class="nv">$ARCH</span><span class="w"> </span>--trial<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/trials/</span><span class="nv">$ARCH</span><span class="s2">&quot;</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/run.py&quot;</span><span class="w"> </span>--artifact<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/trials/</span><span class="nv">$ARCH</span><span class="s2">/artifact&quot;</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">4</span>
+
+<span class="c1"># 2. Build the pinned llama.cpp (commit 4413a192410fad1f054e9216114087a3e01527a0) with HIP.</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">LLAMA_SOURCE</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/llama.cpp&quot;</span><span class="w"> </span><span class="nv">LLAMA_BUILD</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/llama-build-</span><span class="nv">$ARCH</span><span class="s2">&quot;</span>
+<span class="o">[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_SOURCE</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ggml-org/llama.cpp<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_SOURCE</span><span class="s2">&quot;</span>
+git<span class="w"> </span>-C<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_SOURCE</span><span class="s2">&quot;</span><span class="w"> </span>checkout<span class="w"> </span>4413a192410fad1f054e9216114087a3e01527a0
+cmake<span class="w"> </span>-S<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_SOURCE</span><span class="s2">&quot;</span><span class="w"> </span>-B<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_BUILD</span><span class="s2">&quot;</span><span class="w"> </span>-DGGML_HIP<span class="o">=</span>ON<span class="w"> </span>-DAMDGPU_TARGETS<span class="o">=</span><span class="nv">$ARCH</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span>-DGGML_NATIVE<span class="o">=</span>OFF<span class="w"> </span>-DLLAMA_BUILD_TESTS<span class="o">=</span>OFF<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DLLAMA_BUILD_EXAMPLES<span class="o">=</span>OFF<span class="w"> </span>-DLLAMA_BUILD_COMMON<span class="o">=</span>OFF
+cmake<span class="w"> </span>--build<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_BUILD</span><span class="s2">&quot;</span><span class="w"> </span>--target<span class="w"> </span>llama<span class="w"> </span>-j16
+
+<span class="c1"># 3. llama.cpp golden + performance, then FlagMega performance and correctness (Chinese64).</span>
+<span class="nv">PROMPT</span><span class="o">=</span><span class="s1">&#39;请用中文解释为什么量化模型的单 token decode 通常受显存带宽限制。&#39;</span>
+<span class="nv">LLAMA</span><span class="o">=</span><span class="s2">&quot;--arch </span><span class="nv">$ARCH</span><span class="s2"> --llama-source </span><span class="nv">$LLAMA_SOURCE</span><span class="s2"> --llama-build </span><span class="nv">$LLAMA_BUILD</span><span class="s2"> --checkpoint </span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span>
+<span class="c1"># Outputs go to a per-GPU directory: the golden generator requires fresh paths.</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">&quot;</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/llama_golden.py&quot;</span><span class="w"> </span><span class="nv">$LLAMA</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/golden-chinese64&quot;</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">64</span><span class="w"> </span>--prompt<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PROMPT</span><span class="s2">&quot;</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/llama_performance.py&quot;</span><span class="w"> </span><span class="nv">$LLAMA</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/llama-perf-chinese64&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--steps<span class="w"> </span><span class="m">64</span><span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span><span class="w"> </span>--prompt<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PROMPT</span><span class="s2">&quot;</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/benchmark.py&quot;</span><span class="w"> </span>--arch<span class="w"> </span><span class="nv">$ARCH</span><span class="w"> </span>--artifact<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/trials/</span><span class="nv">$ARCH</span><span class="s2">/artifact&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--llama-reference<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/golden-chinese64&quot;</span><span class="w"> </span>--independent-generation<span class="w"> </span>--golden-token-prefix<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--steps<span class="w"> </span><span class="m">64</span><span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span><span class="w"> </span>--measurement<span class="w"> </span>host-token<span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/flagmega-chinese64.json&quot;</span>
+</pre></div>
+</div>
+<p>For Synthetic32, use <code class="docutils literal notranslate"><span class="pre">--steps</span> <span class="pre">32</span> <span class="pre">--token-id</span> <span class="pre">1</span></code> instead of <code class="docutils literal notranslate"><span class="pre">--steps</span> <span class="pre">64</span> <span class="pre">--prompt</span> <span class="pre">...</span></code>.</p>
+<p>The measurements in the table and figures are matched rounds on each GPU, written in the
+layout <code class="docutils literal notranslate"><span class="pre">render_figures.py</span></code> reads (<code class="docutils literal notranslate"><span class="pre">fm-&lt;workload&gt;-r&lt;N&gt;.json</span></code>, <code class="docutils literal notranslate"><span class="pre">llama-&lt;workload&gt;-r&lt;N&gt;/</span></code>):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># 4. The Synthetic32 golden next to step 3&#39;s Chinese64 one, then three interleaved rounds.</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/llama_golden.py&quot;</span><span class="w"> </span><span class="nv">$LLAMA</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/golden-synthetic32&quot;</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">32</span><span class="w"> </span>--token-id<span class="w"> </span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">RUNS</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/runs&quot;</span><span class="w"> </span><span class="nv">TRIALS</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/trials&quot;</span>
+python<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$EXAMPLE</span><span class="s2">/measure_rounds.py&quot;</span><span class="w"> </span>--arch<span class="w"> </span><span class="nv">$ARCH</span><span class="w"> </span>--artifact<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$TRIALS</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/artifact&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--llama-source<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_SOURCE</span><span class="s2">&quot;</span><span class="w"> </span>--llama-build<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LLAMA_BUILD</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--golden-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$LOCAL</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">&quot;</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RUNS</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">&quot;</span>
+<span class="c1"># measure_rounds.py also writes $RUNS/$ARCH/environment.json: host, GPU, software and the</span>
+<span class="c1"># GPU&#39;s rocm-smi performance level, read when the rounds start.</span>
+<span class="c1"># Repeat steps 1-4 on the other GPU with ARCH=gfx1100; every output above is per architecture.</span>
+<span class="c1"># On two hosts, copy $RUNS/&lt;arch&gt; and $TRIALS/&lt;arch&gt;/build.json of each to the host that renders.</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">compile.py</span></code> runs the <code class="docutils literal notranslate"><span class="pre">flagmega</span></code> CLI with <code class="docutils literal notranslate"><span class="pre">--target</span> <span class="pre">amd-$ARCH</span></code>. <code class="docutils literal notranslate"><span class="pre">benchmark.py</span></code> reports ms/token, GB/s and
+whether the tokens are accepted against llama.cpp. Run GPU jobs one at a time, on
+an otherwise idle GPU, and alternate the FlagMega / llama.cpp order between rounds.
+On a multi-GPU host, check the <code class="docutils literal notranslate"><span class="pre">HIP_VISIBLE_DEVICES</span></code> index against the PCI bus,
+since it need not match the <code class="docutils literal notranslate"><span class="pre">rocm-smi</span></code> order.</p>
+<p>Compile options:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--q8-activations</span> <span class="pre">off</span></code>: floating-point activation GEMVs. With the default <code class="docutils literal notranslate"><span class="pre">on</span></code>,
+<code class="docutils literal notranslate"><span class="pre">compile.py</span></code> records the choice in the imported IR before compiling
+(<code class="docutils literal notranslate"><span class="pre">agent_optimizations/q8_ir.py</span></code>): every native IQ4_XS projection gets
+<code class="docutils literal notranslate"><span class="pre">activation_quantization='q8_1_rne'</span></code> and the module metadata gets the acceptance
+criteria checked below (see <a class="reference internal" href="#../../../docs/design/05-numerics-and-gates.md#activation-quantization"><span class="xref myst">numerical contracts</span></a>).
+The choice is part of the IR’s semantic hash, survives resume and is sealed in the
+artifact; the RDNA templates implement exactly the calls that carry it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--mesh</span> <span class="pre">8x16</span></code>: the gfx1100 target’s default mesh instead of 8x24.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">protocol/</span></code> holds the decode, llama.cpp golden and llama.cpp performance drivers
+shared by both targets (the RTX 5060 Ti tutorial’s protocol); the top-level
+scripts add the AMD labels, bandwidth and near-tie acceptance.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#performance-batch-1-decode-rocm-7-2-4-one-gpu">Performance (batch 1 decode, ROCm 7.2.4, one GPU)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-makes-it-fast">What makes it fast</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#launch">Launch</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figures">Figures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness">Correctness</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproduce">Reproduce</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

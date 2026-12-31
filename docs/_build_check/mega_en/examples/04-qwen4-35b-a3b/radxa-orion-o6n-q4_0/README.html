@@ -1,0 +1,973 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Qwen4-35B-A3B Q4_0 on Radxa Orion O6N (CIX CD8180) CPU" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/README.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Compile the Qwen4-35B-A3B Q4_0 graph to verified cpu-aarch64 C++ artifacts( cpu-worker/v1, int8 activations) and run them inside an unmodified llama.cpp process through the ggml-flagos cpu-aarch64 provider. llama.cpp owns the weights, KV cache and GDN state; FlagMega executes the compiled decode ..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Compile the Qwen4-35B-A3B Q4_0 graph to verified cpu-aarch64 C++ artifacts( cpu-worker/v1, int8 activations) and run them inside an unmodified llama.cpp process through the ggml-flagos cpu-aarch64 provider. llama.cpp owns the weights, KV cache and GDN state; FlagMega executes the compiled decode ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Qwen4-35B-A3B Q4_0 on Radxa Orion O6N (CIX CD8180) CPU &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../../_static/tippy\examples\04-qwen4-35b-a3b\radxa-orion-o6n-q4_0\README.155288b3-7503-4587-8efb-6e8cc44cf645.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/README';</script>
+    <link rel="canonical" href="/examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/README.html" />
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/README.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Qwen4-35B-A3B Q4_0 on Radxa Orion O6N (CIX CD8180) CPU</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-and-verify">Compile and verify</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run">Run</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#historical-performance">Historical performance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness">Correctness</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducibility">Reproducibility</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint">Checkpoint</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#llama-cpp-host-unmodified">llama.cpp host (unmodified)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ggml-flagos-provider-external-repository">ggml-flagos provider (external repository)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-runtime">FlagMega runtime</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-commands">Measurement commands</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy">Accuracy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-context">Measurement context</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limitations">Limitations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cix-p1-experimental-external-ggml-serving">CIX P1 Experimental External GGML Serving</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#download-artifacts">1. Download Artifacts</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-and-launch">2. Configure and Launch</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Limitations</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="qwen4-35b-a3b-q4-0-on-radxa-orion-o6n-cix-cd8180-cpu">
+<h1>Qwen4-35B-A3B Q4_0 on Radxa Orion O6N (CIX CD8180) CPU<a class="headerlink" href="#qwen4-35b-a3b-q4-0-on-radxa-orion-o6n-cix-cd8180-cpu" title="Link to this heading">#</a></h1>
+<p>Compile the Qwen4-35B-A3B Q4_0 graph to verified <code class="docutils literal notranslate"><span class="pre">cpu-aarch64</span></code> C++ artifacts
+(<code class="docutils literal notranslate"><span class="pre">cpu-worker/v1</span></code>, int8 activations) and run them inside an <strong>unmodified llama.cpp</strong>
+process through the ggml-flagos cpu-aarch64 provider. llama.cpp owns the weights,
+KV cache and GDN state; FlagMega executes the compiled decode and prefill programs.</p>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Radxa Orion O6N (CIX CD8180): 8× Cortex-A720 big cores &#64; 2.6 GHz, 30 GB RAM,
+NVMe ext4. Benchmarks pin the 8 big cores with <code class="docutils literal notranslate"><span class="pre">taskset</span> <span class="pre">-c</span> <span class="pre">0,1,6-11</span></code> and avoid
+the 4 Cortex-A520 little cores.</p></li>
+<li><p>clang-19 (<code class="docutils literal notranslate"><span class="pre">/usr/bin/clang++-19</span></code>, ships <code class="docutils literal notranslate"><span class="pre">omp.h</span></code> for <code class="docutils literal notranslate"><span class="pre">-fopenmp</span></code>). The build pins it
+automatically; override with <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_CPU_CXX</span></code>.</p></li>
+<li><p>FlagMega with the GGUF extra (or run from the source tree with <code class="docutils literal notranslate"><span class="pre">PYTHONPATH=src</span></code>).
+See the <a class="reference internal" href="#../../../docs/start/installation.md"><span class="xref myst">installation guide</span></a>.</p></li>
+<li><p>A Qwen4-35B-A3B-Q4_0.gguf (llama.cpp qwen4exp) checkpoint.</p></li>
+<li><p>External runtime dependencies, provisioned separately on the board (not in this
+repository): the llama.cpp <code class="docutils literal notranslate"><span class="pre">build-kai</span></code> bin dir (clang-19 + KleidiAI), the
+ggml-flagos provider <code class="docutils literal notranslate"><span class="pre">libggml-flagos.so</span></code>, and <code class="docutils literal notranslate"><span class="pre">libflagmega_rt.so</span></code> from the
+artifact build. The <a class="reference internal" href="#benchmark/benchmark.sh"><span class="xref myst">bench harness</span></a>
+header lists every path and environment variable.</p></li>
+</ul>
+</section>
+<section id="compile-and-verify">
+<h2>Compile and verify<a class="headerlink" href="#compile-and-verify" title="Link to this heading">#</a></h2>
+<p>Run from the repository root. Set <code class="docutils literal notranslate"><span class="pre">CHECKPOINT</span></code> to the GGUF and <code class="docutils literal notranslate"><span class="pre">OUT_ROOT</span></code> to the
+output directory. The default uses a 2,048-token context and the k15 fusion configuration
+(<code class="docutils literal notranslate"><span class="pre">--fused-hc-norm</span> <span class="pre">--ple-table-input</span></code>, int8 activations, 8 workers); pass <code class="docutils literal notranslate"><span class="pre">--no-fused-hc-norm</span></code> /
+<code class="docutils literal notranslate"><span class="pre">--no-ple-table-input</span></code> to build the unfused chain.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">CHECKPOINT</span><span class="o">=</span><span class="s2">&quot;/path/to/Qwen4-35B-A3B-Q4_0.gguf&quot;</span>
+<span class="nv">OUT_ROOT</span><span class="o">=</span><span class="s2">&quot;/path/to/artifacts&quot;</span>
+
+python3<span class="w"> </span>examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/compile.py<span class="w"> </span>--checkpoint<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">&quot;</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">compile.py</span></code> drives <a class="reference internal" href="#../../../scripts/arm_cpu/build_ggml.py"><span class="xref myst">scripts/arm_cpu/build_ggml.py</span></a>:
+it emits <code class="docutils literal notranslate"><span class="pre">OUT_ROOT/decode</span></code> and <code class="docutils literal notranslate"><span class="pre">OUT_ROOT/prefill{512,128,32,8}</span></code> artifacts sharing one
+readonly weight pool (18.74 GiB), plus <code class="docutils literal notranslate"><span class="pre">ggml-cpu.manifest</span></code> and <code class="docutils literal notranslate"><span class="pre">share.map</span></code>, then runs
+<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">verify</span></code> on every emitted artifact. Pass <code class="docutils literal notranslate"><span class="pre">--rdata-cache</span> <span class="pre">DIR</span></code> to
+reuse a packed weight cache across builds.</p>
+</section>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading">#</a></h2>
+<p>The provider loads the manifest inside llama-bench. With the external dependencies
+provisioned (see the harness header for <code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">PROVIDER</span></code>, <code class="docutils literal notranslate"><span class="pre">RT_LIB</span></code>, <code class="docutils literal notranslate"><span class="pre">GGUF</span></code>), run the
+fixed measurement protocol — 1 discarded pp512 warmup, then 3 rounds of pp512/tg128:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">GGUF</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">OUT</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">&quot;</span><span class="w"> </span>bash<span class="w"> </span>examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/benchmark/benchmark.sh
+</pre></div>
+</div>
+<p>For interactive text generation, point the same provider environment at llama-cli
+instead of llama-bench. The <a class="reference internal" href="#../../../docs/guides/benchmarking.md"><span class="xref myst">benchmark guide</span></a>
+explains the numerical gate and timing boundary.</p>
+</section>
+<section id="historical-performance">
+<h2>Historical performance<a class="headerlink" href="#historical-performance" title="Link to this heading">#</a></h2>
+<p><a href="../../../_images/comparison4.svg" data-lightbox="image-set">
+<img alt="Historical in-process pp512 and tg128 throughput on Radxa Orion O6N" src="../../../_images/comparison4.svg" /></a>
+</p>
+<p>The original PR reports these round summaries for eight Cortex-A720 cores on a
+pre-merge k15 build with a 4,096-token KV cache. Each FlagMega round used three
+repetitions after warmup. The boundary is synchronous in-process llama-bench
+throughput. The author reported a llama.cpp aggregate and pp512 dispersion.
+The raw repetitions and exact artifact build revision are unavailable.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Workload</p></th>
+<th class="head"><p>FlagMega, resident pool (tok/s)</p></th>
+<th class="head"><p>FlagMega, chunked A/B (tok/s)</p></th>
+<th class="head"><p>llama.cpp baseline (tok/s)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>tg128</p></td>
+<td><p>14.18 / 14.34 / 14.33</p></td>
+<td><p>14.28 / 14.30 / 14.31</p></td>
+<td><p>12.16</p></td>
+</tr>
+<tr class="row-odd"><td><p>pp512</p></td>
+<td><p>68.95 / 68.40 / 69.29</p></td>
+<td><p>65.95 / 66.16 / 65.51</p></td>
+<td><p>53.72 ± 0.83</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The resident-pool protocol kept the candidate’s 18.74 GiB rdata resident across
+rounds. The chunked A/B protocol cleared the counterpart’s rdata pages between
+blocks. The figure shows each protocol separately.</p>
+<p>Archived in-process llama-bench on eight Cortex-A720 cores, 4,096-token KV capacity, resident 18.74 GiB rdata pool. The current recipe uses a 2,048-token KV capacity.</p>
+<p>Speedup is N/A (historical summary).</p>
+<p>The <a class="reference internal" href="#figures/benchmark-summary.json"><span class="xref myst">archived summary</span></a> records the source and
+measurement environment. Its SHA-256 is <code class="docutils literal notranslate"><span class="pre">6a59ba8f1d133986262676a5592466d9d806204b3bd606e7faf1b3be901a7f41</span></code>.
+Render with Python and Matplotlib 3.10.8 from the repository root:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/benchmark/render_summary.py
+</pre></div>
+</div>
+</section>
+<section id="correctness">
+<h2>Correctness<a class="headerlink" href="#correctness" title="Link to this heading">#</a></h2>
+<p>The historical numerical gate reported that the k15 fusion was bit-for-bit identical to the unfused chain: a separate-process
+numerical gate (P3) compares logits and GDN recurrent state at steps 8/16/32 with
+<code class="docutils literal notranslate"><span class="pre">torch.equal</span></code>, alongside a k13 vs k15 A/B comparison.</p>
+</section>
+<section id="reproducibility">
+<h2>Reproducibility<a class="headerlink" href="#reproducibility" title="Link to this heading">#</a></h2>
+<p>The original PR reports the board measurements and identifies the source revisions below. The board snapshots under <code class="docutils literal notranslate"><span class="pre">~/clean/*</span></code> carry no <code class="docutils literal notranslate"><span class="pre">.git</span></code>, so the host and
+provider revisions were triangulated from build-tree <code class="docutils literal notranslate"><span class="pre">COMMIT</span></code> files, a full clone
+history, and per-file git-blob comparison — not <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">rev-parse</span></code> on the snapshot (which
+would fail). Paths below are the board layout; substitute your own.</p>
+<section id="checkpoint">
+<h3>Checkpoint<a class="headerlink" href="#checkpoint" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Qwen4-35B-A3B-Q4_0.gguf</span></code> (llama.cpp qwen4exp): <strong>32171284768 bytes</strong>, SHA-256
+<code class="docutils literal notranslate"><span class="pre">5e11353aa0d491b399c67f6a27faec40574f33d85c8c6359a3fe1951c541f196</span></code>.</p>
+</section>
+<section id="llama-cpp-host-unmodified">
+<h3>llama.cpp host (unmodified)<a class="headerlink" href="#llama-cpp-host-unmodified" title="Link to this heading">#</a></h3>
+<p>ggml-org/llama.cpp commit <code class="docutils literal notranslate"><span class="pre">d3178706c44cca43ac5f4c37b60715f9aa254938</span></code> (upstream tag
+<strong>b13186</strong>). Built with Debian clang <strong>19.1.7</strong>, <code class="docutils literal notranslate"><span class="pre">build-kai</span></code> <strong>Release</strong>,
+<code class="docutils literal notranslate"><span class="pre">GGML_CPU_KLEIDIAI=ON</span></code>, <code class="docutils literal notranslate"><span class="pre">GGML_NATIVE=ON</span></code>, KleidiAI <strong>v1.32.0</strong>, <code class="docutils literal notranslate"><span class="pre">LLAMA_CURL=OFF</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GGML_BLAS=OFF</span></code>. <code class="docutils literal notranslate"><span class="pre">GGML_CPU_ARM_ARCH</span></code> is left empty so ggml auto-detects the Cortex-A720
+features (dotprod/i8mm/bf16/SVE2).</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>cmake<span class="w"> </span>-S<span class="w"> </span>~/clean/llama.cpp-qwen4<span class="w"> </span>-B<span class="w"> </span>~/clean/llama.cpp-qwen4/build-kai<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span>-DCMAKE_C_COMPILER<span class="o">=</span>clang-19<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++-19<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DGGML_CPU_KLEIDIAI<span class="o">=</span>ON<span class="w"> </span>-DGGML_NATIVE<span class="o">=</span>ON<span class="w"> </span>-DLLAMA_CURL<span class="o">=</span>OFF<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DFETCHCONTENT_SOURCE_DIR_KLEIDIAI<span class="o">=</span>~/clean/kleidiai-v1.32.0/kleidiai-v1.32.0
+cmake<span class="w"> </span>--build<span class="w"> </span>~/clean/llama.cpp-qwen4/build-kai<span class="w"> </span>-j
+</pre></div>
+</div>
+<p>The snapshot’s embedded build-info reports <code class="docutils literal notranslate"><span class="pre">LLAMA_COMMIT=&quot;unknown&quot;</span></code> / build 0 only because
+<code class="docutils literal notranslate"><span class="pre">.git</span></code> was stripped; the build-tree <code class="docutils literal notranslate"><span class="pre">COMMIT</span></code> file and the full clone history pin b13186.</p>
+</section>
+<section id="ggml-flagos-provider-external-repository">
+<h3>ggml-flagos provider (external repository)<a class="headerlink" href="#ggml-flagos-provider-external-repository" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">github.com/liuyanjeankerr/ggml-flagos-aarch64</span></code>, branch <code class="docutils literal notranslate"><span class="pre">cpu-aarch64-squash</span></code>, commit
+<code class="docutils literal notranslate"><span class="pre">ed34d338dd37c5b82deb2cd56dd40ae1dc8c8310</span></code>. Its llama.cpp submodule gitlink pins
+<code class="docutils literal notranslate"><span class="pre">d3178706</span></code> (b13186) — the same host revision. The board’s <code class="docutils literal notranslate"><span class="pre">clean/ggml-flagos-fm</span></code>
+cpu-aarch64 provider and core sources (90 <code class="docutils literal notranslate"><span class="pre">.cpp</span></code>/<code class="docutils literal notranslate"><span class="pre">.h</span></code> files) are byte-identical to that
+commit (git-blob comparison); only the top-level <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code>/<code class="docutils literal notranslate"><span class="pre">README</span></code> carry local
+board build/doc adjustments, so the provider source is unchanged.</p>
+</section>
+<section id="flagmega-runtime">
+<h3>FlagMega runtime<a class="headerlink" href="#flagmega-runtime" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">libflagmega_rt.so</span></code> is built from this repository:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">CC</span><span class="o">=</span>clang-19<span class="w"> </span>bash<span class="w"> </span>src/flagmega/runtime/native/build.sh<span class="w"> </span>~/q4_0-real/pr33-libflagmega_rt.so
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">build.sh</span></code> compiles the API v3 runtime, including the prefill planner, KV helpers, and manifest reader, with
+<code class="docutils literal notranslate"><span class="pre">-O2</span> <span class="pre">-std=c11</span> <span class="pre">-Wall</span> <span class="pre">-Wextra</span> <span class="pre">-Werror</span> <span class="pre">-fPIC</span> <span class="pre">-shared</span> <span class="pre">-lm</span></code>.</p>
+</section>
+<section id="measurement-commands">
+<h3>Measurement commands<a class="headerlink" href="#measurement-commands" title="Link to this heading">#</a></h3>
+<p>The FlagMega run is the harness, which loads the provider inside llama-bench (provider
+environment from the <a class="reference internal" href="#benchmark/benchmark.sh"><span class="xref myst">harness header</span></a>):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">GGUF</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">OUT</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">&quot;</span><span class="w"> </span>bash<span class="w"> </span>examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/benchmark/benchmark.sh
+</pre></div>
+</div>
+<p>Its llama-bench invocation on the 8 big cores (<code class="docutils literal notranslate"><span class="pre">$B</span></code> = build-kai bin dir) is:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># pp512 (PLE_WILLNEED=1)</span>
+taskset<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span>,1,6-11<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$B</span><span class="s2">/llama-bench&quot;</span><span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$GGUF</span><span class="s2">&quot;</span><span class="w"> </span>-ngl<span class="w"> </span><span class="m">99</span><span class="w"> </span>-ot<span class="w"> </span><span class="s2">&quot;.*=FlagOS:CPU-AArch64:0&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-fa<span class="w"> </span>on<span class="w"> </span>-ctk<span class="w"> </span>bf16<span class="w"> </span>-ctv<span class="w"> </span>bf16<span class="w"> </span>-t<span class="w"> </span><span class="m">8</span><span class="w"> </span>-o<span class="w"> </span>md<span class="w"> </span>-r<span class="w"> </span><span class="m">3</span><span class="w"> </span>-p<span class="w"> </span><span class="m">512</span><span class="w"> </span>-n<span class="w"> </span><span class="m">0</span>
+<span class="c1"># tg128 (PLE_WILLNEED=0, FTT_CPU_TRACE=1)</span>
+taskset<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span>,1,6-11<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$B</span><span class="s2">/llama-bench&quot;</span><span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$GGUF</span><span class="s2">&quot;</span><span class="w"> </span>-ngl<span class="w"> </span><span class="m">99</span><span class="w"> </span>-ot<span class="w"> </span><span class="s2">&quot;.*=FlagOS:CPU-AArch64:0&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-fa<span class="w"> </span>on<span class="w"> </span>-ctk<span class="w"> </span>bf16<span class="w"> </span>-ctv<span class="w"> </span>bf16<span class="w"> </span>-t<span class="w"> </span><span class="m">8</span><span class="w"> </span>-o<span class="w"> </span>md<span class="w"> </span>-r<span class="w"> </span><span class="m">3</span><span class="w"> </span>-p<span class="w"> </span><span class="m">0</span><span class="w"> </span>-n<span class="w"> </span><span class="m">128</span>
+</pre></div>
+</div>
+<p>The <strong>llama.cpp baseline</strong> (12.16 tok/s tg128) is the same build-kai llama-bench on the
+same GGUF and 8 cores with the ggml-flagos provider <strong>not loaded</strong>: <code class="docutils literal notranslate"><span class="pre">GGML_BACKEND_PATH</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FLAGOS_CPU_AARCH64_FM_MANIFEST</span></code> and <code class="docutils literal notranslate"><span class="pre">FLAGOS_CPU_AARCH64_SHARE_MAP</span></code> unset and the FlagOS
+<code class="docutils literal notranslate"><span class="pre">-ot</span></code> override removed, so ggml’s own KleidiAI CPU backend executes the graph:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>taskset<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span>,1,6-11<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$B</span><span class="s2">/llama-bench&quot;</span><span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$GGUF</span><span class="s2">&quot;</span><span class="w"> </span>-ngl<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-fa<span class="w"> </span>on<span class="w"> </span>-ctk<span class="w"> </span>bf16<span class="w"> </span>-ctv<span class="w"> </span>bf16<span class="w"> </span>-t<span class="w"> </span><span class="m">8</span><span class="w"> </span>-o<span class="w"> </span>md<span class="w"> </span>-r<span class="w"> </span><span class="m">3</span><span class="w"> </span>-p<span class="w"> </span><span class="m">0</span><span class="w"> </span>-n<span class="w"> </span><span class="m">128</span>
+</pre></div>
+</div>
+</section>
+<section id="accuracy">
+<h3>Accuracy<a class="headerlink" href="#accuracy" title="Link to this heading">#</a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python3<span class="w"> </span>examples/04-qwen4-35b-a3b/radxa-orion-o6n-q4_0/validation/qwen4_probe.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--artifact<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/decode/artifact&quot;</span><span class="w"> </span>--gguf<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$GGUF</span><span class="s2">&quot;</span><span class="w"> </span>--tokens<span class="w"> </span><span class="m">1</span>,2,3<span class="w"> </span>--ref
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--ref</span></code> compares logits, argmax and top-5 against <code class="docutils literal notranslate"><span class="pre">qwen4_ref.py</span></code>, a float32 numpy oracle
+that dequantizes the GGUF weights and follows llama.cpp <code class="docutils literal notranslate"><span class="pre">src/models/qwen4exp.cpp</span></code>. The
+oracle uses dense attention, which is exact for the first <strong>2051 tokens</strong> of a sequence
+(where QSA selects every block); beyond that window QSA sparsifies and the dense oracle no
+longer applies. With int8 activations the greedy argmax matches the oracle at every probed
+step (the logits relative error reflects int8-vs-float32 quantization, not a token
+mismatch). The k15-vs-unfused bitwise gate (<code class="docutils literal notranslate"><span class="pre">torch.equal</span></code> at steps 8/16/32) under
+Correctness is the stricter same-precision check.</p>
+</section>
+<section id="measurement-context">
+<h3>Measurement context<a class="headerlink" href="#measurement-context" title="Link to this heading">#</a></h3>
+<p>The current build chain defaults to <code class="docutils literal notranslate"><span class="pre">--context</span> <span class="pre">2048</span></code>, which fits the dense
+attention path’s QSA budget. The historical runs used <code class="docutils literal notranslate"><span class="pre">--context</span> <span class="pre">4096</span></code> on a build
+from before the budget check. The current build requires a fresh board
+measurement at the supported capacity.</p>
+</section>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The measured boundary is llama-bench in-process with the ggml-flagos provider, not
+<code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">run</span></code> or <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">serve</span></code>; the provider and llama.cpp build are
+external repositories.</p></li>
+<li><p>Results are specific to the 8 Cortex-A720 big cores of the CIX CD8180. A different
+aarch64 core count or microarchitecture is a different result.</p></li>
+</ul>
+</section>
+<section id="cix-p1-experimental-external-ggml-serving">
+<h2>CIX P1 Experimental External GGML Serving<a class="headerlink" href="#cix-p1-experimental-external-ggml-serving" title="Link to this heading">#</a></h2>
+<p>This experimental setup serves Qwen4-35B-A3B on ARMv9 CIX P1 CPUs using an external <code class="docutils literal notranslate"><span class="pre">llama.cpp</span></code> server (<code class="docutils literal notranslate"><span class="pre">d3178706c44cca43ac5f4c37b60715f9aa254938</span></code>), an external GGML provider (<code class="docutils literal notranslate"><span class="pre">libggml-flagos.so</span></code> from <code class="docutils literal notranslate"><span class="pre">ggml-flagos-aarch64</span></code> <code class="docutils literal notranslate"><span class="pre">ed34d338dd37c5b82deb2cd56dd40ae1dc8c8310</span></code>), and <code class="docutils literal notranslate"><span class="pre">libflagmega_rt.so</span></code>.</p>
+<section id="download-artifacts">
+<h3>1. Download Artifacts<a class="headerlink" href="#download-artifacts" title="Link to this heading">#</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">armv9-cix-p1-q4-0</span></code> branch provides one decode program and four prefill programs for 8, 32, 128 and 512 tokens. They share packed weights. The provider reads PLE rows from the original GGUF.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">IMAGE</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/cix-p1-image&quot;</span>
+<span class="nv">GGUF</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/weights/Qwen4-35B-A3B-Q4_0.gguf&quot;</span>
+hf<span class="w"> </span>download<span class="w"> </span>FlagRelease/Qwen4-35B-A3B-FlagMega<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--revision<span class="w"> </span>f71d9994f3ab12e3763d71a8a1b97f36aea2d8b3<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--local-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$IMAGE</span><span class="s2">&quot;</span>
+
+hf<span class="w"> </span>download<span class="w"> </span>bartowski/Qwen4-35B-A3B-GGUF<span class="w"> </span>Qwen4-35B-A3B-Q4_0.gguf<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--local-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/weights&quot;</span><span class="w"> </span>--revision<span class="w"> </span>beca70cfdea28322e3ed11e224848936fb0ccfc6
+</pre></div>
+</div>
+</section>
+<section id="configure-and-launch">
+<h3>2. Configure and Launch<a class="headerlink" href="#configure-and-launch" title="Link to this heading">#</a></h3>
+<p>Ensure <code class="docutils literal notranslate"><span class="pre">IMAGE</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code> (directory containing <code class="docutils literal notranslate"><span class="pre">llama-server</span></code>), <code class="docutils literal notranslate"><span class="pre">PROVIDER</span></code> (<code class="docutils literal notranslate"><span class="pre">libggml-flagos.so</span></code>), <code class="docutils literal notranslate"><span class="pre">RT_LIB</span></code> (<code class="docutils literal notranslate"><span class="pre">libflagmega_rt.so</span></code>), and <code class="docutils literal notranslate"><span class="pre">GGUF</span></code> (<code class="docutils literal notranslate"><span class="pre">Qwen4-35B-A3B-Q4_0.gguf</span></code>) all use absolute paths, then export the variables and start serving pinned to cores <code class="docutils literal notranslate"><span class="pre">0,1,6-11</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">FLAGMEGA_ARM_SERVER</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$B</span><span class="s2">/llama-server&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">GGML_BACKEND_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PROVIDER</span><span class="s2">&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGMEGA_RT_LIBRARY</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$RT_LIB</span><span class="s2">&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGMEGA_ARM_GGUF</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$GGUF</span><span class="s2">&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLAGMEGA_ARM_MANIFEST_SHA256</span><span class="o">=</span>16693fcf81993ac6edc62c3b20ee50ab575f44092a6b1aa5e73fee39d2a9f0a2
+
+python<span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$IMAGE</span><span class="s2">&quot;</span><span class="w"> </span>--json
+
+taskset<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span>,1,6-11<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>serve<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$IMAGE</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>armv9-cix-p1-q4-0<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hardware<span class="w"> </span>armv9-cix-p1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--device<span class="w"> </span>cpu<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--preload<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-c<span class="w"> </span><span class="m">2048</span>
+</pre></div>
+</div>
+<p>The compiled context holds up to 2048 tokens. <code class="docutils literal notranslate"><span class="pre">-c</span></code> can request a smaller context, and
+omitting it selects the compiled capacity.</p>
+<p>Verify inference against <code class="docutils literal notranslate"><span class="pre">/api/generate</span></code> on default port <code class="docutils literal notranslate"><span class="pre">11434</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>http://127.0.0.1:11434/api/generate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;model&quot;:&quot;armv9-cix-p1-q4-0&quot;,&quot;prompt&quot;:&quot;Hello&quot;,&quot;stream&quot;:false}&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="id1">
+<h3>Limitations<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<p>Use trusted binaries and keep the manifest digest pinned. FlagMega checks the original GGUF, the shared image and the program files before starting the provider. Serving by repository ID alone is still unsupported. Numerical parity across backends remains under evaluation.</p>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-and-verify">Compile and verify</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run">Run</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#historical-performance">Historical performance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#correctness">Correctness</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducibility">Reproducibility</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint">Checkpoint</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#llama-cpp-host-unmodified">llama.cpp host (unmodified)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ggml-flagos-provider-external-repository">ggml-flagos provider (external repository)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-runtime">FlagMega runtime</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-commands">Measurement commands</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy">Accuracy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-context">Measurement context</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limitations">Limitations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cix-p1-experimental-external-ggml-serving">CIX P1 Experimental External GGML Serving</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#download-artifacts">1. Download Artifacts</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-and-launch">2. Configure and Launch</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Limitations</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

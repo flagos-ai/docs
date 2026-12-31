@@ -1,0 +1,960 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Import" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="guides/import.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Import turns a checkpoint into typed Python IR. It is the only stage that reads model weights, and the only place where a source-runtime numerical profile is chosen. What a checkpoint can be:,,, Format, How it is passed, Extra,,, safetensors directory,--model /path/to/model-dir(contains config.js..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Import turns a checkpoint into typed Python IR. It is the only stage that reads model weights, and the only place where a source-runtime numerical profile is chosen. What a checkpoint can be:,,, Format, How it is passed, Extra,,, safetensors directory,--model /path/to/model-dir(contains config.js..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Import &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy\guides\import.ba52d0e9-50a2-4106-8c61-d67b422a7845.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guides/import';</script>
+    <link rel="canonical" href="/guides/import.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Edit and resume" href="edit-and-resume.html" />
+    <link rel="prev" title="Your first model" href="../start/first-model.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/guides/import.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Import</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-checkpoint-can-be">What a checkpoint can be</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-families">Supported families</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whole-model-or-one-layer">Whole model or one layer</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-decoder-shapes">Dynamic decoder shapes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text-to-image-components">Text-to-image components</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-profile">Numerical profile</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#integrity-reports">Integrity reports</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-import-writes">What import writes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#common-failures">Common failures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="import">
+<h1>Import<a class="headerlink" href="#import" title="Link to this heading">#</a></h1>
+<p>Import turns a checkpoint into typed Python IR. It is the only stage that reads model
+weights, and the only place where a source-runtime numerical profile is chosen.</p>
+<section id="what-a-checkpoint-can-be">
+<h2>What a checkpoint can be<a class="headerlink" href="#what-a-checkpoint-can-be" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Format</p></th>
+<th class="head"><p>How it is passed</p></th>
+<th class="head"><p>Extra</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">safetensors</span></code> directory</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--model</span> <span class="pre">/path/to/model-dir</span></code> (contains <code class="docutils literal notranslate"><span class="pre">config.json</span></code> and weights)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.[safetensors]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Single <code class="docutils literal notranslate"><span class="pre">safetensors</span></code> component</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--model</span> <span class="pre">/path/to/component.safetensors</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.[safetensors]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>GGUF file</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--model</span> <span class="pre">/path/to/model.gguf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.[gguf]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The importer reads <code class="docutils literal notranslate"><span class="pre">config.json</span></code> for directory checkpoints and GGUF metadata for GGUF files.
+It resolves the model family from <code class="docutils literal notranslate"><span class="pre">architectures</span></code> and <code class="docutils literal notranslate"><span class="pre">model_type</span></code>; there is no <code class="docutils literal notranslate"><span class="pre">--arch</span></code>
+flag. Configless ComfyUI component files are recognized by tensor keys.</p>
+<p>For a split Qwen4 checkpoint, pass the first <code class="docutils literal notranslate"><span class="pre">.gguf</span></code> shard as <code class="docutils literal notranslate"><span class="pre">--model</span></code> and keep the
+remaining numbered shards in the same directory. FlagMega verifies the split order from GGUF metadata.</p>
+<p>For Qwen4 checkpoints with a separate per-layer embedding (PLE) table, FlagMega looks in
+the same directory for <code class="docutils literal notranslate"><span class="pre">ple-&lt;model&gt;.gguf</span></code> or <code class="docutils literal notranslate"><span class="pre">ple-&lt;model&gt;-&lt;quant&gt;.gguf</span></code>. <code class="docutils literal notranslate"><span class="pre">&lt;model&gt;</span></code> is the backbone
+filename stem with the shard numbering and quantization suffix removed. For example,
+<code class="docutils literal notranslate"><span class="pre">Model-IQ4_XS-00001-of-00003.gguf</span></code> prefers <code class="docutils literal notranslate"><span class="pre">ple-Model-IQ4_NL.gguf</span></code>, the legacy pairing.
+FlagMega next checks for a sidecar with the same quantization suffix as the backbone.
+If neither preferred file exists, FlagMega uses a single matching sidecar and reports an
+error when there are multiple matches or no matches. PLE tables support <code class="docutils literal notranslate"><span class="pre">IQ4_NL</span></code>, <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> packed rows.</p>
+<p>The Qwen4 and Qwen3.5 dense importers accept <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> and <code class="docutils literal notranslate"><span class="pre">Q8_0</span></code> GGUF weights for
+embeddings and projections. Torch evaluation can decode both formats in the imported IR.
+Triton code generation rejects <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> embeddings and matmuls.</p>
+<p>The decode graph quantizes activations in 32-element Q8_1 groups for the native IQ4_XS,
+Q4_K, Q5_K, and Q6_K projections. The executable stores the weights in their GGUF encodings.
+IQ4_XS projections retain FP32 activation scales. Q5_K projections use the DS4 layout,
+which stores two independently rounded FP16 fields for the activation scale and group sum.
+The decoder activations and recurrent convolution state are FP32. The attention K/V cache is FP16.</p>
+</section>
+<section id="supported-families">
+<h2>Supported families<a class="headerlink" href="#supported-families" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Family</p></th>
+<th class="head"><p>Importer</p></th>
+<th class="head"><p>Config keys</p></th>
+<th class="head"><p>Entries</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Llama 3.x</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">llama3</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LlamaForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">llama</span></code></p></td>
+<td><p>Ragged <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Qwen3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3ForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3</span></code></p></td>
+<td><p>Ragged <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Qwen3.5 dense</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3.5</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3_5ForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3_5</span></code></p></td>
+<td><p>Ragged <code class="docutils literal notranslate"><span class="pre">main</span></code>, optional NextN <code class="docutils literal notranslate"><span class="pre">mtp_draft</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Qwen3.5 / Qwen3.8 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3.5_moe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForConditionalGeneration</span></code>, <code class="docutils literal notranslate"><span class="pre">Qwen3_5MoeForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3_5_moe</span></code></p></td>
+<td><p>Ragged <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Qwen4 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen4_moe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen4MoeForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen4_moe</span></code> / GGUF <code class="docutils literal notranslate"><span class="pre">qwen4exp</span></code></p></td>
+<td><p>Single-token <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>GLM5 MoE</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">glm5_moe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Glm5NextForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">glm5_next_text</span></code></p></td>
+<td><p>Single-token <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Qwen3-VL text conditioning</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen3_vl</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Qwen3VLForConditionalGeneration</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen3_vl</span></code></p></td>
+<td><p>Dynamic <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Qwen Image 2.1 transformer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen_image_21_dit</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QwenImage21Transformer2DModel</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen_image_21_dit</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">encode_condition</span></code>, <code class="docutils literal notranslate"><span class="pre">denoise_step</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Qwen Image 2.1 RGBA decoder</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qwen_image_21_vae</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AutoencoderKLQwenImage21</span></code> / <code class="docutils literal notranslate"><span class="pre">qwen_image_21_vae</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>DFlash</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dflash</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DFlashForCausalLM</span></code> / <code class="docutils literal notranslate"><span class="pre">dflash</span></code></p></td>
+<td><p>Checkpoint import plan</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Dispatch must be unique. Two matching specs raise <code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code>; no match
+raises <code class="docutils literal notranslate"><span class="pre">FlagMega</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...</span> <span class="pre">importer</span> <span class="pre">for</span> <span class="pre">architectures=...</span></code>.</p>
+<p>On <code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code>, Qwen Image 2.1 executes all four compiled phases through the generated
+Triton programs. Prefill uses native NVFP4 quantization and GEMMs. For up to 128 query tokens,
+sequence attention keeps softmax probabilities and value accumulation in FP32.</p>
+</section>
+<section id="whole-model-or-one-layer">
+<h2>Whole model or one layer<a class="headerlink" href="#whole-model-or-one-layer" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># Layer 0 only: fast bring-up and backend probes</span>
+flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--layer<span class="w"> </span><span class="m">0</span><span class="w"> </span>--output<span class="w"> </span>layer0.py
+
+<span class="c1"># The complete decoder</span>
+flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--full-model<span class="w"> </span>--output<span class="w"> </span>full.py
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--layer</span></code> defaults to 0. Use it to inspect or compile one decoder block.</p>
+</section>
+<section id="dynamic-decoder-shapes">
+<h2>Dynamic decoder shapes<a class="headerlink" href="#dynamic-decoder-shapes" title="Link to this heading">#</a></h2>
+<p>A Ragged text decoder accepts flat <code class="docutils literal notranslate"><span class="pre">input_ids[T]</span></code>, <code class="docutils literal notranslate"><span class="pre">positions[T]</span></code>, and <code class="docutils literal notranslate"><span class="pre">logits_indices[L]</span></code>
+alongside scheduler-managed state. Set <code class="docutils literal notranslate"><span class="pre">--max-batched-tokens</span></code> and <code class="docutils literal notranslate"><span class="pre">--max-num-seqs</span></code> to bound the
+batch. The paged state uses one page table per active sequence. The final projection computes
+logits only for the rows selected by <code class="docutils literal notranslate"><span class="pre">logits_indices</span></code>.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--full-model<span class="w"> </span>--max-batched-tokens<span class="w"> </span><span class="m">2048</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--max-num-seqs<span class="w"> </span><span class="m">64</span><span class="w"> </span>--output<span class="w"> </span>imported.py
+flagmega<span class="w"> </span>verify<span class="w"> </span>imported.py<span class="w"> </span>--expect-stage<span class="w"> </span>imported<span class="w"> </span>--expect-dialect<span class="w"> </span>high_level
+flagmega<span class="w"> </span>compile<span class="w"> </span>--input<span class="w"> </span>imported.py<span class="w"> </span>--checkpoint<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--target<span class="w"> </span>nvidia-sm120<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--emit-executable<span class="w"> </span>--output<span class="w"> </span>artifact
+</pre></div>
+</div>
+<p>The default declaration has token intervals <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">2–16</span></code>, <code class="docutils literal notranslate"><span class="pre">17–64</span></code>, and <code class="docutils literal notranslate"><span class="pre">65–2048</span></code>, clipped to
+the chosen upper bound. Use <code class="docutils literal notranslate"><span class="pre">--buckets</span> <span class="pre">1,2-16,17-64</span></code> or a ShapeBucket/v2 JSON file to select
+different ranges. <code class="docutils literal notranslate"><span class="pre">--bucket</span> <span class="pre">decode</span></code> selects the single-token point for an editable compile
+or executable. <code class="docutils literal notranslate"><span class="pre">--no-shape-bucket</span></code> compiles the full bounded interval in one package.</p>
+</section>
+<section id="text-to-image-components">
+<h2>Text-to-image components<a class="headerlink" href="#text-to-image-components" title="Link to this heading">#</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--full-model</span></code> for each component. The text encoder and VAE expose <code class="docutils literal notranslate"><span class="pre">main</span></code>. The transformer
+exposes <code class="docutils literal notranslate"><span class="pre">encode_condition</span></code> and <code class="docutils literal notranslate"><span class="pre">denoise_step</span></code>. Select a function with <code class="docutils literal notranslate"><span class="pre">--entry</span></code>.
+The transformer takes a bounded dynamic conditioning prefix and a configured static image grid.
+Conditioning K/V uses a leading prefix-token axis followed by layer, head, and head width.</p>
+</section>
+<section id="numerical-profile">
+<h2>Numerical profile<a class="headerlink" href="#numerical-profile" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>import<span class="w"> </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--full-model<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--numerical-profile<span class="w"> </span>vllm-493bd8323-inductor-level3<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>imported.py
+</pre></div>
+</div>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">nncase</span></code>. The profile is recorded and cannot be changed on a later
+<code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--input</span></code>. See <a class="reference internal" href="../design/05-numerics-and-gates.html"><span class="std std-doc">Numerical contracts</span></a> for what a
+profile promises.</p>
+</section>
+<section id="integrity-reports">
+<h2>Integrity reports<a class="headerlink" href="#integrity-reports" title="Link to this heading">#</a></h2>
+<p>A directory checkpoint is hashed once per source file during its first snapshot. If you have
+already audited a checkpoint, reuse the result:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>compile<span class="w"> </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span>--full-model<span class="w"> </span>--bucket<span class="w"> </span>decode<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint-integrity-report<span class="w"> </span>/path/to/report.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target<span class="w"> </span>nvidia-sm90<span class="w"> </span>--emit-executable<span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$WORK_DIR</span><span class="s2">/artifact&quot;</span>
+</pre></div>
+</div>
+<p>The report must name the same checkpoint and contain successful SHA-256 records. Files
+changed after the report are rejected. Digest reuse is bound to device, inode, size, mtime,
+and ctime; a copied or replaced file is not treated as the audited one.</p>
+<p>Integrity reports apply to safetensors <strong>directories</strong>. A GGUF file is covered by its own
+hash check where the example requires one.</p>
+</section>
+<section id="what-import-writes">
+<h2>What import writes<a class="headerlink" href="#what-import-writes" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">import</span></code> writes two files:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">imported.py</span></code></p></td>
+<td><p>The executable Python checkpoint</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imported.script</span></code> (or the companion suffix for the dialect)</p></td>
+<td><p>The readable text form</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The pair is the same module. Use the Python file for edits and resume; use the text file for
+reading and review.</p>
+</section>
+<section id="common-failures">
+<h2>Common failures<a class="headerlink" href="#common-failures" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Error</p></th>
+<th class="head"><p>Cause</p></th>
+<th class="head"><p>Fix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">config.json</span></code> not found</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--model</span></code> points at a parent or a weights file</p></td>
+<td><p>Point at the directory that contains <code class="docutils literal notranslate"><span class="pre">config.json</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">has</span> <span class="pre">no</span> <span class="pre">layer</span> <span class="pre">importer</span></code></p></td>
+<td><p>Unsupported family</p></td>
+<td><p>Check the table above; file an issue with the config keys if it should be supported.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">has</span> <span class="pre">no</span> <span class="pre">full-model</span> <span class="pre">importer</span></code></p></td>
+<td><p>Importer implements only layer import</p></td>
+<td><p>Use <code class="docutils literal notranslate"><span class="pre">--layer</span></code> on that family, or choose a family with a full-model importer.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code></p></td>
+<td><p>Overlapping registry entries</p></td>
+<td><p>Report it; this is a compiler bug, not a checkpoint problem.</p></td>
+</tr>
+<tr class="row-even"><td><p>Token bounds rejected with <code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--input</span></code></p></td>
+<td><p>The imported tensor types already encode the bounds.</p></td>
+<td><p>Set the bounds when importing the checkpoint.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--numerical-profile</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">match</span> <span class="pre">the</span> <span class="pre">saved</span> <span class="pre">IR</span></code></p></td>
+<td><p>Same, for the profile</p></td>
+<td><p>Re-import with the intended profile.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="edit-and-resume.html"><span class="std std-doc">Edit and resume</span></a> — the first thing to do with the imported IR.</p></li>
+<li><p><a class="reference internal" href="../start/first-model.html"><span class="std std-doc">First model</span></a> — the same path with a complete run.</p></li>
+<li><p><a class="reference internal" href="artifacts.html"><span class="std std-doc">Artifacts</span></a> — what the compile produces.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../start/first-model.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Your first model</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="edit-and-resume.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Edit and resume</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-checkpoint-can-be">What a checkpoint can be</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-families">Supported families</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whole-model-or-one-layer">Whole model or one layer</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-decoder-shapes">Dynamic decoder shapes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text-to-image-components">Text-to-image components</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-profile">Numerical profile</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#integrity-reports">Integrity reports</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-import-writes">What import writes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#common-failures">Common failures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

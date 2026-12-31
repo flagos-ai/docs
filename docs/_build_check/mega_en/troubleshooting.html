@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Troubleshooting" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="troubleshooting.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Work from the outside in: install → import → compile → codegen → artifact → runtime. Each layer has distinct errors, and the CLI’s exit code tells you which layer failed. Install: GLIBCXX_3.4.30 not found when importing triton: FlagTree’s libtriton.so was built against a newer C++ runtime than yo..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Work from the outside in: install → import → compile → codegen → artifact → runtime. Each layer has distinct errors, and the CLI’s exit code tells you which layer failed. Install: GLIBCXX_3.4.30 not found when importing triton: FlagTree’s libtriton.so was built against a newer C++ runtime than yo..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Troubleshooting &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="_static/tippy\troubleshooting.763f15a4-6d9e-48bf-bf43-001a2268683b.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'troubleshooting';</script>
+    <link rel="canonical" href="/troubleshooting.html" />
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="QQ group" href="community/qq.html" />
+    <link rel="prev" title="FAQ" href="faq.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">FAQ</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/troubleshooting.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Troubleshooting</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#glibcxx-3-4-30-not-found-when-importing-triton"><code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code> when importing <code class="docutils literal notranslate"><span class="pre">triton</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#no-module-named-flagmega"><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">flagmega</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-command-not-found"><code class="docutils literal notranslate"><span class="pre">flagmega:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-and-flagmega-disagree">FlagTree and FlagMega disagree</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import">Import</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-has-no-importer-for-architectures-model-type"><code class="docutils literal notranslate"><span class="pre">FlagMega</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...</span> <span class="pre">importer</span> <span class="pre">for</span> <span class="pre">architectures=...,</span> <span class="pre">model_type=...</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#importer-dispatch-is-ambiguous"><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#importer-supports-layer-import-but-has-no-full-model-importer"><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">...</span> <span class="pre">supports</span> <span class="pre">layer</span> <span class="pre">import</span> <span class="pre">but</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">full-model</span> <span class="pre">importer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-profile-does-not-match-the-saved-ir"><code class="docutils literal notranslate"><span class="pre">--numerical-profile</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">match</span> <span class="pre">the</span> <span class="pre">saved</span> <span class="pre">IR</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gguf-checkpoint-is-rejected">GGUF checkpoint is rejected</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile">Compile</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unknown-flagmega-target"><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">FlagMega</span> <span class="pre">target</span> <span class="pre">'...'</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#target-does-not-support-explicit-placements"><code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">'...'</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">support</span> <span class="pre">explicit</span> <span class="pre">placements.</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dump-flags-require-compileoptions-work-dir-cli-work-dir"><code class="docutils literal notranslate"><span class="pre">Dump</span> <span class="pre">flags</span> <span class="pre">require</span> <span class="pre">CompileOptions.work_dir</span> <span class="pre">(CLI:</span> <span class="pre">--work-dir).</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unknown-compiler-stop-boundary"><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">compiler</span> <span class="pre">stop</span> <span class="pre">boundary</span> <span class="pre">'...'</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-bufferize-optimization-level-requires-resuming-before-bufferize"><code class="docutils literal notranslate"><span class="pre">Changing</span> <span class="pre">bufferize</span> <span class="pre">optimization</span> <span class="pre">level</span> <span class="pre">requires</span> <span class="pre">resuming</span> <span class="pre">before</span> <span class="pre">Bufferize</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#exit-code-30-reviewrequired">Exit code 30 / <code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#out-of-memory-during-packing">Out of memory during packing</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#codegen">Codegen</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-kernel-family-without-a-c-template-raises-at-compile-time"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">kernel</span> <span class="pre">family</span> <span class="pre">without</span> <span class="pre">a</span> <span class="pre">C++</span> <span class="pre">template</span> <span class="pre">raises</span> <span class="pre">at</span> <span class="pre">compile</span> <span class="pre">time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-hand-edited-or-stale-so-is-rejected"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">hand-edited</span> <span class="pre">or</span> <span class="pre">stale</span> <span class="pre">.so</span> <span class="pre">is</span> <span class="pre">rejected</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cpp-max-registers-rejected"><code class="docutils literal notranslate"><span class="pre">--cpp-max-registers</span></code> rejected</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact">Artifact</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#executable-artifacts-with-readonly-data-buffers-require-a-checkpoint"><code class="docutils literal notranslate"><span class="pre">Executable</span> <span class="pre">artifacts</span> <span class="pre">with</span> <span class="pre">readonly-data</span> <span class="pre">buffers</span> <span class="pre">require</span> <span class="pre">a</span> <span class="pre">checkpoint</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-verify-fails"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">verify</span></code> fails</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtimecontracterror-on-artifact-run"><code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code> on <code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-artifact-runs-on-the-wrong-device">The artifact runs on the wrong device</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tests">Tests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reporting-a-problem">Reporting a problem</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="troubleshooting">
+<h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h1>
+<p>Work from the outside in: install → import → compile → codegen → artifact → runtime. Each
+layer has distinct errors, and the CLI’s exit code tells you which layer failed.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
+<section id="glibcxx-3-4-30-not-found-when-importing-triton">
+<h3><code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code> when importing <code class="docutils literal notranslate"><span class="pre">triton</span></code><a class="headerlink" href="#glibcxx-3-4-30-not-found-when-importing-triton" title="Link to this heading">#</a></h3>
+<p>FlagTree’s <code class="docutils literal notranslate"><span class="pre">libtriton.so</span></code> was built against a newer C++ runtime than your environment’s
+<code class="docutils literal notranslate"><span class="pre">libstdc++</span></code>.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>strings<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">CONDA_PREFIX</span><span class="k">:-</span><span class="p">/usr</span><span class="si">}</span><span class="s2">/lib/libstdc++.so.6&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>GLIBCXX_3.4.3
+</pre></div>
+</div>
+<p>If <code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span></code> is missing:</p>
+<ul class="simple">
+<li><p>install a newer <code class="docutils literal notranslate"><span class="pre">libstdcxx-ng</span></code> into the environment (for Conda:
+<code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">-c</span> <span class="pre">conda-forge</span> <span class="pre">libstdcxx-ng</span></code>), or</p></li>
+<li><p>point <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> at the toolchain’s <code class="docutils literal notranslate"><span class="pre">libstdc++</span></code> for the compile session.</p></li>
+</ul>
+<p>Do not replace the system <code class="docutils literal notranslate"><span class="pre">libstdc++</span></code> in place; use an environment. This failure occurs at
+import, before any FlagMega code runs.</p>
+</section>
+<section id="no-module-named-flagmega">
+<h3><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">flagmega</span></code><a class="headerlink" href="#no-module-named-flagmega" title="Link to this heading">#</a></h3>
+<p>You are outside the checkout without an install. Either install from the checkout
+(<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>) or, for development only, run with <code class="docutils literal notranslate"><span class="pre">PYTHONPATH=src</span></code>.</p>
+</section>
+<section id="flagmega-command-not-found">
+<h3><code class="docutils literal notranslate"><span class="pre">flagmega:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code><a class="headerlink" href="#flagmega-command-not-found" title="Link to this heading">#</a></h3>
+<p>The console script is not on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, or you are in a different environment. Use
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">flagmega</span></code> to confirm the package, then reinstall with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> from the checkout.</p>
+</section>
+<section id="flagtree-and-flagmega-disagree">
+<h3>FlagTree and FlagMega disagree<a class="headerlink" href="#flagtree-and-flagmega-disagree" title="Link to this heading">#</a></h3>
+<p>A FlagTree upgrade can change target behavior or generated source. Reinstall FlagTree at the
+pinned revision, then reinstall FlagMega. Regenerate artifacts; do not reuse an artifact
+across incompatible revisions.</p>
+</section>
+</section>
+<section id="import">
+<h2>Import<a class="headerlink" href="#import" title="Link to this heading">#</a></h2>
+<section id="flagmega-has-no-importer-for-architectures-model-type">
+<h3><code class="docutils literal notranslate"><span class="pre">FlagMega</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...</span> <span class="pre">importer</span> <span class="pre">for</span> <span class="pre">architectures=...,</span> <span class="pre">model_type=...</span></code><a class="headerlink" href="#flagmega-has-no-importer-for-architectures-model-type" title="Link to this heading">#</a></h3>
+<p>The family is not supported, or <code class="docutils literal notranslate"><span class="pre">--model</span></code> points at the wrong directory. Point at the
+directory containing <code class="docutils literal notranslate"><span class="pre">config.json</span></code>. The error names the keys it saw; compare them with the
+table in <a class="reference internal" href="guides/import.html"><span class="std std-doc">Import</span></a>.</p>
+</section>
+<section id="importer-dispatch-is-ambiguous">
+<h3><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code><a class="headerlink" href="#importer-dispatch-is-ambiguous" title="Link to this heading">#</a></h3>
+<p>Two registry entries match. This is a compiler bug; report the config keys. Do not work around
+it by editing the checkpoint.</p>
+</section>
+<section id="importer-supports-layer-import-but-has-no-full-model-importer">
+<h3><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">...</span> <span class="pre">supports</span> <span class="pre">layer</span> <span class="pre">import</span> <span class="pre">but</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">full-model</span> <span class="pre">importer</span></code><a class="headerlink" href="#importer-supports-layer-import-but-has-no-full-model-importer" title="Link to this heading">#</a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--layer</span></code> for a checkpoint supported by a layer importer. Check the model configuration
+and its weight format for full-model support.</p>
+</section>
+<section id="numerical-profile-does-not-match-the-saved-ir">
+<h3><code class="docutils literal notranslate"><span class="pre">--numerical-profile</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">match</span> <span class="pre">the</span> <span class="pre">saved</span> <span class="pre">IR</span></code><a class="headerlink" href="#numerical-profile-does-not-match-the-saved-ir" title="Link to this heading">#</a></h3>
+<p>Re-import the checkpoint with the intended numerical profile before compiling it.</p>
+</section>
+<section id="gguf-checkpoint-is-rejected">
+<h3>GGUF checkpoint is rejected<a class="headerlink" href="#gguf-checkpoint-is-rejected" title="Link to this heading">#</a></h3>
+<p>Install the <code class="docutils literal notranslate"><span class="pre">.[gguf]</span></code> extra. A safetensors directory needs <code class="docutils literal notranslate"><span class="pre">.[safetensors]</span></code>.</p>
+</section>
+</section>
+<section id="compile">
+<h2>Compile<a class="headerlink" href="#compile" title="Link to this heading">#</a></h2>
+<section id="unknown-flagmega-target">
+<h3><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">FlagMega</span> <span class="pre">target</span> <span class="pre">'...'</span></code><a class="headerlink" href="#unknown-flagmega-target" title="Link to this heading">#</a></h3>
+<p>The target is not registered in this build. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">flagmega</span> <span class="pre">--help</span></code> lists the choices.
+Check for a typo and for a FlagTree/FlagMega revision mismatch.</p>
+</section>
+<section id="target-does-not-support-explicit-placements">
+<h3><code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">'...'</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">support</span> <span class="pre">explicit</span> <span class="pre">placements.</span></code><a class="headerlink" href="#target-does-not-support-explicit-placements" title="Link to this heading">#</a></h3>
+<p>You passed <code class="docutils literal notranslate"><span class="pre">--placement</span></code> to a target without <code class="docutils literal notranslate"><span class="pre">with_placement</span></code>. Remove the flag or use a
+target that supports it.</p>
+</section>
+<section id="dump-flags-require-compileoptions-work-dir-cli-work-dir">
+<h3><code class="docutils literal notranslate"><span class="pre">Dump</span> <span class="pre">flags</span> <span class="pre">require</span> <span class="pre">CompileOptions.work_dir</span> <span class="pre">(CLI:</span> <span class="pre">--work-dir).</span></code><a class="headerlink" href="#dump-flags-require-compileoptions-work-dir-cli-work-dir" title="Link to this heading">#</a></h3>
+<p>Add <code class="docutils literal notranslate"><span class="pre">--work-dir</span> <span class="pre">DIR</span></code> when using <code class="docutils literal notranslate"><span class="pre">--dump-flags</span></code> or <code class="docutils literal notranslate"><span class="pre">--emit-every-stage</span></code>.</p>
+</section>
+<section id="unknown-compiler-stop-boundary">
+<h3><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">compiler</span> <span class="pre">stop</span> <span class="pre">boundary</span> <span class="pre">'...'</span></code><a class="headerlink" href="#unknown-compiler-stop-boundary" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">--stop-after</span></code> accepts a stage name, a group name, or an output state. Check
+<a class="reference internal" href="reference/stages.html"><span class="std std-doc">Stages</span></a>. The error is raised before the pipeline runs, so no
+decisions were frozen.</p>
+</section>
+<section id="changing-bufferize-optimization-level-requires-resuming-before-bufferize">
+<h3><code class="docutils literal notranslate"><span class="pre">Changing</span> <span class="pre">bufferize</span> <span class="pre">optimization</span> <span class="pre">level</span> <span class="pre">requires</span> <span class="pre">resuming</span> <span class="pre">before</span> <span class="pre">Bufferize</span></code><a class="headerlink" href="#changing-bufferize-optimization-level-requires-resuming-before-bufferize" title="Link to this heading">#</a></h3>
+<p>The buffer plan is a closed contract. Resume from a checkpoint before <code class="docutils literal notranslate"><span class="pre">bufferize</span></code> and set
+<code class="docutils literal notranslate"><span class="pre">--bufferize-opt-level</span></code> there.</p>
+</section>
+<section id="exit-code-30-reviewrequired">
+<h3>Exit code 30 / <code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code><a class="headerlink" href="#exit-code-30-reviewrequired" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">--require-review</span></code> stopped at a selection point. Inspect the checkpoint, choose or edit, then
+resume. Do not retry the same command hoping for a different result.</p>
+</section>
+<section id="out-of-memory-during-packing">
+<h3>Out of memory during packing<a class="headerlink" href="#out-of-memory-during-packing" title="Link to this heading">#</a></h3>
+<p>The compiler holds the source checkpoint and writes the packed image. Use
+<code class="docutils literal notranslate"><span class="pre">--rdata-cache-dir</span></code> to reuse an image, close other jobs, or compile a layer first to validate
+the path.</p>
+</section>
+</section>
+<section id="codegen">
+<h2>Codegen<a class="headerlink" href="#codegen" title="Link to this heading">#</a></h2>
+<section id="a-kernel-family-without-a-c-template-raises-at-compile-time">
+<h3><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">kernel</span> <span class="pre">family</span> <span class="pre">without</span> <span class="pre">a</span> <span class="pre">C++</span> <span class="pre">template</span> <span class="pre">raises</span> <span class="pre">at</span> <span class="pre">compile</span> <span class="pre">time</span></code><a class="headerlink" href="#a-kernel-family-without-a-c-template-raises-at-compile-time" title="Link to this heading">#</a></h3>
+<p>A C++ package must be entirely C++ or entirely Triton. Either select the Triton backend or add
+the missing template; there is no per-kernel fallback by design.</p>
+</section>
+<section id="a-hand-edited-or-stale-so-is-rejected">
+<h3><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">hand-edited</span> <span class="pre">or</span> <span class="pre">stale</span> <span class="pre">.so</span> <span class="pre">is</span> <span class="pre">rejected</span></code><a class="headerlink" href="#a-hand-edited-or-stale-so-is-rejected" title="Link to this heading">#</a></h3>
+<p>The C++ library is a hashed section. Regenerate the artifact; do not patch the library.</p>
+</section>
+<section id="cpp-max-registers-rejected">
+<h3><code class="docutils literal notranslate"><span class="pre">--cpp-max-registers</span></code> rejected<a class="headerlink" href="#cpp-max-registers-rejected" title="Link to this heading">#</a></h3>
+<p>The limit is 1–255 and applies to the C++ backend on NVIDIA. Check the value and the backend.</p>
+</section>
+</section>
+<section id="artifact">
+<h2>Artifact<a class="headerlink" href="#artifact" title="Link to this heading">#</a></h2>
+<section id="executable-artifacts-with-readonly-data-buffers-require-a-checkpoint">
+<h3><code class="docutils literal notranslate"><span class="pre">Executable</span> <span class="pre">artifacts</span> <span class="pre">with</span> <span class="pre">readonly-data</span> <span class="pre">buffers</span> <span class="pre">require</span> <span class="pre">a</span> <span class="pre">checkpoint</span></code><a class="headerlink" href="#executable-artifacts-with-readonly-data-buffers-require-a-checkpoint" title="Link to this heading">#</a></h3>
+<p>You compiled edited IR with <code class="docutils literal notranslate"><span class="pre">--emit-executable</span></code> but no <code class="docutils literal notranslate"><span class="pre">--checkpoint</span></code>. Add the source
+checkpoint so the compiler can materialize the packed image.</p>
+</section>
+<section id="artifact-verify-fails">
+<h3><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">verify</span></code> fails<a class="headerlink" href="#artifact-verify-fails" title="Link to this heading">#</a></h3>
+<p>The manifest and a section disagree, or a file is missing. Regenerate. Do not edit
+<code class="docutils literal notranslate"><span class="pre">artifact.json</span></code> or a section; both are hashed.</p>
+</section>
+<section id="runtimecontracterror-on-artifact-run">
+<h3><code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code> on <code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code><a class="headerlink" href="#runtimecontracterror-on-artifact-run" title="Link to this heading">#</a></h3>
+<p>Check the input count and <code class="docutils literal notranslate"><span class="pre">--steps</span></code>: a stateful artifact expects one reusable input or exactly
+<code class="docutils literal notranslate"><span class="pre">--steps</span></code> inputs. A non-positive <code class="docutils literal notranslate"><span class="pre">--steps</span></code> is rejected. The runtime also requires PyTorch for
+tensor serialization.</p>
+</section>
+<section id="the-artifact-runs-on-the-wrong-device">
+<h3>The artifact runs on the wrong device<a class="headerlink" href="#the-artifact-runs-on-the-wrong-device" title="Link to this heading">#</a></h3>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">--device</span></code> explicitly. A target compiled for one architecture is not portable to
+another; the manifest records the target.</p>
+</section>
+</section>
+<section id="tests">
+<h2>Tests<a class="headerlink" href="#tests" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Symptom</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GPU tests skip</p></td>
+<td><p>No visible GPU, or the backend build is absent.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpu_exclusive</span></code> fails with a busy device</p></td>
+<td><p>Another process holds a CUDA context; use an idle GPU.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">multi_gpu</span></code> fails on one GPU</p></td>
+<td><p>The test needs multiple physical GPUs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">requires_flagcx</span></code> fails</p></td>
+<td><p>FlagTree was built without FlagCX, or NCCL is missing.</p></td>
+</tr>
+<tr class="row-even"><td><p>CPU suite is slow or flaky with <code class="docutils literal notranslate"><span class="pre">-n</span> <span class="pre">32</span></code></p></td>
+<td><p>Thread oversubscription; set <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS=1</span></code>, <code class="docutils literal notranslate"><span class="pre">MKL_NUM_THREADS=1</span></code>, <code class="docutils literal notranslate"><span class="pre">OPENBLAS_NUM_THREADS=1</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>See <a class="reference internal" href="reference/environment.html"><span class="std std-doc">Environment</span></a> for the exact CPU command.</p>
+</section>
+<section id="reporting-a-problem">
+<h2>Reporting a problem<a class="headerlink" href="#reporting-a-problem" title="Link to this heading">#</a></h2>
+<p>Include:</p>
+<ol class="arabic simple">
+<li><p>The exact command and its full output.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">--json</span></code> output if the command supports it.</p></li>
+<li><p>Target, stage, and artifact status.</p></li>
+<li><p>FlagTree revision (<code class="docutils literal notranslate"><span class="pre">ci/flagtree-ref.txt</span></code>) and how it was built.</p></li>
+<li><p>GPU model, driver, and PyTorch build.</p></li>
+<li><p>Whether the failure is reproducible on a clean artifact.</p></li>
+</ol>
+<p>Ask in <a class="reference internal" href="community/qq.html"><span class="std std-doc">QQ group 1085142103</span></a> for a quick look, or open an issue for a
+reproducible bug.</p>
+</section>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="start/installation.html"><span class="std std-doc">Installation</span></a> — the intended environment.</p></li>
+<li><p><a class="reference internal" href="reference/cli.html"><span class="std std-doc">CLI reference</span></a> — exit codes and flags.</p></li>
+<li><p><a class="reference internal" href="faq.html"><span class="std std-doc">FAQ</span></a> — questions that are not failures.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="faq.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">FAQ</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="community/qq.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">QQ group</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#glibcxx-3-4-30-not-found-when-importing-triton"><code class="docutils literal notranslate"><span class="pre">GLIBCXX_3.4.30</span> <span class="pre">not</span> <span class="pre">found</span></code> when importing <code class="docutils literal notranslate"><span class="pre">triton</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#no-module-named-flagmega"><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">flagmega</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-command-not-found"><code class="docutils literal notranslate"><span class="pre">flagmega:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagtree-and-flagmega-disagree">FlagTree and FlagMega disagree</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import">Import</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-has-no-importer-for-architectures-model-type"><code class="docutils literal notranslate"><span class="pre">FlagMega</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...</span> <span class="pre">importer</span> <span class="pre">for</span> <span class="pre">architectures=...,</span> <span class="pre">model_type=...</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#importer-dispatch-is-ambiguous"><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">dispatch</span> <span class="pre">is</span> <span class="pre">ambiguous</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#importer-supports-layer-import-but-has-no-full-model-importer"><code class="docutils literal notranslate"><span class="pre">Importer</span> <span class="pre">...</span> <span class="pre">supports</span> <span class="pre">layer</span> <span class="pre">import</span> <span class="pre">but</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">full-model</span> <span class="pre">importer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-profile-does-not-match-the-saved-ir"><code class="docutils literal notranslate"><span class="pre">--numerical-profile</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">match</span> <span class="pre">the</span> <span class="pre">saved</span> <span class="pre">IR</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gguf-checkpoint-is-rejected">GGUF checkpoint is rejected</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile">Compile</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unknown-flagmega-target"><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">FlagMega</span> <span class="pre">target</span> <span class="pre">'...'</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#target-does-not-support-explicit-placements"><code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">'...'</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">support</span> <span class="pre">explicit</span> <span class="pre">placements.</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dump-flags-require-compileoptions-work-dir-cli-work-dir"><code class="docutils literal notranslate"><span class="pre">Dump</span> <span class="pre">flags</span> <span class="pre">require</span> <span class="pre">CompileOptions.work_dir</span> <span class="pre">(CLI:</span> <span class="pre">--work-dir).</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unknown-compiler-stop-boundary"><code class="docutils literal notranslate"><span class="pre">Unknown</span> <span class="pre">compiler</span> <span class="pre">stop</span> <span class="pre">boundary</span> <span class="pre">'...'</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-bufferize-optimization-level-requires-resuming-before-bufferize"><code class="docutils literal notranslate"><span class="pre">Changing</span> <span class="pre">bufferize</span> <span class="pre">optimization</span> <span class="pre">level</span> <span class="pre">requires</span> <span class="pre">resuming</span> <span class="pre">before</span> <span class="pre">Bufferize</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#exit-code-30-reviewrequired">Exit code 30 / <code class="docutils literal notranslate"><span class="pre">ReviewRequired</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#out-of-memory-during-packing">Out of memory during packing</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#codegen">Codegen</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-kernel-family-without-a-c-template-raises-at-compile-time"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">kernel</span> <span class="pre">family</span> <span class="pre">without</span> <span class="pre">a</span> <span class="pre">C++</span> <span class="pre">template</span> <span class="pre">raises</span> <span class="pre">at</span> <span class="pre">compile</span> <span class="pre">time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-hand-edited-or-stale-so-is-rejected"><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">hand-edited</span> <span class="pre">or</span> <span class="pre">stale</span> <span class="pre">.so</span> <span class="pre">is</span> <span class="pre">rejected</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cpp-max-registers-rejected"><code class="docutils literal notranslate"><span class="pre">--cpp-max-registers</span></code> rejected</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact">Artifact</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#executable-artifacts-with-readonly-data-buffers-require-a-checkpoint"><code class="docutils literal notranslate"><span class="pre">Executable</span> <span class="pre">artifacts</span> <span class="pre">with</span> <span class="pre">readonly-data</span> <span class="pre">buffers</span> <span class="pre">require</span> <span class="pre">a</span> <span class="pre">checkpoint</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#artifact-verify-fails"><code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">verify</span></code> fails</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtimecontracterror-on-artifact-run"><code class="docutils literal notranslate"><span class="pre">RuntimeContractError</span></code> on <code class="docutils literal notranslate"><span class="pre">artifact</span> <span class="pre">run</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-artifact-runs-on-the-wrong-device">The artifact runs on the wrong device</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tests">Tests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reporting-a-problem">Reporting a problem</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

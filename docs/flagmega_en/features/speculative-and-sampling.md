@@ -4,7 +4,7 @@
 
 **Prerequisites.** See [Shape, Batching & Serving](serving-and-batching.md) for hybrid KV/GDN/PLE state contracts and [ABI, Artifacts & Runtime](../design/04-abi-artifacts-and-runtime.md) for execution package boundaries.
 
-```mermaid
+```{mermaid}
 flowchart LR
   S1["L4/L6 · Configurable Sampling\nDevice Greedy / Host Top-k,p"]
   D1["L4 · DFlash2Importer\ncommit + draft IR Artifacts"] --> D2["L6 · CompiledDFlash2DrafterRuntime\nVocabShortlist + DeviceHal"]

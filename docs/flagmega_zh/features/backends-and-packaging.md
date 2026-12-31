@@ -4,7 +4,7 @@
 
 **前置条件。** 若需了解目标插件契约与 12 级模板导入层次，请结合阅读[目标、代码生成与微内核](../design/03-targets-and-codegen.md)及[实时目标矩阵](../vendors/matrix.md)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   TIR["L3 · 经校验 bufferized_tir\n+ --topology / --placement"] --> ABI["L2 · 共享 abi.package/v1"]
   ABI --> TRI["L4 · Triton / TLE 后端\n便携模板 + 平台特化模板"]

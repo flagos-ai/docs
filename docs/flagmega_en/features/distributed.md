@@ -4,7 +4,7 @@
 
 **Prerequisites.** See [Staged Pipeline & Selection](../design/02-pipeline-and-selection.md), [ABI, Artifacts & Runtime](../design/04-abi-artifacts-and-runtime.md#program-partitions-and-completion), and the [Multi-GPU distributed workflow](../guides/distributed.md).
 
-```mermaid
+```{mermaid}
 flowchart LR
   PL["L4 · Target with_placement / Policy"] --> PROP["L3 · propose-distribution\nSBP + Placement Candidates"]
   PROP --> BOX["L1/L3 · distributed.* Dialect & Boxing\nauto-distributed"]

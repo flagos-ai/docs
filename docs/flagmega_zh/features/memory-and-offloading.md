@@ -4,7 +4,7 @@
 
 **前置条件。** 请结合阅读[ABI、Artifact 与运行时](../design/04-abi-artifacts-and-runtime.md)与[系统分层规范](../design/00-architecture.md)。采样与推测解码（原第 08 章第二部分）已独立成篇，见[推测解码与采样](speculative-and-sampling.md)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph Compiler["编译期卸载规划（L1–L3，模型无关）"]
     C0["导入期纯语义 IR\nnn.moe_route + nn.grouped_matmul"] --> C1["plan_offload Pass\n--offload / --weight-budget-mib"]

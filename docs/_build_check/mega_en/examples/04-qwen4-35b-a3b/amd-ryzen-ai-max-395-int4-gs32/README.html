@@ -1,0 +1,867 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Qwen4-35B-A3B INT4-gs32 Prefill + Decode on AMD Ryzen AI Max+ 395 (gfx1151)" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/README.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Pure FlagMega C++ HIP codegen (--target amd-gfx1151 --codegen-backend cpp, FTT C++ templates + headers, zero hand-rolled standalone runtime engines) for amd/Qwen4-35B-A3B-fp16-ve-fp16-int4-rtn-gs32 on AMD Radeon 8060S ( gfx1151, RDNA 3.5, 40 CUs / 20 WGPs, 128 GiB unified LPDDR5X). Compile four s..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Pure FlagMega C++ HIP codegen (--target amd-gfx1151 --codegen-backend cpp, FTT C++ templates + headers, zero hand-rolled standalone runtime engines) for amd/Qwen4-35B-A3B-fp16-ve-fp16-int4-rtn-gs32 on AMD Radeon 8060S ( gfx1151, RDNA 3.5, 40 CUs / 20 WGPs, 128 GiB unified LPDDR5X). Compile four s..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Qwen4-35B-A3B INT4-gs32 Prefill + Decode on AMD Ryzen AI Max+ 395 (gfx1151) &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../../../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../../../_static/tippy\examples\04-qwen4-35b-a3b\amd-ryzen-ai-max-395-int4-gs32\README.77bec968-2b69-4bb4-b5d0-572b025112d1.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/README';</script>
+    <link rel="canonical" href="/examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/README.html" />
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../../../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../design/index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design/05-numerics-and-gates.html">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/README.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Qwen4-35B-A3B INT4-gs32 Prefill + Decode on AMD Ryzen AI Max+ 395 (gfx1151)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-compiler-capabilities">Key Compiler Capabilities</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pinned-checkpoint-software-environment">Pinned Checkpoint &amp; Software Environment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-verify">Compile &amp; Verify</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#export-minimal-serve-artifact-verify-benchmark">Export Minimal Serve Artifact, Verify &amp; Benchmark</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#historical-measurements-at-471fdba5">Historical measurements at <code class="docutils literal notranslate"><span class="pre">471fdba5</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-amd-gfx1151-linux-rocm-7-2-4-bucket-serve-bundle-zero-env-vars">1. FlagMega (<code class="docutils literal notranslate"><span class="pre">amd-gfx1151</span></code>, Linux ROCm 7.2, 4-bucket <code class="docutils literal notranslate"><span class="pre">serve-bundle</span></code>, zero env vars)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#published-amd-reference-windows-hip-ep-v0-5-4-separate-os-runtime-boundary">2. Published AMD Reference (Windows HIP EP v0.5.4 — Separate OS/Runtime Boundary)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#serve-ollama-openai-api-publish">Serve (Ollama / OpenAI API) &amp; Publish</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="qwen4-35b-a3b-int4-gs32-prefill-decode-on-amd-ryzen-ai-max-395-gfx1151">
+<h1>Qwen4-35B-A3B INT4-gs32 Prefill + Decode on AMD Ryzen AI Max+ 395 (<code class="docutils literal notranslate"><span class="pre">gfx1151</span></code>)<a class="headerlink" href="#qwen4-35b-a3b-int4-gs32-prefill-decode-on-amd-ryzen-ai-max-395-gfx1151" title="Link to this heading">#</a></h1>
+<p>Pure FlagMega C++ HIP codegen (<code class="docutils literal notranslate"><span class="pre">--target</span> <span class="pre">amd-gfx1151</span> <span class="pre">--codegen-backend</span> <span class="pre">cpp</span></code>, FTT C++ templates + headers, zero hand-rolled standalone runtime engines) for <strong>amd/Qwen4-35B-A3B-fp16-ve-fp16-int4-rtn-gs32</strong> on AMD Radeon 8060S (<code class="docutils literal notranslate"><span class="pre">gfx1151</span></code>, RDNA 3.5, 40 CUs / 20 WGPs, 128 GiB unified LPDDR5X).</p>
+<p>Compile four static buckets (<code class="docutils literal notranslate"><span class="pre">s1</span></code>, <code class="docutils literal notranslate"><span class="pre">s256</span></code>, <code class="docutils literal notranslate"><span class="pre">s1024</span></code>, <code class="docutils literal notranslate"><span class="pre">s4096</span></code>), export a deduplicated <code class="docutils literal notranslate"><span class="pre">flagmega.serve-artifact/v1</span></code> bundle, verify every payload SHA-256, and serve OpenAI/Ollama-compatible chat. The historical bundle at <code class="docutils literal notranslate"><span class="pre">471fdba5</span></code> used 42.6 GiB.</p>
+<p><strong>Prerequisites</strong>: Follow <a class="reference internal" href="#../../../docs/start/installation.md"><span class="xref myst">Installation</span></a> with ROCm/HIP (<code class="docutils literal notranslate"><span class="pre">hipcc</span></code>) and PyTorch ROCm installed on Linux.</p>
+<section id="key-compiler-capabilities">
+<h2>Key Compiler Capabilities<a class="headerlink" href="#key-compiler-capabilities" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>On-the-fly ONNX INT4-gs32 Import &amp; <code class="docutils literal notranslate"><span class="pre">Q4_0X8</span></code> Packing</strong>: Reads AMD’s official ONNX GenAI INT4-gs32 Qwen4-35B-A3B checkpoint directly (<code class="docutils literal notranslate"><span class="pre">OnnxInt4Checkpoint</span></code>) and repacks <code class="docutils literal notranslate"><span class="pre">Q4_0</span></code> into 256-value <code class="docutils literal notranslate"><span class="pre">Q4_0X8</span></code> blocks (<code class="docutils literal notranslate"><span class="pre">nn.pack_q4_0x8_weight</span></code>).</p></li>
+<li><p><strong>Decode (<code class="docutils literal notranslate"><span class="pre">T=1</span></code>) &amp; Speculative Verification (<code class="docutils literal notranslate"><span class="pre">T=2/4/8</span></code>)</strong>: Fused persistent C++ HIP program with single-HIP-Graph capture, <code class="docutils literal notranslate"><span class="pre">v_dot4_i32_iu8</span></code> DP4A quantized GEMV, cross-barrier weight prefetching, and deferred GDN update / PLE history rollback slots.</p></li>
+<li><p><strong>Chunked Prefill (<code class="docutils literal notranslate"><span class="pre">T=256/1024/4096</span></code>)</strong>: RDNA 3.5 FP16 WMMA online-dequantizing <code class="docutils literal notranslate"><span class="pre">Q4_0X8</span></code> projections (<code class="docutils literal notranslate"><span class="pre">q4_0x8_wmma.h</span></code>), grouped routed-expert WMMA MoE (<code class="docutils literal notranslate"><span class="pre">nn.group_routes</span></code>) with explicit FP16 per-route rounding declared in the typed IR and <code class="docutils literal notranslate"><span class="pre">numerical_contract</span></code> (<code class="docutils literal notranslate"><span class="pre">+fp16-routed-moe</span></code>, disabled under <code class="docutils literal notranslate"><span class="pre">floating_point_contract=&quot;strict&quot;</span></code>), FP32 scalar-broadcast FMA GDN recurrence (<code class="docutils literal notranslate"><span class="pre">gdn_broadcast.h</span></code>), exact per-row QSA WMMA attention (<code class="docutils literal notranslate"><span class="pre">dense_attention_wmma.h</span></code>), and shared leading-weight virtual memory mapping (<code class="docutils literal notranslate"><span class="pre">MappedReadonlyPool</span></code>).</p></li>
+</ul>
+</section>
+<section id="pinned-checkpoint-software-environment">
+<h2>Pinned Checkpoint &amp; Software Environment<a class="headerlink" href="#pinned-checkpoint-software-environment" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>FlagMega</strong>: <code class="docutils literal notranslate"><span class="pre">amd-gfx1151</span></code> C++ HIP backend (<code class="docutils literal notranslate"><span class="pre">--target</span> <span class="pre">amd-gfx1151</span> <span class="pre">--codegen-backend</span> <span class="pre">cpp</span></code>; 4-bucket <code class="docutils literal notranslate"><span class="pre">serve-bundle</span></code> compiled, verified, and benchmarked at FlagMega <code class="docutils literal notranslate"><span class="pre">471fdba5</span></code> with <code class="docutils literal notranslate"><span class="pre">artifact_semantic_hash</span></code> <code class="docutils literal notranslate"><span class="pre">511710c108f2ad88575122d3d8b3f31171fc60425157cc4facef03edad6342d6</span></code>)</p></li>
+<li><p><strong>Checkpoint</strong>: <code class="docutils literal notranslate"><span class="pre">amd/Qwen4-35B-A3B-fp16-ve-fp16-int4-rtn-gs32</span></code> (Hugging Face revision <code class="docutils literal notranslate"><span class="pre">ddd740721c058a6cb261f39b37251c7f224fc874</span></code>, <code class="docutils literal notranslate"><span class="pre">genai_config.json</span></code> SHA-256 <code class="docutils literal notranslate"><span class="pre">a095e872ca5f5191d1da0269c89846e214cc27af9bcf21682eaf03527cfc4ab8</span></code>)</p></li>
+<li><p><strong>Hardware</strong>: AMD Ryzen AI Max+ 395 / Radeon 8060S Graphics (<code class="docutils literal notranslate"><span class="pre">gfx1151</span></code>, 20 WGPs / 40 CUs, 96.0 GiB HIP pool on 128 GiB unified LPDDR5X)</p></li>
+<li><p><strong>Software</strong>: Ubuntu Linux kernel <code class="docutils literal notranslate"><span class="pre">7.0.0-48-generic</span></code>, ROCm/HIP <code class="docutils literal notranslate"><span class="pre">7.2.53211</span></code>, PyTorch <code class="docutils literal notranslate"><span class="pre">2.13.0+git733fca1</span></code>, Python <code class="docutils literal notranslate"><span class="pre">3.12.12</span></code></p></li>
+<li><p><strong>GPU-resident Engram</strong>: Auto-enabled by <code class="docutils literal notranslate"><span class="pre">HostStagedDecodeEntry._auto_device_ngram_table()</span></code> (and shared across prefill programs by <code class="docutils literal notranslate"><span class="pre">HostStagedCppBundleRuntime</span></code>) on 64+ GiB HIP devices when <code class="docutils literal notranslate"><span class="pre">free_bytes</span> <span class="pre">&gt;=</span> <span class="pre">table_bytes</span> <span class="pre">+</span> <span class="pre">8</span> <span class="pre">GiB</span></code> (set <code class="docutils literal notranslate"><span class="pre">FLAGMEGA_DEVICE_NGRAM_TABLE=0</span></code> to force host residency or <code class="docutils literal notranslate"><span class="pre">=1</span></code> to force GPU residency)</p></li>
+</ul>
+</section>
+<section id="compile-verify">
+<h2>Compile &amp; Verify<a class="headerlink" href="#compile-verify" title="Link to this heading">#</a></h2>
+<p>The revision below identifies the pinned checkpoint above. Set it to the source revision of your local checkpoint when using a different snapshot. The build records the declared revision and the hash of the local <code class="docutils literal notranslate"><span class="pre">genai_config.json</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">CHECKPOINT</span><span class="o">=</span><span class="s2">&quot;/path/to/amd/Qwen4-35B-A3B-fp16-ve-fp16-int4-rtn-gs32&quot;</span>
+<span class="nv">CHECKPOINT_REVISION</span><span class="o">=</span><span class="s2">&quot;ddd740721c058a6cb261f39b37251c7f224fc874&quot;</span>
+<span class="nv">OUT_ROOT</span><span class="o">=</span><span class="s2">&quot;/path/to/artifacts&quot;</span>
+<span class="nv">COMPILED_REVISION</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">&quot;</span>
+
+<span class="c1"># Compile decode (T=1) and prefill chunks (T=256, 1024, 4096) for 32K context</span>
+python3<span class="w"> </span>examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/compile.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--revision<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT_REVISION</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tokens<span class="w"> </span><span class="m">1</span>,256,1024,4096<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--context-tokens<span class="w"> </span><span class="m">32768</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">&quot;</span>
+</pre></div>
+</div>
+</section>
+<section id="export-minimal-serve-artifact-verify-benchmark">
+<h2>Export Minimal Serve Artifact, Verify &amp; Benchmark<a class="headerlink" href="#export-minimal-serve-artifact-verify-benchmark" title="Link to this heading">#</a></h2>
+<p>Export the four programs with one shared <code class="docutils literal notranslate"><span class="pre">assets/rdata_leading.bin</span></code>, verify the bundle, and run a 300-token prefill smoke check and three measured runs of the 16K/32K TTFT and decode workloads. The benchmark requires the four compiled bucket sizes and at least 32K of context. It records the actual device, ROCm version, verified manifest digest, program IDs, and any checkpoint provenance recorded by every program.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Export deduplicated 4-bucket C++ serve bundle (11 files total)</span>
+python3<span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>artifact<span class="w"> </span>export-serve<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/s1&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prefill-artifact<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/s256&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prefill-artifact<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/s1024&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prefill-artifact<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/s4096&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/serve-bundle&quot;</span>
+
+<span class="c1"># 2. Verify every serve-bundle manifest field, shared state ABI, and payload SHA-256</span>
+python3<span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>artifact<span class="w"> </span>verify<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/serve-bundle&quot;</span><span class="w"> </span>--json
+
+<span class="c1"># 3. Verify detected Ryzen AI Max+ 395 hardware profile</span>
+python3<span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>serve<span class="w"> </span>--show-hardware<span class="w"> </span>--json
+
+<span class="c1"># 4. Run reproducible 3-run benchmark (decode + 300-tok WMMA smoke + 16K/32K TTFT) and render SVG figure</span>
+python3<span class="w"> </span>examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/benchmark/benchmark.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/serve-bundle&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--device<span class="w"> </span>cuda:0<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--compiled-revision<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$COMPILED_REVISION</span><span class="s2">&quot;</span><span class="w"> </span>--runs<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/benchmark-results.json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--svg<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/comparison.svg&quot;</span>
+
+<span class="c1"># 5. Re-render the SVG figure deterministically from the pinned raw benchmark JSON</span>
+python3<span class="w"> </span>examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/benchmark/benchmark.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--render-svg<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/figures/benchmark-results.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>examples/04-qwen4-35b-a3b/amd-ryzen-ai-max-395-int4-gs32/figures/comparison.svg
+</pre></div>
+</div>
+</section>
+<section id="historical-measurements-at-471fdba5">
+<h2>Historical measurements at <code class="docutils literal notranslate"><span class="pre">471fdba5</span></code><a class="headerlink" href="#historical-measurements-at-471fdba5" title="Link to this heading">#</a></h2>
+<p><a href="../../../_images/comparison2.svg" data-lightbox="image-set">
+<img alt="Qwen4-35B-A3B INT4-gs32 on AMD Ryzen AI Max+ 395 (gfx1151)" src="../../../_images/comparison2.svg" /></a>
+</p>
+<p>This pure C++ HIP path does not use FlagTree, so the recorded <code class="docutils literal notranslate"><span class="pre">flagtree_ref</span></code> is <code class="docutils literal notranslate"><span class="pre">null</span></code>.
+When testing another bundle, set <code class="docutils literal notranslate"><span class="pre">--compiled-revision</span></code> to the commit used to build it.
+The current script checks finite logits and greedy replay after reset for both decode workloads before timing.
+The archived results predate these checks and describe the <code class="docutils literal notranslate"><span class="pre">471fdba5</span></code> build.</p>
+<p>Raw benchmark provenance: <a class="reference internal" href="#figures/benchmark-results.json"><span class="xref myst">figures/benchmark-results.json</span></a> (SHA-256 <code class="docutils literal notranslate"><span class="pre">816552e1b55c89786793c66a62f87bbef920734f0b5633f0915b1a417e3e40fc</span></code>, rendered by command #5 above).</p>
+<section id="flagmega-amd-gfx1151-linux-rocm-7-2-4-bucket-serve-bundle-zero-env-vars">
+<h3>1. FlagMega (<code class="docutils literal notranslate"><span class="pre">amd-gfx1151</span></code>, Linux ROCm 7.2, 4-bucket <code class="docutils literal notranslate"><span class="pre">serve-bundle</span></code>, zero env vars)<a class="headerlink" href="#flagmega-amd-gfx1151-linux-rocm-7-2-4-bucket-serve-bundle-zero-env-vars" title="Link to this heading">#</a></h3>
+<p>The archived run used the four-bucket C++ HIP <code class="docutils literal notranslate"><span class="pre">serve-bundle</span></code> (<code class="docutils literal notranslate"><span class="pre">s1</span></code>, <code class="docutils literal notranslate"><span class="pre">s256</span></code>, <code class="docutils literal notranslate"><span class="pre">s1024</span></code>, <code class="docutils literal notranslate"><span class="pre">s4096</span></code>) with 19.035 GiB of shared leading weights, exact per-row QSA, and no MTP/DFlash. The bundle was compiled, verified, and run at FlagMega <code class="docutils literal notranslate"><span class="pre">471fdba5</span></code> on Linux ROCm 7.2. The raw JSON records the historical command.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Workload</p></th>
+<th class="head text-center"><p>Run 1</p></th>
+<th class="head text-center"><p>Run 2</p></th>
+<th class="head text-center"><p>Run 3</p></th>
+<th class="head text-center"><p>Median</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Decode (<code class="docutils literal notranslate"><span class="pre">T=1</span></code>, 128 tok, per-step sync for p50/p95, 16-tok prompt)</p></td>
+<td class="text-center"><p>81.73 tok/s (<code class="docutils literal notranslate"><span class="pre">12.24</span> <span class="pre">ms/tok</span></code>, p50 <code class="docutils literal notranslate"><span class="pre">12.23</span></code> / p95 <code class="docutils literal notranslate"><span class="pre">12.30</span></code>)</p></td>
+<td class="text-center"><p>81.61 tok/s (<code class="docutils literal notranslate"><span class="pre">12.25</span> <span class="pre">ms/tok</span></code>, p50 <code class="docutils literal notranslate"><span class="pre">12.25</span></code> / p95 <code class="docutils literal notranslate"><span class="pre">12.32</span></code>)</p></td>
+<td class="text-center"><p>81.67 tok/s (<code class="docutils literal notranslate"><span class="pre">12.24</span> <span class="pre">ms/tok</span></code>, p50 <code class="docutils literal notranslate"><span class="pre">12.25</span></code> / p95 <code class="docutils literal notranslate"><span class="pre">12.30</span></code>)</p></td>
+<td class="text-center"><p><strong>81.67 tok/s</strong> (<code class="docutils literal notranslate"><span class="pre">12.24</span> <span class="pre">ms/tok</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>16K TTFT (<code class="docutils literal notranslate"><span class="pre">16,384</span></code> tok prefill + first token)</p></td>
+<td class="text-center"><p>6.548 s (<code class="docutils literal notranslate"><span class="pre">2,502.1</span> <span class="pre">tok/s</span></code>)</p></td>
+<td class="text-center"><p>6.417 s (<code class="docutils literal notranslate"><span class="pre">2,553.0</span> <span class="pre">tok/s</span></code>)</p></td>
+<td class="text-center"><p>6.452 s (<code class="docutils literal notranslate"><span class="pre">2,539.4</span> <span class="pre">tok/s</span></code>)</p></td>
+<td class="text-center"><p><strong>6.452 s</strong> (<code class="docutils literal notranslate"><span class="pre">2,539.4</span> <span class="pre">tok/s</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>32K TTFT (<code class="docutils literal notranslate"><span class="pre">32,768</span></code> tok prefill + first token)</p></td>
+<td class="text-center"><p>13.339 s (<code class="docutils literal notranslate"><span class="pre">2,456.5</span> <span class="pre">tok/s</span></code>)</p></td>
+<td class="text-center"><p>13.321 s (<code class="docutils literal notranslate"><span class="pre">2,459.9</span> <span class="pre">tok/s</span></code>)</p></td>
+<td class="text-center"><p>13.403 s (<code class="docutils literal notranslate"><span class="pre">2,444.9</span> <span class="pre">tok/s</span></code>)</p></td>
+<td class="text-center"><p><strong>13.339 s</strong> (<code class="docutils literal notranslate"><span class="pre">2,456.5</span> <span class="pre">tok/s</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The archived 300-token WMMA smoke check exercised <code class="docutils literal notranslate"><span class="pre">s256</span></code> and <code class="docutils literal notranslate"><span class="pre">s1</span></code> decode. It reported finite logits, <code class="docutils literal notranslate"><span class="pre">425.3</span> <span class="pre">ms</span></code> TTFT, and <code class="docutils literal notranslate"><span class="pre">81.31</span> <span class="pre">tok/s</span></code> decode (<code class="docutils literal notranslate"><span class="pre">12.30</span> <span class="pre">ms/tok</span></code>).</p>
+<p>Canonical-artifact vs. serve-bundle handoff check (4096-token prefill + 16-token decode handoff): <code class="docutils literal notranslate"><span class="pre">KL</span> <span class="pre">=</span> <span class="pre">0.000e+00</span></code>, <code class="docutils literal notranslate"><span class="pre">max_abs</span> <span class="pre">=</span> <span class="pre">0.000e+00</span></code>, 16/16 exact greedy token match.</p>
+<p>Independent reference validation of explicit FP16 per-route MoE rounding (<code class="docutils literal notranslate"><span class="pre">nn.routed_bank_down(output_dtype=&quot;float16&quot;)</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">nn.hc_inject_routed_rows</span></code>, recorded in <code class="docutils literal notranslate"><span class="pre">numerical_contract</span></code> as <code class="docutils literal notranslate"><span class="pre">+fp16-routed-moe</span></code>): compiled <code class="docutils literal notranslate"><span class="pre">amd-gfx1151</span></code> HIP executable on Qwen4 dimensions (<code class="docutils literal notranslate"><span class="pre">tokens=64,</span> <span class="pre">routes=8,</span> <span class="pre">width=2048,</span> <span class="pre">hidden=512</span></code>) matches the independent PyTorch FP16-per-route reference to <code class="docutils literal notranslate"><span class="pre">max_abs</span> <span class="pre">=</span> <span class="pre">2.49e-4</span></code> and the pure FP32-per-route reference to <code class="docutils literal notranslate"><span class="pre">max_abs</span> <span class="pre">=</span> <span class="pre">2.71e-4</span></code> (covered on CPU by <code class="docutils literal notranslate"><span class="pre">tests/codegen/cpp/test_amd_prefetch.py</span></code>).</p>
+</section>
+<section id="published-amd-reference-windows-hip-ep-v0-5-4-separate-os-runtime-boundary">
+<h3>2. Published AMD Reference (Windows HIP EP v0.5.4 — Separate OS/Runtime Boundary)<a class="headerlink" href="#published-amd-reference-windows-hip-ep-v0-5-4-separate-os-runtime-boundary" title="Link to this heading">#</a></h3>
+<p>From AMD’s Day-0 blog (<a class="reference external" href="https://www.amd.com/en/developer/resources/technical-articles/2026/day-0-qwen4-35b-a3b-on-amd-ryzen-ai-max.html">Qwen4-35B-A3B on AMD Ryzen AI Max</a>) on Windows ONNX Runtime HIP EP v0.5.4 (reported separately; speedup percentages are omitted across unmatched Windows vs. Linux OS/runtime boundaries — <code class="docutils literal notranslate"><span class="pre">N/A</span> <span class="pre">(different</span> <span class="pre">OS/runtime</span> <span class="pre">boundary)</span></code>):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Workload (AMD Day-0 blog, Windows HIP EP v0.5.4)</p></th>
+<th class="head text-center"><p>Published Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Decode (no MTP)</p></td>
+<td class="text-center"><p>63.8 tok/s</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>32K TTFT</p></td>
+<td class="text-center"><p>14.54 s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="serve-ollama-openai-api-publish">
+<h2>Serve (Ollama / OpenAI API) &amp; Publish<a class="headerlink" href="#serve-ollama-openai-api-publish" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Start the server and register this local bundle under the model name.</span>
+python3<span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>serve<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/serve-bundle&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--models-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/serve-models&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>qwen4-amd-395
+
+<span class="c1"># Smoke-test the running HTTP server with one OpenAI-compatible chat request</span>
+curl<span class="w"> </span>-sS<span class="w"> </span>http://127.0.0.1:11434/v1/chat/completions<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;model&quot;:&quot;qwen4-amd-395&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Reply with one word: ready&quot;}],&quot;max_tokens&quot;:16,&quot;temperature&quot;:0}&#39;</span>
+
+<span class="c1"># Publish to Hugging Face (variant branch: amd-ryzen-ai-max-395-int4-gs32)</span>
+python3<span class="w"> </span>-m<span class="w"> </span>flagmega<span class="w"> </span>artifact<span class="w"> </span>publish<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$OUT_ROOT</span><span class="s2">/serve-bundle&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--repo<span class="w"> </span>FlagRelease/Qwen4-35B-A3B-FlagMega<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hardware<span class="w"> </span>amd-ryzen-ai-max-395<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--quantization<span class="w"> </span>int4-gs32<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CHECKPOINT</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--model-name<span class="w"> </span>Qwen4-35B-A3B<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--min-vram-gb<span class="w"> </span><span class="m">48</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-private
+</pre></div>
+</div>
+</section>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>See the <a class="reference internal" href="#../../../docs/guides/serving.md"><span class="xref myst">Serving Guide</span></a> for Ollama/OpenAI API endpoints, Hub downloads, and multi-card publishing.</p></li>
+<li><p>See the <a class="reference internal" href="#../../../docs/reference/cli.md"><span class="xref myst">CLI Reference</span></a> for all <code class="docutils literal notranslate"><span class="pre">--fixed-tokens</span></code>, <code class="docutils literal notranslate"><span class="pre">--context-tokens</span></code>, <code class="docutils literal notranslate"><span class="pre">--qsa-query-block</span></code>, and <code class="docutils literal notranslate"><span class="pre">--prefill-artifact</span></code> options.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-compiler-capabilities">Key Compiler Capabilities</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pinned-checkpoint-software-environment">Pinned Checkpoint &amp; Software Environment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-verify">Compile &amp; Verify</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#export-minimal-serve-artifact-verify-benchmark">Export Minimal Serve Artifact, Verify &amp; Benchmark</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#historical-measurements-at-471fdba5">Historical measurements at <code class="docutils literal notranslate"><span class="pre">471fdba5</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flagmega-amd-gfx1151-linux-rocm-7-2-4-bucket-serve-bundle-zero-env-vars">1. FlagMega (<code class="docutils literal notranslate"><span class="pre">amd-gfx1151</span></code>, Linux ROCm 7.2, 4-bucket <code class="docutils literal notranslate"><span class="pre">serve-bundle</span></code>, zero env vars)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#published-amd-reference-windows-hip-ep-v0-5-4-separate-os-runtime-boundary">2. Published AMD Reference (Windows HIP EP v0.5.4 — Separate OS/Runtime Boundary)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#serve-ollama-openai-api-publish">Serve (Ollama / OpenAI API) &amp; Publish</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,946 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Numerical Contracts, Lint Gates & Agent Query" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="design/05-numerics-and-gates.html" />
+<meta property="og:site_name" content="KernelGen Documentation" />
+<meta property="og:description" content="Outcome and time. In 12 minutes you will be able to distinguish numerical, structural, and performance evidence and route an agent to the source and checks for a proposed change. Prerequisites. Read the artifact review. For opt gate, use the work directory of an existing optimization run. Each in..." />
+<meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
+<meta property="og:image:alt" content="KernelGen Documentation" />
+<meta name="description" content="Outcome and time. In 12 minutes you will be able to distinguish numerical, structural, and performance evidence and route an agent to the source and checks for a proposed change. Prerequisites. Read the artifact review. For opt gate, use the work directory of an existing optimization run. Each in..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Numerical Contracts, Lint Gates &amp; Agent Query &#8212; FlagMega Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/css\lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=538fca1d" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=f9c1cefe"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js\lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script src="../_static/js\lightbox2-options.js?v=b4db3a7c"></script>
+    <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
+    <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
+    <script defer="defer" src="../_static/tippy\design\05-numerics-and-gates.08be8b30-be83-47d0-8c6c-2d09271a3d08.js"></script>
+    <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'design/05-numerics-and-gates';</script>
+    <link rel="canonical" href="/design/05-numerics-and-gates.html" />
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="CLI reference" href="../reference/cli.html" />
+    <link rel="prev" title="ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation" href="04-abi-artifacts-and-runtime.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+      
+    </div>
+    
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item"><!-- docs/_templates/return_to_main.html -->
+<!-- Minimal text link version -->
+<style>
+  .return-to-main-link {
+    display: inline-block;
+    margin-left: 16px;
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+    font-style: italic; /* Add italic style */
+  }
+
+  .return-to-main-link:hover {
+    color: #2b6cb0;
+    text-decoration: none;
+  }
+
+  .return-to-main-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2b6cb0;
+    transition: width 0.3s ease;
+  }
+
+  .return-to-main-link:hover::after {
+    width: 100%;
+  }
+
+  .flagos-version-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #ebf4ff;
+    color: #2b6cb0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: normal;
+    vertical-align: middle;
+    letter-spacing: 0.01em;
+  }
+
+  /* Dark mode support */
+  html[data-theme="dark"] .return-to-main-link {
+    color: #cbd5e0;
+  }
+
+  html[data-theme="dark"] .return-to-main-link:hover {
+    color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .return-to-main-link::after {
+    background-color: #90cdf4;
+  }
+
+  html[data-theme="dark"] .flagos-version-badge {
+    background-color: #2a4365;
+    color: #90cdf4;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .return-to-main-link {
+      margin-left: 12px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<a href="https://docs.flagos.io/en/latest/"
+   class="return-to-main-link"
+   aria-label="Back to FlagOS Documentation"
+   title="Back to FlagOS Documentation">
+  ← Back to FlagOS Documentation</a></div>
+          
+        
+      </div>
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/logo-en-light.svg" class="logo__image only-light" alt="FlagMega Documentation - Home"/>
+    <img src="../_static/logo-en-dark.svg" class="logo__image only-dark pst-js-only" alt="FlagMega Documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    FlagMega
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../start/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/quickstart.html">Quickstart: IR in five minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../start/first-model.html">Your first model</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../guides/import.html">Import</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/edit-and-resume.html">Edit and resume</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/artifacts.html">Artifacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/serving.html">Serving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/benchmarking.html">Benchmarking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/distributed.html">Distributed execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hexagon.html">Qualcomm Hexagon NPU</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agent Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/README.html">Agent guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/prompts.html">Prompt library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/skill.html">Developer skill</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Hardware Vendors</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../vendors/index.html">Integrate a hardware backend</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Architecture &amp; Atlas</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Architecture &amp; Design Review Hub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reviewing-changes.html">Reviewing changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="00-architecture.html">System Layering &amp; 5-Axis Taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="01-ir-and-dialects.html">Core IR, Fusion &amp; Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-pipeline-and-selection.html">Staged Pipeline, Rewrites &amp; Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03-targets-and-codegen.html">Targets, Codegen Backends &amp; Microkernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04-abi-artifacts-and-runtime.html">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Numerical Contracts, Lint Gates &amp; Agent Query</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/stages.html">Stages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/artifact-format.html">Artifact format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/environment.html">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../community/qq.html">QQ group</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/flagos-ai/docs/edit/main/design/05-numerics-and-gates.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Numerical Contracts, Lint Gates & Agent Query</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and non-goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-trade-offs-and-invariants">Key trade-offs and invariants</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#keep-numerics-visible-at-the-boundary">Keep numerics visible at the boundary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import-profiles-and-rounding">Import profiles and rounding</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#activation-quantization">Activation quantization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-to-compare">What to compare</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#use-the-evidence-at-the-boundary-it-measures">Use the evidence at the boundary it measures</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-enforced-guardrails">Code-enforced guardrails</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#progressive-disclosure-for-agents">Progressive disclosure for agents</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#drill-down">Drill down</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="numerical-contracts-lint-gates-agent-query">
+<h1>Numerical Contracts, Lint Gates &amp; Agent Query<a class="headerlink" href="#numerical-contracts-lint-gates-agent-query" title="Link to this heading">#</a></h1>
+<p><strong>Outcome and time.</strong> In 12 minutes you will be able to distinguish numerical, structural,
+and performance evidence and route an agent to the source and checks for a proposed change.</p>
+<p><strong>Prerequisites.</strong> Read the <a class="reference internal" href="04-abi-artifacts-and-runtime.html"><span class="std std-doc">artifact review</span></a>. For <code class="docutils literal notranslate"><span class="pre">opt</span> <span class="pre">gate</span></code>, use the work
+directory of an existing <a class="reference internal" href="../agents/skill.html"><span class="std std-doc">optimization run</span></a>.</p>
+<div class="mermaid">
+            flowchart LR
+  I[&quot;Import profile&quot;] --&gt; IR[&quot;IR rounding and quantization choices&quot;]
+  IR --&gt; M[&quot;Versioned materialization&quot;]
+  IR --&gt; L[&quot;Lowering and buffer plan&quot;]
+  M --&gt; A[&quot;Verified artifact&quot;]
+  L --&gt; A
+  A --&gt; N[&quot;Numerical comparison against fixed reference&quot;]
+  N --&gt; B[&quot;Matched baseline and candidate timing&quot;]
+  G[&quot;Source and generalization checks&quot;] --&gt; O[&quot;Optimization gate&quot;]
+  A --&gt; O
+  B --&gt; O
+        </div><p>Each input to the optimization gate answers a different review question. Use the
+<a class="reference internal" href="../guides/benchmarking.html"><span class="std std-doc">benchmarking guide</span></a> to fix the reference, workload, hardware,
+and timing boundary before collecting runs.</p>
+<section id="owns-and-non-goals">
+<h2>Owns and non-goals<a class="headerlink" href="#owns-and-non-goals" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Contract or tool</p></th>
+<th class="head"><p>Owns</p></th>
+<th class="head"><p>Does not own</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Import profile</p></td>
+<td><p>Source-runtime behavior, profile revision, and observable numerical choices recorded in IR</p></td>
+<td><p>Bitwise identity across every backend and relaxed rewrite</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MaterializationContract/v2</span></code></p></td>
+<td><p>Versioned storage representation and numerical preparation of readonly values</p></td>
+<td><p>Inference-time sampling choices</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">lint</span></code></p></td>
+<td><p>Architecture, taxonomy, static checks, and coding style</p></td>
+<td><p>Model-level numerical acceptance</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">opt</span> <span class="pre">gate</span></code></p></td>
+<td><p>Required verified evidence and recorded decisions for an optimization run</p></td>
+<td><p>Replacing evidence with a measured-looking summary</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">query</span></code></p></td>
+<td><p>Read-only source and registry lookup with paths and line numbers</p></td>
+<td><p>Executing a pass, applying a selection, or certifying correctness</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="key-trade-offs-and-invariants">
+<h2>Key trade-offs and invariants<a class="headerlink" href="#key-trade-offs-and-invariants" title="Link to this heading">#</a></h2>
+<section id="keep-numerics-visible-at-the-boundary">
+<h3>Keep numerics visible at the boundary<a class="headerlink" href="#keep-numerics-visible-at-the-boundary" title="Link to this heading">#</a></h3>
+<p>Import profiles name their reference behavior. The default <code class="docutils literal notranslate"><span class="pre">nncase</span></code> profile and the
+revision-qualified vLLM profiles carry their rounding conventions in module metadata.
+Keep the profile fixed across comparisons. A conversion can move into a fused emitter
+while the observable rounding point remains explicit in IR. A relaxed transform that
+drops a rounding point requires acceptance evidence for the actual workload.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">flagmega.materialization-contract/v2</span></code> schema pins the writer version, byte order,
+dtypes, and numerical versions for operators used to prepare constants. This ties reusable
+packed data to the semantics that created it. Review format and layout changes against the
+recorded contract before reusing any previously materialized data.</p>
+</section>
+<section id="import-profiles-and-rounding">
+<h3>Import profiles and rounding<a class="headerlink" href="#import-profiles-and-rounding" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">--numerical-profile</span></code> selects a versioned importer contract stored as
+<code class="docutils literal notranslate"><span class="pre">numerical_contract</span></code> in the module. An explicit conflicting profile on <code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">--input</span></code>
+is an error. Apply a profile at the imported graph boundary.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Profile</p></th>
+<th class="head"><p>Scope</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nncase</span></code></p></td>
+<td><p>Default importer rounding and operator semantics</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vllm-493bd8323-inductor-level3</span></code></p></td>
+<td><p>Pinned vLLM conventions for Llama and Qwen3</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vllm-ae10e855a-inductor-level3</span></code></p></td>
+<td><p>Pinned vLLM conventions for Qwen3.5 MoE, including wider residuals and projection rounding</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>RoPE promotes inputs and tables independently to FP32, then rounds the rotated output.
+A table can declare a narrower storage boundary with <code class="docutils literal notranslate"><span class="pre">output_dtype</span></code>. Fused normalization,
+GLU, and QKV paths retain explicit projection, cache, and rounding semantics. Where a
+contract permits a different reduction tree, the C++ and Triton results may differ in
+the low bits. A true FP32 MatMul output omits the BF16 store. Replacing a BF16 MatMul
+followed by a widening cast with this form is a relaxed transform.
+<code class="docutils literal notranslate"><span class="pre">FoldCast</span></code> is also relaxed when discarding an intermediate rounding in floating-point
+<code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">→</span> <span class="pre">B</span> <span class="pre">→</span> <span class="pre">A</span></code> round trips. PreOps and PostOps retain those conversions.</p>
+</section>
+</section>
+<section id="activation-quantization">
+<h2>Activation quantization<a class="headerlink" href="#activation-quantization" title="Link to this heading">#</a></h2>
+<p>Quantizing a projection’s activations is a numerical choice, so it is an attribute of the
+projection in the typed IR (<code class="docutils literal notranslate"><span class="pre">activation_quantization</span></code> on <code class="docutils literal notranslate"><span class="pre">math.block_scaled_matmul</span></code> and
+<code class="docutils literal notranslate"><span class="pre">nn.matmul_glu</span></code>), part of the semantic hash, kept by every checkpoint and resume, and sealed
+in the artifact’s IR. Templates implement the choice the IR makes; they do not make it.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Value</p></th>
+<th class="head"><p>Weights</p></th>
+<th class="head"><p>Contract</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dynamic_fp8</span></code> (default)</p></td>
+<td><p>FP8 E4M3</p></td>
+<td><p>Per-block dynamic FP8 activations</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dynamic_fp8_sm90</span></code></p></td>
+<td><p>FP8 E4M3</p></td>
+<td><p>SM90 reciprocal FP8 quantization, BF16 input</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
+<td><p>FP8 E4M3</p></td>
+<td><p>Original activations</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q8_1_rne</span></code></p></td>
+<td><p>native IQ4_XS</p></td>
+<td><p>Per group of 32 BF16 activations: <code class="docutils literal notranslate"><span class="pre">inverse</span> <span class="pre">=</span> <span class="pre">fl32(127</span> <span class="pre">/</span> <span class="pre">amax)</span></code> (correctly rounded FP32 quotient), <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">=</span> <span class="pre">rne(fl32(x</span> <span class="pre">*</span> <span class="pre">inverse))</span></code> (the product rounded to FP32, then half to even, as INT8), <code class="docutils literal notranslate"><span class="pre">scale</span> <span class="pre">=</span> <span class="pre">fp16(fl32(amax</span> <span class="pre">/</span> <span class="pre">127))</span></code>; llama.cpp’s MMVQ <code class="docutils literal notranslate"><span class="pre">q8_1</span></code> activation format. Native weight scales are unchanged.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The CPU evaluator and the RDNA kernels follow the same arithmetic (IEEE FP32 division and multiplication, no fused multiply-add), so they agree at every rounding tie; the CPU evaluator applies the round trip before the native IQ4_XS dot, so the IR’s
+reference result follows the selected contract. <code class="docutils literal notranslate"><span class="pre">q8_1_rne</span></code> is implemented by the RDNA
+native IQ4_XS templates of the <a class="reference external" href="https://github.com/flagos-ai/FlagMega/blob/main/examples/03-qwen3.8-27b/amd-rdna-iq4/README.md">AMD Qwen3.8 example</a>;
+code generation rejects a <code class="docutils literal notranslate"><span class="pre">q8_1_rne</span></code> call that no installed template implements, and those
+templates reject IQ4_XS calls that do not request it. The example records its acceptance
+criteria next to the choice, in the module’s <code class="docutils literal notranslate"><span class="pre">numerical_acceptance</span></code> metadata: greedy tokens
+equal a llama.cpp HIP golden on the same GGUF, with the near-tie rule described there, and
+finite logits.</p>
+</section>
+<section id="what-to-compare">
+<h2>What to compare<a class="headerlink" href="#what-to-compare" title="Link to this heading">#</a></h2>
+<p>Token identity checks the tested prompt and profile, and logit cosine or maximum absolute
+difference measures error at a chosen boundary. Finite logits and top-1 agreement check
+valid values and the greedy decision. An end-to-end gate can also compare eager, graph,
+and reset trajectories. Keep reference revision, prompt template, sampling, token
+count, and context fixed. Use <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">diff</span></code> and stage diagnostics before attributing
+a mismatch to a backend.</p>
+<section id="use-the-evidence-at-the-boundary-it-measures">
+<h3>Use the evidence at the boundary it measures<a class="headerlink" href="#use-the-evidence-at-the-boundary-it-measures" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Evidence</p></th>
+<th class="head"><p>What to review</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Numerical acceptance</p></td>
+<td><p>Reference checkpoint and profile, metric and threshold, finite outputs, and required token or state comparisons</p></td>
+</tr>
+<tr class="row-odd"><td><p>Artifact integrity</p></td>
+<td><p>The verified artifact digest matches the one measured</p></td>
+</tr>
+<tr class="row-even"><td><p>Matched runs</p></td>
+<td><p>Hardware, software revisions, checkpoint, prompt, sampling, clocks, context, and timing window match the baseline</p></td>
+</tr>
+<tr class="row-odd"><td><p>Optimization gate</p></td>
+<td><p>Architecture, generalization, artifact integrity, and the other unwaivable checks have evidence recorded in the run</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The architecture and generalization checks are unwaivable. The artifact admission step
+checks source hygiene and compiles synthetic projection shapes on CPU for SM90 and SM120.
+A passing source gate supports a structural claim. A performance claim comes from the
+actual hardware and stated workload, including repeated runs and results inside the noise band.</p>
+</section>
+</section>
+<section id="code-enforced-guardrails">
+<h2>Code-enforced guardrails<a class="headerlink" href="#code-enforced-guardrails" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>lint<span class="w"> </span>--json
+flagmega<span class="w"> </span>lint<span class="w"> </span>--pack<span class="w"> </span>arch<span class="w"> </span>--pack<span class="w"> </span>taxonomy<span class="w"> </span>--pack<span class="w"> </span>static<span class="w"> </span>--pack<span class="w"> </span>style<span class="w"> </span>--json
+flagmega<span class="w"> </span>opt<span class="w"> </span>gate<span class="w"> </span>--work-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RUN</span><span class="s2">&quot;</span><span class="w"> </span>--stage<span class="w"> </span><span class="k">done</span><span class="w"> </span>--json
+</pre></div>
+</div>
+<p>The full lint command runs 16 rules in four packs. <code class="docutils literal notranslate"><span class="pre">arch</span></code> checks layers and isolation
+(5 rules), <code class="docutils literal notranslate"><span class="pre">taxonomy</span></code> checks placement and names (7), <code class="docutils literal notranslate"><span class="pre">static</span></code> checks templates, stubs,
+and safety (3), and <code class="docutils literal notranslate"><span class="pre">style</span></code> runs the repository’s Ruff gate (1). The optimization gate
+evaluates recorded evidence for the existing run at <code class="docutils literal notranslate"><span class="pre">RUN</span></code>.</p>
+<section id="progressive-disclosure-for-agents">
+<h3>Progressive disclosure for agents<a class="headerlink" href="#progressive-disclosure-for-agents" title="Link to this heading">#</a></h3>
+<p>Start with the domain question. Query dependencies and symbols after the first response
+has narrowed the relevant module. Use the JSON envelope to retain exact source references.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>flagmega<span class="w"> </span>query<span class="w"> </span>op<span class="w"> </span>nn.rms_norm<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>recipe<span class="w"> </span>add-op<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>deps<span class="w"> </span>ir.ops.nn<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>symbols<span class="w"> </span>ir.ops.nn<span class="w"> </span>--json
+flagmega<span class="w"> </span>query<span class="w"> </span>radar<span class="w"> </span>--top<span class="w"> </span><span class="m">15</span><span class="w"> </span>--json
+</pre></div>
+</div>
+<p>The radar uses Ruff C901 complexity. Each nested function adds one point to the
+enclosing score, which also counts branches in nested function and class bodies. Directory rankings count
+direct <code class="docutils literal notranslate"><span class="pre">.py</span></code> files excluding <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> and identify where the taxonomy cap applies.</p>
+</section>
+</section>
+<section id="drill-down">
+<h2>Drill down<a class="headerlink" href="#drill-down" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../atlas/subsystems/tooling.html#module-inventory"><span class="std std-ref">Hosts and tooling</span></a> for lint, optimization, and query implementation.</p></li>
+<li><p><a class="reference internal" href="../atlas/subsystems/abi.html#module-inventory"><span class="std std-ref">ABI</span></a> for materialization and execution contracts.</p></li>
+<li><p><a class="reference internal" href="../atlas/radar.html"><span class="std std-doc">Review Radar</span></a> for import coupling, branch counts, and package width.</p></li>
+</ul>
+</section>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
+<p>Use the <a class="reference internal" href="../reference/cli.html#query"><span class="std std-ref">query reference</span></a> to build a source lookup for your change
+or the <a class="reference internal" href="index.html#published-benchmark-gallery"><span class="std std-ref">design hub</span></a> to inspect published evidence.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="04-abi-artifacts-and-runtime.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">ABI, Self-Verifying v2 Artifacts &amp; Runtime Isolation</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../reference/cli.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">CLI reference</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#owns-and-non-goals">Owns and non-goals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-trade-offs-and-invariants">Key trade-offs and invariants</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#keep-numerics-visible-at-the-boundary">Keep numerics visible at the boundary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import-profiles-and-rounding">Import profiles and rounding</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#activation-quantization">Activation quantization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-to-compare">What to compare</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#use-the-evidence-at-the-boundary-it-measures">Use the evidence at the boundary it measures</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#code-enforced-guardrails">Code-enforced guardrails</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#progressive-disclosure-for-agents">Progressive disclosure for agents</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#drill-down">Drill down</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next">Next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FlagOS Community
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FlagOS Community.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 31, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

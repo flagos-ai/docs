@@ -4,7 +4,7 @@
 
 **前置条件。** 若需了解横向执行包 ABI 与运行时隔离契约，请配合阅读[ABI、Artifact 与运行时](../design/04-abi-artifacts-and-runtime.md)及[文本推理服务指南](../guides/serving.md)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   H["L6 · HTTP 服务 · OpenAI / Anthropic / Ollama"] --> M["ModelManager"]
   M --> E["ContinuousBatchEngine + Scheduler"]
