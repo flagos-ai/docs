@@ -35,7 +35,7 @@ manifest，以及打包好的只读权重。
 | **为 agent 而设计** | 所有命令都有稳定的 JSON 外壳（`flagmega.cli/v1`）与分类退出码。`AGENTS.md`、`llms.txt` 和 `flagmega-developer` skill 给 agent 一份短契约；`flagmega opt` 用代码强制执行优化流程。 |
 | **拿数据说话** | 示例附带实测数字、匹配口径的基线和可检查的 artifact。打平的结果就写成打平。 |
 
-```mermaid
+```{mermaid}
 flowchart LR
   A["Checkpoint<br/>safetensors / GGUF"] --> B["Import<br/>带类型 Python IR"]
   B --> C["Rewrite<br/>decompose · fuse · pack"]

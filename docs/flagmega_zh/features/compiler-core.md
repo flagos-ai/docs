@@ -4,7 +4,7 @@
 
 **前置条件。** 若需查阅这些能力背后的 L0–L6 横向分层契约，请配合阅读[系统分层与五轴分类法](../design/00-architecture.md)与[核心 IR 与方言](../design/01-ir-and-dialects.md)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   IR["L1 · 可编辑 Python IR\nstage / resume / replay / diff"] --> EG["L2/L3 · E-Graph 代数重写与融合"]
   EG --> SEL["L3 · 候选枚举与选择\nHardwareModel + CostCalibration"]

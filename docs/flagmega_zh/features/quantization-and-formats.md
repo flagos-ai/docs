@@ -4,7 +4,7 @@
 
 **前置条件。** 能力驱动的代码生成见[目标与代码生成](../design/03-targets-and-codegen.md)，舍入与激活量化边界见[数值契约与门禁](../design/05-numerics-and-gates.md)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   CKPT["L0/L4 · Safetensors / GGUF / ONNX"] --> IMP["compiler/core/importer/core/ 架构分派"]
   IMP --> IR["L1 · 类型化 IR 与权重编码\nspecs/quant_formats.toml"]

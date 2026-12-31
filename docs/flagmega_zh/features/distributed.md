@@ -4,7 +4,7 @@
 
 **前置条件。** 请结合阅读[分阶段流水线与选择](../design/02-pipeline-and-selection.md)、[ABI、Artifact 与运行时 —— 程序分区与完成契约](../design/04-abi-artifacts-and-runtime.md#program-partitions-and-completion)以及[多卡分布式工作流指南](../guides/distributed.md)。
 
-```mermaid
+```{mermaid}
 flowchart LR
   PL["L4 · Target with_placement / 分布策略"] --> PROP["L3 · propose-distribution\nSBP + Placement 候选"]
   PROP --> BOX["L1/L3 · distributed.* 方言与 Boxing\nauto-distributed"]

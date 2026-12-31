@@ -48,19 +48,34 @@ FlagMega 评审文档以 **8 个高内聚的垂直 Feature 域**为主轴，与 
 
 横向架构契约为所有 Feature 守住无环分层与核心纯净边界。
 
-```mermaid
-flowchart TD
-  L6["L6 · Host、CLI、Serving 与查询工具"]
-  L5["L5 · 调用图运行时、适配器、设备 HAL 与垂直切片"]
-  L4["L4 · Dialect、Importer、Target 与代码生成后端"]
-  R["L4 · Artifact 读取器"]
-  L3["L3 · 通用 Pass、Stage 与选择机制"]
-  L2["L2 · ABI、求值器、重写引擎与 E-Graph"]
-  L1["L1 · 类型化 IR 与扩展契约"]
-  L0["L0 · I/O 与完整性校验"]
+```{mermaid}
+flowchart TB
+  subgraph S6["L6 · Hosts, CLI, serving, query"]
+    L6["Hosts, CLI, serving, query"]
+  end
+  subgraph S5["L5 · Call graph, adapters, device HAL"]
+    L5["Call graph, adapters, device HAL"]
+  end
+  subgraph S4["L4 · Dialects, importers, targets, backends · Artifact reader"]
+    direction LR
+    L4["Dialects, importers, targets, backends"]
+    R["Artifact reader"]
+  end
+  subgraph S3["L3 · Common passes, stages, selection"]
+    L3["Common passes, stages, selection"]
+  end
+  subgraph S2["L2 · ABI, evaluator, rewrites, e-graph"]
+    L2["ABI, evaluator, rewrites, e-graph"]
+  end
+  subgraph S1["L1 · Typed IR and extension contracts"]
+    L1["Typed IR and extension contracts"]
+  end
+  subgraph S0["L0 · I/O and integrity"]
+    L0["I/O and integrity"]
+  end
 
   L6 --> L5 & L4
-  L5 -->|"读取执行包"| R
+  L5 -->|"reads package"| R
   L5 --> L2
   L4 --> L3 & L2
   R --> L2

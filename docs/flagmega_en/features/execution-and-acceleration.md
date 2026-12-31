@@ -4,7 +4,7 @@
 
 **Prerequisites.** See [Targets & Codegen](../design/03-targets-and-codegen.md) and [ABI, Artifacts & Runtime](../design/04-abi-artifacts-and-runtime.md). For embedded `bFLT`/SPERT ELF64 packaging, see [Codegen Backends & Packaging](backends-and-packaging.md#embedded-packaging).
 
-```mermaid
+```{mermaid}
 flowchart LR
   IR["L3/L4 · Lowered TIR & Program Plan"] --> OPT["Compile-Time Contracts\ncooperative_grid · PDL · TMA · Prefetch · Profiling"]
   OPT --> ABI["L2/L4 · Typed Package ABI & Artifacts\nTriton/TLE · C++/FTT"]

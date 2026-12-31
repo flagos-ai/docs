@@ -4,7 +4,7 @@
 
 **Prerequisites.** See [Targets & Codegen](../design/03-targets-and-codegen.md) for capability-driven lowering and [Numerical Contracts & Gates](../design/05-numerics-and-gates.md) for rounding and activation-quantization boundaries.
 
-```mermaid
+```{mermaid}
 flowchart LR
   CKPT["L0/L4 · Safetensors / GGUF / ONNX"] --> IMP["compiler/core/importer/core/ Dispatch"]
   IMP --> IR["L1 · Typed IR & Weight Encodings\nspecs/quant_formats.toml"]

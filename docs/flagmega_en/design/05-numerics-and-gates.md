@@ -6,7 +6,7 @@ and performance evidence and route an agent to the source and checks for a propo
 **Prerequisites.** Read the [artifact review](04-abi-artifacts-and-runtime.md). For `opt gate`, use the work
 directory of an existing [optimization run](../agents/skill.md).
 
-```mermaid
+```{mermaid}
 flowchart LR
   I["Import profile"] --> IR["IR rounding and quantization choices"]
   IR --> M["Versioned materialization"]

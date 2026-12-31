@@ -7,16 +7,31 @@ identify its host, and check whether the proposed source path follows the taxono
 [pipeline overview](02-pipeline-and-selection.md). Run source queries from a
 [FlagMega checkout](../start/installation.md).
 
-```mermaid
-flowchart TD
-  H["L6 · CompilerHost, CompileSession, RuntimeHost"]
-  R["L5 · Runtime adapters and device HALs"]
-  P["L4 · Dialects, importers, targets, codegen"]
-  A["L4 · Artifact codecs"]
-  S["L3 · Stages, passes, selection"]
-  E["L2 · ABI, evaluation, rewriting, diagnostics"]
-  I["L1 · IR, pattern matching, protocols"]
-  F["L0 · Storage, hashing, errors"]
+```{mermaid}
+flowchart TB
+  subgraph L6B["L6 · CompilerHost, CompileSession, RuntimeHost"]
+    H["CompilerHost, CompileSession, RuntimeHost"]
+  end
+  subgraph L5B["L5 · Runtime adapters and device HALs"]
+    R["Runtime adapters and device HALs"]
+  end
+  subgraph L4B["L4 · Dialects, importers, targets, codegen · Artifact codecs"]
+    direction LR
+    P["Dialects, importers, targets, codegen"]
+    A["Artifact codecs"]
+  end
+  subgraph L3B["L3 · Stages, passes, selection"]
+    S["Stages, passes, selection"]
+  end
+  subgraph L2B["L2 · ABI, evaluation, rewriting, diagnostics"]
+    E["ABI, evaluation, rewriting, diagnostics"]
+  end
+  subgraph L1B["L1 · IR, pattern matching, protocols"]
+    I["IR, pattern matching, protocols"]
+  end
+  subgraph L0B["L0 · Storage, hashing, errors"]
+    F["Storage, hashing, errors"]
+  end
 
   H --> R & P & A & S
   R -->|"verified artifact reader surface"| A

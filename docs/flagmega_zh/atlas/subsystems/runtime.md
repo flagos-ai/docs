@@ -6,7 +6,7 @@
 
 Internal edges connect subpackages; other subsystems are grouped by layer.
 
-```mermaid
+```{mermaid}
 flowchart LR
   n0["L0"]
   n1["L1"]
@@ -111,7 +111,7 @@ flowchart LR
 
 Selected protocols, base classes, and dataclasses. Full signatures appear in the inventory.
 
-```mermaid
+```{mermaid}
 classDiagram
   class C0_BaseCallGraphRuntime["BaseCallGraphRuntime"]
   C0_BaseCallGraphRuntime : +_counter_slots
