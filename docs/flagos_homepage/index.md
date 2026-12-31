@@ -13,15 +13,14 @@ A unified, open-source system software stack designed for a variety of AI chips
 :::
 
 ```{toctree}
-:maxdepth: 1
+:maxdepth: 2
 :class: flagos-guide-root-toctree
 :hidden:
 
 overview.md
 whats_new.md
 model_support.md
-chip_adaptation_guide/cloud_adaptation_guide_index.md
-chip_adaptation_guide/edge_adaptation_guide_index.md
+chip_adaptation_guide/adaptation_guide_index.md
 edge_inference/index.md
 ```
 
