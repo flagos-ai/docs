@@ -1049,19 +1049,10 @@ if html_theme == "pydata_sphinx_theme":
         ],
     }
 
-    # llms.txt announcement strip — language-aware, set at build time.
-    if CURRENT_LANGUAGE in ["zh_CN", "zh", "zh-cn"]:
-        html_theme_options["announcement"] = (
-            'FlagOS 文档已提供 <code>llms.txt</code>，供 AI 编码助手使用 — '
-            '<code class="flagos-llms-url"></code>'
-            '<button class="flagos-copy-btn" type="button">复制 URL</button>'
-        )
-    else:
-        html_theme_options["announcement"] = (
-            'FlagOS docs now include <code>llms.txt</code> for AI coding assistants — '
-            '<code class="flagos-llms-url"></code>'
-            '<button class="flagos-copy-btn" type="button">Copy URL</button>'
-        )
+    # llms.txt announcement strip — EN default; zh_CN override applied in setup().
+    html_theme_options["announcement"] = (
+        'FlagOS docs now include <code>llms.txt</code> for AI coding assistants'
+    )
     
     # Keep the FlagOS homepage clean while enabling page-local TOC elsewhere.
     
@@ -1167,3 +1158,17 @@ extlinks = {
 }
 
 suppress_warnings = ["epub.unknown_project_files"]
+
+
+def setup(app):
+    """Post-config hook: apply language-dependent homepage settings after
+    all -D overrides (including ``-D language=zh_CN``) have been applied."""
+    if docset != "flagos_homepage":
+        return
+    is_zh = app.config.language in ["zh_CN", "zh", "zh-cn"]
+    opts = app.config.html_theme_options
+    if is_zh:
+        opts["announcement"] = (
+            'FlagOS 文档已提供 <code>llms.txt</code>，供 AI 编码助手使用'
+        )
+        opts["header_dropdown_text"] = "更多"

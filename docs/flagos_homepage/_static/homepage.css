@@ -1238,7 +1238,38 @@ details.sd-dropdown .section-title {
   padding: 0;
 }
 
+/* Hide left sidebar on single-page docs (overview, whats_new, model_support) */
+/* These pages have no sub-sections that need sidebar navigation */
+.bd-page-width:has(#flagos-overview) .bd-sidebar-primary,
+.bd-page-width:has(#whats-new-in-flagos-2-3) .bd-sidebar-primary,
+.bd-page-width:has(#model-support) .bd-sidebar-primary {
+  display: none !important;
+}
+
+/* When left sidebar is hidden, expand the article to fill the freed space */
+.bd-page-width:has(#flagos-overview) .bd-main,
+.bd-page-width:has(#whats-new-in-flagos-2-3) .bd-main,
+.bd-page-width:has(#model-support) .bd-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+.bd-page-width:has(#flagos-overview) .bd-article-container,
+.bd-page-width:has(#whats-new-in-flagos-2-3) .bd-article-container,
+.bd-page-width:has(#model-support) .bd-article-container {
+  max-width: calc(100% - var(--pst-sidebar-secondary, 17rem)) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
 /* Card footer area - add border-top directly for footer separator */
+.flagos-card-sd .sd-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .flagos-card-sd .sd-card-footer {
   border-top: 1px solid var(--flagos-gray-200);
   padding-top: 0.6rem;
@@ -1446,6 +1477,141 @@ html[data-theme="dark"] .flagos-card-sd .sd-tab-label:hover {
   background: var(--flagos-blue-light);
 }
 
+/* ========== Vertical Tab Layout for Component Tabs ========== */
+/* Uses CSS Grid: labels in column 1, all content panels in column 2.
+   DOM order (input → label → .sd-tab-content) stays intact so the
+   input:checked + label + .sd-tab-content adjacency selector still fires. */
+
+.flagos-component-tabs.sd-tab-set {
+  display: grid !important;
+  flex-wrap: unset !important;
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: repeat(6, auto) 1fr;
+  min-height: 860px;
+  gap: 0;
+  border: 1px solid var(--flagos-border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  /* Gray background covers the full label column including the filler row */
+  background: linear-gradient(to right, var(--flagos-gray-50) 219px, var(--flagos-border) 219px, var(--flagos-border) 221px, #ffffff 221px);
+}
+
+/* Inputs stay invisible and out of layout flow */
+.flagos-component-tabs.sd-tab-set > input {
+  opacity: 0 !important;
+  position: absolute !important;
+  pointer-events: none;
+}
+
+/* Labels: stack in column 1, fixed height, no stretching */
+.flagos-component-tabs.sd-tab-set > .sd-tab-label {
+  grid-column: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  align-self: start !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0.75rem 1.25rem !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--flagos-border) !important;
+  border-right: 3px solid transparent !important;
+  border-top: none !important;
+  border-left: none !important;
+  background: var(--flagos-gray-50) !important;
+  color: var(--flagos-text-light) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  cursor: pointer;
+  transition: background 0.15s ease, border-right-color 0.15s ease;
+  min-height: 48px;
+}
+
+.flagos-component-tabs.sd-tab-set > .sd-tab-label:hover {
+  background: var(--flagos-blue-light) !important;
+  color: var(--flagos-blue) !important;
+  border-right-color: var(--flagos-blue) !important;
+}
+
+/* Active label */
+.flagos-component-tabs.sd-tab-set > input:checked + .sd-tab-label {
+  background: #ffffff !important;
+  color: var(--flagos-blue) !important;
+  border-right-color: var(--flagos-blue) !important;
+  font-weight: 600 !important;
+}
+
+/* All content panels: column 2, spanning all rows */
+.flagos-component-tabs.sd-tab-set > .sd-tab-content {
+  grid-column: 2 !important;
+  grid-row: 1 / 8 !important;
+  order: unset !important;
+  width: auto !important;
+  display: none !important;
+  border: none !important;
+  border-left: 1px solid var(--flagos-border) !important;
+  padding: 1.5rem !important;
+  margin: 0 !important;
+  align-self: start !important;
+}
+
+/* Show only the active panel */
+.flagos-component-tabs.sd-tab-set > input:checked + .sd-tab-label + .sd-tab-content {
+  display: block !important;
+}
+
+/* Dark mode */
+html[data-theme="dark"] .flagos-component-tabs.sd-tab-set {
+  border-color: var(--flagos-gray-300);
+}
+
+html[data-theme="dark"] .flagos-component-tabs.sd-tab-set > .sd-tab-label {
+  background: var(--flagos-gray-200) !important;
+  border-bottom-color: var(--flagos-gray-300) !important;
+  color: var(--flagos-text-light) !important;
+}
+
+html[data-theme="dark"] .flagos-component-tabs.sd-tab-set > input:checked + .sd-tab-label {
+  background: var(--flagos-gray-800) !important;
+  color: var(--flagos-blue) !important;
+  border-right-color: var(--flagos-blue) !important;
+}
+
+html[data-theme="dark"] .flagos-component-tabs.sd-tab-set > .sd-tab-content {
+  border-left-color: var(--flagos-gray-300) !important;
+}
+
+/* Mobile: fall back to horizontal tabs */
+@media (max-width: 768px) {
+  .flagos-component-tabs.sd-tab-set {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    grid-template-columns: unset;
+  }
+
+  .flagos-component-tabs.sd-tab-set > .sd-tab-label {
+    width: auto !important;
+    border-right: none !important;
+    border-bottom: 3px solid transparent !important;
+    display: inline-block !important;
+  }
+
+  .flagos-component-tabs.sd-tab-set > input:checked + .sd-tab-label {
+    border-bottom-color: var(--flagos-blue) !important;
+    border-right: none !important;
+  }
+
+  .flagos-component-tabs.sd-tab-set > .sd-tab-content {
+    grid-column: unset !important;
+    grid-row: unset !important;
+    order: 99 !important;
+    width: 100% !important;
+    border-left: none !important;
+    border-top: 1px solid var(--flagos-border) !important;
+  }
+}
+
 .operator-item > strong:first-child,
 .operator-item p > strong:first-child {
   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -1461,6 +1627,14 @@ html[data-theme="dark"] .flagos-card-sd .sd-tab-label:hover {
   color: var(--flagos-text-light);
   font-size: 0.85rem;
   line-height: 1.5;
+  flex: 1;
+}
+
+/* Force the doc link onto its own line, always below description */
+.operator-item p > a.card-link-sd,
+.operator-item > a.card-link-sd {
+  display: block !important;
+  margin-top: 0.25rem;
 }
 
 .operator-item ul {
