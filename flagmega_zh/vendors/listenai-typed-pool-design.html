@@ -7,17 +7,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="ListenAI 类型化内存池设计" />
+<meta property="og:title" content="ListenAI typed pool design" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="vendors/listenai-typed-pool-design.html" />
 <meta property="og:site_name" content="KernelGen Documentation" />
-<meta property="og:description" content="状态: FlagMega 已实现类型化内存池（typed pool）路径。它保留运行时字节池分配格式，并以按 dtype 区分的零拷贝张量视图作为 Triton 指针根；静态与动态偏移在通过元素对齐检查后均以元素为单位表达。 ListenAI 在 src/flagmega/abi/platforms/listenai/typed_pool_views.py 中维护源指针根收集与张量视图物化逻辑。, 通用包级源指针根契约位于 src/flagmega/abi/memory/source_roots.py ，负责签名标注与嵌套调用偏移换算。, 运行时通过 ListenAIDeviceHal ..." />
+<meta property="og:description" content="Status: The typed pool path is implemented in FlagMega. It keeps runtime pools in the existing byte allocation format and exposes dtype-specific zero-copy tensor views as Triton pointer roots. Static and dynamic offsets are expressed in element units after alignment checks. ListenAI owns root col..." />
 <meta property="og:image" content="https://docs.readthedocs.io/en/latest/_static/img/logo-opengraph.png" />
 <meta property="og:image:alt" content="KernelGen Documentation" />
-<meta name="description" content="状态: FlagMega 已实现类型化内存池（typed pool）路径。它保留运行时字节池分配格式，并以按 dtype 区分的零拷贝张量视图作为 Triton 指针根；静态与动态偏移在通过元素对齐检查后均以元素为单位表达。 ListenAI 在 src/flagmega/abi/platforms/listenai/typed_pool_views.py 中维护源指针根收集与张量视图物化逻辑。, 通用包级源指针根契约位于 src/flagmega/abi/memory/source_roots.py ，负责签名标注与嵌套调用偏移换算。, 运行时通过 ListenAIDeviceHal ..." />
+<meta name="description" content="Status: The typed pool path is implemented in FlagMega. It keeps runtime pools in the existing byte allocation format and exposes dtype-specific zero-copy tensor views as Triton pointer roots. Static and dynamic offsets are expressed in element units after alignment checks. ListenAI owns root col..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>ListenAI 类型化内存池设计 &#8212; FlagMega 文档中心</title>
+    <title>ListenAI typed pool design &#8212; FlagMega 文档中心</title>
   
   
   
@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/vendors/listenai-typed-pool-design.d2d8a10e-9cdb-457f-ac30-e14f213dafe8.js"></script>
+    <script defer="defer" src="../_static/tippy/vendors/listenai-typed-pool-design.3cabbc05-07ee-429e-8bc1-201444c1af8b.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'vendors/listenai-typed-pool-design';</script>
@@ -79,7 +79,7 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="特性与架构评审中心" href="../design/index.html" />
+    <link rel="next" title="amd-gfx1100 调度与融合规则" href="schedules/amd-gfx1100.html" />
     <link rel="prev" title="ListenAI Nebula" href="listenai.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -434,8 +434,8 @@
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">模型与产物</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../models/index.html">Model and artifact catalog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/dreamwaq-espressif-esp32p4-fp32.html">DreamWaQ · ESP32-P4 FP32</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../models/llama3.2-1b-nvidia-h800-bf16.html">Llama 3.2 1B Instruct · NVIDIA H800 BF16</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.html">Qwen-Image-2.1 · NVIDIA GeForce RTX 5060 Ti NVFP4</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../models/qwen3-1.7b-amd-rdna-bf16.html">Qwen3 1.7B · RDNA3 / RDNA4 BF16</a></li>
@@ -466,8 +466,29 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">硬件厂商</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="index.html">接入硬件后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="matrix.html">实时目标与扩展矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/index.html">实时目标调度与决策树</a></li>
 <li class="toctree-l1"><a class="reference internal" href="listenai.html">ListenAI Nebula</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">ListenAI 类型化内存池设计</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">ListenAI typed pool design</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">目标调度</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="schedules/amd-gfx1100.html"><code class="docutils literal notranslate"><span class="pre">amd-gfx1100</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/amd-gfx1151.html"><code class="docutils literal notranslate"><span class="pre">amd-gfx1151</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/amd-gfx1201.html"><code class="docutils literal notranslate"><span class="pre">amd-gfx1201</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/ascend-910.html"><code class="docutils literal notranslate"><span class="pre">ascend-910</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/cpu-aarch64.html"><code class="docutils literal notranslate"><span class="pre">cpu-aarch64</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/enflame-gcu400.html"><code class="docutils literal notranslate"><span class="pre">enflame-gcu400</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/espressif-esp32p4.html"><code class="docutils literal notranslate"><span class="pre">espressif-esp32p4</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/hexagon-v73.html"><code class="docutils literal notranslate"><span class="pre">hexagon-v73</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/hexagon-v81.html"><code class="docutils literal notranslate"><span class="pre">hexagon-v81</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/iluvatar-bi-v150.html"><code class="docutils literal notranslate"><span class="pre">iluvatar-bi-v150</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/iluvatar-mr100.html"><code class="docutils literal notranslate"><span class="pre">iluvatar-mr100</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/listenai-nebula.html"><code class="docutils literal notranslate"><span class="pre">listenai-nebula</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/nvidia-sm120.html"><code class="docutils literal notranslate"><span class="pre">nvidia-sm120</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/nvidia-sm89.html"><code class="docutils literal notranslate"><span class="pre">nvidia-sm89</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/nvidia-sm90.html"><code class="docutils literal notranslate"><span class="pre">nvidia-sm90</span></code> 调度与融合规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedules/spacemit-k3.html"><code class="docutils literal notranslate"><span class="pre">spacemit-k3</span></code> 调度与融合规则</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">架构与图谱</span></p>
 <ul class="nav bd-sidenav">
@@ -651,7 +672,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>ListenAI 类型化内存池设计</h1>
+    <h1>ListenAI typed pool design</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -661,7 +682,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">状态</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#status">Status</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#typed-views">Typed views</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation">Validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-flagmega-seams">Shared FlagMega seams</a></li>
 </ul>
             </nav>
         </div>
@@ -673,22 +697,114 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="listenai">
-<h1>ListenAI 类型化内存池设计<a class="headerlink" href="#listenai" title="Link to this heading">#</a></h1>
-<section id="id1">
-<h2>状态<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
-<p>FlagMega 已实现类型化内存池（typed pool）路径。它保留运行时字节池分配格式，并以按 dtype 区分的零拷贝张量视图作为 Triton 指针根；静态与动态偏移在通过元素对齐检查后均以元素为单位表达。</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="listenai-typed-pool-design">
+<h1>ListenAI typed pool design<a class="headerlink" href="#listenai-typed-pool-design" title="Link to this heading">#</a></h1>
+<section id="status">
+<h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
+<p>The typed pool path is implemented in FlagMega. It keeps runtime pools in the existing byte
+allocation format and exposes dtype-specific zero-copy tensor views as Triton pointer roots.
+Static and dynamic offsets are expressed in element units after alignment checks.</p>
+<p>ListenAI owns root collection and tensor-view materialization in
+<code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/platforms/listenai/typed_pool_views.py</span></code>. The package-level source-root
+contract in <code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/memory/source_roots.py</span></code> carries signature annotation and nested
+call offset conversion. Runtime materialization is selected through the ListenAI HAL.</p>
+<p>The shared consumers read the single <code class="docutils literal notranslate"><span class="pre">source_root_views</span></code> descriptor, and the two integration
+points are now registered rather than branched on a platform name:</p>
 <ul class="simple">
-<li><p>ListenAI 在 <code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/platforms/listenai/typed_pool_views.py</span></code> 中维护源指针根收集与张量视图物化逻辑。</p></li>
-<li><p>通用包级源指针根契约位于 <code class="docutils literal notranslate"><span class="pre">src/flagmega/abi/memory/source_roots.py</span></code>，负责签名标注与嵌套调用偏移换算。</p></li>
-<li><p>运行时通过 <code class="docutils literal notranslate"><span class="pre">ListenAIDeviceHal</span></code>（<code class="docutils literal notranslate"><span class="pre">DeviceHal.source_root_dtypes</span></code> 与 <code class="docutils literal notranslate"><span class="pre">materialize_source_roots</span></code>）选择并校验类型化视图。</p></li>
+<li><p>Adapter selection. <code class="docutils literal notranslate"><span class="pre">SourcePackageServices.collect_source_roots</span></code> is the registration point;
+<code class="docutils literal notranslate"><span class="pre">builtin_source_services()</span></code> binds it to the ListenAI collector. Source packaging calls
+whatever collector the services expose and does not test <code class="docutils literal notranslate"><span class="pre">platform</span> <span class="pre">==</span> <span class="pre">&quot;listenai&quot;</span></code>.</p></li>
+<li><p>Supported dtypes. <code class="docutils literal notranslate"><span class="pre">DeviceHal.source_root_dtypes</span></code> declares the element types a backend can
+expose (<code class="docutils literal notranslate"><span class="pre">{&quot;bfloat16&quot;:</span> <span class="pre">2,</span> <span class="pre">&quot;float32&quot;:</span> <span class="pre">4,</span> <span class="pre">&quot;int32&quot;:</span> <span class="pre">4}</span></code> for ListenAI) and the runtime validates
+emitted views against the HAL, so the byte widths live with the backend instead of the
+shared runtime.</p></li>
 </ul>
-<p>共享消费者仅消费统一的 <code class="docutils literal notranslate"><span class="pre">source_root_views</span></code> 描述符，两个扩展点均通过显式注册机制接入，共享路径不包含平台分支：</p>
-<ul class="simple">
-<li><p><strong>适配器注册</strong>：<code class="docutils literal notranslate"><span class="pre">SourcePackageServices.collect_source_roots</span></code> 注册平台收集器，源码打包层不判断平台名称。</p></li>
-<li><p><strong>支持的数据类型</strong>：<code class="docutils literal notranslate"><span class="pre">DeviceHal.source_root_dtypes</span></code> 声明后端支持的字节宽度（ListenAI 为 <code class="docutils literal notranslate"><span class="pre">{&quot;bfloat16&quot;:</span> <span class="pre">2,</span> <span class="pre">&quot;float32&quot;:</span> <span class="pre">4,</span> <span class="pre">&quot;int32&quot;:</span> <span class="pre">4}</span></code>），运行时据此校验所有派生视图。</p></li>
-</ul>
-<p>更多验证记录与共享接缝细节见 <a class="reference internal" href="listenai.html"><span class="std std-doc">ListenAI Nebula 验证说明</span></a>，完整细则可通过右上角切换英文版查看。</p>
+<p>A new backend therefore supplies one collector, one HAL dtype table, and one materializer;
+no shared path needs editing.</p>
+</section>
+<section id="typed-views">
+<h2>Typed views<a class="headerlink" href="#typed-views" title="Link to this heading">#</a></h2>
+<p>The Qwen3-0.6B artifact uses these aliases.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Physical pool</p></th>
+<th class="head"><p>Triton root</p></th>
+<th class="head"><p>Dtype</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rdata</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_flagmega_listenai_rdata_bfloat16</span></code></p></td>
+<td><p>BF16</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">workspace</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_flagmega_listenai_workspace_bfloat16</span></code></p></td>
+<td><p>BF16</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">workspace</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_flagmega_listenai_workspace_float32</span></code></p></td>
+<td><p>FP32</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">workspace</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_flagmega_listenai_workspace_int32</span></code></p></td>
+<td><p>INT32</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each alias covers a whole number of elements and has the same data pointer as its byte pool.
+Pool allocation, artifact storage, ownership, zeroing, and lifetime continue to use the physical
+pool records. Nested function calls preserve typed roots and convert byte offsets and strides
+to element offsets after alignment validation.</p>
+</section>
+<section id="validation">
+<h2>Validation<a class="headerlink" href="#validation" title="Link to this heading">#</a></h2>
+<p>The typed pool regression tests cover dtype-specific roots, zero-copy storage identity,
+misaligned nested frames, and dynamic byte strides. The rebuilt artifact at
+<code class="docutils literal notranslate"><span class="pre">build/listenai/qwen3-0.6b/artifact-typed4</span></code> passes <code class="docutils literal notranslate"><span class="pre">flagmega</span> <span class="pre">artifact</span> <span class="pre">verify</span></code>. Its 20 program
+sources contain no <code class="docutils literal notranslate"><span class="pre">triton_ext.bitcast</span></code>, <code class="docutils literal notranslate"><span class="pre">triton_ext.ptr_to_int</span></code>, or <code class="docutils literal notranslate"><span class="pre">triton_ext.int_to_ptr</span></code>
+operations.</p>
+<p>The original BF16 one-step Qwen3 run reaches FlagTree’s Triton-to-NPU lowering and fails on the
+BF16 masked load in the first norm-stats kernel. The diagnostic reports a mismatch between
+<code class="docutils literal notranslate"><span class="pre">bf16</span></code> and <code class="docutils literal notranslate"><span class="pre">i16</span></code> on an <code class="docutils literal notranslate"><span class="pre">scf.if</span></code> control-flow edge. FlagTree’s <code class="docutils literal notranslate"><span class="pre">TritonToNpuPass.cpp</span></code> explicitly
+rejects BF16 element types at the tested Nebula LLVM revision.</p>
+<p>The latest FP32-weight and FP16-cache experiment compiles and verifies. It uses ListenAI-specific
+scalar NormApply, GEMV, attention, and argmax implementations. The checkpoint conversion
+round-trips all original BF16 values exactly, and the local <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">sqrt</span></code> comparison is documented
+in <code class="docutils literal notranslate"><span class="pre">listenai.md</span></code>. These kernel-level results do not establish model-level numerical accuracy.</p>
+<p>The typed-pool path resolves the original pooled-pointer conversion issue. In the latest FP32
+artifact, all 17 programs passed the individual FlagTree NPU lowering gate and artifact
+verification passed. Full artifact execution then failed before simulator launch because the
+2,384,204,288-byte rdata allocation exceeds the 3 MiB simulator driver’s address window. The
+pinned FlagTree host runtime has no external rdata backing or model-weight paging interface, so
+there is no full-model decode or reference-logit result. See <a class="reference internal" href="listenai.html"><span class="std std-doc">the ListenAI validation report</span></a>
+for the runtime paths, exact failure, numerical experiment boundary, and current gate results.</p>
+</section>
+<section id="shared-flagmega-seams">
+<h2>Shared FlagMega seams<a class="headerlink" href="#shared-flagmega-seams" title="Link to this heading">#</a></h2>
+<p>ListenAI typed roots are a source ABI extension layered over the existing byte-pool runtime ABI.
+Shared source packaging, program projection, ABI validation, artifact reading, and call-graph
+runtime paths consume <code class="docutils literal notranslate"><span class="pre">source_root_views</span></code> for root signatures, nested caller-to-callee mapping,
+and zero-copy aliases. ListenAI owns dtype mapping, root names, and alias materialization in
+<code class="docutils literal notranslate"><span class="pre">abi/platforms/listenai/typed_pool_views.py</span></code>. The extension does not change physical pool records
+or artifact storage schema.</p>
+<p>The singleton distribution and entrypoint template changes are capability-scoped. The default
+for <code class="docutils literal notranslate"><span class="pre">singleton_axes_are_replicated</span></code> is false, and the default for static singleton coordinates is
+false. Device barriers remain enabled by default. ListenAI opts in through its capability
+snapshot. Tests cover the default distribution behavior and compare the generic <code class="docutils literal notranslate"><span class="pre">decode_t16</span></code>
+source and generic mesh/barrier rendering against hashes captured from the base revision.</p>
+<p>Several narrow shared call-context seams are used by this Qwen path. <code class="docutils literal notranslate"><span class="pre">function_programs.py</span></code>
+remaps a dynamic linear offset’s source to its generated function-signature index for the
+ListenAI typed-root descriptor. Typed nested pool frames use that source when calculating
+element-unit addresses. Generic descriptors retain their base-revision mapping behavior, with a
+regression test covering both descriptors. The shared embedding
+renderer and template forward the inferred output dtype because the Qwen embedding output is
+FP32 in this artifact. The <code class="docutils literal notranslate"><span class="pre">log2_theta</span></code> renderer field is consumed by the ListenAI rotary
+template to lower the host-known constant with <code class="docutils literal notranslate"><span class="pre">tl.exp2</span></code>. <code class="docutils literal notranslate"><span class="pre">prepared.py</span></code> skips accelerator device
+contexts when the selected device is CPU, as required by the simulator execution path. These
+seams preserve their prior default behavior for other platforms. They remain candidates for a
+future provider/service interface if that interface can retain the existing typed-pool and
+runtime contracts with fewer shared call sites.</p>
 </section>
 </section>
 
@@ -713,11 +829,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="../design/index.html"
+       href="schedules/amd-gfx1100.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">特性与架构评审中心</p>
+        <p class="prev-next-title"><code class="docutils literal notranslate"><span class="pre">amd-gfx1100</span></code> 调度与融合规则</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -739,7 +855,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">状态</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#status">Status</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#typed-views">Typed views</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation">Validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-flagmega-seams">Shared FlagMega seams</a></li>
 </ul>
   </nav></div>
 

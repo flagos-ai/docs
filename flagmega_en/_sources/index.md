@@ -102,8 +102,8 @@ agents/skill.md
 :maxdepth: 3
 :hidden:
 
-models/dreamwaq-espressif-esp32p4-fp32.md
 models/index.md
+models/dreamwaq-espressif-esp32p4-fp32.md
 models/llama3.2-1b-nvidia-h800-bf16.md
 models/qwen-image-2.1-nvidia-rtx5060ti-nvfp4.md
 models/qwen3-1.7b-amd-rdna-bf16.md
@@ -142,8 +142,33 @@ features/speculative-and-sampling.md
 :hidden:
 
 vendors/index.md
+vendors/matrix.md
+vendors/schedules/index.md
 vendors/listenai.md
 vendors/listenai-typed-pool-design.md
+```
+
+```{toctree}
+:caption: Target Schedules
+:maxdepth: 1
+:hidden:
+
+vendors/schedules/amd-gfx1100.md
+vendors/schedules/amd-gfx1151.md
+vendors/schedules/amd-gfx1201.md
+vendors/schedules/ascend-910.md
+vendors/schedules/cpu-aarch64.md
+vendors/schedules/enflame-gcu400.md
+vendors/schedules/espressif-esp32p4.md
+vendors/schedules/hexagon-v73.md
+vendors/schedules/hexagon-v81.md
+vendors/schedules/iluvatar-bi-v150.md
+vendors/schedules/iluvatar-mr100.md
+vendors/schedules/listenai-nebula.md
+vendors/schedules/nvidia-sm120.md
+vendors/schedules/nvidia-sm89.md
+vendors/schedules/nvidia-sm90.md
+vendors/schedules/spacemit-k3.md
 ```
 
 ```{toctree}
