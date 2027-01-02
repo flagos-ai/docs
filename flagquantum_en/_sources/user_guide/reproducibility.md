@@ -12,7 +12,7 @@ A shareable artifact records:
 
 - an environment manifest: interpreter and platform, `flagquantum` and `torch` versions, `torch.version.cuda` or `hip`, device availability, and the Torch-FL presence when used;
 - the exact commands, the source revision and any dirty changes, and hashes of scripts and data;
-- the workload: circuit or serialized IR, initial parameters, seeds, and the execution options (`mode`, `backend`, `device`, tolerances);
+- the workload: circuit or serialized IR, initial parameters, seeds, and the execution options (`method`, `backend`, `device`, tolerances);
 - the correctness reference, the tolerance, the actual error, and the statistical uncertainty where sampling is involved;
 - raw timing and memory samples, output logs, warmup and call grouping, and the hardware and runtime settings;
 - a summary naming the measured path, the baseline, absolute results, variability, and the limits of the evidence.

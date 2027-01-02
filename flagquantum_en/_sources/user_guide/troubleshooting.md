@@ -18,7 +18,7 @@ for package in ("flagquantum", "torch"):
 
 import torch, flagquantum as fq
 print("CUDA build:", torch.version.cuda, "| available:", torch.cuda.is_available())
-options = fq.ExecutionOptions(mode="statevector", backend="pytorch", device="cpu")
+options = fq.ExecutionOptions(method="statevector", backend="pytorch", device="cpu")
 result = fq.run(fq.Circuit(2).h(0).cx(0, 1), outputs=fq.probabilities(), options=options)
 print("Bell probabilities:", result.probabilities.tolist())
 ```
@@ -27,7 +27,7 @@ A passing smoke test on CPU separates "the install is broken" from "this device 
 
 ## Installation and import problems
 
-**`pip` reports "No matching distribution found".** 0.3.1 declares Python `>=3.10,<3.13` and publishes wheels for Apple Silicon macOS, Linux x86-64 and Windows x64. Check the interpreter version and architecture first:
+**`pip` reports "No matching distribution found".** 0.4.0 declares Python `>=3.10,<3.13` and publishes wheels for Apple Silicon macOS, Linux x86-64 and Windows x64. Check the interpreter version and architecture first:
 
 ```bash
 python --version
@@ -44,7 +44,7 @@ A published source archive does not establish that an unsupported platform build
 
 **CUDA is unavailable.** A CPU-only PyTorch build does not become CUDA-enabled by installing a system CUDA toolkit. Check `torch.version.cuda`, `torch.cuda.is_available()` and the visible device count, then install a CUDA-enabled PyTorch build with a compatible driver.
 
-**A device string is rejected, or tensors land on different devices.** Start from the explicit CPU path `ExecutionOptions(mode="statevector", backend="pytorch", device="cpu")` and the smoke test, then move to an explicitly supported accelerator path and place circuit parameters on that device. For domestic accelerators the logical `flagos` path needs a matching Torch-FL runtime; do not invent a device string. Apple's `mps` device name and the matrix product state method are unrelated.
+**A device string is rejected, or tensors land on different devices.** Start from the explicit CPU path `ExecutionOptions(method="statevector", backend="pytorch", device="cpu")` and the smoke test, then move to an explicitly supported accelerator path and place circuit parameters on that device. For domestic accelerators the logical `flagos` path needs a matching Torch-FL runtime; do not invent a device string. Apple's `mps` device name and the matrix product state method are unrelated.
 
 ## Results look unexpected
 

@@ -33,7 +33,7 @@ contract tests.
 | Execute locally or remotely | `fq.run` | `fq.ExecutionResult` |
 | Define a trainable quantum layer | `fq.Module` | PyTorch module |
 | Train | `fq.train` | `fq.TrainingResult` |
-| Package for a target | `flagquantum.deployment.create_deployment_package` | Sealed deployment package |
+| Package for a target | `flagquantum.runtime.planner.deployment.create_deployment_package` | Sealed deployment package |
 
 ## Runtime configuration
 

@@ -29,7 +29,7 @@ import flagquantum as fq
 circuit = fq.Circuit(4).h(0).cx(0, 1).rzz(1, 2, theta=0.2)
 result = fq.run(
     circuit,
-    options=fq.ExecutionOptions(mode="mps"),
+    options=fq.ExecutionOptions(method="mps"),
 )
 ```
 

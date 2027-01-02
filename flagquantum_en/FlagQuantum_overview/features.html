@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/FlagQuantum_overview/features.f7b83ff2-55c2-4da4-8f7b-d855919c43fa.js"></script>
+    <script defer="defer" src="../_static/tippy/FlagQuantum_overview/features.36ebaafa-b00e-4e6e-ac71-bfeed21bcdb9.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'FlagQuantum_overview/features';</script>
@@ -84,7 +84,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+    <meta name="docbuild:last-update" content="Jan 02, 2027"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -621,6 +621,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-noise-and-error-correction">Measurement, noise and error correction</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distributed-and-accelerator-execution">Distributed and accelerator execution</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment-interop-and-ecosystem">Deployment, interop and ecosystem</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradients-optimization-and-dynamic-programs-0-4-0">Gradients, optimization and dynamic programs (0.4.0)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#research-capability-services">Research capability services</a></li>
 </ul>
             </nav>
@@ -722,16 +723,44 @@ classification, feature selection as a QUBO, and QUBO-to-Ising mapping.</p></li>
 drawer for publication figures.</p></li>
 </ul>
 </section>
+<section id="gradients-optimization-and-dynamic-programs-0-4-0">
+<h2>Gradients, optimization and dynamic programs (0.4.0)<a class="headerlink" href="#gradients-optimization-and-dynamic-programs-0-4-0" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Analytic gradients</strong>: <code class="docutils literal notranslate"><span class="pre">fq.gradient</span></code> accepts a static CPU <code class="docutils literal notranslate"><span class="pre">Circuit</span></code> and an
+<code class="docutils literal notranslate"><span class="pre">Observable</span></code> with <code class="docutils literal notranslate"><span class="pre">method=&quot;adjoint&quot;</span></code> for a completed reversible sweep;
+<code class="docutils literal notranslate"><span class="pre">GradientResult</span></code> reports an optional <code class="docutils literal notranslate"><span class="pre">fallback_reason</span></code> and <code class="docutils literal notranslate"><span class="pre">evidence</span></code>.</p></li>
+<li><p><strong>Forward-mode differentiation</strong>: <code class="docutils literal notranslate"><span class="pre">fq.jvp</span></code> returns <code class="docutils literal notranslate"><span class="pre">(value,</span> <span class="pre">Jv)</span></code> and runs
+across PyTorch statevector, MPS and tensor-network routes, the selected JAX
+route and selected Triton CUDA routes.</p></li>
+<li><p><strong>Quantum natural gradient</strong>: <code class="docutils literal notranslate"><span class="pre">QNG</span></code>, <code class="docutils literal notranslate"><span class="pre">QNGOptimizer</span></code>, <code class="docutils literal notranslate"><span class="pre">QNGOptimizerResult</span></code> and
+<code class="docutils literal notranslate"><span class="pre">quantum_natural_gradient</span></code> under <code class="docutils literal notranslate"><span class="pre">flagquantum.algorithms.optimization</span></code>.</p></li>
+<li><p><strong>Local dynamic circuits</strong>: <code class="docutils literal notranslate"><span class="pre">fq.Circuit</span></code> gains <code class="docutils literal notranslate"><span class="pre">measure()</span></code>, <code class="docutils literal notranslate"><span class="pre">reset()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">conditional()</span></code>; <code class="docutils literal notranslate"><span class="pre">DynamicCircuit</span></code> programs run on local CPU through <code class="docutils literal notranslate"><span class="pre">fq.plan</span></code>
+and <code class="docutils literal notranslate"><span class="pre">fq.run</span></code>.</p></li>
+<li><p><strong>Experiment archives</strong>: <code class="docutils literal notranslate"><span class="pre">fq.save</span></code> and <code class="docutils literal notranslate"><span class="pre">fq.load</span></code> read and write version 1.0
+<code class="docutils literal notranslate"><span class="pre">.fqx</span></code> archives holding a static <code class="docutils literal notranslate"><span class="pre">CircuitIR</span></code> and optional recorded results.</p></li>
+<li><p><strong>Mixed-dimensional circuits</strong>: <code class="docutils literal notranslate"><span class="pre">fq.Register</span></code>, dimension-aware <code class="docutils literal notranslate"><span class="pre">Circuit</span></code>
+construction and addressing, mixed-dimensional gates, and the root spin
+observables <code class="docutils literal notranslate"><span class="pre">fq.Sx</span></code>, <code class="docutils literal notranslate"><span class="pre">fq.Sy</span></code> and <code class="docutils literal notranslate"><span class="pre">fq.Sz</span></code>.</p></li>
+<li><p><strong>Scoped distributed execution</strong>: <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">fq.distributed(...)</span></code> binds the process
+group, world size, rank and device policy used by <code class="docutils literal notranslate"><span class="pre">fq.run</span></code>, <code class="docutils literal notranslate"><span class="pre">fq.train</span></code> and
+planning.</p></li>
+</ul>
+</section>
 <section id="research-capability-services">
 <h2>Research capability services<a class="headerlink" href="#research-capability-services" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Bounded research capabilities</strong>: <code class="docutils literal notranslate"><span class="pre">flagquantum.services</span></code> discovers and
+<li><p><strong>Bounded research capabilities</strong>: the research capability surface
+(<code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.capabilities</span></code>, <code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.preflight</span></code>
+and <code class="docutils literal notranslate"><span class="pre">flagquantum.algorithms.optimization._research_*</span></code>) discovers and
 describes bounded research capabilities, validates and estimates typed
 requests, executes the supported local CPU operations and validates the
-structured evidence.</p></li>
+structured evidence. The former <code class="docutils literal notranslate"><span class="pre">flagquantum.services</span></code> package is removed in
+0.4.0 without an alias.</p></li>
 <li><p><strong>Ground-state path</strong>: the supplied two-qubit Pauli-sum ground-state VQE path
-ships with a versioned evidence bundle.</p></li>
-<li><p><strong>Stable ABI wheels</strong>: the 0.3.1 release publishes <code class="docutils literal notranslate"><span class="pre">cp310-abi3</span></code> wheels for Python 3.10–3.12 on macOS Apple Silicon (<code class="docutils literal notranslate"><span class="pre">macosx_11_0_arm64</span></code>), Linux x86-64 (<code class="docutils literal notranslate"><span class="pre">manylinux_2_24_x86_64.manylinux_2_28_x86_64</span></code>) and Windows x64 (<code class="docutils literal notranslate"><span class="pre">win_amd64</span></code>); macOS Intel, Linux ARM64, Windows ARM64, 32-bit and musl-based Linux have no matching wheel in this release.</p></li>
+ships with a versioned evidence bundle, reachable through
+<code class="docutils literal notranslate"><span class="pre">flagquantum.algorithms.optimization.ground_state</span></code>.</p></li>
+<li><p><strong>Stable ABI wheels</strong>: the 0.4.0 release publishes <code class="docutils literal notranslate"><span class="pre">cp310-abi3</span></code> wheels for Python 3.10–3.12 on macOS Apple Silicon (<code class="docutils literal notranslate"><span class="pre">macosx_11_0_arm64</span></code>), Linux x86-64 (<code class="docutils literal notranslate"><span class="pre">manylinux_2_24_x86_64.manylinux_2_28_x86_64</span></code>) and Windows x64 (<code class="docutils literal notranslate"><span class="pre">win_amd64</span></code>); macOS Intel, Linux ARM64, Windows ARM64, 32-bit and musl-based Linux have no matching wheel in this release.</p></li>
 <li><p><strong>Recoverable remote jobs</strong>: <code class="docutils literal notranslate"><span class="pre">fq.submit</span></code> returns a job that can be saved and
 resumed later, Jiuding and Quafu jobs support opt-in receipts, and Quafu
 multi-circuit results come back in order.</p></li>
@@ -797,6 +826,7 @@ include an MCP server or agent runtime; the MCP adapter is a separate package.</
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-noise-and-error-correction">Measurement, noise and error correction</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distributed-and-accelerator-execution">Distributed and accelerator execution</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment-interop-and-ecosystem">Deployment, interop and ecosystem</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradients-optimization-and-dynamic-programs-0-4-0">Gradients, optimization and dynamic programs (0.4.0)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#research-capability-services">Research capability services</a></li>
 </ul>
   </nav></div>
@@ -831,7 +861,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Dec 31, 2026.
+  Last updated on Jan 02, 2027.
   <br/>
 </p>
   </div>

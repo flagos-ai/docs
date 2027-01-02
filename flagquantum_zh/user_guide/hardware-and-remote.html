@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.fd731872-fb75-421c-ad37-40d286484a27.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.abcb2065-0ba7-474f-ab3b-a6920178994c.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/hardware-and-remote';</script>
@@ -84,7 +84,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+    <meta name="docbuild:last-update" content="Jan 02, 2027"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -694,13 +694,13 @@
 <section id="id4">
 <h2>资源发现与任务控制<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>提交前先查清提供方实际提供什么；仅有设备名不构成某项能力的证据。</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.qpu</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuafuProvider</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.compute.remote.qpu</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuafuProvider</span>
 
 <span class="k">for</span> <span class="n">device</span> <span class="ow">in</span> <span class="n">QuafuProvider</span><span class="p">()</span><span class="o">.</span><span class="n">list_devices</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">is_simulator</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">n_qubits</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">JiudingClient</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.compute.remote.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">JiudingClient</span>
 
 <span class="k">for</span> <span class="n">resource</span> <span class="ow">in</span> <span class="n">JiudingClient</span><span class="p">()</span><span class="o">.</span><span class="n">list_resources</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">resource</span><span class="p">)</span>
@@ -710,11 +710,12 @@
 </section>
 <section id="id5">
 <h2>部署包<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">flagquantum.deployment.create_deployment_package</span></code> 会绑定训练好的参数、面向目标编译，并封装出一个可审计的包，便于之后持久化、签名或提交。预检会把程序与目标做校验，并对确切的包做身份核验，而不联系提供方：</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flagquantum.deployment</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">deployment</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">preflight_deployment</span>
+<p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.deployment.create_deployment_package</span></code> 会绑定训练好的参数、面向目标编译，并封装出一个可审计的包，便于之后持久化、签名或提交。预检会把程序与目标做校验，并对确切的包做身份核验，而不联系提供方：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.compute.remote.package</span><span class="w"> </span><span class="kn">import</span> <span class="n">CloudBackendProfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.runtime.planner.deployment</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_deployment_package</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.runtime.planner.preflight</span><span class="w"> </span><span class="kn">import</span> <span class="n">preflight_deployment</span>
 
-<span class="n">backend</span> <span class="o">=</span> <span class="n">deployment</span><span class="o">.</span><span class="n">CloudBackendProfile</span><span class="o">.</span><span class="n">simulator</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">backend</span> <span class="o">=</span> <span class="n">CloudBackendProfile</span><span class="o">.</span><span class="n">simulator</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">report</span> <span class="o">=</span> <span class="n">preflight_deployment</span><span class="p">(</span><span class="n">circuit</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">shots</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">report</span><span class="o">.</span><span class="n">approved_for_submission</span><span class="p">:</span>
     <span class="n">package</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">package</span>
@@ -723,7 +724,7 @@
 <p>提供方的支持范围与凭据行为各不相同，能力目录中没有任何提供方获得发布认证。远程路径需要真实的提供方访问权限，本地检查并不覆盖它们。</p>
 <p>两条不同的 preflight 路径，不应混为一谈：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.services.preflight_deployment</span></code>（同模块还有 <code class="docutils literal notranslate"><span class="pre">preflight_execution</span></code>）属于 <code class="docutils literal notranslate"><span class="pre">flagquantum==0.3.1</span></code> 交付的<strong>研究能力服务层</strong>；它把预期内的失败转换成结构化阻塞项，并报告某个部署包是否被批准提交。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.preflight.preflight_deployment</span></code>（同模块还有 <code class="docutils literal notranslate"><span class="pre">preflight_execution</span></code>）属于<strong>研究能力层</strong>；它把预期内的失败转换成结构化阻塞项，并报告某个部署包是否被批准提交。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.preflight</span></code> 是<strong>运行时规划</strong>路径，用于可复用的多步执行 preflight。单步操作应直接调用其稳定 API（<code class="docutils literal notranslate"><span class="pre">fq.plan</span></code>、<code class="docutils literal notranslate"><span class="pre">fq.run</span></code>），不要为它再加一层服务包装；MCP、REST、CLI 或 Jupyter 这类边缘适配器只解码各自的请求，然后调用同一套稳定 API。</p></li>
 </ul>
 </section>
@@ -823,7 +824,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Dec 31, 2026.
+  Last updated on Jan 02, 2027.
   <br/>
 </p>
   </div>

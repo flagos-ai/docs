@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.5b00a511-b347-4385-ac41-b6db671b1cd4.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/hardware-and-remote.4c20d259-755f-485c-b2b7-eb075199f637.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/hardware-and-remote';</script>
@@ -84,7 +84,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+    <meta name="docbuild:last-update" content="Jan 02, 2027"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -725,13 +725,13 @@ measured in separate sealed jobs under one physical mapping.</p>
 <h2>Resource discovery and job control<a class="headerlink" href="#resource-discovery-and-job-control" title="Link to this heading">#</a></h2>
 <p>Discover what a provider actually offers before submitting; a device name alone is
 not accepted as evidence of a capability.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.qpu</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuafuProvider</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.compute.remote.qpu</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuafuProvider</span>
 
 <span class="k">for</span> <span class="n">device</span> <span class="ow">in</span> <span class="n">QuafuProvider</span><span class="p">()</span><span class="o">.</span><span class="n">list_devices</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">is_simulator</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">n_qubits</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.remote.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">JiudingClient</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.compute.remote.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">JiudingClient</span>
 
 <span class="k">for</span> <span class="n">resource</span> <span class="ow">in</span> <span class="n">JiudingClient</span><span class="p">()</span><span class="o">.</span><span class="n">list_resources</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">resource</span><span class="p">)</span>
@@ -750,14 +750,15 @@ per-provider adapter limits.</p>
 </section>
 <section id="deployment-packages">
 <h2>Deployment packages<a class="headerlink" href="#deployment-packages" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">flagquantum.deployment.create_deployment_package</span></code> binds trained parameters,
+<p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.deployment.create_deployment_package</span></code> binds trained parameters,
 compiles for a target and seals an auditable package that can be persisted,
 signed or submitted later. Preflight validates the program against a target and
 identity-checks the exact package without contacting a provider:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flagquantum.deployment</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">deployment</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">preflight_deployment</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.compute.remote.package</span><span class="w"> </span><span class="kn">import</span> <span class="n">CloudBackendProfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.runtime.planner.deployment</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_deployment_package</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.runtime.planner.preflight</span><span class="w"> </span><span class="kn">import</span> <span class="n">preflight_deployment</span>
 
-<span class="n">backend</span> <span class="o">=</span> <span class="n">deployment</span><span class="o">.</span><span class="n">CloudBackendProfile</span><span class="o">.</span><span class="n">simulator</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">backend</span> <span class="o">=</span> <span class="n">CloudBackendProfile</span><span class="o">.</span><span class="n">simulator</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">report</span> <span class="o">=</span> <span class="n">preflight_deployment</span><span class="p">(</span><span class="n">circuit</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">shots</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">report</span><span class="o">.</span><span class="n">approved_for_submission</span><span class="p">:</span>
     <span class="n">package</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">package</span>
@@ -768,7 +769,7 @@ release-certified by the capability catalog. Live provider access is required
 for remote paths and is not covered by local checks.</p>
 <p>Two different preflight paths exist and should not be conflated:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.services.preflight_deployment</span></code> (and <code class="docutils literal notranslate"><span class="pre">preflight_execution</span></code> in the same module) belongs to the <strong>research capability services layer</strong> shipped in <code class="docutils literal notranslate"><span class="pre">flagquantum==0.3.1</span></code>; it converts expected failures into structured blockers and reports whether a deployment package is approved for submission.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.preflight.preflight_deployment</span></code> (and <code class="docutils literal notranslate"><span class="pre">preflight_execution</span></code> in the same module) belongs to the <strong>research capability layer</strong>; it converts expected failures into structured blockers and reports whether a deployment package is approved for submission.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">flagquantum.runtime.planner.preflight</span></code> is the <strong>runtime planning</strong> path for a reusable multi-step preflight of an execution. A one-step operation should call its stable API directly (<code class="docutils literal notranslate"><span class="pre">fq.plan</span></code>, <code class="docutils literal notranslate"><span class="pre">fq.run</span></code>) rather than adding a service wrapper around it; edge adapters such as MCP, REST, CLI or Jupyter decode their request and invoke the same stable API.</p></li>
 </ul>
 </section>
@@ -873,7 +874,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Dec 31, 2026.
+  Last updated on Jan 02, 2027.
   <br/>
 </p>
   </div>

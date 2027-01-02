@@ -7,7 +7,7 @@ shortest complete journey through the stable API.
 import flagquantum as fq
 
 circuit = fq.Circuit(n_qubits=2).h(0).cx(0, 1)
-options = fq.ExecutionOptions(mode="auto", precision="complex64")
+options = fq.ExecutionOptions(method="auto", precision="complex64")
 plan = fq.plan(circuit, options=options)
 result = fq.run(plan)
 
@@ -58,6 +58,6 @@ A plan is an explanation of intended execution, not benchmark evidence.
 ## Local options and remote targets
 
 `fq.ExecutionOptions` describes resources controlled by the current process,
-such as `device="cuda:0"` or a simulation `mode`. The `target` argument is
+such as `device="cuda:0"` or a simulation `method`. The `target` argument is
 reserved for external execution destinations such as a Jiuding workspace or a
 Quafu backend. See [Hardware and remote targets](hardware-and-remote.md).

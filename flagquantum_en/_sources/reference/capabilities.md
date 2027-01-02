@@ -98,18 +98,34 @@ does not use; their upstream counterparts are:
 | PennyLane Lightning, Cirq Simulator and Qiskit Aer bridges | PennyLane Lightning execution bridge; Cirq Simulator execution bridge; Qiskit Aer execution bridge |
 | Domestic single-card certification harness | No counterpart in the generated matrix; this row describes our own single-card certification flow |
 
-## Research capability services (0.3.1)
+## Research capability services (0.4.0)
 
-The services layer is **not** part of the generated upstream capability matrix (`docs/generated/CAPABILITIES.md`, 433 rows); it ships as its own package surface in `flagquantum==0.3.1` under `flagquantum/services/`:
+The research capability layer is **not** part of the generated upstream
+capability matrix (`docs/generated/CAPABILITIES.md`, 433 rows). In
+`flagquantum==0.4.0` it is split across canonical responsibility modules; the
+former `flagquantum.services` package is removed without an alias:
 
-- `preflight.py` — `preflight_deployment`, `preflight_execution`, `capabilities`, plus `DeploymentPreflightReport`, `ExecutionPreflightReport` and `ValidationReport`.
-- `research_capabilities.py` — `search_research_capabilities`, `describe_research_capability`, `estimate_research_capability`, `validate_research_capability_input`.
-- `research_execution.py` — `execute_research_capability`, `validate_research_evidence`, and `ResearchCapabilityEvidenceBundle`.
-- `research_options.py` — `ResearchExecutionOptions`.
-- `research_schemas.py` — `list_research_schemas`, `describe_research_schema`.
-- `ground_state.py` — `run_ground_state_vqe`, `validate_ground_state_vqe_request`, `ground_state_vqe_capability`, `energy_variance_reference`, `exact_sector_reference`.
-- `managed_simulator.py` — `managed_quafu_simulator_device`, `run_managed_quafu_simulator`.
+- `flagquantum.runtime.planner.preflight` — `preflight_deployment`,
+  `preflight_execution`, `capabilities`, plus `DeploymentPreflightReport`,
+  `ExecutionPreflightReport` and `ValidationReport`.
+- `flagquantum.runtime.capabilities` — runtime capability discovery.
+- `flagquantum.algorithms.optimization._research_capabilities` —
+  `search_research_capabilities`, `describe_research_capability`,
+  `estimate_research_capability`, `validate_research_capability_input`.
+- `flagquantum.algorithms.optimization._research_execution` —
+  `execute_research_capability`, `validate_research_evidence`, and
+  `ResearchCapabilityEvidenceBundle`.
+- `flagquantum.algorithms.optimization._research_options` —
+  `ResearchExecutionOptions`.
+- `flagquantum.algorithms.optimization._research_schemas` —
+  `list_research_schemas`, `describe_research_schema`.
+- `flagquantum.algorithms.optimization.ground_state` — `run_ground_state_vqe`,
+  `validate_ground_state_vqe_request`, `ground_state_vqe_capability`,
+  `energy_variance_reference`, `exact_sector_reference`.
+- `flagquantum.runtime.managed_simulator` — `managed_quafu_simulator_device`,
+  `run_managed_quafu_simulator`.
 
-Boundaries of this layer: it does not construct molecular Hamiltonians from chemical specifications, it does not execute on quantum hardware, and it does not include an MCP server or an agent runtime; the MCP adapter is a separate package.
-
-The list above covers the public functions and the report and option classes. The remaining exported names in `flagquantum/services/__init__.py`'s `__all__` (requests, evidence and result types) are data types rather than capabilities. The generated stable API table (`docs/generated/STABLE_API.md`) covers only the top-level `fq.*` surface and does not enumerate them; read the package `__all__` for the full set.
+Boundaries of this layer: it does not construct molecular Hamiltonians from
+chemical specifications, it does not execute on quantum hardware, and it does
+not include an MCP server or an agent runtime; the MCP adapter is a separate
+package.

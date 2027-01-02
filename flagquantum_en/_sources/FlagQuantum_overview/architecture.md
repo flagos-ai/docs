@@ -14,7 +14,7 @@ organized so that a backend change never changes the meaning of a program.
 | Planning | Select a representation and execution policy; explain blockers and fallbacks | `fq.plan`, `Circuit.runtime_plan` |
 | Runtime | Execute locally or across ranks and return typed evidence | `fq.run`, `fq.ExecutionResult` |
 | Training | Preserve PyTorch autograd and optimizer semantics across supported runtimes | `fq.Module`, `fq.train` |
-| Deployment | Bind trained parameters, compile for a target and seal an auditable package | `flagquantum.deployment.create_deployment_package` |
+| Deployment | Bind trained parameters, compile for a target and seal an auditable package | `flagquantum.runtime.planner.deployment.create_deployment_package` |
 
 ## Source map
 
@@ -26,15 +26,11 @@ flagquantum/
 ├── compiler/               # validation, optimization, lowering, code generation
 ├── runtime/                # planning, execution lifecycle, results, coordination
 ├── simulation/             # numerical methods and kernels
-├── noise/                  # backend-neutral noise models and channels
-├── observables/            # user-facing measurement construction
+├── synth/                  # experimental constrained synthesis
 ├── qec/                    # error-correction workflows and domain models
 ├── twin/                   # hardware digital-twin models
-├── compute/                # resources controlled by the current process
-├── remote/                 # external task systems and result retrieval
+├── compute/                # resources controlled by the current process, including remote adapters
 ├── ecosystem/              # framework and format adapters
-├── deployment/             # sealed target-neutral execution packages
-├── services/               # reusable multi-step application workflows
 ├── algorithms/             # user-facing algorithm composition
 ├── benchmarking/           # reproducible measurement and evidence generation
 ├── drawer/                 # circuit visualization

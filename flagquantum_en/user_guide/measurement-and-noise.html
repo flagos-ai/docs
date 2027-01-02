@@ -70,7 +70,7 @@
     <script src="../_static/js/lightbox2-options.js?v=b4db3a7c"></script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/measurement-and-noise.07775b83-713a-4cd9-8f2f-04e6cb95fba9.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/measurement-and-noise.544250b5-c976-40d4-8290-c8935e19786f.js"></script>
     <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
     <script>mermaid.initialize({startOnLoad:true});</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/measurement-and-noise';</script>
@@ -84,7 +84,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Dec 31, 2026"/>
+    <meta name="docbuild:last-update" content="Jan 02, 2027"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -666,22 +666,23 @@ an explicit shot count. Local execution preserves its batch dimension, so
 </section>
 <section id="noise-models">
 <h2>Noise models<a class="headerlink" href="#noise-models" title="Link to this heading">#</a></h2>
-<p>Stable noisy execution accepts a <code class="docutils literal notranslate"><span class="pre">flagquantum.noise.NoiseModel</span></code> during planning:</p>
+<p>Stable noisy execution accepts a <code class="docutils literal notranslate"><span class="pre">flagquantum.core.noise.NoiseModel</span></code> during planning:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flagquantum</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fq</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">flagquantum.noise</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fqn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.core.noise</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoiseModel</span><span class="p">,</span> <span class="n">ReadoutError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.core.operators.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">depolarizing_channel</span><span class="p">,</span> <span class="n">thermal_relaxation_channel</span>
 
 <span class="n">circuit</span> <span class="o">=</span> <span class="n">fq</span><span class="o">.</span><span class="n">Circuit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">h</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">cx</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">noise</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">fqn</span><span class="o">.</span><span class="n">NoiseModel</span><span class="p">()</span>
-    <span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"h"</span><span class="p">,</span> <span class="n">fqn</span><span class="o">.</span><span class="n">thermal_relaxation_channel</span><span class="p">(</span><span class="n">t1</span><span class="o">=</span><span class="mi">50_000</span><span class="p">,</span> <span class="n">t2</span><span class="o">=</span><span class="mi">70_000</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">35</span><span class="p">))</span>
-    <span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"cx"</span><span class="p">,</span> <span class="n">fqn</span><span class="o">.</span><span class="n">depolarizing_channel</span><span class="p">(</span><span class="mf">0.01</span><span class="p">))</span>
-    <span class="o">.</span><span class="n">add_readout</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">fqn</span><span class="o">.</span><span class="n">ReadoutError</span><span class="p">(((</span><span class="mf">0.98</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.07</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">))))</span>
+    <span class="n">NoiseModel</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"h"</span><span class="p">,</span> <span class="n">thermal_relaxation_channel</span><span class="p">(</span><span class="n">t1</span><span class="o">=</span><span class="mi">50_000</span><span class="p">,</span> <span class="n">t2</span><span class="o">=</span><span class="mi">70_000</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">35</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"cx"</span><span class="p">,</span> <span class="n">depolarizing_channel</span><span class="p">(</span><span class="mf">0.01</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">add_readout</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">ReadoutError</span><span class="p">(((</span><span class="mf">0.98</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.07</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">))))</span>
 <span class="p">)</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">fq</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
     <span class="n">circuit</span><span class="p">,</span>
     <span class="n">noise_model</span><span class="o">=</span><span class="n">noise</span><span class="p">,</span>
-    <span class="n">options</span><span class="o">=</span><span class="n">fq</span><span class="o">.</span><span class="n">ExecutionOptions</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"density_matrix"</span><span class="p">),</span>
+    <span class="n">options</span><span class="o">=</span><span class="n">fq</span><span class="o">.</span><span class="n">ExecutionOptions</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"density_matrix"</span><span class="p">),</span>
     <span class="n">outputs</span><span class="o">=</span><span class="n">fq</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">fq</span><span class="o">.</span><span class="n">Z</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">fq</span><span class="o">.</span><span class="n">Z</span><span class="p">(</span><span class="mi">1</span><span class="p">)),</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">expectation</span><span class="p">())</span>
@@ -702,9 +703,9 @@ semantics.</p>
 and Z terms on shot-based hardware. It greedily groups qubit-wise-commuting
 terms, appends the required basis rotations and creates one sealed deployment
 package per group:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">flagquantum.deployment</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fqd</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">flagquantum.runtime.planner.deployment</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_pauli_measurement_plan</span>
 
-<span class="n">plan</span> <span class="o">=</span> <span class="n">fqd</span><span class="o">.</span><span class="n">create_pauli_measurement_plan</span><span class="p">(</span><span class="n">circuit</span><span class="p">,</span> <span class="n">hamiltonian</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">shots</span><span class="o">=</span><span class="mi">4096</span><span class="p">)</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="n">create_pauli_measurement_plan</span><span class="p">(</span><span class="n">circuit</span><span class="p">,</span> <span class="n">hamiltonian</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">shots</span><span class="o">=</span><span class="mi">4096</span><span class="p">)</span>
 <span class="n">results</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">provider</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">package</span><span class="p">)</span> <span class="k">for</span> <span class="n">package</span> <span class="ow">in</span> <span class="n">plan</span><span class="o">.</span><span class="n">packages</span><span class="p">)</span>
 <span class="n">energy</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">counts</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">))</span>
 </pre></div>
@@ -818,7 +819,7 @@ By FlagOS Community
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Dec 31, 2026.
+  Last updated on Jan 02, 2027.
   <br/>
 </p>
   </div>

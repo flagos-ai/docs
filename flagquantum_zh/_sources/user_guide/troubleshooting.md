@@ -18,7 +18,7 @@ for package in ("flagquantum", "torch"):
 
 import torch, flagquantum as fq
 print("CUDA build:", torch.version.cuda, "| available:", torch.cuda.is_available())
-options = fq.ExecutionOptions(mode="statevector", backend="pytorch", device="cpu")
+options = fq.ExecutionOptions(method="statevector", backend="pytorch", device="cpu")
 result = fq.run(fq.Circuit(2).h(0).cx(0, 1), outputs=fq.probabilities(), options=options)
 print("Bell probabilities:", result.probabilities.tolist())
 ```
@@ -27,7 +27,7 @@ CPU 上冒烟测试通过，就能把「安装坏了」与「这条设备路径�
 
 ## 安装与导入问题
 
-**`pip` 报 "No matching distribution found"。** 0.3.1 声明 Python `>=3.10,<3.13`，wheel 覆盖 Apple Silicon macOS、Linux x86-64 与 Windows x64。先查解释器版本与架构：
+**`pip` 报 "No matching distribution found"。** 0.4.0 声明 Python `>=3.10,<3.13`，wheel 覆盖 Apple Silicon macOS、Linux x86-64 与 Windows x64。先查解释器版本与架构：
 
 ```bash
 python --version
@@ -44,7 +44,7 @@ python -c "import platform, sys; print(sys.executable, platform.system(), platfo
 
 **CUDA 不可用。** CPU-only 的 PyTorch 构建不会因为装了系统 CUDA 工具链而变成 CUDA 版。检查 `torch.version.cuda`、`torch.cuda.is_available()` 与可见设备数，然后安装 CUDA 版 PyTorch 与兼容驱动。
 
-**设备字符串被拒绝，或张量落在不同设备上。** 先回到显式 CPU 路径 `ExecutionOptions(mode="statevector", backend="pytorch", device="cpu")` 与冒烟测试，再转到明确受支持的加速器路径，并把电路参数放到该设备上。国产加速器的逻辑 `flagos` 路径需要匹配的 Torch-FL 运行时；不要自行编造设备字符串。Apple 的 `mps` 设备名与矩阵乘积态方法是两件事。
+**设备字符串被拒绝，或张量落在不同设备上。** 先回到显式 CPU 路径 `ExecutionOptions(method="statevector", backend="pytorch", device="cpu")` 与冒烟测试，再转到明确受支持的加速器路径，并把电路参数放到该设备上。国产加速器的逻辑 `flagos` 路径需要匹配的 Torch-FL 运行时；不要自行编造设备字符串。Apple 的 `mps` 设备名与矩阵乘积态方法是两件事。
 
 ## 结果看起来不对
 

@@ -10,9 +10,9 @@ FlagQuantum 可在上游 PyTorch 的 CPU 上运行，也可在 CUDA 版 PyTorch 
 | NVIDIA GPU | CUDA 版上游 PyTorch 与兼容的 NVIDIA 驱动 | `cuda:0` | 可见 GPU、匹配的驱动与运行时、受支持的包平台 |
 | 国产加速器 | 厂商驱动、SDK 与 PyTorch 栈，且集成已验证 | 可选 Torch-FL 路径使用 `flagos:0` | 匹配的 Torch-FL 构建与所需的厂商负载 |
 
-`backend="pytorch"` 选择张量后端，`device=` 选择执行设备，`mode="statevector"` 选择仿真表示。三者是彼此独立的选项，改一个不会连带改另一个。请使用 `cuda:0`、`flagos:0` 这类显式索引；索引相对于 Python 进程可见的设备，容器与调度器的可见性设置会改变编号。
+`backend="pytorch"` 选择张量后端，`device=` 选择执行设备，`method="statevector"` 选择仿真表示。三者是彼此独立的选项，改一个不会连带改另一个。请使用 `cuda:0`、`flagos:0` 这类显式索引；索引相对于 Python 进程可见的设备，容器与调度器的可见性设置会改变编号。
 
-## 0.3.1 的要求
+## 0.4.0 的要求
 
 | 组件 | 要求 |
 |---|---|

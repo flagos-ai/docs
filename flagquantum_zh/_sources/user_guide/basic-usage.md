@@ -6,7 +6,7 @@
 import flagquantum as fq
 
 circuit = fq.Circuit(n_qubits=2).h(0).cx(0, 1)
-options = fq.ExecutionOptions(mode="auto", precision="complex64")
+options = fq.ExecutionOptions(method="auto", precision="complex64")
 plan = fq.plan(circuit, options=options)
 result = fq.run(plan)
 
@@ -49,4 +49,4 @@ print(plan.summary())
 
 ## 本地选项与远程目标
 
-`fq.ExecutionOptions` 描述当前进程所控制的资源，例如 `device="cuda:0"` 或模拟 `mode`。`target` 参数则保留给外部执行目标，例如九鼎工作区或 Quafu 后端。详见[硬件与远程目标](hardware-and-remote.md)。
+`fq.ExecutionOptions` 描述当前进程所控制的资源，例如 `device="cuda:0"` 或模拟 `method`。`target` 参数则保留给外部执行目标，例如九鼎工作区或 Quafu 后端。详见[硬件与远程目标](hardware-and-remote.md)。
