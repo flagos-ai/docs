@@ -1,5 +1,36 @@
 # 发布说明
 
+## v0.4.0
+
+FlagQuantum 0.4.0 是一个包含破坏性变更的次版本发布。它新增解析期望值梯度、前向模式微分与量子自然梯度工作流；扩展了仿真路由选择与 Triton CUDA 覆盖；并引入动态线路、混合维度线路以及显式作用域的分布式程序。同时完成了会影响已保存 Python 对象的命名空间与 QEC 包迁移。
+
+## 新特性
+
+- `fq.gradient` 可接受静态 CPU `Circuit` 与 `Observable`，`method="adjoint"` 要求完成可逆扫掠；`GradientResult` 新增可选字段 `fallback_reason` 与 `evidence`。
+- `fq.jvp` 在 PyTorch 态向量、MPS、张量网络路由、选定的 JAX 路由以及部分 Triton CUDA 路由上使用前向模式自动微分。
+- 在 `flagquantum.algorithms.optimization` 下新增 `QNG`、`QNGOptimizer`、`QNGOptimizerResult` 与 `quantum_natural_gradient`。
+- Torch、JAX、Triton CUDA 与 FlagOS 配置共用一套路由选择模型；`backend="auto"` 使用已记录的 CPU 与 A800 CUDA 证据。
+- Triton CUDA 覆盖态向量、MPS、密度矩阵与张量网络工作流，按路由分别支持 complex64 与 complex128。
+- 本地动态线路：`fq.Circuit` 新增 `measure()`、`reset()` 与 `conditional()`；`DynamicCircuit` 程序可通过 `fq.plan`、`fq.run` 在本地 CPU 上执行。
+- 通过 `fq.save` 与 `fq.load` 读写版本化 `.fqx` 实验归档。
+- 混合维度寄存器与可观测量：新增 `fq.Register`、带维度信息的 `Circuit` 构造与寻址、混合维度门，以及根级自旋可观测量 `fq.Sx`、`fq.Sy`、`fq.Sz`。需要寄存器或维度元数据的布局使用 CircuitIR 2.0。
+- 显式作用域的分布式执行：`with fq.distributed(...)` 为 `fq.run`、`fq.train` 与规划绑定进程组、world size、rank 与设备策略。
+- `Circuit` 与 `DynamicCircuit` 新增类型化门 `ch`、`csx`、`csxdg`、`dcx`、`ecr`、`iswap` 与 `iswapdg`。
+- 给定拓扑时 `fq.compile` 默认 `routing_strategy="auto"`；满足条件的目标编译还可重新合成静态数值 CZ 块；被接受的集体重写会输出编译器证据版本 4。
+- QEC 包改用规范职责模块；`flagquantum.qec` 的 108 个有序导出与 `RotatedSurfaceCode` 全部保留。
+- 合格路径写出的训练检查点为版本 3，包含参数冻结标志与有序优化器参数名。
+- 静态 CPU Lindblad 工作流支持显式有序有限维度、稠密数值期望张量、基标签与玻色算符。
+- 受限的 `fq.run` 输入新增命名符号标量角度与显式 `initial_state` 执行，适用于精确、非批处理的 CPU PyTorch 态向量配置。
+
+## 变更特性
+
+- `fq.jvp` 现在返回 `(value, Jv)`，原先仅返回乘积的返回值已移除。
+- 九个历史顶层包被移除且不保留别名：`flagquantum.deployment`、`flagquantum.lindblad`、`flagquantum.noise`、`flagquantum.observables`、`flagquantum.operators`、`flagquantum.realtime`、`flagquantum.remote`、`flagquantum.services`、`flagquantum.testing`。请改用上游迁移表中的替代模块。
+- 23 个历史 QEC 扁平模块退役；引用已退役模块的 pickle 将无法查找。
+- `RuntimePolicy(execution_options=...)` 改为 `RuntimePolicy(options=...)`；`ExecutionOptions(method=...)` 及对应的 plan、runtime-policy 的 `mode` 字段改为 `method`。
+- `fq.Module` 接受 `"torch"` 作为 `"pytorch"` 的别名。
+- 支持的运行时为 CPython 3.10 至 3.12 与 PyTorch `>=2.10,<2.15`；`invertible` extra 要求 PyTorch `>=2.13,<2.15`。
+
 ## v0.3.1
 
 ## 新特性

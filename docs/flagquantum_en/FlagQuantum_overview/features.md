@@ -75,15 +75,41 @@
 - **Circuit visualization**: a text drawer for terminals and a Matplotlib
   drawer for publication figures.
 
+## Gradients, optimization and dynamic programs (0.4.0)
+
+- **Analytic gradients**: `fq.gradient` accepts a static CPU `Circuit` and an
+  `Observable` with `method="adjoint"` for a completed reversible sweep;
+  `GradientResult` reports an optional `fallback_reason` and `evidence`.
+- **Forward-mode differentiation**: `fq.jvp` returns `(value, Jv)` and runs
+  across PyTorch statevector, MPS and tensor-network routes, the selected JAX
+  route and selected Triton CUDA routes.
+- **Quantum natural gradient**: `QNG`, `QNGOptimizer`, `QNGOptimizerResult` and
+  `quantum_natural_gradient` under `flagquantum.algorithms.optimization`.
+- **Local dynamic circuits**: `fq.Circuit` gains `measure()`, `reset()` and
+  `conditional()`; `DynamicCircuit` programs run on local CPU through `fq.plan`
+  and `fq.run`.
+- **Experiment archives**: `fq.save` and `fq.load` read and write version 1.0
+  `.fqx` archives holding a static `CircuitIR` and optional recorded results.
+- **Mixed-dimensional circuits**: `fq.Register`, dimension-aware `Circuit`
+  construction and addressing, mixed-dimensional gates, and the root spin
+  observables `fq.Sx`, `fq.Sy` and `fq.Sz`.
+- **Scoped distributed execution**: `with fq.distributed(...)` binds the process
+  group, world size, rank and device policy used by `fq.run`, `fq.train` and
+  planning.
+
 ## Research capability services
 
-- **Bounded research capabilities**: `flagquantum.services` discovers and
+- **Bounded research capabilities**: the research capability surface
+  (`flagquantum.runtime.capabilities`, `flagquantum.runtime.planner.preflight`
+  and `flagquantum.algorithms.optimization._research_*`) discovers and
   describes bounded research capabilities, validates and estimates typed
   requests, executes the supported local CPU operations and validates the
-  structured evidence.
+  structured evidence. The former `flagquantum.services` package is removed in
+  0.4.0 without an alias.
 - **Ground-state path**: the supplied two-qubit Pauli-sum ground-state VQE path
-  ships with a versioned evidence bundle.
-- **Stable ABI wheels**: the 0.3.1 release publishes `cp310-abi3` wheels for Python 3.10–3.12 on macOS Apple Silicon (`macosx_11_0_arm64`), Linux x86-64 (`manylinux_2_24_x86_64.manylinux_2_28_x86_64`) and Windows x64 (`win_amd64`); macOS Intel, Linux ARM64, Windows ARM64, 32-bit and musl-based Linux have no matching wheel in this release.
+  ships with a versioned evidence bundle, reachable through
+  `flagquantum.algorithms.optimization.ground_state`.
+- **Stable ABI wheels**: the 0.4.0 release publishes `cp310-abi3` wheels for Python 3.10–3.12 on macOS Apple Silicon (`macosx_11_0_arm64`), Linux x86-64 (`manylinux_2_24_x86_64.manylinux_2_28_x86_64`) and Windows x64 (`win_amd64`); macOS Intel, Linux ARM64, Windows ARM64, 32-bit and musl-based Linux have no matching wheel in this release.
 - **Recoverable remote jobs**: `fq.submit` returns a job that can be saved and
   resumed later, Jiuding and Quafu jobs support opt-in receipts, and Quafu
   multi-circuit results come back in order.

@@ -10,9 +10,9 @@ FlagQuantum runs on a CPU with upstream PyTorch, on an NVIDIA GPU with a CUDA-en
 | NVIDIA GPU | CUDA-enabled upstream PyTorch and a compatible NVIDIA driver | `cuda:0` | A visible GPU, a matching driver and runtime, and a supported package platform |
 | Domestic accelerator | Vendor drivers, SDK and PyTorch stack with a validated integration | `flagos:0` for the optional Torch-FL path | A matching Torch-FL build and the required vendor workloads |
 
-`backend="pytorch"` selects the tensor backend, `device=` selects the execution device, and `mode="statevector"` selects the simulation representation. These are three separate choices, and changing one does not change the others. Use explicit indices such as `cuda:0` and `flagos:0`; the index is local to the devices the Python process can see, so container and scheduler visibility settings change the numbering.
+`backend="pytorch"` selects the tensor backend, `device=` selects the execution device, and `method="statevector"` selects the simulation representation. These are three separate choices, and changing one does not change the others. Use explicit indices such as `cuda:0` and `flagos:0`; the index is local to the devices the Python process can see, so container and scheduler visibility settings change the numbering.
 
-## Requirements for 0.3.1
+## Requirements for 0.4.0
 
 | Component | Requirement |
 |---|---|

@@ -86,18 +86,18 @@ FlagQuantum 公布实测性能主张时，会同时给出原始产物、其摘�
 | PennyLane Lightning、Cirq Simulator 与 Qiskit Aer 桥接 | PennyLane Lightning execution bridge；Cirq Simulator execution bridge；Qiskit Aer execution bridge |
 | 国产单卡认证试验台 | 生成矩阵中没有对应能力；该行描述的是我们自己的单卡认证流程 |
 
-## 研究能力服务（0.3.1）
+## 研究能力服务（0.4.0）
 
-services 层**不在**上游生成的能力矩阵里（`docs/generated/CAPABILITIES.md`，433 行）；它在 `flagquantum==0.3.1` 的 `flagquantum/services/` 下作为独立的包接口面提供：
+研究能力层**不在**上游生成的能力矩阵里（`docs/generated/CAPABILITIES.md`，433 行）。在
+`flagquantum==0.4.0` 中它被拆分到规范职责模块；原 `flagquantum.services` 包已被移除且不保留别名：
 
-- `preflight.py` —— `preflight_deployment`、`preflight_execution`、`capabilities`，以及 `DeploymentPreflightReport`、`ExecutionPreflightReport` 与 `ValidationReport`。
-- `research_capabilities.py` —— `search_research_capabilities`、`describe_research_capability`、`estimate_research_capability`、`validate_research_capability_input`。
-- `research_execution.py` —— `execute_research_capability`、`validate_research_evidence` 与 `ResearchCapabilityEvidenceBundle`。
-- `research_options.py` —— `ResearchExecutionOptions`。
-- `research_schemas.py` —— `list_research_schemas`、`describe_research_schema`。
-- `ground_state.py` —— `run_ground_state_vqe`、`validate_ground_state_vqe_request`、`ground_state_vqe_capability`、`energy_variance_reference`、`exact_sector_reference`。
-- `managed_simulator.py` —— `managed_quafu_simulator_device`、`run_managed_quafu_simulator`。
+- `flagquantum.runtime.planner.preflight` —— `preflight_deployment`、`preflight_execution`、`capabilities`，以及 `DeploymentPreflightReport`、`ExecutionPreflightReport` 与 `ValidationReport`。
+- `flagquantum.runtime.capabilities` —— 运行时能力发现。
+- `flagquantum.algorithms.optimization._research_capabilities` —— `search_research_capabilities`、`describe_research_capability`、`estimate_research_capability`、`validate_research_capability_input`。
+- `flagquantum.algorithms.optimization._research_execution` —— `execute_research_capability`、`validate_research_evidence` 与 `ResearchCapabilityEvidenceBundle`。
+- `flagquantum.algorithms.optimization._research_options` —— `ResearchExecutionOptions`。
+- `flagquantum.algorithms.optimization._research_schemas` —— `list_research_schemas`、`describe_research_schema`。
+- `flagquantum.algorithms.optimization.ground_state` —— `run_ground_state_vqe`、`validate_ground_state_vqe_request`、`ground_state_vqe_capability`、`energy_variance_reference`、`exact_sector_reference`。
+- `flagquantum.runtime.managed_simulator` —— `managed_quafu_simulator_device`、`run_managed_quafu_simulator`。
 
 该层的边界：不从化学规格构造分子哈密顿量、不在量子硬件上执行、也不包含 MCP server 或 agent runtime；MCP 适配器是另一个包。
-
-上表列的是公开函数以及报告类与选项类。`flagquantum/services/__init__.py` 的 `__all__` 里其余导出名（请求、证据与结果类型）属于数据类型而非能力。生成式稳定 API 表（`docs/generated/STABLE_API.md`）只覆盖顶层 `fq.*` 接口面，并不逐一列出这些类型；完整集合请读包的 `__all__`。

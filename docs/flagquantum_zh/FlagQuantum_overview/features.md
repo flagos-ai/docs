@@ -43,11 +43,21 @@
 - **算法单元**：Grover 搜索、振幅估计、量子 PCA、量子 k-medians、量子核估计与核岭分类、以 QUBO 形式表述的特征选择，以及 QUBO 到 Ising 的映射。
 - **线路可视化**：面向终端的文本绘制，以及用于论文插图的 Matplotlib 绘制。
 
+## 梯度、优化与动态程序（0.4.0）
+
+- **解析梯度**：`fq.gradient` 接受静态 CPU `Circuit` 与 `Observable`，`method="adjoint"` 要求完成可逆扫掠；`GradientResult` 可报告 `fallback_reason` 与 `evidence`。
+- **前向模式微分**：`fq.jvp` 返回 `(value, Jv)`，覆盖 PyTorch 态向量、MPS 与张量网络路由、选定的 JAX 路由以及部分 Triton CUDA 路由。
+- **量子自然梯度**：`flagquantum.algorithms.optimization` 下的 `QNG`、`QNGOptimizer`、`QNGOptimizerResult` 与 `quantum_natural_gradient`。
+- **本地动态线路**：`fq.Circuit` 新增 `measure()`、`reset()` 与 `conditional()`；`DynamicCircuit` 程序通过 `fq.plan`、`fq.run` 在本地 CPU 上执行。
+- **实验归档**：`fq.save` 与 `fq.load` 读写版本 1.0 的 `.fqx` 归档，内含静态 `CircuitIR` 与可选的已记录结果。
+- **混合维度线路**：`fq.Register`、带维度信息的 `Circuit` 构造与寻址、混合维度门，以及根级自旋可观测量 `fq.Sx`、`fq.Sy`、`fq.Sz`。
+- **作用域化分布式执行**：`with fq.distributed(...)` 为 `fq.run`、`fq.train` 与规划绑定进程组、world size、rank 与设备策略。
+
 ## 研究能力服务
 
-- **有界研究能力**：`flagquantum.services` 可以发现并描述有界的研究能力，校验并估算类型化请求，执行受支持的本地 CPU 操作，并校验结构化证据。
-- **基态路径**：随附两比特 Pauli-sum 基态 VQE 路径，以及一份版本化证据包。
-- **稳定 ABI wheels**：0.3.1 发布 `cp310-abi3` wheels，覆盖 Python 3.10–3.12 的 macOS Apple Silicon（`macosx_11_0_arm64`）、Linux x86-64（`manylinux_2_24_x86_64.manylinux_2_28_x86_64`）与 Windows x64（`win_amd64`）；macOS Intel、Linux ARM64、Windows ARM64、32 位系统与 musl 版 Linux 在本版本没有匹配的 wheel。
+- **有界研究能力**：研究能力接口（`flagquantum.runtime.capabilities`、`flagquantum.runtime.planner.preflight` 与 `flagquantum.algorithms.optimization._research_*`）可以发现并描述有界的研究能力，校验并估算类型化请求，执行受支持的本地 CPU 操作，并校验结构化证据。原 `flagquantum.services` 包在 0.4.0 中已被移除且不保留别名。
+- **基态路径**：随附两比特 Pauli-sum 基态 VQE 路径，以及一份版本化证据包，通过 `flagquantum.algorithms.optimization.ground_state` 访问。
+- **稳定 ABI wheels**：0.4.0 发布 `cp310-abi3` wheels，覆盖 Python 3.10–3.12 的 macOS Apple Silicon（`macosx_11_0_arm64`）、Linux x86-64（`manylinux_2_24_x86_64.manylinux_2_28_x86_64`）与 Windows x64（`win_amd64`）；macOS Intel、Linux ARM64、Windows ARM64、32 位系统与 musl 版 Linux 在本版本没有匹配的 wheel。
 - **可恢复的远程任务**：`fq.submit` 返回可保存、稍后恢复的任务；九鼎与 Quafu 任务支持 opt-in receipt；Quafu 多电路结果按顺序返回。
 - **workshop 材料**：六课 FlagOS 2026 workshop 提供中英双语版。
 - **边界**：services 层不从化学规格构造分子哈密顿量、不在量子硬件上运行，也不包含 MCP server 或 agent runtime；MCP 适配器是另一个包。

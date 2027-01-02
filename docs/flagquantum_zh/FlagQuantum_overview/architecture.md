@@ -12,7 +12,7 @@ FlagQuantum 为量子 AI 程序在本地开发、加速内核、分布式模拟�
 | 规划 | 选择表示与执行策略，解释阻塞项与回退 | `fq.plan`、`Circuit.runtime_plan` |
 | 运行时 | 本地或跨 rank 执行，并返回带类型的证据 | `fq.run`、`fq.ExecutionResult` |
 | 训练 | 在各受支持运行时上保持 PyTorch 自动微分与优化器语义 | `fq.Module`、`fq.train` |
-| 部署 | 绑定训练好的参数、面向目标编译并封装可审计的包 | `flagquantum.deployment.create_deployment_package` |
+| 部署 | 绑定训练好的参数、面向目标编译并封装可审计的包 | `flagquantum.runtime.planner.deployment.create_deployment_package` |
 
 ## 源码结构
 
@@ -24,15 +24,11 @@ flagquantum/
 ├── compiler/               # 校验、优化、降级与代码生成
 ├── runtime/                # 规划、执行生命周期、结果与协调
 ├── simulation/             # 数值方法与内核
-├── noise/                  # 后端中立的噪声模型与信道
-├── observables/            # 面向用户的测量构建
+├── synth/                  # 实验性受限合成
 ├── qec/                    # 纠错工作流与领域模型
 ├── twin/                   # 硬件数字孪生模型
-├── compute/                # 当前进程所控制的资源
-├── remote/                 # 外部任务系统与结果获取
+├── compute/                # 当前进程所控制的资源，含远程适配器
 ├── ecosystem/              # 框架与格式适配器
-├── deployment/             # 已封装的、目标中立的执行包
-├── services/               # 可复用的多步应用工作流
 ├── algorithms/             # 面向用户的算法组合
 ├── benchmarking/           # 可复现的测量与证据生成
 ├── drawer/                 # 线路可视化
