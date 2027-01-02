@@ -1,5 +1,70 @@
 # Release Notes
 
+## v0.4.0
+
+FlagQuantum 0.4.0 is a breaking minor release. It adds analytic expectation
+gradients, forward-mode differentiation and quantum natural-gradient workflows;
+widens simulation route selection and Triton CUDA coverage; and introduces
+dynamic, mixed-dimensional and explicitly scoped distributed programs. It also
+completes namespace and QEC package migrations that affect saved Python objects.
+
+## New features
+
+- `fq.gradient` accepts a static CPU `Circuit` and an `Observable` with
+  `method="adjoint"` for a completed reversible sweep; `GradientResult` gains
+  optional `fallback_reason` and `evidence` fields.
+- `fq.jvp` uses forward-mode automatic differentiation across PyTorch
+  statevector, MPS and tensor-network routes, the selected JAX route and
+  selected Triton CUDA routes.
+- `QNG`, `QNGOptimizer`, `QNGOptimizerResult` and `quantum_natural_gradient`
+  under `flagquantum.algorithms.optimization`.
+- One route-selection model across Torch, JAX, Triton CUDA and FlagOS profiles;
+  `backend="auto"` uses recorded CPU and A800 CUDA evidence.
+- Triton CUDA coverage for statevector, MPS, density-matrix and tensor-network
+  workflows in complex64 and complex128 according to route.
+- Local dynamic circuits: `fq.Circuit` gains `measure()`, `reset()` and
+  `conditional()`; `DynamicCircuit` programs run on local CPU through `fq.plan`
+  and `fq.run`.
+- Versioned `.fqx` experiment archives through `fq.save` and `fq.load`.
+- Mixed-dimensional registers and observables: `fq.Register`, dimension-aware
+  `Circuit` construction and addressing, mixed-dimensional gates, and the root
+  spin observables `fq.Sx`, `fq.Sy` and `fq.Sz`. Layouts that need register or
+  dimension metadata use CircuitIR 2.0.
+- Explicitly scoped distributed execution: `with fq.distributed(...)` binds the
+  process group, world size, rank and device policy used by `fq.run`, `fq.train`
+  and planning.
+- New typed gates `ch`, `csx`, `csxdg`, `dcx`, `ecr`, `iswap` and `iswapdg` on
+  `Circuit` and `DynamicCircuit`.
+- `fq.compile` defaults to `routing_strategy="auto"` when given a topology, and
+  qualifying target compilation can resynthesize static numeric CZ blocks;
+  accepted collective rewrites emit compiler evidence version 4.
+- QEC package uses canonical responsibility modules; all 108 ordered
+  `flagquantum.qec` exports and `RotatedSurfaceCode` remain available.
+- Training checkpoints written by qualified paths use version 3, including
+  parameter freeze flags and ordered optimizer parameter names.
+- Static CPU Lindblad workflows accept explicit ordered finite dimensions, dense
+  numeric expectation tensors, basis labels and boson operators.
+- Bounded `fq.run` inputs add named symbolic scalar angles and explicit
+  `initial_state` execution for exact unbatched CPU PyTorch statevector profiles.
+
+## Changed features
+
+- `fq.jvp` now returns `(value, Jv)`; the previous product-only return is
+  removed.
+- Nine historical top-level packages are removed without aliases:
+  `flagquantum.deployment`, `flagquantum.lindblad`, `flagquantum.noise`,
+  `flagquantum.observables`, `flagquantum.operators`, `flagquantum.realtime`,
+  `flagquantum.remote`, `flagquantum.services` and `flagquantum.testing`. Use
+  the replacement modules in the upstream migration table.
+- Twenty-three historical QEC flat modules are retired; pickles that name a
+  retired module fail lookup.
+- `RuntimePolicy(execution_options=...)` becomes `RuntimePolicy(options=...)`;
+  `ExecutionOptions(method=...)` and the corresponding plan and runtime-policy
+  `mode` fields become `method`.
+- `fq.Module` accepts `"torch"` as an alias for `"pytorch"`.
+- Supported runtimes are CPython 3.10 through 3.12 and PyTorch `>=2.10,<2.15`;
+  the `invertible` extra requires PyTorch `>=2.13,<2.15`.
+
 ## v0.3.1
 
 ## New features

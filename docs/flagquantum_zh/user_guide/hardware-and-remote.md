@@ -73,14 +73,14 @@ counts = result.measurement("counts").value[0]
 提交前先查清提供方实际提供什么；仅有设备名不构成某项能力的证据。
 
 ```{code-block} python
-from flagquantum.remote.qpu import QuafuProvider
+from flagquantum.compute.remote.qpu import QuafuProvider
 
 for device in QuafuProvider().list_devices():
     print(device.name, device.is_simulator, device.n_qubits)
 ```
 
 ```{code-block} python
-from flagquantum.remote.compute import JiudingClient
+from flagquantum.compute.remote.compute import JiudingClient
 
 for resource in JiudingClient().list_resources():
     print(resource)
@@ -90,13 +90,14 @@ for resource in JiudingClient().list_resources():
 
 ## 部署包
 
-`flagquantum.deployment.create_deployment_package` 会绑定训练好的参数、面向目标编译，并封装出一个可审计的包，便于之后持久化、签名或提交。预检会把程序与目标做校验，并对确切的包做身份核验，而不联系提供方：
+`flagquantum.runtime.planner.deployment.create_deployment_package` 会绑定训练好的参数、面向目标编译，并封装出一个可审计的包，便于之后持久化、签名或提交。预检会把程序与目标做校验，并对确切的包做身份核验，而不联系提供方：
 
 ```{code-block} python
-import flagquantum.deployment as deployment
-from flagquantum.services import preflight_deployment
+from flagquantum.compute.remote.package import CloudBackendProfile
+from flagquantum.runtime.planner.deployment import create_deployment_package
+from flagquantum.runtime.planner.preflight import preflight_deployment
 
-backend = deployment.CloudBackendProfile.simulator(2)
+backend = CloudBackendProfile.simulator(2)
 report = preflight_deployment(circuit, backend=backend, shots=1024)
 if report.approved_for_submission:
     package = report.package
@@ -106,7 +107,7 @@ if report.approved_for_submission:
 
 两条不同的 preflight 路径，不应混为一谈：
 
-- `flagquantum.services.preflight_deployment`（同模块还有 `preflight_execution`）属于 `flagquantum==0.3.1` 交付的**研究能力服务层**；它把预期内的失败转换成结构化阻塞项，并报告某个部署包是否被批准提交。
+- `flagquantum.runtime.planner.preflight.preflight_deployment`（同模块还有 `preflight_execution`）属于**研究能力层**；它把预期内的失败转换成结构化阻塞项，并报告某个部署包是否被批准提交。
 - `flagquantum.runtime.planner.preflight` 是**运行时规划**路径，用于可复用的多步执行 preflight。单步操作应直接调用其稳定 API（`fq.plan`、`fq.run`），不要为它再加一层服务包装；MCP、REST、CLI 或 Jupyter 这类边缘适配器只解码各自的请求，然后调用同一套稳定 API。
 
 ## 边界

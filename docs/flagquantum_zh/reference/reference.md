@@ -31,7 +31,7 @@ FlagQuantum 只暴露一套经过整理的 Python 接口，即 `import flagquant
 | 本地或远程执行 | `fq.run` | `fq.ExecutionResult` |
 | 定义可训练量子层 | `fq.Module` | PyTorch 模块 |
 | 训练 | `fq.train` | `fq.TrainingResult` |
-| 面向目标打包 | `flagquantum.deployment.create_deployment_package` | 已封装的部署包 |
+| 面向目标打包 | `flagquantum.runtime.planner.deployment.create_deployment_package` | 已封装的部署包 |
 
 ## 运行时配置
 

@@ -6,7 +6,7 @@ requirements for FlagQuantum.
 ## Software requirements
 
 - Python 3.10, 3.11 or 3.12
-- PyTorch 2.5 or higher, below 2.14
+- PyTorch `>=2.10,<2.15`; new CPU and CUDA environments should use PyTorch 2.13.x or 2.14.x
 
 The released package depends on PyTorch only. Everything else is optional.
 
@@ -38,6 +38,15 @@ compatibility route, and exposes it through the `flagos` contract.
 | `azure` | Azure Quantum submission support |
 | `viz` | Matplotlib circuit drawing |
 | `examples` | `datasets` and `transformers` for the example workflows |
+| `invertible` | Narrows PyTorch to `>=2.13,<2.15` |
+| `stim` | Stim stabilizer sampling |
+| `pymatching` | PyMatching decoder cross-check |
+| `cotengra` | Tensor-network contraction optimisation |
+| `kaiwu` | Kaiwu adapter (NumPy boundary) |
+| `chemistry-hdf5` | `h5py` for chemistry workflows |
+| `chemistry-pyscf` | PySCF for chemistry workflows |
+| `openfermion` | OpenFermion operator conversion |
+| `interop-all` | All interoperability adapters at once |
 | `all` | Every optional dependency above |
 
 Interoperability adapters are optional control-plane boundaries: importing

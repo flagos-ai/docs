@@ -104,14 +104,14 @@ Discover what a provider actually offers before submitting; a device name alone 
 not accepted as evidence of a capability.
 
 ```{code-block} python
-from flagquantum.remote.qpu import QuafuProvider
+from flagquantum.compute.remote.qpu import QuafuProvider
 
 for device in QuafuProvider().list_devices():
     print(device.name, device.is_simulator, device.n_qubits)
 ```
 
 ```{code-block} python
-from flagquantum.remote.compute import JiudingClient
+from flagquantum.compute.remote.compute import JiudingClient
 
 for resource in JiudingClient().list_resources():
     print(resource)
@@ -130,16 +130,17 @@ per-provider adapter limits.
 
 ## Deployment packages
 
-`flagquantum.deployment.create_deployment_package` binds trained parameters,
+`flagquantum.runtime.planner.deployment.create_deployment_package` binds trained parameters,
 compiles for a target and seals an auditable package that can be persisted,
 signed or submitted later. Preflight validates the program against a target and
 identity-checks the exact package without contacting a provider:
 
 ```{code-block} python
-import flagquantum.deployment as deployment
-from flagquantum.services import preflight_deployment
+from flagquantum.compute.remote.package import CloudBackendProfile
+from flagquantum.runtime.planner.deployment import create_deployment_package
+from flagquantum.runtime.planner.preflight import preflight_deployment
 
-backend = deployment.CloudBackendProfile.simulator(2)
+backend = CloudBackendProfile.simulator(2)
 report = preflight_deployment(circuit, backend=backend, shots=1024)
 if report.approved_for_submission:
     package = report.package
@@ -151,7 +152,7 @@ for remote paths and is not covered by local checks.
 
 Two different preflight paths exist and should not be conflated:
 
-- `flagquantum.services.preflight_deployment` (and `preflight_execution` in the same module) belongs to the **research capability services layer** shipped in `flagquantum==0.3.1`; it converts expected failures into structured blockers and reports whether a deployment package is approved for submission.
+- `flagquantum.runtime.planner.preflight.preflight_deployment` (and `preflight_execution` in the same module) belongs to the **research capability layer**; it converts expected failures into structured blockers and reports whether a deployment package is approved for submission.
 - `flagquantum.runtime.planner.preflight` is the **runtime planning** path for a reusable multi-step preflight of an execution. A one-step operation should call its stable API directly (`fq.plan`, `fq.run`) rather than adding a service wrapper around it; edge adapters such as MCP, REST, CLI or Jupyter decode their request and invoke the same stable API.
 
 ## Boundaries

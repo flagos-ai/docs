@@ -5,7 +5,7 @@
 ## 软件要求
 
 - Python 3.10、3.11 或 3.12
-- PyTorch 2.5 及以上，低于 2.14
+- PyTorch `>=2.10,<2.15`；新的 CPU 与 CUDA 环境建议使用 PyTorch 2.13.x 或 2.14.x
 
 正式发布的包只依赖 PyTorch，其余都是可选项。
 
@@ -35,6 +35,15 @@ FlagQuantum 不会按设备名去探测或派发某个具体国产加速器。�
 | `azure` | Azure Quantum 提交支持 |
 | `viz` | Matplotlib 线路绘制 |
 | `examples` | 示例工作流所需的 `datasets` 与 `transformers` |
+| `invertible` | 把 PyTorch 收窄到 `>=2.13,<2.15` |
+| `stim` | Stim 稳定子采样 |
+| `pymatching` | PyMatching 解码器交叉校验 |
+| `cotengra` | 张量网络收缩优化 |
+| `kaiwu` | Kaiwu 适配器（NumPy 边界） |
+| `chemistry-hdf5` | 化学工作流所需的 `h5py` |
+| `chemistry-pyscf` | 化学工作流所需的 PySCF |
+| `openfermion` | OpenFermion 算符转换 |
+| `interop-all` | 一次性安装全部互操作适配器 |
 | `all` | 以上全部可选依赖 |
 
 互操作适配器属于可选的控制面边界：`import flagquantum` 永远不会连带导入 Qiskit、PennyLane、Cirq 或其他外部框架。

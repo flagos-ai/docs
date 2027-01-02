@@ -27,24 +27,25 @@ print(result.require_samples())
 
 ## 噪声模型
 
-稳定的含噪执行在规划阶段接受 `flagquantum.noise.NoiseModel`：
+稳定的含噪执行在规划阶段接受 `flagquantum.core.noise.NoiseModel`：
 
 ```{code-block} python
 import flagquantum as fq
-import flagquantum.noise as fqn
+from flagquantum.core.noise import NoiseModel, ReadoutError
+from flagquantum.core.operators.channels import depolarizing_channel, thermal_relaxation_channel
 
 circuit = fq.Circuit(2).h(0).cx(0, 1)
 noise = (
-    fqn.NoiseModel()
-    .add("h", fqn.thermal_relaxation_channel(t1=50_000, t2=70_000, duration=35))
-    .add("cx", fqn.depolarizing_channel(0.01))
-    .add_readout(0, fqn.ReadoutError(((0.98, 0.02), (0.07, 0.93))))
+    NoiseModel()
+    .add("h", thermal_relaxation_channel(t1=50_000, t2=70_000, duration=35))
+    .add("cx", depolarizing_channel(0.01))
+    .add_readout(0, ReadoutError(((0.98, 0.02), (0.07, 0.93))))
 )
 
 result = fq.run(
     circuit,
     noise_model=noise,
-    options=fq.ExecutionOptions(mode="density_matrix"),
+    options=fq.ExecutionOptions(method="density_matrix"),
     outputs=fq.expectation(fq.Z(0) + fq.Z(1)),
 )
 print(result.expectation())
@@ -57,9 +58,9 @@ print(result.expectation())
 在基于采样的硬件上测量含 X、Y、Z 项的哈密顿量时，可使用 `create_pauli_measurement_plan`。它会贪心地对量子位逐位对易的项分组、追加所需的基变换旋转，并为每组生成一个已封装的部署包：
 
 ```{code-block} python
-import flagquantum.deployment as fqd
+from flagquantum.runtime.planner.deployment import create_pauli_measurement_plan
 
-plan = fqd.create_pauli_measurement_plan(circuit, hamiltonian, backend=backend, shots=4096)
+plan = create_pauli_measurement_plan(circuit, hamiltonian, backend=backend, shots=4096)
 results = tuple(provider.run(package) for package in plan.packages)
 energy = plan.expectation(tuple(result.counts for result in results))
 ```

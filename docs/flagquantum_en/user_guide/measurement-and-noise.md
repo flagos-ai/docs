@@ -37,24 +37,25 @@ an explicit shot count. Local execution preserves its batch dimension, so
 
 ## Noise models
 
-Stable noisy execution accepts a `flagquantum.noise.NoiseModel` during planning:
+Stable noisy execution accepts a `flagquantum.core.noise.NoiseModel` during planning:
 
 ```{code-block} python
 import flagquantum as fq
-import flagquantum.noise as fqn
+from flagquantum.core.noise import NoiseModel, ReadoutError
+from flagquantum.core.operators.channels import depolarizing_channel, thermal_relaxation_channel
 
 circuit = fq.Circuit(2).h(0).cx(0, 1)
 noise = (
-    fqn.NoiseModel()
-    .add("h", fqn.thermal_relaxation_channel(t1=50_000, t2=70_000, duration=35))
-    .add("cx", fqn.depolarizing_channel(0.01))
-    .add_readout(0, fqn.ReadoutError(((0.98, 0.02), (0.07, 0.93))))
+    NoiseModel()
+    .add("h", thermal_relaxation_channel(t1=50_000, t2=70_000, duration=35))
+    .add("cx", depolarizing_channel(0.01))
+    .add_readout(0, ReadoutError(((0.98, 0.02), (0.07, 0.93))))
 )
 
 result = fq.run(
     circuit,
     noise_model=noise,
-    options=fq.ExecutionOptions(mode="density_matrix"),
+    options=fq.ExecutionOptions(method="density_matrix"),
     outputs=fq.expectation(fq.Z(0) + fq.Z(1)),
 )
 print(result.expectation())
@@ -77,9 +78,9 @@ terms, appends the required basis rotations and creates one sealed deployment
 package per group:
 
 ```{code-block} python
-import flagquantum.deployment as fqd
+from flagquantum.runtime.planner.deployment import create_pauli_measurement_plan
 
-plan = fqd.create_pauli_measurement_plan(circuit, hamiltonian, backend=backend, shots=4096)
+plan = create_pauli_measurement_plan(circuit, hamiltonian, backend=backend, shots=4096)
 results = tuple(provider.run(package) for package in plan.packages)
 energy = plan.expectation(tuple(result.counts for result in results))
 ```
